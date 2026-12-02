@@ -20,7 +20,6 @@
     "@mff-data-hub/core": "file:../../packages/core",
     "@mff-data-hub/data": "file:../../packages/data",
     "@mff-data-hub/types": "file:../../packages/types",
-    "@phosphor-icons/react": "^2.1.10",
     "@supabase/supabase-js": "^2.48.1",
     "@tanstack/react-virtual": "3.14.19",
     "html-to-image": "1.11.13",

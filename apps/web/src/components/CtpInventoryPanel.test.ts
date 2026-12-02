@@ -15,7 +15,6 @@ const output = ts.transpileModule(`${source}\nexport { CountStepper as TestCount
 }).outputText;
 const nodeRequire = createRequire(import.meta.url);
 const styles = Object.fromEntries([...source.matchAll(/styles\.(\w+)/g)].map((match) => [match[1], match[1]]));
-const icons = Object.fromEntries([...source.matchAll(/import\s*\{\s*(\w+)\s*\}\s*from\s*'@phosphor-icons\/react\//g)].map((match) => [match[1], () => null]));
 const storageKey = 'mff-data-hub:ctp-inventory:v1';
 const cookieKey = 'mff_ctp_inventory_v1';
 type Element = React.ReactElement<Record<string, unknown>>;
@@ -145,7 +144,6 @@ function interactiveInventory(options: MemoryOptions = {}) {
       if (request === '@/lib/ctpInventory') return inventoryHelpers;
       if (request === '@/lib/ctpInventoryView') return viewHelpers;
       if (request === '@mff-data-hub/data') return { thanosvibsItemIconUrl: (name: string) => `/test/${name}.png` };
-      if (request.startsWith('@phosphor-icons/react/')) return icons;
       if (request.endsWith('.module.css')) return styles;
       return nodeRequire(request);
     },

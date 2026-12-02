@@ -3,8 +3,7 @@
 import Image from '@/components/ui/MffImage';
 import { createPortal } from 'react-dom';
 import { defaultRangeExtractor, useVirtualizer, type Range } from '@tanstack/react-virtual';
-import { ArrowClockwise, ArrowCounterClockwise, ArrowsOutCardinal, Check, MagnifyingGlass, X } from '@phosphor-icons/react';
-import { Crown, Grid2X2, Layers3, Medal } from 'lucide-react';
+import { Check, Crown, Grid2X2, Layers3, Medal, Move, RotateCcw, RotateCw, Search, X } from 'lucide-react';
 import {
   closestCenter,
   pointerWithin,
@@ -189,7 +188,7 @@ const TierCardContent = memo(function TierCardContent({
         {...listeners}
         aria-label={`${entry.displayName} 순서 이동`}
         title="드래그하여 이동 · 키보드: Space, 방향키, Space"
-      ><ArrowsOutCardinal size={14} aria-hidden="true" /></button>
+      ><Move size={14} aria-hidden="true" /></button>
     </>;
 });
 
@@ -378,7 +377,7 @@ function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor, readO
                 return <button key={portraitId} type="button" className={styles.detailUniform} aria-label={uniform.name} title={uniform.name} aria-pressed={selected} disabled={readOnly}
                   onClick={() => { if (!selected) onUniform(entry.key, portraitId); }}>
                   <Image src={uniform.imageUrl || entry.character?.imageUrl || entry.imageUrl} alt="" fill sizes="48px" unoptimized className={styles.portraitImage} onError={(event) => initialsAvatarFallback(event, uniform.name, avatarTones.slate)} />
-                  {selected ? <span className={styles.detailUniformCheck}><Check size={9} weight="bold" aria-hidden="true" /></span> : null}
+                  {selected ? <span className={styles.detailUniformCheck}><Check size={9} strokeWidth={3} aria-hidden="true" /></span> : null}
                 </button>;
               })}
             </div> : <p className={styles.detailEmptyUniforms}>선택할 수 있는 유니폼이 없습니다.</p>}
@@ -393,7 +392,7 @@ function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor, readO
                 </div>
                 <button type="button" className={styles.detailReset} disabled={!onReset} onClick={onReset}
                   aria-label="이 항목 초기화" title="캐릭터·유니폼·특수 장비·티어 초기화">
-                  <ArrowCounterClockwise size={15} aria-hidden="true" />
+                  <RotateCcw size={15} aria-hidden="true" />
                 </button>
               </>}
             </div>
@@ -776,7 +775,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
           afterModeTabs={personal ? <button className={styles.resetVersion} type="button" disabled={readOnly} onClick={() => setResetOpen(true)}>현재 공용 기준으로 초기화</button> : undefined} />
         <SheetHeader title="Tier List" metadata={<span className={styles.versionInfo}>
           {versionLabel}
-          <button type="button" aria-label="티어리스트 새로고침" title="티어리스트 새로고침" disabled={workspace.loading || workspace.saving} onClick={() => void workspace.reload()}><ArrowClockwise size={14} aria-hidden="true" /></button>
+          <button type="button" aria-label="티어리스트 새로고침" title="티어리스트 새로고침" disabled={workspace.loading || workspace.saving} onClick={() => void workspace.reload()}><RotateCw size={14} aria-hidden="true" /></button>
         </span>}
           switcher={{ label: '티어리스트 모드', options: tierModeOptions, value: mode, onChange: onModeChange, activeButtonRef: activeModeButton, disabled: workspace.saving, inlineOnSmallScreens: true }} />
       </div>
@@ -800,7 +799,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
         <div className={styles.toolbar}>
           <label className={styles.search}>
           <span className="sr-only">캐릭터 / 유니폼 검색</span>
-          <MagnifyingGlass size={19} aria-hidden="true" />
+          <Search size={19} aria-hidden="true" />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -814,7 +813,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
           <div className={styles.toolbarFilter}>
             <CardSelect label="티어 필터" value={tierFilter} options={tierOptions} variant="quality" onChange={setTierFilter} renderOptionIcon={tierFilterIcon} />
           </div>
-          <button type="button" className={styles.resetButton} aria-label="검색·필터 초기화" title="검색·필터만 초기화" onClick={() => { setQuery(''); setTypeFilter('ALL'); setTierFilter('ALL'); }}><ArrowCounterClockwise size={17} aria-hidden="true" /><span className={styles.resetLabel}>초기화</span></button>
+          <button type="button" className={styles.resetButton} aria-label="검색·필터 초기화" title="검색·필터만 초기화" onClick={() => { setQuery(''); setTypeFilter('ALL'); setTierFilter('ALL'); }}><RotateCcw size={17} aria-hidden="true" /><span className={styles.resetLabel}>초기화</span></button>
         </div>
       <span className="sr-only" role="status">{visibleCount}명 표시</span>
 
@@ -901,7 +900,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
 
       {visibleCount === 0 ? (
         <section className={styles.emptyState}>
-          <MagnifyingGlass size={24} aria-hidden="true" /><h3>검색 결과 없음</h3><p>다른 이름이나 필터로 다시 검색해 보세요.</p>
+          <Search size={24} aria-hidden="true" /><h3>검색 결과 없음</h3><p>다른 이름이나 필터로 다시 검색해 보세요.</p>
         </section>
       ) : null}
       {selectedEntry ? <TierEntryDetails entry={selectedEntry} mode={mode} gearId={canonicalView.ctpByKey[selectedEntry.key] ?? defaultGearForEntry(selectedEntry, mode)}

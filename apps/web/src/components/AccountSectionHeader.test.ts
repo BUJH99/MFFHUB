@@ -4,13 +4,6 @@ import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { createElement, type ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ArchiveIcon } from '@phosphor-icons/react/dist/csr/Archive';
-import { DotsSixIcon } from '@phosphor-icons/react/dist/csr/DotsSix';
-import { LightningIcon } from '@phosphor-icons/react/dist/csr/Lightning';
-import { LockKeyOpenIcon } from '@phosphor-icons/react/dist/csr/LockKeyOpen';
-import { SkullIcon } from '@phosphor-icons/react/dist/csr/Skull';
-import { SquaresFourIcon } from '@phosphor-icons/react/dist/csr/SquaresFour';
-import { SwordIcon } from '@phosphor-icons/react/dist/csr/Sword';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import type { AccountSectionHeaderProps } from './AccountSectionHeader';
@@ -21,7 +14,6 @@ const css = readFileSync(fileURLToPath(new URL('./AccountSectionHeader.module.cs
 // for real server-render assertions without changing the app or test compiler.
 const componentExports: Record<string, unknown> = {};
 const nodeRequire = createRequire(import.meta.url);
-const libraryIcons = { ArchiveIcon, DotsSixIcon, LightningIcon, LockKeyOpenIcon, SkullIcon, SquaresFourIcon, SwordIcon };
 function TestImage(props: ComponentProps<'img'>) {
   return createElement('img', props);
 }
@@ -32,7 +24,6 @@ runInNewContext(ts.transpileModule(source, {
   exports: componentExports,
   require: (request: string) => {
     if (request.endsWith('.module.css')) return styleNames;
-    if (request.startsWith('@phosphor-icons/react/')) return libraryIcons;
     if (request === '@/components/ui/MffImage') return TestImage;
     return nodeRequire(request);
   },
@@ -140,11 +131,11 @@ describe('AccountSectionHeader shared focus summary', () => {
     expect(html).toContain(`data-icon="${icon}" aria-hidden="true"><img src="/mff-assets/items/${asset}.webp" alt=""`);
   });
 
-  it('uses decorative duotone icons for secondary metrics', () => {
+  it('uses decorative Lucide icons for secondary metrics', () => {
     const html = renderToStaticMarkup(createElement(AccountSectionHeader, cardProps));
     expect(html.match(/aria-hidden="true"/g)).toHaveLength(3);
     expect(html.match(/focusable="false"/g)).toHaveLength(2);
-    expect(source).toContain('weight="duotone"');
+    expect(source).toContain('<MetricIcon strokeWidth={1.75} focusable="false" />');
     expect(source).not.toContain('<svg');
     expect(source).not.toContain('<path');
   });
@@ -257,9 +248,9 @@ describe('AccountSectionHeader balanced World Boss summary', () => {
     expect(html).toContain('<strong data-testid="world-boss-valor">0</strong>');
   });
 
-  it('renders the individually imported World Boss icon as a single decorative, unfocusable icon', () => {
+  it('renders the World Boss icon as a single decorative, unfocusable icon', () => {
     const html = renderToStaticMarkup(createElement(AccountSectionHeader, worldBossProps));
-    expect(source).toContain("from '@phosphor-icons/react/dist/csr/Skull'");
+    expect(source).toMatch(/import \{[^}]*\bSkull\b[^}]*\} from 'lucide-react'/);
     expect(html).toContain('data-icon="worldboss" aria-hidden="true"');
     expect(html.match(/<svg\b/g)).toHaveLength(1);
     expect(html.match(/aria-hidden="true"/g)).toHaveLength(1);

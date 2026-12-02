@@ -13,9 +13,7 @@ import {
   type CtpInventoryEntry,
 } from '@/lib/ctpInventory';
 import { buildCtpInventoryGroups, ctpInventoryGroups, type CtpInventoryFilter, type CtpInventoryGroupId } from '@/lib/ctpInventoryView';
-import { ShieldCheckIcon } from '@phosphor-icons/react/dist/csr/ShieldCheck';
-import { UsersThreeIcon } from '@phosphor-icons/react/dist/csr/UsersThree';
-import { Crosshair, Ellipsis, Info, Minus, Plus, RotateCcw, Search, ShieldHalf, Sword, Swords, X } from 'lucide-react';
+import { Crosshair, Ellipsis, Info, Minus, Plus, RotateCcw, Search, ShieldCheck, ShieldHalf, Sword, Swords, Users, X } from 'lucide-react';
 import Image from '@/components/ui/MffImage';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import styles from './CtpInventoryPanel.module.css';
@@ -29,7 +27,7 @@ const roleIcons = {
   'semi-pve': <Crosshair strokeWidth={1.8} aria-hidden="true" />,
   pvp: <Swords strokeWidth={1.8} aria-hidden="true" />,
   'semi-pvp': <ShieldHalf strokeWidth={1.8} aria-hidden="true" />,
-  support: <UsersThreeIcon weight="fill" aria-hidden="true" />,
+  support: <Users strokeWidth={1.8} aria-hidden="true" />,
   other: <Ellipsis strokeWidth={3} aria-hidden="true" />,
 } satisfies Record<CtpInventoryGroupId, ReactElement>;
 
@@ -218,7 +216,7 @@ export function CtpInventoryPanel() {
               <div className={styles.titleRow}>
                 <h2 id="ctp-inventory-title">CTP</h2>
                 <span className={styles.unlinked} title="캐릭터 장착 정보는 아직 연동되지 않았습니다. 현재는 직접 입력한 보유 수량을 표시합니다.">
-                  <ShieldCheckIcon size={14} aria-hidden="true" />장착 정보 연동 전<Info size={12} aria-hidden="true" />
+                  <ShieldCheck size={14} aria-hidden="true" />장착 정보 연동 전<Info size={12} aria-hidden="true" />
                 </span>
               </div>
             </div>

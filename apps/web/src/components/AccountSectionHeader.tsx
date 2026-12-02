@@ -1,12 +1,6 @@
 import React, { type ReactNode } from 'react';
 import Image from '@/components/ui/MffImage';
-import { ArchiveIcon } from '@phosphor-icons/react/dist/csr/Archive';
-import { DotsSixIcon } from '@phosphor-icons/react/dist/csr/DotsSix';
-import { LightningIcon } from '@phosphor-icons/react/dist/csr/Lightning';
-import { LockKeyOpenIcon } from '@phosphor-icons/react/dist/csr/LockKeyOpen';
-import { SkullIcon } from '@phosphor-icons/react/dist/csr/Skull';
-import { SquaresFourIcon } from '@phosphor-icons/react/dist/csr/SquaresFour';
-import { SwordIcon } from '@phosphor-icons/react/dist/csr/Sword';
+import { Archive, GripHorizontal, LayoutGrid, LockKeyholeOpen, Skull, Sword, Zap } from 'lucide-react';
 import styles from './AccountSectionHeader.module.css';
 
 export type AccountSectionIcon = 'cards' | 'swords' | 'team' | 'worldboss';
@@ -44,12 +38,12 @@ const selectorImages = {
 };
 
 const metricIcons = {
-  physical: SwordIcon,
-  energy: LightningIcon,
-  equipped: ArchiveIcon,
-  mastery: DotsSixIcon,
-  collections: SquaresFourIcon,
-  unlocked: LockKeyOpenIcon,
+  physical: Sword,
+  energy: Zap,
+  equipped: Archive,
+  mastery: GripHorizontal,
+  collections: LayoutGrid,
+  unlocked: LockKeyholeOpen,
 };
 
 /** Presentational account summary; callers retain calculations and saved state. */
@@ -62,7 +56,7 @@ export function AccountSectionHeader({ headingId, title, icon, primary, secondar
         <div className={styles.identity}>
           <span className={styles.sectionIcon} data-icon={icon} aria-hidden="true">
             {icon === 'worldboss'
-              ? <SkullIcon weight="fill" focusable="false" />
+              ? <Skull strokeWidth={2} focusable="false" />
               : <Image src={selectorImages[icon]} alt="" width={144} height={144} loading="eager" />}
           </span>
           <div className={styles.copy}>
@@ -99,7 +93,7 @@ export function AccountSectionHeader({ headingId, title, icon, primary, secondar
                 <div className={styles.secondaryRow} key={metric.icon}>
                   <dt>
                     <span className={styles.metricIcon} aria-hidden="true">
-                      <MetricIcon weight="duotone" focusable="false" />
+                      <MetricIcon strokeWidth={1.75} focusable="false" />
                     </span>
                     <span>{metric.label}</span>
                   </dt>
