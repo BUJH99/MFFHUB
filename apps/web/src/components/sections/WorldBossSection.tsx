@@ -600,22 +600,6 @@ export function WorldBossSection() {
     }
   }, [bossProgress, progressReady]);
 
-  useEffect(() => {
-    if (!picker) return;
-
-    const previousBodyOverflow = document.body.style.overflow;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setPicker(null);
-    };
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', closeOnEscape);
-
-    return () => {
-      document.body.style.overflow = previousBodyOverflow;
-      window.removeEventListener('keydown', closeOnEscape);
-    };
-  }, [picker]);
-
   if (!selectedBoss || !selectedStage) return null;
   const selectedStageKey = makeStageKey(selectedBoss.id, selectedStage.range);
   const selectedTeams = stageTeams[selectedStageKey] ?? [];

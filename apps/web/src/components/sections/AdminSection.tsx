@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { ContentAdminOverview } from '@/components/ContentAdminOverview';
+import dynamic from 'next/dynamic';
+import { PanelSkeleton } from '@/components/layout/PanelSkeleton';
 import {
   AlertTriangle,
   BadgeCheck,
@@ -26,6 +27,11 @@ import {
   type AppProfile,
 } from '@/lib/auth';
 import { hasSupabaseConfig, supabase, supabaseSqlEditorUrl } from '@/lib/supabase';
+
+// The content manager bundles the full catalog seed; load it only after access is confirmed.
+const ContentAdminOverview = dynamic(() => import('@/components/ContentAdminOverview').then((mod) => mod.ContentAdminOverview), {
+  loading: () => <PanelSkeleton title="콘텐츠 관리" />,
+});
 
 type AdminLoadState = 'loading' | 'ready' | 'blocked' | 'error';
 

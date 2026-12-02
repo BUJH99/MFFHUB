@@ -13,6 +13,9 @@ const source = readFileSync(new URL('./CtpInventoryPanel.tsx', import.meta.url),
 const output = ts.transpileModule(`${source}\nexport { CountStepper as TestCountStepper };`, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
 }).outputText;
+const confirmOutput = ts.transpileModule(readFileSync(new URL('./ui/ConfirmDialog.tsx', import.meta.url), 'utf8'), {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+}).outputText;
 const nodeRequire = createRequire(import.meta.url);
 const styles = Object.fromEntries([...source.matchAll(/styles\.(\w+)/g)].map((match) => [match[1], match[1]]));
 const storageKey = 'mff-data-hub:ctp-inventory:v1';
@@ -102,6 +105,29 @@ function interactiveInventory(options: MemoryOptions = {}) {
       }
     },
   };
+  // Run the real shared confirmation dialog in the same memory renderer; its native
+  // lifecycle is reduced to open/close on the dialog double.
+  const confirmExports: Record<string, unknown> = {};
+  runInNewContext(confirmOutput, {
+    exports: confirmExports,
+    require: (request: string) => {
+      if (request === 'react') return memoryReact;
+      if (request === '@/lib/useModalDialog') {
+        return { useModalDialog: () => {
+          const ref = memoryReact.useRef(null) as { current: typeof dialog | null };
+          memoryReact.useEffect(() => {
+            const target = ref.current;
+            if (!target) return undefined;
+            target.showModal();
+            return () => { if (target.open) target.close(); };
+          }, []);
+          return ref;
+        } };
+      }
+      return nodeRequire(request);
+    },
+  });
+  const TestConfirmDialog = confirmExports.ConfirmDialog as (props: Record<string, unknown>) => React.ReactElement;
   const exports: Record<string, unknown> = {};
   runInNewContext(output, {
     exports,
@@ -141,6 +167,7 @@ function interactiveInventory(options: MemoryOptions = {}) {
         writeAccountFallbackValue: (key: string, value: string) => { if (options.fallbackWriteFailure) return false; fallback.set(key, value); return true; },
       };
       if (request === '@/components/ui/MffImage') return () => null;
+      if (request === '@/components/ui/ConfirmDialog') return { ConfirmDialog: TestConfirmDialog };
       if (request === '@/lib/ctpInventory') return inventoryHelpers;
       if (request === '@/lib/ctpInventoryView') return viewHelpers;
       if (request === '@mff-data-hub/data') return { thanosvibsItemIconUrl: (name: string) => `/test/${name}.png` };
@@ -154,6 +181,7 @@ function interactiveInventory(options: MemoryOptions = {}) {
     if (Array.isArray(node)) return node.map(expand);
     if (!React.isValidElement<Record<string, unknown>>(node)) return node as React.ReactNode;
     if (node.type === Stepper) return inScope(`stepper:${String(node.props.label)}`, () => expand(Stepper(node.props)));
+    if (node.type === TestConfirmDialog) return inScope('confirm-dialog', () => expand(TestConfirmDialog(node.props)));
     return React.cloneElement(node, {}, expand(node.props.children));
   };
   let tree: React.ReactNode;
@@ -450,14 +478,13 @@ describe('CTP inventory chapter rendering and editing with actual handlers', () 
     expect(panel.unrelated()).toBe('preserve-me');
   });
 
-  it('supports native reset cancellation and ignores a stale close event while the dialog is open', () => {
+  it('supports native reset cancellation through the shared confirmation dialog', () => {
     const panel = interactiveInventory({ stored: JSON.stringify(sampleInventory()) });
     panel.openReset();
     const dialog = panel.find((element) => element.type === 'dialog');
     expect(dialog.props).toMatchObject({ 'aria-labelledby': 'ctp-reset-title', 'aria-describedby': 'ctp-reset-description' });
+    expect(textContent(panel.find((element) => element.props.id === 'ctp-reset-description'))).toContain('되돌릴 수 없습니다');
     expect(panel.find((element) => element.type === 'button' && textContent(element) === '취소').props.autoFocus).toBe(true);
-    panel.invoke(dialog, 'onClose', { currentTarget: { open: true } });
-    expect(panel.dialogState().open).toBe(true);
     let prevented = false;
     panel.invoke(dialog, 'onCancel', { preventDefault: () => { prevented = true; } });
     expect(prevented).toBe(true);

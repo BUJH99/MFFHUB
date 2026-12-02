@@ -4,6 +4,8 @@ import { ctpDefinitions, getCtpIconSrc } from './ctpInventory';
 import { normalizeTierSearch, type ResolvedTierEntry } from './tierListResolver';
 import { accountStorage, getAccountScope, isCurrentAccountScope } from './accountStorage';
 import type { ContentEntity } from './collaborationTypes';
+import { readStoredJson } from './browserStorage';
+import { isRecord } from './valueGuards';
 
 export type TierGearId = string;
 
@@ -126,20 +128,16 @@ export function sanitizeStoredRows(value: unknown) {
 }
 
 export function readTierListEditorState(mode: TierListMode): TierListEditorState {
-  if (typeof window === 'undefined') return createEmptyTierListEditorState();
-
-  try {
-    const parsed = JSON.parse(accountStorage.getItem(editorStorageKey(mode)) ?? '{}') as Partial<TierListEditorState>;
-    return {
-      rows: sanitizeStoredRows(parsed.rows),
-      ctpByKey: sanitizeStoredStringMap(parsed.ctpByKey, ctpOptionIds),
-      uniformByKey: sanitizeStoredStringMap(parsed.uniformByKey),
-      ...(Array.isArray(parsed.entities) ? { entities: parsed.entities.filter((entity) => entity && typeof entity.id === 'string' && entity.payload && typeof entity.payload === 'object' && !Array.isArray(entity.payload)) } : {}),
-      ...(typeof parsed.baseReleaseId === 'string' || parsed.baseReleaseId === null ? { baseReleaseId: parsed.baseReleaseId } : {}),
-    };
-  } catch {
-    return createEmptyTierListEditorState();
-  }
+  const stored = readStoredJson(editorStorageKey(mode));
+  if (!isRecord(stored)) return createEmptyTierListEditorState();
+  const parsed = stored as Partial<TierListEditorState>;
+  return {
+    rows: sanitizeStoredRows(parsed.rows),
+    ctpByKey: sanitizeStoredStringMap(parsed.ctpByKey, ctpOptionIds),
+    uniformByKey: sanitizeStoredStringMap(parsed.uniformByKey),
+    ...(Array.isArray(parsed.entities) ? { entities: parsed.entities.filter((entity) => entity && typeof entity.id === 'string' && entity.payload && typeof entity.payload === 'object' && !Array.isArray(entity.payload)) } : {}),
+    ...(typeof parsed.baseReleaseId === 'string' || parsed.baseReleaseId === null ? { baseReleaseId: parsed.baseReleaseId } : {}),
+  };
 }
 
 export function writeTierListEditorState(mode: TierListMode, state: TierListEditorState) {

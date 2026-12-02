@@ -41,10 +41,11 @@ const sampleBoss: WorldBoss = {
 };
 
 describe('WorldBossSection workbench and preserved team behavior', () => {
-  it('locks page scrolling while the hero picker is open', () => {
-    expect(source).toContain('document.body.style.overflow');
-    expect(source).toContain("document.body.style.overflow = 'hidden'");
-    expect(source).toContain('previousBodyOverflow');
+  it('locks page scrolling while the hero picker is open through the shared modal lifecycle', () => {
+    // useModalDialog locks body scrolling by default; the section must not add a second lock or Escape handler.
+    expect(pickerSource).toContain("useModalDialog({ initialFocus: '[data-initial-focus]' })");
+    expect(pickerSource).not.toContain('lockScroll: false');
+    expect(source).not.toContain('document.body.style.overflow');
   });
 
   it('keeps wheel and touch scrolling inside the picker panes', () => {
@@ -150,7 +151,8 @@ describe('WorldBossSection workbench and preserved team behavior', () => {
     expect(pickerSource).toContain('<footer className={styles.teamDock}');
     expect(pickerStyles).toMatch(/\.teamDock\s*\{[^}]*flex:\s*0 0 auto/);
     expect(pickerStyles).toMatch(/\.slotStrip\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
-    expect(source).toContain("event.key === 'Escape'");
+    // Escape is the native dialog cancel event, delegated to the parent's close handler.
+    expect(pickerSource).toContain('onCancel={(event) => { event.preventDefault(); onClose(); }}');
   });
 
   it('opens a fresh keyed picker with the existing filtered options, restrictions and unlock portraits', () => {

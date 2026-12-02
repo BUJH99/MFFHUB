@@ -1,6 +1,6 @@
-import { accountStorage } from '@/lib/accountStorage';
-
-import { clampInteger } from "./valueGuards"; export { clampInteger } from "./valueGuards";
+import { clampInteger, isRecord } from './valueGuards';
+import { readStoredJson } from './browserStorage';
+export { clampInteger } from './valueGuards';
 import { userRoster } from '@/lib/data';
 import { ctpDefinitions, getCtpIconSrc, parseCtpName } from '@/lib/ctpInventory';
 import { filterIconGroups, type AttributeFilterKey } from '@/lib/mffAttributeIcons';
@@ -384,14 +384,8 @@ export function normalizeMyBuild(character: CatalogCharacter, stored?: StoredMyC
 }
 
 export function readStoredMyBuilds(): Record<string, StoredMyCharacterBuild> {
-  if (typeof window === 'undefined') return {};
-
-  try {
-    const parsed = JSON.parse(accountStorage.getItem(myCharacterStorageKey) ?? '{}') as unknown;
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as Record<string, StoredMyCharacterBuild> : {};
-  } catch {
-    return {};
-  }
+  const parsed = readStoredJson(myCharacterStorageKey);
+  return isRecord(parsed) ? parsed as Record<string, StoredMyCharacterBuild> : {};
 }
 
 export function ctpOptionForValue(value: string) {

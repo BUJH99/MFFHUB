@@ -1,9 +1,8 @@
 'use client';
 
 import Image from '@/components/ui/MffImage';
-import { createPortal } from 'react-dom';
 import { defaultRangeExtractor, useVirtualizer, type Range } from '@tanstack/react-virtual';
-import { Check, Crown, Grid2X2, Layers3, Medal, Move, RotateCcw, RotateCw, Search, X } from 'lucide-react';
+import { Grid2X2, RotateCcw, RotateCw, Search } from 'lucide-react';
 import {
   closestCenter,
   pointerWithin,
@@ -14,22 +13,13 @@ import {
   TouchSensor,
   useSensor,
   useSensors,
-  useDroppable,
   type CollisionDetection,
   type DragEndEvent,
   type DragOverEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
+import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import {
-  arrayMove,
-  rectSortingStrategy,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import {
-  memo,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -37,20 +27,16 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type ReactNode,
   type Ref,
 } from 'react';
 import {
   thanosvibsAttributeIconUrl,
   catalogCharacters,
-  getLatestUniform,
   type TierListCombatType,
   type TierListMode,
 } from '@mff-data-hub/data';
 import { normalizeTierSearch } from '../../lib/tierListResolver';
 import { useCollaborativeDocument } from '@/lib/useCollaborativeDocument';
-import { openOverlayFocus } from '@/lib/useModalDialog';
-import { avatarTones, initialsAvatarFallback } from '@/lib/imageFallback';
 import { CollaborationToolbar } from '@/components/CollaborationToolbar';
 import { CardSelect, type CardSelectOption } from '@/components/ui/CardSelect';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -58,6 +44,8 @@ import { SheetHeader } from '@/components/ui/SheetHeader';
 import { applyTierEditorState, createTierEntry, createTierSeed, resetTierEntry, tierEntitiesToRows, tierEntityChanges, tierStateFromEntities, validateTierEntities } from '@/lib/collabTier';
 import type { ContentEntity } from '@/lib/collaborationTypes';
 import { getAccountScope, isCurrentAccountScope, subscribeScopedAccountData } from '@/lib/accountStorage';
+import { TierCharacterCard, TierDragOverlayCard, TierSortableGrid } from './TierListCards';
+import { detailWidth, TierEntryDetails, tierFilterIcon, type TierCharacterChoice } from './TierEntryDetails';
 import styles from './TierListSection.module.css';
 import {
   type TierGearId,
@@ -66,12 +54,10 @@ import {
   type EditableTierRow,
   typeOrder,
   typeLabels,
-  ctpOptions,
   createEmptyTierListEditorState,
   readTierListEditorState,
   writeTierListEditorState,
   editorStorageKey,
-  getGearOption,
   defaultGearForEntry,
   applyEditorRows,
   makeTierContainerId,
@@ -92,316 +78,12 @@ type FilteredTierRow = EditableTierRow & {
 
 const tierModeOptions = [{ value: 'pve', label: 'PVE' }, { value: 'pvp', label: 'PVP' }] as const;
 
-const sortableTransition = 'transform 160ms cubic-bezier(0.16, 1, 0.3, 1)';
 const comparisonBoardMinWidth = 940;
 const comparisonHeaderHeight = 40;
-const detailWidth = 250;
-const detailGearOptions: CardSelectOption[] = ctpOptions.map((gear) => ({ value: gear.id, label: gear.label, iconSrc: gear.iconSrc }));
 const typeFilterOptions: CardSelectOption[] = [
   { value: 'ALL', label: 'ALL TYPE' },
   ...typeOrder.map((type) => ({ value: type, label: typeLabels[type], iconSrc: thanosvibsAttributeIconUrl(type.toLowerCase()) })),
 ];
-
-function tierFilterIcon({ value, label }: CardSelectOption) {
-  if (value === 'ALL') return <Layers3 size={17} className={styles.filterIcon} aria-hidden="true" />;
-  const rank = /^([SABC])(?:-Tier)?$/i.exec(label.trim())?.[1];
-  if (rank) return <span className={styles.filterRank} aria-hidden="true">{rank.toUpperCase()}</span>;
-  const Icon = label.trim().toLowerCase() === 'meta' ? Crown : Medal;
-  return <Icon size={17} className={styles.filterIcon} aria-hidden="true" />;
-}
-
-type TierCardProps = {
-  entry: EditableTierEntry;
-  mode: TierListMode;
-  gearId: TierGearId;
-  selected: boolean;
-  onSelect: (entryKey: string, trigger: HTMLElement) => void;
-  readOnly?: boolean;
-};
-
-// Only this lightweight shell subscribes to dnd-kit's changing context.
-const TierCharacterCard = memo(function TierCharacterCard({
-  entry,
-  mode,
-  gearId,
-  selected,
-  onSelect,
-  readOnly,
-}: TierCardProps) {
-  const {
-    attributes,
-    isDragging,
-    listeners,
-    setNodeRef,
-    setActivatorNodeRef,
-    transform,
-    transition,
-  } = useSortable({ id: entry.key, disabled: readOnly });
-  const style: CSSProperties = {
-    opacity: isDragging ? 0.28 : 1,
-    transform: CSS.Transform.toString(transform),
-    transition: transition ?? sortableTransition,
-    zIndex: isDragging ? 10 : undefined,
-  };
-
-  return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      data-testid={`tier-card-${mode}-${entry.key}`}
-      data-tier-entry-key={entry.key}
-      data-dragging={isDragging ? 'true' : undefined}
-      className={`tier-motion-card ${styles.card} ${selected ? styles.selectedCard : ''}`}
-    >
-      <TierCardContent entry={entry} gearId={gearId} selected={selected} onSelect={onSelect}
-        readOnly={readOnly} attributes={attributes} listeners={listeners} activatorRef={setActivatorNodeRef} />
-    </div>
-  );
-});
-
-TierCharacterCard.displayName = 'TierCharacterCard';
-
-const TierCardContent = memo(function TierCardContent({
-  entry, gearId, selected, onSelect, readOnly, attributes, listeners, activatorRef,
-}: Omit<TierCardProps, 'mode'> & {
-  attributes: ReturnType<typeof useSortable>['attributes'];
-  listeners: ReturnType<typeof useSortable>['listeners'];
-  activatorRef: ReturnType<typeof useSortable>['setActivatorNodeRef'];
-}) {
-  return <>
-      <button
-        type="button"
-        className={styles.cardButton}
-        onClick={(event) => onSelect(entry.key, event.currentTarget)}
-        aria-label={`${entry.displayName} 상세 정보`}
-        aria-haspopup="dialog"
-        aria-expanded={selected}
-      >
-        <TierCharacterCardBody entry={entry} gearId={gearId} />
-      </button>
-      <button
-        ref={activatorRef}
-        type="button"
-        className={styles.dragHandle}
-        disabled={readOnly}
-        {...attributes}
-        {...listeners}
-        aria-label={`${entry.displayName} 순서 이동`}
-        title="드래그하여 이동 · 키보드: Space, 방향키, Space"
-      ><Move size={14} aria-hidden="true" /></button>
-    </>;
-});
-
-// Sortable shells receive pointer updates; portraits and labels do not need to.
-const TierCharacterCardBody = memo(function TierCharacterCardBody({
-  entry,
-  gearId,
-}: {
-  entry: EditableTierEntry;
-  gearId: TierGearId;
-}) {
-  const gearOption = getGearOption(gearId);
-  return (
-    <>
-      <span className={styles.portrait}>
-        <Image src={entry.imageUrl} alt="" fill sizes="40px" unoptimized draggable={false} className={styles.portraitImage} onError={(event) => initialsAvatarFallback(event, entry.displayName, avatarTones.slate)} />
-        <span className={styles.gearBadge} title={gearOption.label}>
-          <Image src={gearOption.iconSrc} alt={gearOption.label} width={14} height={14} unoptimized draggable={false} />
-        </span>
-      </span>
-      <span className={styles.cardName} title={entry.displayName}>{entry.displayName}</span>
-    </>
-  );
-});
-
-function TierDragOverlayCard({
-  entry,
-  gearId,
-}: {
-  entry: EditableTierEntry;
-  gearId: TierGearId;
-}) {
-  return (
-    <div className={`${styles.card} ${styles.dragOverlay}`}>
-      <div className={styles.cardButton}><TierCharacterCardBody entry={entry} gearId={gearId} /></div>
-    </div>
-  );
-}
-
-function TierSortableGrid({
-  children,
-  entries,
-  id,
-  mode,
-  tier,
-  type,
-}: {
-  children: ReactNode;
-  entries: EditableTierEntry[];
-  id: string;
-  mode: TierListMode;
-  tier: string;
-  type: TierListCombatType;
-}) {
-  const { isOver, setNodeRef } = useDroppable({ id });
-  const itemIds = useMemo(() => entries.map((entry) => entry.key), [entries]);
-
-  return (
-    <SortableContext
-      id={id}
-      items={itemIds}
-      strategy={rectSortingStrategy}
-    >
-      <div
-        ref={setNodeRef}
-        data-testid={`tier-drop-zone-${mode}-${tier}-${type}`}
-        data-tier-drop-zone={tier}
-        data-tier-type={type}
-        className={`${styles.typeGrid} ${isOver ? styles.dropActive : ''}`}
-      >
-        {children}
-      </div>
-    </SortableContext>
-  );
-}
-
-type TierCharacterChoice = CardSelectOption & { appearanceId: string; gearId: TierGearId; type: TierListCombatType };
-
-function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor, readOnly, onClose, onGear, onUniform, onTier, onCharacter, onReset }: {
-  entry: EditableTierEntry;
-  mode: TierListMode;
-  gearId: TierGearId;
-  tiers: EditableTierRow[];
-  gearByKey: Record<string, TierGearId>;
-  anchor: { left: number; top: number };
-  onClose: () => void;
-  onGear: (key: string, gearId: TierGearId) => void;
-  onUniform: (key: string, portraitId: string) => void;
-  onTier: (key: string, tier: string) => void;
-  onCharacter: (key: string, choice: TierCharacterChoice) => void;
-  onReset?: () => void;
-  readOnly: boolean;
-}) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const uniforms = entry.character?.uniforms.filter((uniform) => uniform.portraitId) ?? [];
-  const gear = getGearOption(gearId);
-  const tierOptions = useMemo(() => tiers.map((tier) => ({ value: tier.tier, label: tier.title ?? tier.tier })), [tiers]);
-  const characterOptions = useMemo<TierCharacterChoice[]>(() => {
-    if (readOnly) return [];
-    const boardEntries = new Map<string, EditableTierEntry>();
-    for (const tier of tiers) {
-      for (const item of tier.entries) {
-        const characterId = item.character?.id;
-        if (item.matched && characterId && !boardEntries.has(characterId)) boardEntries.set(characterId, item);
-      }
-    }
-    if (entry.character) boardEntries.set(entry.character.id, entry);
-
-    return catalogCharacters.map((character) => {
-      const item = boardEntries.get(character.id);
-      const appearance = item?.latestUniform ?? getLatestUniform(character, character.uniforms.filter((uniform) => uniform.portraitId));
-      const appearanceId = appearance?.portraitId ?? '';
-      const appearanceType = appearance?.type && appearance.type !== 'Unknown' ? appearance.type : character.type;
-      const type = item?.type ?? (appearanceType === 'Unknown' ? 'Universal' : appearanceType);
-      const recommendedGear = getGearOption(item ? gearByKey[item.key] ?? defaultGearForEntry(item, mode) : mode === 'pve' ? 'rage' : 'authority');
-      return {
-        value: character.id,
-        label: character.name,
-        iconSrc: appearance?.imageUrl || character.imageUrl,
-        appearanceId,
-        gearId: recommendedGear.id,
-        type,
-        disabled: !appearanceId,
-        trailingIcons: [
-          { src: thanosvibsAttributeIconUrl(type.toLowerCase()), label: typeLabels[type] },
-          { src: recommendedGear.iconSrc, label: recommendedGear.label },
-        ],
-      };
-    });
-  }, [entry, gearByKey, mode, readOnly, tiers]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return undefined;
-    return openOverlayFocus(dialog, {
-      initialFocus: 'button',
-      onEscape: onClose,
-      restoreFocusPreventScroll: true,
-      // A virtualized row can remount while the details are open; fall back to its fresh trigger.
-      fallbackFocus: () => document.querySelector<HTMLButtonElement>(`[data-tier-entry-key="${window.CSS.escape(entry.key)}"] button[aria-haspopup="dialog"]`),
-    });
-  }, [entry.key, onClose]);
-
-  return createPortal(
-    <div className={styles.detailLayer} onClick={onClose}>
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`tier-detail-title-${mode}`} className={styles.details}
-        style={{ '--detail-left': `${anchor.left}px`, '--detail-top': `${anchor.top}px`, '--detail-width': `${detailWidth}px` } as CSSProperties}
-        onClick={(event) => event.stopPropagation()}>
-        <header className={styles.detailHeader}>
-          <h3 id={`tier-detail-title-${mode}`}>캐릭터 상세 정보</h3>
-          <button type="button" className={styles.closeButton} aria-label="상세 정보 닫기" onClick={onClose}><X size={20} /></button>
-        </header>
-        <div className={styles.detailBody}>
-          <div className={styles.detailCharacter}>
-            {readOnly ? null : (
-              <CardSelect label="캐릭터 변경" triggerText="캐릭터 변경" value={entry.character?.id ?? ''} options={characterOptions} variant="portrait" searchable portalContainer={dialogRef}
-                onChange={(value) => {
-                  const choice = characterOptions.find((option) => option.value === value);
-                  if (choice) onCharacter(entry.key, choice);
-                }} />
-            )}
-            <div className={styles.detailIdentity}>
-              <div className={styles.detailPortrait}>
-                <Image src={entry.imageUrl} alt="" fill sizes="60px" unoptimized className={styles.portraitImage} onError={(event) => initialsAvatarFallback(event, entry.displayName, avatarTones.slate)} />
-              </div>
-              <div className={styles.detailIdentityCopy}>
-                <h4>{entry.displayName}</h4>
-                <div className={styles.detailAttributes}>
-                  <span className={styles.typeBadge} data-type={entry.type} title={typeLabels[entry.type]}>
-                    <Image src={thanosvibsAttributeIconUrl(entry.type.toLowerCase())} alt={typeLabels[entry.type]} width={16} height={16} unoptimized />
-                  </span>
-                  <div className={styles.detailGear}>
-                    {readOnly ? <Image src={gear.iconSrc} alt={gear.label} title={gear.label} width={16} height={16} unoptimized /> :
-                      <CardSelect label="CTP·특수 장비" value={gear.id} options={detailGearOptions} variant="icon" portalContainer={dialogRef} onChange={(value) => onGear(entry.key, value)} />}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <section className={styles.detailUniforms} aria-labelledby={`tier-uniforms-${mode}`}>
-            <h5 id={`tier-uniforms-${mode}`}>유니폼</h5>
-            {uniforms.length ? <div className={styles.detailUniformGrid}>
-              {uniforms.map((uniform) => {
-                const portraitId = uniform.portraitId!;
-                const selected = portraitId === entry.latestUniform?.portraitId;
-                return <button key={portraitId} type="button" className={styles.detailUniform} aria-label={uniform.name} title={uniform.name} aria-pressed={selected} disabled={readOnly}
-                  onClick={() => { if (!selected) onUniform(entry.key, portraitId); }}>
-                  <Image src={uniform.imageUrl || entry.character?.imageUrl || entry.imageUrl} alt="" fill sizes="48px" unoptimized className={styles.portraitImage} onError={(event) => initialsAvatarFallback(event, uniform.name, avatarTones.slate)} />
-                  {selected ? <span className={styles.detailUniformCheck}><Check size={9} strokeWidth={3} aria-hidden="true" /></span> : null}
-                </button>;
-              })}
-            </div> : <p className={styles.detailEmptyUniforms}>선택할 수 있는 유니폼이 없습니다.</p>}
-          </section>
-          <div className={styles.detailTier}>
-            <h5>티어</h5>
-            <div className={styles.detailTierControls}>
-              {readOnly ? <span className={styles.detailTierValue}>{tierOptions.find((option) => option.value === entry.tier)?.label ?? entry.tier}</span> : <>
-                <div className={styles.toolbarFilter}>
-                  <CardSelect label="캐릭터 티어" value={entry.tier} options={tierOptions} variant="quality" portalContainer={dialogRef}
-                    onChange={(value) => onTier(entry.key, value)} renderOptionIcon={tierFilterIcon} />
-                </div>
-                <button type="button" className={styles.detailReset} disabled={!onReset} onClick={onReset}
-                  aria-label="이 항목 초기화" title="캐릭터·유니폼·특수 장비·티어 초기화">
-                  <RotateCcw size={15} aria-hidden="true" />
-                </button>
-              </>}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>, document.body,
-  );
-}
 
 export function TierListSection({ mode: initialMode = 'pve' }: { mode?: TierListMode }) {
   const [mode, setMode] = useState(initialMode);

@@ -1,5 +1,6 @@
 import { accountStorage, accountStorageKeys, getAccountScope, isPersonalStorageKey } from '@/lib/accountStorage';
 import { isRecord } from '@/lib/valueGuards';
+import { readStoredJson } from './browserStorage';
 
 export type SettingsTab = 'appearance' | 'data' | 'diagnostics';
 
@@ -138,13 +139,7 @@ export function normalizeUiPreferences(value: unknown): UiPreferences {
 }
 
 export function readUiPreferences(): UiPreferences {
-  if (typeof window === 'undefined') return defaultUiPreferences;
-
-  try {
-    return normalizeUiPreferences(JSON.parse(accountStorage.getItem(uiPreferenceStorageKey) ?? '{}'));
-  } catch {
-    return defaultUiPreferences;
-  }
+  return normalizeUiPreferences(readStoredJson(uiPreferenceStorageKey));
 }
 
 export function writeUiPreferences(preferences: UiPreferences) {

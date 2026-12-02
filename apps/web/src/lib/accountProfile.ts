@@ -1,5 +1,5 @@
-import { accountStorage } from '@/lib/accountStorage';
 import { clampInteger, isRecord } from './valueGuards';
+import { readStoredJson } from './browserStorage';
 import { account } from '@/lib/data';
 
 export type AccountProfile = { agentName: string; agentLevel: number; vip: number };
@@ -22,9 +22,5 @@ export function normalizeAccountProfile(value: unknown): AccountProfile {
 }
 
 export function readAccountProfile(): AccountProfile {
-  try {
-    return normalizeAccountProfile(JSON.parse(accountStorage.getItem(accountProfileStorageKey) ?? '{}'));
-  } catch {
-    return defaultAccountProfile;
-  }
+  return normalizeAccountProfile(readStoredJson(accountProfileStorageKey));
 }

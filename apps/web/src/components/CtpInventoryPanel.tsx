@@ -15,6 +15,7 @@ import {
 import { buildCtpInventoryGroups, ctpInventoryGroups, type CtpInventoryFilter, type CtpInventoryGroupId } from '@/lib/ctpInventoryView';
 import { Crosshair, Ellipsis, Info, Minus, Plus, RotateCcw, Search, ShieldCheck, ShieldHalf, Sword, Swords, Users, X } from 'lucide-react';
 import Image from '@/components/ui/MffImage';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import styles from './CtpInventoryPanel.module.css';
 
@@ -179,7 +180,6 @@ export function CtpInventoryPanel() {
   const [activeCell, setActiveCell] = useState({ ctpId: 'rage', grade: 'normal' as CtpGrade, autoFocus: false });
   const [resetOpen, setResetOpen] = useState(false);
   const [status, setStatus] = useState('');
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const resetButtonRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const summary = useMemo(() => summarizeCtpInventory(inventory), [inventory]);
@@ -187,13 +187,6 @@ export function CtpInventoryPanel() {
   const groups = useMemo(() => buildCtpInventoryGroups(inventory, query, filter), [inventory, query, filter]);
   const resultCount = groups.reduce((sum, group) => sum + group.rows.length, 0);
   const isFiltered = Boolean(query.trim()) || filter !== 'all';
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!resetOpen || !dialog) return;
-    dialog.showModal();
-    return () => { if (dialog.open) dialog.close(); };
-  }, [resetOpen]);
 
   const closeReset = () => {
     setResetOpen(false);
@@ -303,15 +296,18 @@ export function CtpInventoryPanel() {
         ))}
       </div>
       <span className={styles.srOnly} role="status" aria-live="polite">{status}</span>
-      <dialog ref={dialogRef} className={styles.dialog} aria-labelledby="ctp-reset-title" aria-describedby="ctp-reset-description"
-        onCancel={(event) => { event.preventDefault(); closeReset(); }} onClose={(event) => { if (!event.currentTarget.open) setResetOpen(false); }}>
-        <h3 id="ctp-reset-title">CTP 수량을 모두 초기화할까요?</h3>
-        <p id="ctp-reset-description">검색·필터와 관계없이 전체 14종의 일반·강력·찬란 수량을 모두 0으로 변경합니다. 초기화한 수량은 되돌릴 수 없습니다.</p>
-        <div className={styles.dialogActions}>
-          <button type="button" autoFocus onClick={closeReset}>취소</button>
-          <button type="button" className={styles.confirmReset} onClick={() => { resetInventory(); setStatus('전체 CTP 수량을 0으로 초기화했습니다.'); closeReset(); }}>전체 수량 초기화</button>
-        </div>
-      </dialog>
+      {resetOpen ? (
+        <ConfirmDialog
+          titleId="ctp-reset-title"
+          title="CTP 수량을 모두 초기화할까요?"
+          descriptionId="ctp-reset-description"
+          description="검색·필터와 관계없이 전체 14종의 일반·강력·찬란 수량을 모두 0으로 변경합니다. 초기화한 수량은 되돌릴 수 없습니다."
+          confirmLabel="전체 수량 초기화"
+          classNames={{ dialog: styles.dialog, actions: styles.dialogActions, cancel: '', confirm: styles.confirmReset, error: styles.dialogError }}
+          onConfirm={() => { resetInventory(); setStatus('전체 CTP 수량을 0으로 초기화했습니다.'); }}
+          onClose={closeReset}
+        />
+      ) : null}
     </section>
   );
 }

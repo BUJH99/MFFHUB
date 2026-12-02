@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { CatalogCharacter, CatalogUniform } from '@mff-data-hub/data';
 import type { AttributeFilterKey } from '@/lib/mffAttributeIcons';
 import type { CharacterTraitGroup, UruSlotCounts } from '@/lib/myCharacterLedger';
-import { isDialogBackdropClick, useModalDialog } from '@/lib/useModalDialog';
+import { isDialogBackdropClick, openModalDialog, useModalDialog } from '@/lib/useModalDialog';
 import styles from './MyCharactersLedger.module.css';
 
 export type LedgerRow = {
@@ -94,19 +94,13 @@ export function MyCharactersLedger(props: Props) {
     return () => document.removeEventListener('pointerdown', dismiss);
   }, [openFilter]);
 
+  const mobileEditorActive = narrow && mobileEditorOpen && Boolean(props.editor);
   useEffect(() => {
     const dialog = editorRef.current;
-    if (narrow && mobileEditorOpen && props.editor) {
-      if (dialog && !dialog.open) dialog.showModal();
-    } else if (dialog?.open) dialog.close();
-  }, [narrow, mobileEditorOpen, props.editor]);
-
-  useEffect(() => {
-    if (!narrow || !mobileEditorOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = previousOverflow; };
-  }, [narrow, mobileEditorOpen]);
+    // The dialog stays mounted on narrow screens; open it only while an editor is active.
+    if (!mobileEditorActive || !dialog) return undefined;
+    return openModalDialog(dialog);
+  }, [mobileEditorActive]);
 
   const selectRow = (id: string) => {
     props.onSelect(id);
