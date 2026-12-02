@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { mergeAppearanceSupports, validateAppearanceSkillSync } from './output';
+import { mergeAppearanceSupports, nonnegativeSeconds, validateAppearanceSkillSync } from './output';
 import type {
   AppearanceAbilityKind,
   SyncedAppearanceAbilityCoverage,
@@ -34,6 +34,11 @@ const coverage = (kind: AppearanceAbilityKind): SyncedAppearanceAbilityCoverage 
 });
 
 describe('THANO$VIB$ normalized output', () => {
+  it('writes unknown negative time sentinels as empty database values and retains zero', () => {
+    expect([-1, ' -1 ', 'until canceled', NaN, null].map(nonnegativeSeconds)).toEqual(Array(5).fill(undefined));
+    expect([0, '0', 2.5, ' 2.5 '].map(nonnegativeSeconds)).toEqual([0, '0', 2.5, '2.5']);
+  });
+
   it('merges artifact summaries by stable portrait id', () => {
     const rows = mergeAppearanceSupports(
       [support('testhero'), support('testhero1')],

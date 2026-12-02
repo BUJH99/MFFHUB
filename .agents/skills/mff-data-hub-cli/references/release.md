@@ -12,7 +12,19 @@ MFFHUB uses `main`, a Next.js static export, and Cloudflare Pages Direct Upload.
 
 - Resolve the destination project from the configured Supabase host. Inspect live migration history and the SQL objects required by the app before publishing. Some early migrations were recorded under provider-assigned timestamps. Compare names and live definitions when version numbers differ, and document the mapping. Existing schema and account data can be verified without replaying historical migrations.
 - `supabase/schema.sql` bootstraps a fresh project. Apply pending, reviewed SQL from `supabase/migrations/` through the linked migration workflow or the Supabase connector. Check RLS, grants, affected RPCs, and relevant read queries after a change. `mff db push` is a separate Drizzle path and may propose schema reconciliation beyond a release migration.
-- CSVs in `supabase/imports/` are generated seed inputs. During a catalog refresh, inspect constraints, validate rows and foreign keys, and use source keys for idempotent upserts. Preserve unrelated rows and separate user tables. Apply in dependency order with characters before their appearances and abilities before ability effects. `supports.csv` is source data for generated effects. ABX/ABL collaborative releases have their own publishing paths.
+- CSVs in `supabase/imports/` are generated seed inputs. For normalized appearances, `scripts/import-appearance-catalog.ps1` wraps `supabase/imports/import_appearance_catalog.psql` and needs `psql` and `DATABASE_URL`. Inspect its dry-run and prune options before use. During a catalog refresh, validate constraints and foreign keys, then use source keys for idempotent upserts. Preserve unrelated rows and separate user tables. Apply in dependency order with characters before their appearances and abilities before ability effects. `supports.csv` is source data for generated effects. ABX/ABL collaborative releases have their own publishing paths.
+
+### Recorded production migration versions
+
+The local and production versions below identify the same named migrations. Compare live history and definitions before processing a pending migration.
+
+| Migration name | Local version | Production version |
+| --- | --- | --- |
+| `normalize_appearance_abilities` | `202608300001` | `20261017133922` |
+| `collaborative_content` | `20261017131821` | `20261017134037` |
+| `allow_tier_context_roles` | `20261017135117` | `20261017135653` |
+| `allow_ascent_ctp` | `20261017193847` | `20261017194936` |
+| `allow_four_star_passive_source` | `20261202035100` | `20261202035154` |
 
 ## Publish and verify
 

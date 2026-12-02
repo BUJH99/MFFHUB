@@ -57,7 +57,8 @@ describe('World Boss three-character team storage', () => {
     const team = createWorldBossStageTeam('team-1', picks.slice(0, 3));
     const other = createWorldBossStageTeam('team-2', picks.slice(2, 5));
     const store = { 'boss:1-10': [team, other], 'boss:11-14': [other] };
-    const newMember = picks[3];
+    const { characterId, characterName, characterImageUrl, uniformName, uniformImageUrl } = picks[3];
+    const newMember = { characterId, characterName, characterImageUrl, uniformName, uniformImageUrl };
     const updated = replaceWorldBossStageTeamMember(store, 'boss:1-10', team.id, 0, picks[0], newMember);
     expect(updated['boss:1-10'][0].members).toEqual([{ ...newMember, id: picks[0].id }, picks[1], picks[2]]);
     expect(updated['boss:1-10'][1]).toBe(other);

@@ -306,6 +306,7 @@ export const characterEffects = pgTable('character_effects', {
   sourceUrl: text('source_url').default('https://thanosvibs.money/supports'),
 }, (t) => ({
   portraitIdx: index('character_effects_portrait_idx').on(t.portraitId),
+  sourceKindCheck: check('character_effects_source_kind_check', sql`${t.sourceKind} in ('Leadership','4★ Passive','Tier-2 Passive','Tier-3 Passive','Tier-4 Passive','Uniform Effect','Artifact Exclusive Skill','Other')`),
 }));
 
 export const userCharacters = pgTable('user_characters', {

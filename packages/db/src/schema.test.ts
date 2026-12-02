@@ -30,6 +30,18 @@ function readCsvRecords(path: URL) {
 }
 
 describe('database schema sources', () => {
+  it('accepts every character-effect source kind emitted by the catalog feed', () => {
+    const { records } = readCsvRecords(new URL('../../../supabase/imports/character_effects.csv', import.meta.url));
+    const sources = [drizzleSchema, supabaseSchema, readFileSync(
+      new URL('../../../supabase/migrations/20261202035100_allow_four_star_passive_source.sql', import.meta.url), 'utf8',
+    )];
+    for (const schema of sources) {
+      const constraint = schema.match(/character_effects_source_kind_check[^;]+? in \(([^)]+)\)/)?.[1];
+      const permitted = new Set(uniqueMatches(constraint ?? '', /'([^']+)'/g));
+      expect([...new Set(records.map((row) => row.source_kind))].filter((kind) => !permitted.has(kind))).toEqual([]);
+    }
+  });
+
   it('keeps the Supabase SQL snapshot aligned with the Drizzle table list', () => {
     expect(uniqueMatches(supabaseSchema, /create table if not exists public\.([a-z_]+)/gi)).toEqual(
       uniqueMatches(drizzleSchema, /pgTable\('([^']+)'/g),

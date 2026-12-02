@@ -332,13 +332,16 @@ create table if not exists public.character_effects (
   portrait_id text references public.character_appearances(id) on delete cascade,
   uniform_id uuid references public.uniforms(id) on delete cascade,
   uniform text,
-  source_kind text check (source_kind in ('Leadership','Tier-2 Passive','Tier-3 Passive','Tier-4 Passive','Uniform Effect','Artifact Exclusive Skill','Other')) default 'Other',
+  source_kind text default 'Other',
   effect_name text not null,
   magnitude numeric,
   magnitude_text text,
   restriction_text text,
   raw_text text,
-  source_url text default 'https://thanosvibs.money/supports'
+  source_url text default 'https://thanosvibs.money/supports',
+  constraint character_effects_source_kind_check check (
+    source_kind in ('Leadership','4★ Passive','Tier-2 Passive','Tier-3 Passive','Tier-4 Passive','Uniform Effect','Artifact Exclusive Skill','Other')
+  )
 );
 
 alter table public.character_effects

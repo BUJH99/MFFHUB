@@ -30,6 +30,11 @@ function numericValue(value: unknown) {
   return text && /^-?\d+(?:\.\d+)?$/.test(text) ? text : undefined;
 }
 
+export function nonnegativeSeconds(value: unknown) {
+  const numeric = numericValue(value);
+  return numeric != null && Number(numeric) >= 0 ? numeric : undefined;
+}
+
 function integerValue(value: unknown) {
   if (typeof value === 'number') return Number.isSafeInteger(value) ? value : undefined;
   const text = String(value ?? '').trim();
@@ -47,8 +52,8 @@ function effectMetadata(
 ) {
   return {
     ...(row.valueMetadata ?? {}),
-    ...(row.duration != null && numericValue(row.duration) == null ? { rawDuration: row.duration } : {}),
-    ...(row.tick != null && numericValue(row.tick) == null ? { rawTick: row.tick } : {}),
+    ...(row.duration != null && nonnegativeSeconds(row.duration) == null ? { rawDuration: row.duration } : {}),
+    ...(row.tick != null && nonnegativeSeconds(row.tick) == null ? { rawTick: row.tick } : {}),
     ...(row.persistent != null && typeof row.persistent !== 'boolean'
       ? { rawPersistent: row.persistent }
       : {}),
@@ -249,7 +254,7 @@ export async function writeOutputs(payload: SyncPayload) {
         source_skill_type: row.sourceSkillType,
         source_skill_id: integerValue(row.skillId),
         name: row.skillName,
-        cooldown: numericValue(row.cooldown),
+        cooldown: nonnegativeSeconds(row.cooldown),
         target: row.target,
         activation: row.activation,
         icon: row.icon,
@@ -295,8 +300,8 @@ export async function writeOutputs(payload: SyncPayload) {
         ability_code: integerValue(row.abilityCode),
         effect_name: row.effectName,
         description: row.description,
-        duration: numericValue(row.duration),
-        tick: numericValue(row.tick),
+        duration: nonnegativeSeconds(row.duration),
+        tick: nonnegativeSeconds(row.tick),
         persistent: persistentValue(row.persistent),
         metadata: JSON.stringify(effectMetadata(row)),
       })),
