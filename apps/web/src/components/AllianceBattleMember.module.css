@@ -41,6 +41,7 @@
 .tableCtp { display:grid; width:22px; height:22px; place-items:center; border-radius:50%; }
 .tableCtp img { display:block; width:20px; height:20px; object-fit:contain; }
 .tableCtp:hover:not(:disabled) { background:#ecfdf5; box-shadow:0 0 0 2px #d1fae5; }
+.noCtpIcon { color:#64748b; }
 .tableNameRow { display:flex; width:100%; max-width:104px; min-width:0; align-items:center; justify-content:center; gap:3px; }
 .tableName { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; min-width:0; margin:0; overflow:hidden; overflow-wrap:anywhere; font-size:var(--alliance-member-name-size,10px); font-weight:var(--alliance-member-name-weight,600); line-height:1.1; color:var(--alliance-member-name-color,#020617); }
 .tableEmpty .tablePortrait { background:#f8fafc; color:#94a3b8; }

@@ -3,9 +3,10 @@
 import Image from '@/components/ui/MffImage';
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
-import { Search, ShieldCheck, Swords, RefreshCw, X, Gem, ImageDown, LoaderCircle } from 'lucide-react';
+import { CircleOff, Search, ShieldCheck, Swords, RefreshCw, X, Gem, ImageDown, LoaderCircle } from 'lucide-react';
 import { getAccountScope, isCurrentAccountScope, type AccountScope } from '@/lib/accountStorage';
 import { downloadBlob } from '@/lib/analysisDownload';
+import { allianceNoCtpId } from '@/lib/collabAlliance';
 import { contentError } from '@/lib/collaboration';
 import type { ContentEntity, ContentMode } from '@/lib/collaborationTypes';
 import { usageTypeLabels, type ScheduleContent, type SheetCustomizations, type TeamKind, type UsageCombatType } from '@/lib/allianceBattleSheet';
@@ -38,7 +39,14 @@ function UsageTable({ rows, role, maxCount }: { rows: AllianceUsageRow[]; role: 
         <td className={styles.rank}><span data-rank={row.rank <= 3 ? row.rank : undefined}>{row.rank}</span></td>
         <th scope="row"><div className={styles.character} title={row.member.name}><Image src={row.member.portraitUrl} alt="" width={24} height={24} unoptimized /><span>{row.member.name}</span></div></th>
         <td><div className={styles.types} data-multiple={row.types.length > 1}>{row.types.map(({ type }) => { const icon = getAllianceAttributeIcon(type); return <span key={type} title={usageTypeLabels[type]}>{icon ? <Image src={icon.src} alt="" width={16} height={16} unoptimized /> : null}<span>{usageTypeLabels[type]}</span></span>; })}</div></td>
-        <td><div className={styles.equipment} data-multiple={row.equipment.length > 1}>{row.equipment.map((item) => <span key={item.value} title={`${item.label} · ${item.count}회`}><Image src={allianceUsageEquipmentIcon(item.value)} alt="" width={18} height={18} unoptimized /><span>{item.label}</span></span>)}</div></td>
+        <td><div className={styles.equipment} data-multiple={row.equipment.length > 1}>
+          {row.equipment.map((item) => <span key={item.value} title={`${item.label} · ${item.count}회`}>
+            {item.id === allianceNoCtpId
+              ? <CircleOff size={16} aria-hidden="true" />
+              : <Image src={allianceUsageEquipmentIcon(item.value)} alt="" width={18} height={18} unoptimized />}
+            <span>{item.label}</span>
+          </span>)}
+        </div></td>
         <td className={styles.countCell}><div className={styles.countValue}>
           <span className={styles.countTrack} aria-hidden="true"><span style={{ width: `${row.count / maxCount * 100}%` }} /></span>
           <span className={styles.countLabel}><strong>{row.count}</strong>회</span>

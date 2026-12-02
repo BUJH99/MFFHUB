@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allianceEntitiesToView, allianceEntityChanges, allianceMemberPayload, applyLegacyAllianceCustomizations, battlePayloadMember, changeAllianceSlot, createAllianceSeed, getAllianceMemberIssues, resolveAllianceReadEntities, restrictAlliancePersonalChanges, validateAllianceEntities, type BattleConditionPayload, type BattleTeamPayload } from './collabAlliance';
+import { allianceEntitiesToView, allianceEntityChanges, allianceMemberPayload, allianceNoCtpId, applyLegacyAllianceCustomizations, battlePayloadMember, changeAllianceSlot, createAllianceSeed, getAllianceMemberIssues, resolveAllianceReadEntities, restrictAlliancePersonalChanges, validateAllianceEntities, type BattleConditionPayload, type BattleTeamPayload } from './collabAlliance';
 import { buildRotationSheetCalendar, emptySheetCustomizations } from './allianceBattleSheet';
 import { summarizeAllianceUsage } from './allianceUsage';
 
@@ -24,6 +24,23 @@ describe('canonical collaborative alliance documents', () => {
     const next = changeAllianceSlot(seed, 'ABX', 'ABX:1:tagPlay:0', { ctpId: 'ascent', ctpGrade: grade });
     expect(validateAllianceEntities(next)).toEqual(validateAllianceEntities(seed));
   });
+  it.each(['ABX', 'ABL'] as const)('keeps a %s member and its role when clearing its CTP', (content) => {
+    const seed = createAllianceSeed(content);
+    const team = (seed.find((entity) => entity.id === 'team-1-tagPlay')!.payload as BattleTeamPayload);
+    const slot = `${content}:1:tagPlay:0`;
+    const next = changeAllianceSlot(seed, content, slot, { ctpId: allianceNoCtpId, ctpGrade: 'normal' });
+    const updated = (next.find((entity) => entity.id === 'team-1-tagPlay')!.payload as BattleTeamPayload);
+
+    expect(updated.members[0]).toEqual({ ...team.members[0], ctpId: 'none', ctpGrade: 'normal' });
+    expect(updated.members.slice(1)).toEqual(team.members.slice(1));
+    expect(getAllianceMemberIssues(updated.members[0])).toEqual([]);
+    const saved = JSON.parse(JSON.stringify(next));
+    const view = allianceEntitiesToView(content, saved);
+    expect(view.teamsByKey[`${content}:1:tagPlay`][0]?.ctp).toBe(allianceNoCtpId);
+    expect(view.roleOverrides[slot]).toBe(team.members[0].role);
+    expect(validateAllianceEntities(saved)).toEqual(validateAllianceEntities(seed));
+  });
+
   it('places Infinity Challenge in ABL and leaves those four ABX rounds empty', () => {
     const abx = createAllianceSeed('ABX');
     const abl = createAllianceSeed('ABL');

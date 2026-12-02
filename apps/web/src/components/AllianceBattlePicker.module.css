@@ -25,7 +25,7 @@
 .dialog h2,.dialog h3,.dialog h4,.dialog p,.dialog fieldset { margin: 0; }
 .dialog fieldset { position: relative; min-width: 0; padding: 0; border: 0; }
 .ctpDialog { width: min(480px, calc(100% - 40px)); height: min(760px, calc(100dvh - 40px)); }
-.header { flex-shrink: 0; padding: 24px 26px 18px; }
+.header { flex-shrink: 0; padding: 24px 26px 0; }
 .titleRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .titleRow h2 { color: #111b2b; font-size: 26px; line-height: 1.25; letter-spacing: -.8px; font-weight: 760; outline: none; }
 .closeButton { display: grid; width: 34px; height: 34px; flex-shrink: 0; place-items: center; border-radius: 8px; border: 0; background: transparent; color: #798493; transition: color 120ms, background 120ms; }
@@ -62,11 +62,13 @@
 .emptyState strong,.emptyState h3 { color: #617284; font-size: 14px; font-weight: 650; outline: none; }
 .emptyState>span { font-size: 12px; line-height: 1.6; }
 .emptyState>button { margin-top: 6px; padding: 6px 10px; border: 0; background: transparent; color: var(--picker-accent); font-size: 12px; font-weight: 650; }
-.currentMember { display: flex; gap: 12px; align-items: center; margin-top: 12px; }
+.currentMember { display: flex; flex-shrink: 0; gap: 12px; align-items: center; margin: 12px 26px 18px; }
 .currentMember>img { display: block; width: 54px; height: 54px; flex-shrink: 0; object-fit: cover; border-radius: 8px; }
-.currentMember>div { min-width: 0; }
-.currentMember h3 { color: #162334; font-size: 20px; line-height: 1.4; font-weight: 720; }
+.currentMember>div { flex: 1; min-width: 0; }
+.currentMember h3 { color: #162334; font-size: 20px; line-height: 1.4; font-weight: 720; overflow-wrap: anywhere; }
 .roleBadge { display: inline-flex; margin-top: 5px; padding: 4px 10px; border-radius: 6px; color: #677486; background: #f2f5f7; font-size: 11px; font-weight: 620; }
+.currentMember .noCtpButton { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; min-height: 40px; padding: 0 11px; border: 1px solid #d6dfe5; border-radius: 8px; background: #fff; color: #435167; font-size: 12px; font-weight: 680; white-space: nowrap; transition: color 120ms, background 120ms, border-color 120ms; }
+.noCtpButton:hover,.noCtpButton[aria-pressed=true] { border-color: var(--picker-accent); background: var(--picker-soft); color: var(--picker-accent); }
 .ctpFilter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex-shrink: 0; margin: 0 24px 16px; padding: 3px; border-radius: 9px; background: #f0f3f5; }
 .ctpFilter button { min-height: 40px; border: 0; border-radius: 7px; color: #667486; background: transparent; font-size: 13px; font-weight: 650; transition: background 120ms, color 120ms; }
 .ctpFilter button[aria-pressed=true] { background: var(--picker-accent); color: #fff; box-shadow: 0 2px 4px #102a2314; }
@@ -88,6 +90,7 @@
 .ctpSummary .summaryPair { gap: 16px; margin-top: 12px; }
 .ctpSummary .summaryLabel { font-size: 11px; }
 .equipmentIdentity>img { width: 38px; height: 46px; border-radius: 0; object-fit: contain; transform: scale(1.2); }
+.equipmentIdentity>.emptyEquipment { display: grid; width: 38px; height: 46px; flex-shrink: 0; place-items: center; color: #798697; }
 .equipmentIdentity strong { font-size: 14px; }
 .equipmentIdentity div>span { font-size: 11px; }
 .ctpFooter { padding-top: 20px; }
@@ -99,7 +102,7 @@
 @media(max-width: 700px) {
   .dialog { max-height: calc(100dvh - 20px); border-radius: 13px; }
   .ctpDialog { width: min(480px, calc(100% - 20px)); height: min(780px, calc(100dvh - 20px)); }
-  .header { padding: 18px 18px 14px; }
+  .header { padding: 18px 18px 0; }
   .titleRow h2 { font-size: 23px; }
   .context { font-size: 11px; margin-top: 5px !important; }
   .search { height: 44px; }
@@ -113,7 +116,7 @@
   .footer .cancelButton { min-width: 0; flex: 1; }
   .footer .applyButton { min-width: 0; flex: 1.7; }
   .cancelButton,.applyButton { padding-inline: 12px; min-height: 45px; }
-  .currentMember { gap: 10px; margin-top: 10px; }
+  .currentMember { gap: 10px; margin: 10px 18px 14px; }
   .currentMember>img { width: 48px; height: 48px; }
   .currentMember h3 { font-size: 19px; }
   .roleBadge { margin-top: 4px; padding: 3px 9px; }

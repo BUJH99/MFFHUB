@@ -1,6 +1,6 @@
 import { catalogCharacters } from '@mff-data-hub/data';
 import { getAccountScope, isCurrentAccountScope } from './accountStorage';
-import { battlePayloadMember, createAllianceSeed, normalizeAllianceCtp, resolveAllianceReadEntities, type BattleMemberPayload } from './collabAlliance';
+import { allianceNoCtpId, battlePayloadMember, createAllianceSeed, normalizeAllianceCtp, resolveAllianceReadEntities, type BattleMemberPayload } from './collabAlliance';
 import { cachePublishedContent, isContentConnectionError, readCachedPublishedContent, readContent } from './collaboration';
 import { ctpDefinitions, parseCtpName } from './ctpInventory';
 import type { ContentEntity, ContentMode, ContentSnapshot } from './collaborationTypes';
@@ -51,6 +51,7 @@ export async function readAllianceUsageSource(content: ScheduleContent, mode: Co
 
 export function allianceUsageEquipmentLabel(value: string) {
   const id = equipmentId(value);
+  if (id === allianceNoCtpId) return 'CTP 없음';
   const label = equipmentById.get(id)?.koreanName ?? (id === 'ultimate-obelisk' ? '궁극의 오벨리스크' : value);
   const grade = parseCtpName(value)?.grade;
   return `${grade === 'mighty' || /^Mighty\s/i.test(value) ? '강력 ' : grade === 'brilliant' || /^Brilliant\s/i.test(value) ? '찬란 ' : ''}${label}`;
@@ -97,6 +98,7 @@ export function summarizeAllianceUsage(sources: AllianceUsageSource[], filters: 
         if (equipment) equipment.count += 1;
         else current.equipment.push({ id, value: member.ctp, label: allianceUsageEquipmentLabel(member.ctp), count: 1 });
         buckets[role].set(member.id, current);
+        if (id === allianceNoCtpId) continue;
         const need = needs.get(id) ?? { value: equipmentById.get(id)?.name ?? member.ctp.replace(/^(Mighty|Brilliant)\s+/i, ''), members: new Map<string, string>() };
         need.members.set(member.id, member.name);
         needs.set(id, need);
@@ -106,7 +108,9 @@ export function summarizeAllianceUsage(sources: AllianceUsageSource[], filters: 
   const ranked = (role: UsageRoleGroup) => [...buckets[role].values()]
     .sort((left, right) => right.count - left.count || left.member.name.localeCompare(right.member.name, 'ko'))
     .map((row, index) => ({ ...row, rank: index + 1, types: row.types.sort((a, b) => b.count - a.count || a.type.localeCompare(b.type)), equipment: row.equipment.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'ko')) }));
-  const ids = selectedEquipment ? [selectedEquipment] : [...coreEquipment, ...[...needs.keys()].filter((id) => !coreEquipment.includes(id))];
+  const ids = selectedEquipment
+    ? [selectedEquipment].filter((id) => id !== allianceNoCtpId)
+    : [...coreEquipment, ...[...needs.keys()].filter((id) => !coreEquipment.includes(id))];
   return {
     dealers: ranked('dealer'), buffers: ranked('buffer'), slots,
     equipment: ids.map((id) => {

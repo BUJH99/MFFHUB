@@ -25,6 +25,7 @@ The local and production versions below identify the same named migrations. Comp
 | `allow_tier_context_roles` | `20261017135117` | `20261017135653` |
 | `allow_ascent_ctp` | `20261017193847` | `20261017194936` |
 | `allow_four_star_passive_source` | `20261202035100` | `20261202035154` |
+| `allow_alliance_no_ctp` | `20261202173352` | `20261202174104` |
 
 ## Publish and verify
 

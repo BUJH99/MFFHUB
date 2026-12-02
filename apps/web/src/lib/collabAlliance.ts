@@ -13,9 +13,10 @@ export type AllianceMemberIssue = { label: string; message: string; detail: stri
 export type AllianceSlotIssues = Record<string, AllianceMemberIssue[]>;
 
 export const allianceRotationId = `rotation-${ALLIANCE_BATTLE_ROTATION_START_DATE}-28`;
+export const allianceNoCtpId = 'none';
 const infinityRounds = new Set(allianceBattleRotation.filter(({ conditions }) => conditions.some(({ content }) => content === 'Infinity Challenge')).map(({ round }) => round));
 const byCharacterId = new Map(catalogCharacters.map((character) => [character.id, character]));
-const ctpIds = new Set(ctpOptions.map((ctp) => ctp.toLowerCase()));
+const ctpIds = new Set([...ctpOptions.map((ctp) => ctp.toLowerCase()), allianceNoCtpId]);
 export const allianceTeamKey = (content: ScheduleContent, roundNo: number, teamKind: TeamKind) => `${content}:${roundNo}:${teamKind}`;
 
 export function normalizeAllianceCtp(ctp: string) {
@@ -64,7 +65,7 @@ export function battlePayloadMember(payload: BattleMemberPayload): SheetMember |
     id: character?.id ?? payload.characterId, name: character?.name ?? payload.legacyName ?? '확인 필요',
     portraitUrl: appearance?.imageUrl ?? payload.legacyPortraitUrl ?? character?.imageUrl ?? '/icon.svg',
     uniformName: appearance?.name ?? '유니폼 확인 필요', appearanceId: appearance?.portraitId,
-    ctp: `${prefix}${ctpName}`,
+    ctp: payload.ctpId === allianceNoCtpId ? allianceNoCtpId : `${prefix}${ctpName}`,
   };
 }
 

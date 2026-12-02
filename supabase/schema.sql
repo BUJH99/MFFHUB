@@ -1485,7 +1485,7 @@ begin
      if jsonb_typeof(m) is distinct from 'object' or coalesce(m->>'role','') not in ('dealer','buffer') then raise exception 'invalid member role' using errcode='22023'; end if;
      if p_publish and not exists(select 1 from public.character_appearances where id=m->>'appearanceId' and character_id=m->>'characterId') then
        raise exception 'unresolved battle appearance: %',m->>'appearanceId' using errcode='22023'; end if;
-     if p_publish and coalesce(m->>'ctpId','') not in ('rage','competition','insight','liberation','ascent','conquest','greed','judgement','energy','destruction','authority','regeneration','refinement','transcendence','patience','ultimate-obelisk') then raise exception 'unknown battle equipment: %',m->>'ctpId' using errcode='22023'; end if;
+     if p_publish and coalesce(m->>'ctpId','') not in ('rage','competition','insight','liberation','ascent','conquest','greed','judgement','energy','destruction','authority','regeneration','refinement','transcendence','patience','ultimate-obelisk','none') then raise exception 'unknown battle equipment: %',m->>'ctpId' using errcode='22023'; end if;
    end loop;
    if p_publish and (select count(distinct value->>'characterId') from jsonb_array_elements(p->'members'))<>3 then
      raise exception 'duplicate battle character' using errcode='22023'; end if;

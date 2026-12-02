@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogCharacters } from '@mff-data-hub/data';
 import { allianceUsageEquipmentIcon, allianceUsageEquipmentLabel, readAllianceUsageSource, summarizeAllianceUsage } from './allianceUsage';
 import { emptySheetCustomizations } from './allianceBattleSheet';
-import { createAllianceSeed, type BattleMemberPayload } from './collabAlliance';
+import { allianceNoCtpId, createAllianceSeed, type BattleMemberPayload } from './collabAlliance';
 import type { ContentEntity, ContentSnapshot } from './collaborationTypes';
 import { createMemoryStorage } from '../test/memoryStorage';
 
@@ -23,6 +23,17 @@ function team(id: string, members: BattleMemberPayload[], teamKind = 'tagPlay', 
 const strange = member('doctorstrange', 'dealer', 'rage');
 const storm = member('storm', 'dealer', 'competition');
 const valkyrie = member('valkyrie', 'buffer', 'insight');
+
+it('counts a slot with no CTP in character usage without requiring a CTP', () => {
+  const result = summarizeAllianceUsage([
+    { content: 'ABX', entities: [team('a', [{ ...strange, ctpId: allianceNoCtpId }, valkyrie])] },
+  ], { teamKind: 'tagPlay' });
+
+  expect(result.slots).toBe(2);
+  expect(result.dealers[0].equipment).toEqual([{ id: allianceNoCtpId, value: allianceNoCtpId, label: 'CTP 없음', count: 1 }]);
+  expect(result.equipment.some(({ id }) => id === allianceNoCtpId)).toBe(false);
+  expect(result.equipment.find(({ id }) => id === 'insight')?.count).toBe(1);
+});
 
 describe('alliance usage source with an unavailable server', () => {
   const unavailable = new TypeError('Failed to fetch');

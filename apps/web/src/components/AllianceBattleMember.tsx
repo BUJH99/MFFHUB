@@ -3,9 +3,9 @@
 import Image from '@/components/ui/MffImage';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertTriangle, ChevronRight, Shield, Swords, UserRoundPlus, X } from 'lucide-react';
+import { AlertTriangle, ChevronRight, CircleOff, Shield, Swords, UserRoundPlus, X } from 'lucide-react';
 import type { SheetMember, UsageRoleGroup } from '@/lib/allianceBattleSheet';
-import type { AllianceMemberIssue } from '@/lib/collabAlliance';
+import { allianceNoCtpId, type AllianceMemberIssue } from '@/lib/collabAlliance';
 import { allianceUsageEquipmentIcon, allianceUsageEquipmentLabel } from '@/lib/allianceUsage';
 import { getCardMenuPosition, type CardMenuPosition } from '@/lib/cardSelectMenu';
 import styles from './AllianceBattleMember.module.css';
@@ -56,21 +56,34 @@ type Props = {
 export function AllianceBattleMember({ member, label, slotKey, role, readOnly, issues = noIssues, variant = 'table', onCharacterClick, onCtpClick, onToggleRole, onClear }: Props) {
   const roleLabel = role === 'dealer' ? '딜러' : '버퍼';
   const warning = issues.length ? <MemberWarning issues={issues} name={member?.name ?? label} slotKey={slotKey} compact={variant === 'table'} /> : null;
+  const ctpLabel = member ? allianceUsageEquipmentLabel(member.ctp) : undefined;
   if (variant === 'editor') return <article className={`${styles.card} ${issues.length ? styles.cardWarning : ''}`} data-editor-slot={slotKey}>
     <div className={styles.cardTop}><span className={styles.slotNumber}>{label.replace('번', '')}</span>{member && onClear ? <button type="button" className={styles.clear} disabled={readOnly} onClick={onClear} aria-label={`${member.name} 슬롯 비우기`}><X size={13} />비우기</button> : null}</div>
     {member ? <>
       <div className={styles.identity}><button type="button" className={styles.portrait} disabled={readOnly} onClick={onCharacterClick} aria-label={`${member.name} 캐릭터 교체`}><Image src={member.portraitUrl} alt="" width={68} height={68} unoptimized /></button><div><h3>{member.name}</h3>{warning}</div></div>
       <div className={styles.field}><span>캐릭터</span><button type="button" className={styles.selection} disabled={readOnly} onClick={onCharacterClick} aria-label={`${member.name} 캐릭터 선택`}><span>{member.name}</span><ChevronRight size={14} aria-hidden="true" /></button></div>
-      <div className={styles.field}><span>CTP</span><button type="button" className={styles.selection} disabled={readOnly} onClick={onCtpClick} aria-label={`${member.name} CTP 교체`}><Image src={allianceUsageEquipmentIcon(member.ctp)} alt="" width={23} height={23} unoptimized /><span>{allianceUsageEquipmentLabel(member.ctp)}</span><ChevronRight size={14} aria-hidden="true" /></button></div>
+      <div className={styles.field}>
+        <span>CTP</span>
+        <button type="button" className={styles.selection} disabled={readOnly} onClick={onCtpClick} aria-label={`${member.name} CTP 교체`} title={ctpLabel}>
+          {member.ctp === allianceNoCtpId
+            ? <CircleOff size={18} className={styles.noCtpIcon} aria-hidden="true" />
+            : <Image src={allianceUsageEquipmentIcon(member.ctp)} alt="" width={23} height={23} unoptimized />}
+          <span>{ctpLabel}</span><ChevronRight size={14} aria-hidden="true" />
+        </button>
+      </div>
       <div className={styles.field}><span>역할</span><div className={styles.roles}>{(['dealer', 'buffer'] as const).map((value) => <button key={value} type="button" disabled={readOnly} aria-pressed={role === value} aria-label={`${member.name} ${value === 'dealer' ? '딜러' : '버퍼'} 지정`} onClick={() => { if (role !== value) onToggleRole?.(); }}>{value === 'dealer' ? <Swords size={15} aria-hidden="true" /> : <Shield size={15} aria-hidden="true" />}{value === 'dealer' ? '딜러' : '버퍼'}</button>)}</div></div>
     </> : <div className={styles.empty}><button type="button" disabled={readOnly} onClick={onCharacterClick} aria-label={`${label} 빈 슬롯에 캐릭터 추가`}><UserRoundPlus size={28} aria-hidden="true" /><span>캐릭터 선택</span></button>{warning}</div>}
   </article>;
   if (!member) return <div className={`${styles.tableMember} ${styles.tableEmpty}`} data-alliance-member-slot={slotKey}><button type="button" disabled={readOnly} onClick={onCharacterClick} aria-label={`${label} 빈 슬롯에 캐릭터 추가`} className={styles.tablePortrait}>{readOnly ? '—' : <UserRoundPlus size={18} />}</button><div className={styles.tableNameRow}><span className={styles.tableName}>{label}</span>{warning}</div></div>;
-  return <div className={styles.tableMember} data-alliance-member-slot={slotKey} title={`${roleLabel} · ${member.name} · ${allianceUsageEquipmentLabel(member.ctp)}`}>
+  return <div className={styles.tableMember} data-alliance-member-slot={slotKey} title={`${roleLabel} · ${member.name} · ${ctpLabel}`}>
     <div className={styles.tableIdentity}>
       <button type="button" onClick={onToggleRole} disabled={readOnly} data-testid={`alliance-battle-toggle-role-${slotKey}`} aria-pressed={role === 'dealer'} className={styles.tableRole} aria-label={`${member.name} ${role === 'dealer' ? '버퍼로 변경' : '딜러로 변경'}`}>{roleLabel.split('').map((syllable, index) => <span key={index}>{syllable}</span>)}</button>
       <button type="button" onClick={onCharacterClick} disabled={readOnly} className={`${styles.tablePortrait} ${issues.length ? styles.tablePortraitWarning : ''}`} aria-label={`${member.name} 캐릭터 교체`}><Image src={member.portraitUrl} alt={member.name} width={36} height={36} unoptimized /></button>
-      <button type="button" onClick={onCtpClick} disabled={readOnly} className={styles.tableCtp} aria-label={`${member.name} CTP 교체`}><Image src={allianceUsageEquipmentIcon(member.ctp)} alt={`${member.name} ${allianceUsageEquipmentLabel(member.ctp)}`} width={20} height={20} unoptimized /></button>
+      <button type="button" onClick={onCtpClick} disabled={readOnly} className={styles.tableCtp} aria-label={`${member.name} CTP 교체`} title={ctpLabel}>
+        {member.ctp === allianceNoCtpId
+          ? <CircleOff size={15} className={styles.noCtpIcon} aria-hidden="true" />
+          : <Image src={allianceUsageEquipmentIcon(member.ctp)} alt="" width={20} height={20} unoptimized />}
+      </button>
     </div><div className={styles.tableNameRow}><p className={styles.tableName}>{member.name}</p>{warning}</div>
   </div>;
 }
