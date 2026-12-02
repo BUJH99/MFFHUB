@@ -1,9 +1,40 @@
 import { describe, expect, it } from 'vitest';
-import { allianceEntitiesToView, allianceEntityChanges, allianceMemberPayload, allianceNoCtpId, applyLegacyAllianceCustomizations, battlePayloadMember, changeAllianceSlot, createAllianceSeed, getAllianceMemberIssues, resolveAllianceReadEntities, restrictAlliancePersonalChanges, validateAllianceEntities, type BattleConditionPayload, type BattleTeamPayload } from './collabAlliance';
+import { allianceEntitiesToView, allianceEntityChanges, allianceMemberPayload, allianceNoCtpId, applyAllianceCharacterCtps, applyLegacyAllianceCustomizations, battlePayloadMember, changeAllianceSlot, createAllianceSeed, getAllianceMemberIssues, resolveAllianceReadEntities, restrictAlliancePersonalChanges, setPersonalAllianceCharacterCtp, validateAllianceEntities, type BattleConditionPayload, type BattleTeamPayload } from './collabAlliance';
 import { buildRotationSheetCalendar, emptySheetCustomizations } from './allianceBattleSheet';
 import { summarizeAllianceUsage } from './allianceUsage';
 
 describe('canonical collaborative alliance documents', () => {
+  it('applies one character CTP across personal ABX and ABL including pinned documents and both team kinds', () => {
+    const abx = createAllianceSeed('ABX');
+    const abl = createAllianceSeed('ABL');
+    const snapshot = { ...emptySheetCustomizations(), documents: { ABX: { entities: abx, baseReleaseId: 'pinned-abx' } } };
+    const stored = setPersonalAllianceCharacterCtp(snapshot, 'lunasnow', allianceNoCtpId);
+    expect(stored.documents).toBe(snapshot.documents);
+    for (const [content, seed] of [['ABX', abx], ['ABL', abl]] as const) {
+      const actual = resolveAllianceReadEntities(content, seed, stored);
+      const adjusted = actual.filter((entity) => entity.payload.type === 'battle-team'
+        && (entity.payload as BattleTeamPayload).members.some((member) => member.characterId === 'lunasnow'));
+      expect(adjusted.length).toBeGreaterThan(1);
+      expect(adjusted.flatMap((entry) => (entry.payload as BattleTeamPayload).members)
+        .filter((member) => member.characterId === 'lunasnow').every((member) => member.ctpId === 'none' && member.ctpGrade === 'normal')).toBe(true);
+      const original = seed.find((entity) => entity.id === adjusted[0].id)!.payload as BattleTeamPayload;
+      expect((adjusted[0].payload as BattleTeamPayload).members).toEqual(original.members.map((member) =>
+        member.characterId === 'lunasnow' ? { ...member, ctpId: 'none', ctpGrade: 'normal' } : member));
+    }
+  });
+
+  it('stages equipment for alternate catalog IDs and leaves unrelated and deleted teams alone', () => {
+    const seed = createAllianceSeed('ABX');
+    const team = seed.find((entity) => entity.id === 'team-1-tagPlay')!;
+    const original = team.payload as BattleTeamPayload;
+    const members = [{ ...original.members[0], characterId: 'hades', appearanceId: 'hades' }, ...original.members.slice(1)];
+    const draft = [{ ...team, payload: { ...original, members } }, { ...team, id: 'deleted', deleted: true }];
+    const next = applyAllianceCharacterCtps(draft, { hadespluto: 'Mighty Rage' });
+    expect((next[0].payload as BattleTeamPayload).members).toEqual([{ ...members[0], ctpId: 'rage', ctpGrade: 'mighty' }, ...members.slice(1)]);
+    expect(next[1]).toBe(draft[1]);
+    expect(allianceEntityChanges(draft, next)).toHaveLength(1);
+  });
+
   it.each(['hades', 'hadespluto'])('reads a saved Hades slot with ID %s', (characterId) => {
     const saved = { characterId, appearanceId: 'hades', ctpId: 'competition', ctpGrade: 'brilliant', role: 'dealer', legacyName: '하데스 (플루토)' } as const;
     const member = battlePayloadMember(saved);

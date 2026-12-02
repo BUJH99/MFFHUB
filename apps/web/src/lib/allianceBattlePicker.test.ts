@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { applyUniformToMember, getRestrictedPickerMembers, getUniformOptionsForMember, type SheetMember } from './allianceBattleSheet';
+import { applyUniformToMember, getAllianceUniformOptions, getRestrictedPickerMembers, getUniformOptionsForMember, type SheetMember } from './allianceBattleSheet';
+import { makeAllianceCondition } from './collabAlliance';
 import { alliancePickerSlot, chooseAlliancePickerCharacter, createAllianceCharacterDraft, equipmentChangeLabel, filterAlliancePickerCharacters, getAlliancePickerMember, hasAlliancePickerChange, pickerCharacterKey, pickerUniformKey } from './allianceBattlePicker';
 
 const candidates = getRestrictedPickerMembers();
@@ -8,6 +9,21 @@ const sin = candidates.find((member) => member.name === '신')!;
 const current = { ...applyUniformToMember(sin, getUniformOptionsForMember(sin)[0]), ctp: 'Brilliant Ascent' };
 
 describe('alliance character picker draft boundaries', () => {
+  it('shows only the uniforms that meet every restriction for the same appearance', () => {
+    const loki = candidates.find((member) => pickerCharacterKey(member) === 'loki')!;
+    const heroicMale = makeAllianceCondition('ABX', ['Universal', 'Hero', 'Male'], []);
+    const heroicFemale = makeAllianceCondition('ABL', ['Hero', 'Female'], []);
+    expect(getUniformOptionsForMember(loki).map(({ name }) => name)).toContain('Lady Loki');
+    expect(getAllianceUniformOptions(loki, heroicMale).map(({ name }) => name)).toEqual(['Young Avengers']);
+    expect(getRestrictedPickerMembers(heroicMale)).toContain(loki);
+    expect(getRestrictedPickerMembers(heroicFemale)).not.toContain(loki);
+
+    const current = applyUniformToMember(loki, getUniformOptionsForMember(loki).find(({ name }) => name === 'Lady Loki')!);
+    const getUniforms = (member: SheetMember) => getAllianceUniformOptions(member, heroicMale);
+    expect(createAllianceCharacterDraft(current, getUniforms)).toEqual({ member: current, uniformKey: null });
+    expect(getAlliancePickerMember(current, { member: loki, uniformKey: 'loki1' }, getUniforms)).toBeUndefined();
+  });
+
   it('opens the current appearance as an unchanged draft', () => {
     const draft = createAllianceCharacterDraft(current);
     expect(draft.uniformKey).toBeTruthy();

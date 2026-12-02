@@ -1,7 +1,7 @@
 'use client';
 
 import Image from '@/components/ui/MffImage';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import {
   getCancelEffectIcons,
@@ -22,6 +22,7 @@ import {
   type TeamReadiness,
   type SheetCustomizations,
   allianceBattleTeamTitle,
+  allianceCatalogId,
   emptySheetCustomizations,
   readStoredCustomizations,
   writeStoredCustomizations,
@@ -32,7 +33,7 @@ import {
   buildRotationSheetCalendar,
   sheetCustomizationStorageKey,
 } from '@/lib/allianceBattleSheet';
-import { allianceEntitiesToView, allianceEntityChanges, allianceMemberPayload, allianceRotationId, allianceTeamKey, changeAllianceSlot, createAllianceSeed, makeAllianceCondition, normalizeAllianceCtp, resolveAllianceReadEntities, restrictAlliancePersonalChanges, validateAllianceEntities, type AllianceTeams, type AllianceSlotIssues, type BattleConditionPayload } from '@/lib/collabAlliance';
+import { allianceEntitiesToView, allianceEntityChanges, allianceMemberPayload, allianceRotationId, allianceTeamKey, applyAllianceCharacterCtps, changeAllianceSlot, createAllianceSeed, makeAllianceCondition, resolveAllianceReadEntities, restrictAlliancePersonalChanges, setPersonalAllianceCharacterCtp, validateAllianceEntities, type AllianceTeams, type AllianceSlotIssues, type BattleConditionPayload } from '@/lib/collabAlliance';
 import { CollaborationToolbar } from '@/components/CollaborationToolbar';
 import { AllianceBattleUsage } from '@/components/AllianceBattleUsage';
 import { AllianceBattleEditor } from '@/components/AllianceBattleEditor';
@@ -41,7 +42,7 @@ import { AllianceBattleImageExport } from '@/components/AllianceBattleImageExpor
 import { AllianceBattleSheetHeader } from '@/components/AllianceBattleSheetHeader';
 import { AllianceBattlePicker } from '@/components/AllianceBattlePicker';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { useCollaborativeDocument } from '@/lib/useCollaborativeDocument';
+import { useCollaborativeDocument, type CollaborativeWorkspace } from '@/lib/useCollaborativeDocument';
 import { getAccountScope, isCurrentAccountScope, subscribeScopedAccountData } from '@/lib/accountStorage';
 import type { ContentEntity } from '@/lib/collaborationTypes';
 import styles from './AllianceBattleSchedule.module.css';
@@ -320,10 +321,13 @@ function AllianceBattleTableChunk({ chunk, ...rowProps }: { chunk: BattleRoundCh
 }
 
 type AllianceBattleView = 'schedule' | 'usage';
+const abxSeed = () => createAllianceSeed('ABX');
+const ablSeed = () => createAllianceSeed('ABL');
 
 function AllianceBattleSheet({
   calendar: baseCalendar, content, today, onContentChange, activeContentButton,
   activeTeamKind, setActiveTeamKind, activeView, setActiveView,
+  workspace, companionWorkspace,
 }: {
   calendar: AllianceBattleCalendarDay[];
   content: ScheduleContent;
@@ -334,9 +338,9 @@ function AllianceBattleSheet({
   setActiveTeamKind: (kind: TeamKind) => void;
   activeView: AllianceBattleView;
   setActiveView: (view: AllianceBattleView) => void;
+  workspace: CollaborativeWorkspace;
+  companionWorkspace: CollaborativeWorkspace;
 }) {
-  const seedFactory = useCallback(() => createAllianceSeed(content), [content]);
-  const workspace = useCollaborativeDocument(content === 'ABX' ? 'alliance-abx' : 'alliance-abl', seedFactory, validateAllianceEntities);
   const [stored, setStored] = useState<SheetCustomizations>(emptySheetCustomizations);
   const [hydrated, setHydrated] = useState(false);
   const accountScopeRef = useRef(getAccountScope());
@@ -344,6 +348,7 @@ function AllianceBattleSheet({
   const readOnly = workspace.isReadOnly || (personal && !hydrated);
   const imageExportDisabled = workspace.loading || workspace.saving || (personal && !hydrated);
   const canManageRound = workspace.mode === 'draft' && workspace.canEdit && !readOnly;
+  const { canEdit: canEditCompanion, mode: companionMode, setMode: setCompanionMode } = companionWorkspace;
   const personalEntities = useMemo(() => resolveAllianceReadEntities(content, workspace.entities, stored), [stored, content, workspace.entities]);
   const publishedEntities = useMemo(() => resolveAllianceReadEntities(content, workspace.entities), [content, workspace.entities]);
   const sourceEntities = personal ? personalEntities : workspace.mode === 'published' ? publishedEntities : workspace.entities;
@@ -351,6 +356,9 @@ function AllianceBattleSheet({
   const calendar = view.calendar;
   const roleOverrides = view.roleOverrides;
   const [picker, setPicker] = useState<PickerState>(null);
+  const activePicker = picker?.kind === 'character'
+    ? { ...picker, condition: calendar.find((day) => day.round === Number(picker.slotKey.split(':')[1]))?.conditions[0] }
+    : picker;
   const [usageExportTarget, setUsageExportTarget] = useState<HTMLSpanElement | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
   const [editingRound, setEditingRound] = useState(1);
@@ -371,6 +379,19 @@ function AllianceBattleSheet({
 
   useEffect(() => { setPicker(null); setResetOpen(false); }, [content, workspace.mode]);
 
+  useEffect(() => {
+    if (workspace.mode === 'draft' && canEditCompanion && companionMode !== 'draft') setCompanionMode('draft');
+  }, [workspace.mode, canEditCompanion, companionMode, setCompanionMode]);
+
+  let ctpApplyBlocked: string | undefined;
+  if (workspace.mode === 'draft') {
+    if (companionWorkspace.loading || (canEditCompanion && companionMode !== 'draft')) {
+      ctpApplyBlocked = '다른 조합표의 초안을 불러오는 중입니다.';
+    } else if (companionWorkspace.offline || (canEditCompanion && companionWorkspace.isReadOnly)) {
+      ctpApplyBlocked = '다른 조합표의 초안 상태를 확인한 뒤 다시 적용해 주세요.';
+    }
+  }
+
   const currentConditionEntity = sourceEntities.find((entity) => !entity.deleted && entity.payload.type === 'battle-condition' && entity.payload.roundNo === editingRound);
   const currentCondition = calendar.find((day) => day.round === editingRound)?.conditions[0];
   useEffect(() => {
@@ -381,10 +402,15 @@ function AllianceBattleSheet({
   const commitEntities = (next: ContentEntity[], resetBase = false) => {
     if (readOnly || !isCurrentAccountScope(accountScopeRef.current)) return;
     if (personal) {
-      const nextStored = { ...stored, documents: { ...stored.documents, [content]: {
+      const nextStored: SheetCustomizations = { ...stored, documents: { ...stored.documents, [content]: {
         entities: resetBase ? next : restrictAlliancePersonalChanges(sourceEntities, next),
         baseReleaseId: resetBase ? workspace.document?.publishedReleaseId ?? null : stored.documents?.[content] ? stored.documents[content]!.baseReleaseId : workspace.document?.publishedReleaseId ?? null,
       } } };
+      if (resetBase && nextStored.characterCtpOverrides) {
+        const overrides = { ...nextStored.characterCtpOverrides };
+        delete overrides[content];
+        nextStored.characterCtpOverrides = overrides;
+      }
       setStored(nextStored);
       writeStoredCustomizations(nextStored);
     } else workspace.stageChanges(allianceEntityChanges(sourceEntities, next));
@@ -396,8 +422,20 @@ function AllianceBattleSheet({
     setPicker(null);
   };
   const selectCtp = (ctp: string) => {
-    if (!picker || !canEditSlot(picker.slotKey)) return;
-    commitEntities(changeAllianceSlot(sourceEntities, content, picker.slotKey, { ctpId: normalizeAllianceCtp(ctp), ctpGrade: 'normal' }));
+    if (picker?.kind !== 'ctp' || !canEditSlot(picker.slotKey) || ctpApplyBlocked || !isCurrentAccountScope(accountScopeRef.current)) return;
+    const characterId = allianceCatalogId(picker.member.id);
+    if (personal) {
+      const nextStored = setPersonalAllianceCharacterCtp(stored, characterId, ctp);
+      setStored(nextStored);
+      writeStoredCustomizations(nextStored);
+    } else {
+      const equipment = { [characterId]: ctp };
+      commitEntities(applyAllianceCharacterCtps(sourceEntities, equipment));
+      if (canEditCompanion) {
+        const before = companionWorkspace.entities;
+        companionWorkspace.stageChanges(allianceEntityChanges(before, applyAllianceCharacterCtps(before, equipment)));
+      }
+    }
     setPicker(null);
   };
   const toggleSlotRole = (slotKey: string) => { if (canEditSlot(slotKey)) commitEntities(changeAllianceSlot(sourceEntities, content, slotKey, { role: roleOverrides[slotKey] === 'dealer' ? 'buffer' : 'dealer' })); };
@@ -460,7 +498,7 @@ function AllianceBattleSheet({
       <div id={`alliance-${content}-usage`} role="tabpanel" aria-labelledby={`alliance-${content}-tab-usage`} hidden={activeView !== 'usage'}>
         <AllianceBattleUsage key={workspace.mode} content={content} today={today} entities={sourceEntities} mode={workspace.mode} stored={stored} teamKind={activeTeamKind} onRefresh={workspace.reload} active={activeView === 'usage'} offline={workspace.offline} exportTarget={usageExportTarget} exportDisabled={imageExportDisabled} />
       </div>
-      <AllianceBattlePicker picker={picker} role={picker ? roleOverrides[picker.slotKey] ?? 'buffer' : 'buffer'} onSelectCharacter={selectCharacter} onSelectCtp={selectCtp} onClose={() => setPicker(null)} />
+      <AllianceBattlePicker picker={activePicker} role={picker ? roleOverrides[picker.slotKey] ?? 'buffer' : 'buffer'} onSelectCharacter={selectCharacter} onSelectCtp={selectCtp} ctpApplyBlocked={ctpApplyBlocked} onClose={() => setPicker(null)} />
       {resetOpen ? <ConfirmDialog titleId="alliance-reset-title" title={`${content} 개인 조합 초기화`} description="이 모드의 개인 조합을 현재 공용 기준표로 바꿉니다. 다른 모드의 개인 조합은 유지됩니다." confirmLabel="공용 기준으로 초기화" onClose={() => setResetOpen(false)} onConfirm={() => commitEntities(publishedEntities, true)} classNames={{ dialog: 'w-[min(420px,calc(100%-32px))] rounded-xl border border-slate-200 bg-white p-6 backdrop:bg-black/40', actions: 'mt-5 flex justify-end gap-2', cancel: 'rounded border px-4 py-2', confirm: 'rounded bg-emerald-800 px-4 py-2 text-white', error: 'mt-3 text-sm text-red-700' }} /> : null}
     </section>
   );
@@ -471,6 +509,10 @@ export function AllianceBattleSchedule({ today = getKstDateKey(), content: initi
   const [content, setContent] = useState(initialContent);
   const [activeView, setActiveView] = useState<AllianceBattleView>('schedule');
   const [activeTeamKind, setActiveTeamKind] = useState<TeamKind>('tagPlay');
+  const abxWorkspace = useCollaborativeDocument('alliance-abx', abxSeed, validateAllianceEntities);
+  const ablWorkspace = useCollaborativeDocument('alliance-abl', ablSeed, validateAllianceEntities);
+  const workspace = content === 'ABX' ? abxWorkspace : ablWorkspace;
+  const companionWorkspace = content === 'ABX' ? ablWorkspace : abxWorkspace;
   const previousContent = useRef(content);
   const activeContentButton = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
@@ -478,9 +520,17 @@ export function AllianceBattleSchedule({ today = getKstDateKey(), content: initi
     previousContent.current = content;
   }, [content]);
 
+  const changeContent = (next: ScheduleContent) => {
+    if (next === content) return;
+    const nextMode = workspace.mode === 'draft' && !companionWorkspace.canEdit ? 'published' : workspace.mode;
+    companionWorkspace.setMode(nextMode);
+    setContent(next);
+  };
+
   return (
-    <AllianceBattleSheet key={content} calendar={calendar} content={content} today={today} onContentChange={setContent}
+    <AllianceBattleSheet key={content} calendar={calendar} content={content} today={today} onContentChange={changeContent}
       activeContentButton={activeContentButton} activeView={activeView} setActiveView={setActiveView}
-      activeTeamKind={activeTeamKind} setActiveTeamKind={setActiveTeamKind} />
+      activeTeamKind={activeTeamKind} setActiveTeamKind={setActiveTeamKind}
+      workspace={workspace} companionWorkspace={companionWorkspace} />
   );
 }

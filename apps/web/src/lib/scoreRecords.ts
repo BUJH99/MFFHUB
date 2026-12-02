@@ -4,7 +4,7 @@ import { pveWeeklyModes, type PveWeeklyContent } from '@/lib/scoreDisplay';
 import { catalogCharacters } from '@mff-data-hub/data';
 import { getAllianceBattleRoundForDate } from './allianceBattle';
 import { getCatalogCharacterForMember, readStoredCustomizations, type TeamKind } from './allianceBattleSheet';
-import { applyLegacyAllianceCustomizations, battlePayloadMember, createAllianceSeed, type BattleTeamPayload } from './collabAlliance';
+import { battlePayloadMember, createAllianceSeed, resolveAllianceReadEntities, type BattleTeamPayload } from './collabAlliance';
 import { readContent } from './collaboration';
 import type { ContentEntity, ContentSnapshot } from './collaborationTypes';
 
@@ -159,7 +159,7 @@ export async function loadAllianceScoreSnapshot(recordDate: string, content: Pve
   let server: ContentSnapshot | null = null;
   if (!personalDocument) server = await readContent(documentId, 'published');
   const base = server?.release ? server.entities : createAllianceSeed(scheduleContent);
-  const entities = source === 'personal' ? personalDocument?.entities ?? applyLegacyAllianceCustomizations(scheduleContent, base, personal!) : base;
+  const entities = personal ? resolveAllianceReadEntities(scheduleContent, base, personal) : base;
   const releaseId = personalDocument ? personalDocument.baseReleaseId : server?.release?.id ?? null;
   return captureAllianceScoreSnapshot({ recordDate, content, teamKind, entities,
     source: source === 'personal' ? 'personal' : server?.release ? 'published' : 'baseline',

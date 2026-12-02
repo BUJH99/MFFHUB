@@ -23,6 +23,38 @@ export function normalizeAllianceCtp(ctp: string) {
   return parseCtpName(ctp)?.ctpId ?? ctp.replace(/^(Mighty|Brilliant)\s+/i, '').replace(/\s+/g, '').toLowerCase();
 }
 
+export function setPersonalAllianceCharacterCtp(stored: SheetCustomizations, characterId: string, ctp: string): SheetCustomizations {
+  const id = allianceCatalogId(characterId);
+  return {
+    ...stored,
+    characterCtpOverrides: {
+      ABX: { ...stored.characterCtpOverrides?.ABX, [id]: ctp },
+      ABL: { ...stored.characterCtpOverrides?.ABL, [id]: ctp },
+    },
+  };
+}
+
+export function applyAllianceCharacterCtps(entities: ContentEntity[], overrides?: Record<string, string>): ContentEntity[] {
+  if (!overrides || !Object.keys(overrides).length) return entities;
+  const changes = new Map(Object.entries(overrides).map(([id, ctp]) => [id, {
+    ctpId: normalizeAllianceCtp(ctp),
+    ctpGrade: parseCtpName(ctp)?.grade ?? 'normal',
+  }]));
+  return entities.map((entity) => {
+    if (entity.deleted || entity.payload.type !== 'battle-team' || !Array.isArray(entity.payload.members)) return entity;
+    const payload = entity.payload as BattleTeamPayload;
+    let changed = false;
+    const members = payload.members.map((member) => {
+      if (!isBattleMember(member) || !member.characterId) return member;
+      const equipment = changes.get(allianceCatalogId(member.characterId));
+      if (!equipment || (member.ctpId === equipment.ctpId && (member.ctpGrade ?? 'normal') === equipment.ctpGrade)) return member;
+      changed = true;
+      return { ...member, ...equipment };
+    });
+    return changed ? { ...entity, payload: { ...payload, members } } : entity;
+  });
+}
+
 export function allianceMemberPayload(member: SheetMember | null, role: UsageRoleGroup): BattleMemberPayload {
   const character = member ? getCatalogCharacterForMember(member) : undefined;
   const portrait = imageFileToken(member?.portraitUrl);
@@ -148,10 +180,13 @@ export function applyLegacyAllianceCustomizations(content: ScheduleContent, enti
 export function resolveAllianceReadEntities(content: ScheduleContent, base: ContentEntity[], stored?: SheetCustomizations): ContentEntity[] {
   const personal = stored?.documents?.[content];
   const entities = personal?.entities ?? base;
+  const applyPersonalChanges = (source: ContentEntity[]) => applyAllianceCharacterCtps(
+    stored && !personal ? applyLegacyAllianceCustomizations(content, source, stored) : source,
+    stored?.characterCtpOverrides?.[content],
+  );
   const belongsToInfinityRound = (entity: ContentEntity) => infinityRounds.has(Number(entity.payload.roundNo));
   if (content === 'ABX') {
-    const filtered = entities.filter((entity) => !belongsToInfinityRound(entity));
-    return stored && !personal ? applyLegacyAllianceCustomizations(content, filtered, stored) : filtered;
+    return applyPersonalChanges(entities.filter((entity) => !belongsToInfinityRound(entity)));
   }
 
   let aligned = entities;
@@ -169,7 +204,7 @@ export function resolveAllianceReadEntities(content: ScheduleContent, base: Cont
       aligned = [...entities.filter((entity) => !transfer.has(Number(entity.payload.roundNo))), ...legacy.filter((entity) => transfer.has(Number(entity.payload.roundNo))), ...defaults];
     }
   }
-  return stored && !personal ? applyLegacyAllianceCustomizations(content, aligned, stored) : aligned;
+  return applyPersonalChanges(aligned);
 }
 
 export function getAllianceMemberIssues(value: unknown, condition?: AllianceBattleCondition, duplicate = false): AllianceMemberIssue[] {

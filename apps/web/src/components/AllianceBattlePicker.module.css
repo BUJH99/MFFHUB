@@ -49,8 +49,7 @@
 .summaryIdentity div>span { display: block; margin-top: 3px; color: #798697; font-size: 10px; line-height: 1.4; overflow-wrap: anywhere; }
 .summaryEmpty { color: #84909d; font-size: 12px; line-height: 1.5; }
 .changeArrow { margin-top: 20px; color: #8793a0; }
-.conditionWarning { display: flex; align-items: start; gap: 6px; margin-top: 9px !important; color: #96651d; font-size: 11px; line-height: 1.4; }
-.conditionWarning svg { flex-shrink: 0; margin-top: 1px; }
+.ctpSummary .ctpStatus { margin-top: 9px; color: #96651d; font-size: 12px; line-height: 1.4; }
 .footer { display: flex; flex-shrink: 0; justify-content: flex-end; align-items: center; gap: 10px; padding: 16px 24px 20px; background: #fff; }
 .cancelButton,.applyButton { display: inline-flex; min-height: 44px; justify-content: center; align-items: center; border: 1px solid #d6dfe5; border-radius: 8px; padding: 10px 24px; font-size: 13px !important; font-weight: 680 !important; line-height: 1.4; white-space: nowrap; transition: background 120ms, border-color 120ms, box-shadow 120ms; }
 .cancelButton { min-width: 106px; background: #fff; color: #435167; }

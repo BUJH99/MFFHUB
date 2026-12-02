@@ -1,12 +1,12 @@
 'use client';
 
 import Image from '@/components/ui/MffImage';
-import { AlertTriangle, ArrowRight, Check, ChevronDown, ChevronRight, Circle, CircleOff, Search, SearchX, UserMinus, UsersRound, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, ChevronRight, Circle, CircleOff, Search, SearchX, UserMinus, UsersRound, X } from 'lucide-react';
 import { useDeferredValue, useId, useMemo, useRef, useState } from 'react';
 import type { CatalogUniform } from '@mff-data-hub/data';
 import { getRestrictionIcons } from '@/lib/allianceBattle';
-import { getRestrictedPickerMembers, getUniformOptionsForMember, type PickerState, type SheetMember, type UsageRoleGroup } from '@/lib/allianceBattleSheet';
-import { allianceMemberPayload, allianceNoCtpId, getAllianceMemberIssues } from '@/lib/collabAlliance';
+import { getAllianceUniformOptions, getRestrictedPickerMembers, type PickerState, type SheetMember, type UsageRoleGroup } from '@/lib/allianceBattleSheet';
+import { allianceNoCtpId } from '@/lib/collabAlliance';
 import { allianceUsageEquipmentIcon, allianceUsageEquipmentLabel } from '@/lib/allianceUsage';
 import { ctpDefinitions, parseCtpName } from '@/lib/ctpInventory';
 import { alliancePickerSlot, chooseAlliancePickerCharacter, createAllianceCharacterDraft, equipmentChangeLabel, filterAlliancePickerCharacters, getAlliancePickerMember, getAlliancePickerUniform, hasAlliancePickerChange, pickerCharacterKey, pickerUniformKey, type CharacterPickerUniforms } from '@/lib/allianceBattlePicker';
@@ -27,6 +27,7 @@ type Props = {
   onSelectCharacterOnly?: (member: SheetMember) => void;
   onClearCharacter?: () => void;
   onSelectCtp?: (ctp: string) => void;
+  ctpApplyBlocked?: string;
   onClose: () => void;
   lockScroll?: boolean;
 };
@@ -38,11 +39,14 @@ function SelectionMark({ selected }: { selected: boolean }) {
   return selected ? <span className={styles.selectedMark}><Check size={13} strokeWidth={3} aria-hidden="true" /></span> : null;
 }
 
-function CharacterPickerContent({ picker, role, options, onSelect, onSelectCharacterOnly, onClearCharacter }: {
-  picker: ActivePicker; role: UsageRoleGroup; options?: CharacterPickerOptions; onSelect: Props['onSelectCharacter'];
+function CharacterPickerContent({ picker, options, onSelect, onSelectCharacterOnly, onClearCharacter }: {
+  picker: ActivePicker; options?: CharacterPickerOptions; onSelect: Props['onSelectCharacter'];
 } & Pick<Props, 'onSelectCharacterOnly' | 'onClearCharacter'>) {
   const groupId = useId();
-  const getUniforms = options?.getUniforms ?? getUniformOptionsForMember;
+  const getUniforms = useMemo<CharacterPickerUniforms>(
+    () => options?.getUniforms ?? ((member) => getAllianceUniformOptions(member, picker.condition)),
+    [options?.getUniforms, picker.condition],
+  );
   const currentDraft = () => {
     const selection = createAllianceCharacterDraft(picker.member, getUniforms);
     return onSelectCharacterOnly && !picker.member.appearanceId ? { ...selection, uniformKey: null } : selection;
@@ -69,8 +73,6 @@ function CharacterPickerContent({ picker, role, options, onSelect, onSelectChara
   const characterOnly = onSelectCharacterOnly && !uniform && currentKey !== selectedKey ? draft.member : null;
   const currentUniform = getAlliancePickerUniform(currentDraft(), getUniforms);
   const restrictionIcons = options?.restrictionIcons ?? getRestrictionIcons(picker.condition);
-  const conditionIssue = !options && pending ? getAllianceMemberIssues(allianceMemberPayload(pending, role), picker.condition)
-    .find((issue) => issue.label === '조건 확인' || issue.label === '외형 확인') : undefined;
 
   const chooseCharacter = (member: SheetMember) => {
     const key = pickerCharacterKey(member);
@@ -89,7 +91,8 @@ function CharacterPickerContent({ picker, role, options, onSelect, onSelectChara
         <h3>{picker.member.name}</h3>
         <p>{picker.member.uniformName ?? currentUniform?.name ?? '캐릭터를 선택하세요'}</p>
       </div>
-      {picker.member.id && picker.member.ctp ? <Image className={styles.currentEquipment} src={allianceUsageEquipmentIcon(picker.member.ctp)} alt={allianceUsageEquipmentLabel(picker.member.ctp)} width={23} height={30} unoptimized /> : null}
+      {picker.member.id && picker.member.ctp === allianceNoCtpId ? <CircleOff className={styles.currentEquipment} role="img" aria-label="CTP 없음" /> : null}
+      {picker.member.id && picker.member.ctp && picker.member.ctp !== allianceNoCtpId ? <Image className={styles.currentEquipment} src={allianceUsageEquipmentIcon(picker.member.ctp)} alt={allianceUsageEquipmentLabel(picker.member.ctp)} width={23} height={30} unoptimized /> : null}
       {restrictionIcons.length ? <div className={styles.restrictions} role="group" aria-label="편성 조건" data-testid="alliance-battle-picker-condition">
         {restrictionIcons.map((icon) => <Image key={`${icon.src}:${icon.label}`} src={icon.src} alt={icon.label} title={icon.label} width={20} height={20} unoptimized />)}
       </div> : null}
@@ -114,7 +117,7 @@ function CharacterPickerContent({ picker, role, options, onSelect, onSelectChara
           return <div key={member.id} className={styles.characterOption} data-selected={selected}>
             <button type="button" className={styles.characterRow} aria-label={`${member.name} 캐릭터 선택`} aria-expanded={expanded} aria-controls={expanded ? panelId : undefined} onClick={() => chooseCharacter(member)}>
               <Image src={selected && uniform?.imageUrl ? uniform.imageUrl : member.portraitUrl} alt="" width={36} height={36} unoptimized />
-              <span className={styles.candidateName}><strong>{member.name}</strong>{expanded || key === currentKey ? <span>{key === currentKey && !expanded ? picker.member.uniformName ?? currentUniform?.name : preview?.name}</span> : null}</span>
+              <span className={styles.candidateName}><strong>{member.name}</strong>{expanded || key === currentKey ? <span>{expanded ? preview?.name : currentUniform?.name}</span> : null}</span>
               <SelectionMark selected={selected} />
               {expanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
             </button>
@@ -135,7 +138,6 @@ function CharacterPickerContent({ picker, role, options, onSelect, onSelectChara
                   })}
                 </fieldset>
               </div>
-              {conditionIssue ? <p className={styles.conditionWarning}><AlertTriangle size={14} aria-hidden="true" />{conditionIssue.message}</p> : null}
             </div> : null}
           </div>;
         })}
@@ -169,9 +171,9 @@ function CtpSummary({ label, value }: { label: string; value?: string }) {
   </div>;
 }
 
-function CtpPickerContent({ picker, role, onSelect, onClose }: {
-  picker: ActivePicker; role: UsageRoleGroup; onSelect: NonNullable<Props['onSelectCtp']>; onClose: Props['onClose'];
-}) {
+function CtpPickerContent({ picker, role, onSelect, onClose, ctpApplyBlocked }: {
+  picker: ActivePicker; role: UsageRoleGroup; onSelect: NonNullable<Props['onSelectCtp']>;
+} & Pick<Props, 'onClose' | 'ctpApplyBlocked'>) {
   const groupId = useId();
   const currentId = picker.member.ctp === allianceNoCtpId ? allianceNoCtpId : parseCtpName(picker.member.ctp)?.ctpId;
   const [selectedId, setSelectedId] = useState(currentId);
@@ -220,15 +222,16 @@ function CtpPickerContent({ picker, role, onSelect, onClose }: {
         <ArrowRight className={styles.changeArrow} size={21} aria-hidden="true" />
         <CtpSummary label="교체할 CTP" value={selectedValue} />
       </div>
+      {ctpApplyBlocked ? <p className={styles.ctpStatus} role="status">{ctpApplyBlocked}</p> : null}
     </div>
     <footer className={`${styles.footer} ${styles.ctpFooter}`}>
       <button type="button" className={styles.cancelButton} onClick={onClose}>취소</button>
-      <button type="button" className={styles.applyButton} disabled={!changed} onClick={() => { if (selectedValue && changed) onSelect(selectedValue); }}>{applyLabel}</button>
+      <button type="button" className={styles.applyButton} disabled={!changed || Boolean(ctpApplyBlocked)} onClick={() => { if (selectedValue && changed) onSelect(selectedValue); }}>{applyLabel}</button>
     </footer>
   </>;
 }
 
-function PickerDialog({ picker, role = 'buffer', characterOptions, onSelectCharacter, onSelectCharacterOnly, onClearCharacter, onSelectCtp, onClose, lockScroll }: Omit<Props, 'picker'> & { picker: ActivePicker }) {
+function PickerDialog({ picker, role = 'buffer', characterOptions, onSelectCharacter, onSelectCharacterOnly, onClearCharacter, onSelectCtp, ctpApplyBlocked, onClose, lockScroll }: Omit<Props, 'picker'> & { picker: ActivePicker }) {
   const titleId = useId();
   const contextId = `${titleId}-context`;
   const character = picker.kind === 'character';
@@ -249,7 +252,7 @@ function PickerDialog({ picker, role = 'buffer', characterOptions, onSelectChara
         <div className={styles.slotContext}><span>Round <strong>{slot.round}</strong></span><span>Slot <strong>{slot.slot}</strong></span></div>
       </div> : <p className={styles.context} id={contextId}>{picker.label}</p>}
     </header>
-    {character ? <CharacterPickerContent picker={picker} role={role} options={characterOptions} onSelect={onSelectCharacter} onSelectCharacterOnly={onSelectCharacterOnly} onClearCharacter={onClearCharacter} /> : onSelectCtp && <CtpPickerContent picker={picker} role={role} onSelect={onSelectCtp} onClose={onClose} />}
+    {character ? <CharacterPickerContent picker={picker} options={characterOptions} onSelect={onSelectCharacter} onSelectCharacterOnly={onSelectCharacterOnly} onClearCharacter={onClearCharacter} /> : onSelectCtp && <CtpPickerContent picker={picker} role={role} onSelect={onSelectCtp} onClose={onClose} ctpApplyBlocked={ctpApplyBlocked} />}
   </dialog>;
 }
 

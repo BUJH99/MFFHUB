@@ -59,6 +59,7 @@ export type BattleRoundChunk = {
 export type SheetCustomizations = {
   memberOverrides: Record<string, SheetMember>;
   ctpOverrides: Record<string, string>;
+  characterCtpOverrides?: Partial<Record<ScheduleContent, Record<string, string>>>;
   roleOverrides: RoleOverrides;
   documents?: Partial<Record<ScheduleContent, { entities: ContentEntity[]; baseReleaseId: string | null }>>;
 };
@@ -339,12 +340,6 @@ const characterPickerMembers = mergePickerMembers(
   catalogCharacters.map(toCatalogMember),
 );
 
-function getAppCharacterForMember(member: SheetMember) {
-  return characterById.get(member.id)
-    ?? appCharacterByCatalogKey.get(normalizeCharacterKey(member.id))
-    ?? appCharacterByCatalogKey.get(normalizeCharacterKey(member.name));
-}
-
 function addConditionToken(tokens: Set<string>, value?: string) {
   if (!value || value === 'Any' || value === 'Unknown') return;
   const token = normalizeCharacterKey(value);
@@ -355,59 +350,12 @@ function addConditionTags(tokens: Set<string>, tags?: readonly string[]) {
   tags?.forEach((tag) => addConditionToken(tokens, tag));
 }
 
-function addAppCharacterConditionTokens(tokens: Set<string>, character?: Character) {
-  if (!character) return;
-  addConditionToken(tokens, character.type);
-  addConditionToken(tokens, character.alignment);
-  addConditionToken(tokens, character.gender);
-  addConditionToken(tokens, character.species);
-  addConditionTags(tokens, character.tags);
-}
-
-function addCatalogCharacterConditionTokens(tokens: Set<string>, character?: CatalogCharacter) {
-  if (!character) return;
-  addConditionToken(tokens, character.type);
-  addConditionToken(tokens, character.side);
-  addConditionTags(tokens, character.tags);
-}
-
 function addUniformConditionTokens(tokens: Set<string>, uniform: CatalogUniform) {
   addConditionToken(tokens, uniform.type);
   addConditionToken(tokens, uniform.side);
   addConditionToken(tokens, uniform.gender);
   addConditionToken(tokens, uniform.species);
   addConditionTags(tokens, uniform.tags);
-}
-
-function getMemberConditionTokenGroups(member: SheetMember) {
-  const appCharacter = getAppCharacterForMember(member);
-  const catalogCharacter = getCatalogCharacterForMember(member);
-  const baseTokens = new Set<string>();
-  addAppCharacterConditionTokens(baseTokens, appCharacter);
-  addCatalogCharacterConditionTokens(baseTokens, catalogCharacter);
-
-  const tokenGroups = [baseTokens];
-  for (const uniform of catalogCharacter?.uniforms ?? []) {
-    const uniformTokens = new Set(baseTokens);
-    addUniformConditionTokens(uniformTokens, uniform);
-    tokenGroups.push(uniformTokens);
-  }
-
-  return tokenGroups;
-}
-
-function getConditionRequiredTokens(condition?: AllianceBattleCondition) {
-  if (!condition) return [];
-
-  return [
-    condition.recommendedType,
-    condition.requiredAlignment,
-    condition.requiredGender,
-    ...condition.requiredTags,
-  ]
-    .filter((value) => value !== 'Any')
-    .map((value) => normalizeCharacterKey(value))
-    .filter(Boolean);
 }
 
 function hasConditionToken(tokens: Set<string>, token: string) {
@@ -418,6 +366,7 @@ function hasConditionToken(tokens: Set<string>, token: string) {
 
 export function appearanceMeetsAllianceCondition(appearance: CatalogUniform, character: CatalogCharacter, condition?: AllianceBattleCondition) {
   const required = condition ? [...condition.restrictions.filter((value) => value !== 'No Restrictions'), ...condition.requiredTags] : [];
+  if (!required.length) return true;
   const tokens = new Set<string>();
   addUniformConditionTokens(tokens, {
     ...appearance,
@@ -428,15 +377,14 @@ export function appearanceMeetsAllianceCondition(appearance: CatalogUniform, cha
   return required.every((value) => hasConditionToken(tokens, normalizeCharacterKey(value)));
 }
 
-function matchesAllianceBattleCondition(member: SheetMember, condition?: AllianceBattleCondition) {
-  const requiredTokens = getConditionRequiredTokens(condition);
-  if (requiredTokens.length === 0) return true;
-
-  return getMemberConditionTokenGroups(member).some((tokens) => requiredTokens.every((token) => hasConditionToken(tokens, token)));
+export function getAllianceUniformOptions(member: SheetMember, condition?: AllianceBattleCondition): CatalogUniform[] {
+  const character = getCatalogCharacterForMember(member);
+  if (!character) return [];
+  return character.uniforms.filter((uniform) => uniform.portraitId && appearanceMeetsAllianceCondition(uniform, character, condition));
 }
 
 export function getRestrictedPickerMembers(condition?: AllianceBattleCondition) {
-  return characterPickerMembers.filter((member) => matchesAllianceBattleCondition(member, condition));
+  return characterPickerMembers.filter((member) => getAllianceUniformOptions(member, condition).length > 0);
 }
 
 export function ctpIconSrc(ctp: string) {
@@ -506,10 +454,17 @@ export function readStoredCustomizations(): SheetCustomizations {
     dealerSlotOverrides?: Record<string, number>;
     documents?: SheetCustomizations['documents'];
   };
+  const ctpOverrides = isRecord(stored.characterCtpOverrides) ? stored.characterCtpOverrides : {};
+  const characterCtpOverrides = Object.fromEntries((['ABX', 'ABL'] as const).flatMap((content) => {
+    const overrides = ctpOverrides[content];
+    if (!isRecord(overrides)) return [];
+    return [[content, Object.fromEntries(Object.entries(overrides).filter(([, ctp]) => typeof ctp === 'string' && ctp.length > 0))]];
+  }));
   return {
     memberOverrides: parsed.memberOverrides ?? {},
     ctpOverrides: parsed.ctpOverrides ?? {},
     roleOverrides: parsed.roleOverrides ?? migrateDealerSlotOverrides(parsed.dealerSlotOverrides),
+    ...(Object.keys(characterCtpOverrides).length ? { characterCtpOverrides } : {}),
     ...(parsed.documents && typeof parsed.documents === 'object' ? { documents: Object.fromEntries(Object.entries(parsed.documents).filter(([content, document]) => ['ABX', 'ABL'].includes(content) && document && Array.isArray(document.entities))) } : {}),
   };
 }
