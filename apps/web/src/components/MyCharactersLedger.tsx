@@ -46,6 +46,8 @@ type Props = {
   sortByName: boolean;
   onToggleSort: () => void;
   saveState: 'loading' | 'saved' | 'error';
+  openEditorToken?: number;
+  onEditorRequestHandled?: () => void;
 };
 
 export function CharacterEditorDialog({ label, onClose, children, testId }: { label: string; onClose: () => void; children: ReactNode; testId?: string }) {
@@ -76,6 +78,7 @@ export function MyCharactersLedger(props: Props) {
   const [narrow, setNarrow] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<HTMLDialogElement>(null);
+  const desktopEditorRef = useRef<HTMLElement>(null);
   const selectedRow = props.rows.find((row) => row.character.id === props.selectedId);
 
   useEffect(() => {
@@ -102,6 +105,23 @@ export function MyCharactersLedger(props: Props) {
     if (!mobileEditorActive || !dialog) return undefined;
     return openModalDialog(dialog);
   }, [mobileEditorActive]);
+
+  const handledOpenTokenRef = useRef(0);
+  const onEditorRequestHandledRef = useRef(props.onEditorRequestHandled);
+  onEditorRequestHandledRef.current = props.onEditorRequestHandled;
+
+  useEffect(() => {
+    if (!props.openEditorToken || props.openEditorToken === handledOpenTokenRef.current) return;
+    handledOpenTokenRef.current = props.openEditorToken;
+    const isNarrow = typeof window !== 'undefined' ? window.matchMedia('(max-width: 1279px)').matches : narrow;
+    if (isNarrow) {
+      setNarrow(true);
+      setMobileEditorOpen(true);
+    } else {
+      desktopEditorRef.current?.focus({ preventScroll: false });
+    }
+    onEditorRequestHandledRef.current?.();
+  }, [props.openEditorToken, narrow]);
 
   const selectRow = (id: string) => {
     props.onSelect(id);
@@ -176,7 +196,7 @@ export function MyCharactersLedger(props: Props) {
             <label>페이지당 <select aria-label="페이지당 캐릭터 수" value={props.pageSize} onChange={(event) => props.onPageSizeChange(Number(event.target.value))}>{[10, 20, 50].map((size) => <option key={size} value={size}>{size}명</option>)}</select></label>
           </footer>
         </div>
-        {!narrow ? <aside className={styles.editor} aria-label="선택한 캐릭터 편집" data-testid="my-character-ledger-editor">{props.editor ?? <div className={styles.editorEmpty}><Gem size={28} /><p>목록에서 캐릭터를 선택하세요.</p></div>}</aside> : null}
+        {!narrow ? <aside ref={desktopEditorRef} tabIndex={-1} className={styles.editor} aria-label="선택한 캐릭터 편집" data-testid="my-character-ledger-editor">{props.editor ?? <div className={styles.editorEmpty}><Gem size={28} /><p>목록에서 캐릭터를 선택하세요.</p></div>}</aside> : null}
       </div>
       {narrow ? <dialog ref={editorRef} className={styles.mobileEditor} aria-label={`${selectedRow?.character.name ?? '선택한 캐릭터'} 빌드 편집`} onCancel={(event) => { if (event.target === event.currentTarget) setMobileEditorOpen(false); }} onClose={(event) => { if (event.target === event.currentTarget) setMobileEditorOpen(false); }}>
         <button type="button" className={styles.closeEditor} aria-label="캐릭터 편집 닫기" onClick={() => setMobileEditorOpen(false)}><X size={19} /></button>

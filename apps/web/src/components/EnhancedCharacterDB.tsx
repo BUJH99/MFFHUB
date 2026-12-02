@@ -76,6 +76,8 @@ type Props = {
   onSelect?: (id: string) => void;
   onSelectCatalog?: (character: CatalogCharacter) => void;
   mode?: 'catalog' | 'my';
+  openEditorToken?: number;
+  onEditorRequestHandled?: () => void;
 };
 
 function CtpIconFrame({ option, grade, size, active = false }: { option: CtpOption; grade: CtpBuildGrade; size: 'sm' | 'md' | 'lg'; active?: boolean }) {
@@ -720,7 +722,7 @@ function MyCharacterLedgerEditor({ character, build, selectedUniformIndex, onBui
   </>;
 }
 
-function MyCharactersDatabase({ selectedId, onSelect }: Props) {
+function MyCharactersDatabase({ selectedId, onSelect, openEditorToken = 0, onEditorRequestHandled }: Props) {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const [selectedFilters, setSelectedFilters] = useState<SelectedFilters>(() => createEmptyFilters());
@@ -829,9 +831,23 @@ function MyCharactersDatabase({ selectedId, onSelect }: Props) {
     if (myCharacterBuildsLoaded && JSON.stringify(myCharacterBuilds) !== lastPersistedBuilds.current) persist();
   }, [myCharacterBuilds, myCharacterBuildsLoaded, persist]);
 
+  const handledEditorToken = useRef(0);
+  const filteredRef = useRef(filtered);
+  filteredRef.current = filtered;
+  const pageSizeRef = useRef(myPageSize);
+  pageSizeRef.current = myPageSize;
+
   useEffect(() => {
     setPage(0);
   }, [deferredQuery, selectedFilters, myRosterFilters, myPageSize, sortMyByName]);
+
+  useEffect(() => {
+    if (!openEditorToken || openEditorToken === handledEditorToken.current || !selectedId) return;
+    handledEditorToken.current = openEditorToken;
+    setLedgerSelectedId(selectedId);
+    const targetIndex = filteredRef.current.findIndex((character) => character.id === selectedId);
+    if (targetIndex >= 0) setPage(Math.floor(targetIndex / pageSizeRef.current));
+  }, [openEditorToken, selectedId]);
 
   const rows: LedgerRow[] = currentPageCharacters.map((character) => {
     const build = normalizeMyBuild(character, myCharacterBuilds[character.id]);
@@ -845,7 +861,7 @@ function MyCharactersDatabase({ selectedId, onSelect }: Props) {
   });
   const editorCharacter = filtered.find((character) => character.id === ledgerSelectedId) ?? currentPageCharacters[0];
   const editorBuild = editorCharacter ? normalizeMyBuild(editorCharacter, myCharacterBuilds[editorCharacter.id]) : undefined;
-  return <MyCharactersLedger rows={rows} selectedId={editorCharacter?.id} onSelect={(id) => { setLedgerSelectedId(id); onSelect?.(id); }} query={query} onQueryChange={setQuery}
+  return <MyCharactersLedger rows={rows} selectedId={editorCharacter?.id} onSelect={(id) => { setLedgerSelectedId(id); onSelect?.(id); }} query={query} onQueryChange={setQuery} openEditorToken={openEditorToken} onEditorRequestHandled={onEditorRequestHandled}
     filterGroups={filterIconGroups.map((group) => ({ key: group.key, label: group.label, count: selectedFilters[group.key].length, content: <FilterIconGroup group={group} selected={selectedFilters[group.key]} onToggle={toggleFilter} /> }))}
     buildFilters={<MyRosterFilterPanel filters={myRosterFilters} onToggle={toggleMyRosterFilter} />} activeFilterCount={activeFilterCount} onResetFilters={resetFilters}
     page={currentPage} pageCount={pageCount} pageSize={myPageSize} total={filtered.length} onPageChange={setPage} onPageSizeChange={setMyPageSize} sortByName={sortMyByName} onToggleSort={() => setSortMyByName((value) => !value)} saveState={saveState}

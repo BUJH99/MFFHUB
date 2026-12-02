@@ -10,6 +10,7 @@ import { Sidebar } from '@/components/Sidebar';
 import { characters } from '@/lib/data';
 import { getKstDateKey } from '@/lib/allianceBattle';
 import type { Section } from '@/lib/navigation';
+import type { AnalysisSessionState } from '@/components/sections/AnalysisSection';
 import styles from './AppShell.module.css';
 
 const AllianceBattleSection = dynamic(() => import('@/components/sections/AllianceBattleSection').then((mod) => mod.AllianceBattleSection), {
@@ -59,6 +60,8 @@ export function AppShell() {
   const [section, setSection] = useState<Section>('accountCards');
   const [scoreCompareDate, setScoreCompareDate] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState(characters[0].id);
+  const [ledgerOpenToken, setLedgerOpenToken] = useState(0);
+  const [analysisSession, setAnalysisSession] = useState<AnalysisSessionState | undefined>(undefined);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const today = getKstDateKey();
   const isAccountSpec = section === 'accountCards' || section === 'accountXSwords' || section === 'accountTeamUps';
@@ -86,9 +89,30 @@ export function AppShell() {
               {section === 'otherworld' ? <PvpModeSection content="Otherworld" onSelectCharacter={setSelectedId} onNavigate={setSection} /> : null}
               {section === 'timeline' ? <PvpModeSection content="Timeline Battle" onSelectCharacter={setSelectedId} onNavigate={setSection} /> : null}
               {section === 'db' ? <EnhancedCharacterDB selectedId={selectedId} onSelect={setSelectedId} /> : null}
-              {section === 'myCharacters' ? <EnhancedCharacterDB mode="my" selectedId={selectedId} onSelect={setSelectedId} /> : null}
+              {section === 'myCharacters' ? (
+                <EnhancedCharacterDB
+                  mode="my"
+                  selectedId={selectedId}
+                  onSelect={setSelectedId}
+                  openEditorToken={ledgerOpenToken}
+                  onEditorRequestHandled={() => setLedgerOpenToken(0)}
+                />
+              ) : null}
               {section === 'calculator' ? <DamageCalculator /> : null}
-              {section === 'analysis' ? <AnalysisSection onOpenCharacter={(id) => { if (id) setSelectedId(id); setSection('myCharacters'); }} /> : null}
+              {section === 'analysis' ? (
+                <AnalysisSection
+                  sessionState={analysisSession}
+                  onSessionStateChange={setAnalysisSession}
+                  onOpenCharacter={(id) => {
+                    if (id) {
+                      setSelectedId(id);
+                      setLedgerOpenToken((token) => token + 1);
+                    }
+                    setSection('myCharacters');
+                  }}
+                  onOpenRecord={() => setSection('record')}
+                />
+              ) : null}
               {section === 'record' ? <RecordSection onCompare={(date) => { setScoreCompareDate(date ?? today); setSection('userScores'); }} /> : null}
               {section === 'userScores' ? <UserScoreSection compareDate={scoreCompareDate} onCompareHandled={() => setScoreCompareDate(null)} /> : null}
               {section === 'board' ? <BoardSection /> : null}
