@@ -10,7 +10,7 @@ import { isDialogBackdropClick, openModalDialog } from '../lib/useModalDialog';
 
 const source = readFileSync(new URL('./AuthButton.tsx', import.meta.url), 'utf8');
 const parsedSource = ts.createSourceFile('AuthButton.tsx', source, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX);
-const helperNames = ['ModalShell', 'Field', 'AuthTabs', 'AuthSubmitButton', 'AuthButton'] as const;
+const helperNames = ['ModalShell', 'Field', 'AuthTabs', 'AuthSubmitButton', 'AccountSwitchPanel', 'AuthButton'] as const;
 type HelperName = typeof helperNames[number];
 type Element = React.ReactElement<Record<string, unknown>>;
 type Effect = () => void | (() => void);
@@ -39,6 +39,7 @@ function mountHelper(name: HelperName, initialProps: Record<string, unknown>, op
   effects?: boolean;
   configured?: boolean;
   previousOverflow?: string;
+  connectedAccount?: { loginId: string; nickname: string };
 } = {}) {
   const states = [...(options.states ?? [])];
   const refs: Array<{ current: unknown }> = [];
@@ -101,6 +102,7 @@ function mountHelper(name: HelperName, initialProps: Record<string, unknown>, op
       return ref;
     },
     hasSupabaseConfig: options.configured !== false,
+    getConnectedAccount: () => options.connectedAccount ?? null,
     supabase: { auth: Object.fromEntries(['getSession', 'onAuthStateChange', 'signInWithPassword', 'signUp', 'updateUser', 'signOut'].map((method) => [method, forbiddenAuthCall])) },
     useState: (initial: unknown) => {
       const index = stateIndex++;
@@ -387,6 +389,25 @@ describe('native authentication modal lifecycle', () => {
     const preventDefault = vi.fn();
     modal.keydown({ key: 'Tab', shiftKey: true, preventDefault });
     expect(preventDefault).not.toHaveBeenCalled();
+  });
+});
+
+describe('account switch controls', () => {
+  const session = { user: { id: 'active-user' } };
+
+  it('offers an administrator one connection and hides the feature for a standalone standard user', () => {
+    const admin = mountHelper('AccountSwitchPanel', { session, profile: { userId: 'active-user', role: 'admin' } });
+    expect(admin.elements().some((element) => element.type === 'button' && textContent(element).includes('일반 계정 추가'))).toBe(true);
+    const user = mountHelper('AccountSwitchPanel', { session, profile: { userId: 'active-user', role: 'user' } });
+    expect(user.elements()).toHaveLength(0);
+  });
+
+  it('only offers the return switch while viewing the connected standard account', () => {
+    const view = mountHelper('AccountSwitchPanel', { session, profile: { userId: 'active-user', role: 'user' } }, {
+      connectedAccount: { loginId: 'admin', nickname: 'Admin' },
+    });
+    expect(view.find((element) => element.props['aria-label'] === 'admin 계정으로 전환').type).toBe('button');
+    expect(view.elements().filter((element) => element.type === 'button')).toHaveLength(1);
   });
 });
 

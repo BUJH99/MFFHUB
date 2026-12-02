@@ -95,10 +95,10 @@ function normalizeProfileRow(row: ProfileRow): AppProfile {
   };
 }
 
-export async function readAppProfile(userId: string) {
-  if (!supabase) return null;
+export async function readAppProfile(userId: string, client = supabase) {
+  if (!client) return null;
 
-  const { data, error } = await supabase
+  const { data, error } = await client
     .from('app_profiles')
     .select(profileColumns)
     .eq('user_id', userId)

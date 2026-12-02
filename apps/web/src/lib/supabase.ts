@@ -18,3 +18,15 @@ export const supabase = hasSupabaseConfig
       },
     })
   : null;
+
+export function createIsolatedSessionClient() {
+  if (!hasSupabaseConfig) throw new Error('로그인 서버에 연결할 수 없습니다.');
+  return createClient(supabaseUrl!, supabaseAnonKey!, {
+    auth: {
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      persistSession: false,
+      storageKey: `mff-account-switch-${crypto.randomUUID()}`,
+    },
+  });
+}

@@ -4,7 +4,8 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type R
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import type { Session, User } from '@supabase/supabase-js';
-import { AlertTriangle, BadgeCheck, Eye, EyeOff, KeyRound, Loader2, LockKeyhole, LogIn, LogOut, Save, ShieldCheck, UserRound, UserPlus, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeftRight, BadgeCheck, Eye, EyeOff, KeyRound, Loader2, LockKeyhole, LogIn, LogOut, Save, ShieldCheck, UserRound, UserPlus, X } from 'lucide-react';
+import { clearAccountConnection, connectAccount, getConnectedAccount, switchConnectedAccount } from '@/lib/accountSwitch';
 import {
   createProfileFallback,
   ensureAppProfile,
@@ -161,6 +162,86 @@ function AuthSubmitButton({ busy, icon, children }: { busy: boolean; icon: React
   );
 }
 
+function AccountSwitchPanel({ session, profile, busy, setBusy, setStatus, onSwitched }: {
+  session: Session;
+  profile: AppProfile;
+  busy: boolean;
+  setBusy: (busy: boolean) => void;
+  setStatus: (status: string) => void;
+  onSwitched: () => void;
+}) {
+  const [adding, setAdding] = useState(false);
+  const [loginId, setLoginId] = useState('');
+  const [password, setPassword] = useState('');
+  const connected = getConnectedAccount(session, profile);
+  const isAdmin = profile.role === 'admin';
+  if (session.user.id !== profile.userId || (!isAdmin && !connected)) return null;
+
+  const addAccount = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const validation = validateLoginId(loginId) ?? validatePassword(password);
+    if (validation) { setStatus(validation); return; }
+    setBusy(true);
+    setStatus('준비됨');
+    try {
+      await connectAccount(session, loginId, password);
+      setLoginId('');
+      setAdding(false);
+      setStatus('계정 연결 완료');
+    } catch (error) {
+      setStatus(formatAuthError(error));
+    } finally {
+      setPassword('');
+      setBusy(false);
+    }
+  };
+
+  const switchAccount = async () => {
+    setBusy(true);
+    setStatus('전환 중…');
+    try {
+      await switchConnectedAccount(session);
+      onSwitched();
+    } catch (error) {
+      setStatus(formatAuthError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className={styles.switchPanel} aria-label="계정 전환" aria-busy={busy}>
+      <div className={styles.switchHeading}>
+        <h3><ArrowLeftRight size={17} aria-hidden="true" /> 계정 전환</h3>
+        {isAdmin && connected ? <button type="button" className={styles.switchTextButton} disabled={busy} onClick={() => {
+          clearAccountConnection();
+          setStatus('계정 연결 해제 완료');
+        }}>연결 해제</button> : null}
+      </div>
+      {connected ? (
+        <button type="button" className={styles.switchAccountButton} disabled={busy} onClick={switchAccount} aria-label={`${connected.loginId} 계정으로 전환`}>
+          <span className={styles.switchAvatar}>{connected.nickname.slice(0, 1).toUpperCase()}</span>
+          <span className={styles.switchIdentity}><strong>{connected.nickname}</strong><small>{connected.loginId}</small></span>
+          <span className={styles.switchAction}>{busy ? '처리 중…' : '전환'} <ArrowLeftRight size={17} aria-hidden="true" /></span>
+        </button>
+      ) : adding ? (
+        <form className={styles.switchForm} aria-label="일반 계정 로그인" onSubmit={addAccount}>
+          <Field icon={<UserRound size={19} />} label="연결할 아이디" value={loginId} onChange={setLoginId} autoComplete="username" />
+          <Field icon={<LockKeyhole size={19} />} label="연결할 비밀번호" value={password} onChange={setPassword} autoComplete="current-password" type="password" />
+          <div className={styles.profileActions}>
+            <button type="button" className={styles.signOutButton} disabled={busy} onClick={() => { setAdding(false); setLoginId(''); setPassword(''); setStatus('준비됨'); }}>취소</button>
+            <AuthSubmitButton busy={busy} icon={<UserPlus size={18} />}>계정 연결</AuthSubmitButton>
+          </div>
+        </form>
+      ) : (
+        <button type="button" className={styles.switchAccountButton} disabled={busy} onClick={() => { setAdding(true); setStatus('준비됨'); }}>
+          <UserPlus size={19} aria-hidden="true" /> 일반 계정 추가
+        </button>
+      )}
+    </section>
+  );
+}
+
 type AuthButtonProps = {
   variant?: 'default' | 'splash';
   onSignedIn?: () => void;
@@ -206,6 +287,10 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!active) return;
       observedAuthEvent = true;
+      if (currentAuthUser.current !== (nextSession?.user.id ?? null)) {
+        setProfile(null);
+        setDraft(emptyDraft);
+      }
       currentAuthUser.current = nextSession?.user.id ?? null;
       setSession(nextSession);
       if (nextSession?.user) {
@@ -357,6 +442,7 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
+      clearAccountConnection();
       setDraft(emptyDraft);
       setStatus('로그아웃 완료');
       setOpen(false);
@@ -426,6 +512,13 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
                 </button>
               </div>
             </form>
+          ) : null}
+
+          {hasSupabaseConfig && session && profile ? (
+            <AccountSwitchPanel key={session.user.id} session={session} profile={profile} busy={busy} setBusy={setBusy} setStatus={setStatus} onSwitched={() => {
+              setOpen(false);
+              onSignedIn?.();
+            }} />
           ) : null}
 
           {hasSupabaseConfig && !signedIn ? <AuthTabs id={authTabsId} mode={mode === 'signup' ? 'signup' : 'login'} busy={busy} onChange={openAuth} /> : null}

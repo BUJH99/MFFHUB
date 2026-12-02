@@ -3,6 +3,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { getAccountScope, isCurrentAccountScope, setAccountScope, type AccountScope } from './accountStorage';
+import { reconcileAccountConnection } from './accountSwitch';
 import { retryPersonalSync, startPersonalSync, stopPersonalSync, type PersonalRemoteRow, type PersonalSaveResult, type PersonalSyncTransport } from './personalization';
 import { supabase } from './supabase';
 
@@ -67,6 +68,7 @@ function transportFor(owner: AccountScope): PersonalSyncTransport {
 
 function acceptSession(session: Session | null, run: number) {
   if (run !== lifecycle) return;
+  reconcileAccountConnection(session);
   currentSession = session;
   const previous = getAccountScope();
   const owner = setAccountScope(session?.user.id ?? null);
