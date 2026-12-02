@@ -1,0 +1,105 @@
+.shell {
+  min-height: 100vh;
+  color: #10151e;
+  background: #fff;
+}
+
+.accountSpecShell,
+.workspaceShell {
+  --mff-desktop-sidebar-width: 194px;
+}
+
+.analysisShell {
+  --mff-header-row-height: 52px;
+  --mff-header-navigation-height: 48px;
+  --mff-mobile-header-row-height: 48px;
+  --mff-mobile-header-navigation-height: 44px;
+}
+
+.analysisShell .content {
+  padding-block: 18px 24px;
+}
+
+.layout {
+  display: flex;
+  min-width: 0;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+}
+
+.content {
+  display: grid;
+  min-width: 0;
+  padding: 24px;
+}
+
+.accountSpecContent {
+  padding: 0 28px 24px 20px;
+}
+
+.catalogMain {
+  display: flex;
+  height: 100dvh;
+  min-height: 0;
+  flex-direction: column;
+  padding-bottom: calc(70px + env(safe-area-inset-bottom));
+}
+
+.catalogMain > header {
+  flex-shrink: 0;
+}
+
+.content.catalogContent {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+
+.catalogContent > div {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+@media (min-width: 1280px) {
+  .allianceShell {
+    --mff-header-row-height: 56px;
+    --mff-header-navigation-height: 44px;
+  }
+
+  .allianceShell .content { padding-block: 12px; }
+  .allianceShell .main { padding-bottom: 12px; }
+
+  .main {
+    padding-bottom: 24px;
+  }
+
+  .ledgerMain,
+  .ledgerContent {
+    padding-bottom: 0;
+  }
+
+  .catalogMain {
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .analysisShell .content {
+    padding-block-start: 12px;
+  }
+  .content {
+    padding: 20px var(--mff-mobile-inline-pad, 16px);
+  }
+
+  .accountSpecContent {
+    padding-top: 0;
+  }
+}

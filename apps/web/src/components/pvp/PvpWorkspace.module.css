@@ -1,0 +1,256 @@
+.surface {
+  --pvp-accent: #234edf;
+  --pvp-wash: #edf3ff;
+  --pvp-panel: #fff;
+  --pvp-line: #d6dfea;
+  --pvp-ink: #172234;
+  --pvp-muted: #566478;
+  --pvp-portrait: #ecf3fc;
+  min-width: 0;
+  padding: 0 1.375rem 1.375rem;
+  background: var(--pvp-background, #e9eff8);
+  color: var(--pvp-ink);
+  font-family: var(--mff-font-sans);
+}
+.surface:has(> [data-pvp-tier='bronze']), .tier-bronze {
+  --pvp-background: #f0dfd2;
+  --pvp-accent: #934724;
+  --pvp-wash: #faeee6;
+  --pvp-line: #e5d4c8;
+}
+.surface:has(> [data-pvp-tier='silver']), .tier-silver {
+  --pvp-background: #dfe6ef;
+  --pvp-accent: #506277;
+  --pvp-wash: #eef2f6;
+  --pvp-line: #d4dde6;
+}
+.surface:has(> [data-pvp-tier='gold']), .tier-gold {
+  --pvp-background: #f5e6bd;
+  --pvp-accent: #856007;
+  --pvp-wash: #fff4d7;
+  --pvp-line: #e9dbb9;
+}
+.surface:has(> [data-pvp-tier='platinum']), .tier-platinum {
+  --pvp-background: #d3eaf4;
+  --pvp-accent: #236a86;
+  --pvp-wash: #eaf5fa;
+  --pvp-line: #c9dfe8;
+}
+.surface:has(> [data-pvp-tier='vibranium']), .tier-vibranium {
+  --pvp-background: #f3d8e7;
+  --pvp-accent: #a13170;
+  --pvp-wash: #fbebf4;
+  --pvp-line: #e7d1df;
+}
+.surface:has(> [data-pvp-tier='challenger']), .tier-challenger {
+  --pvp-background: #d0eadf;
+  --pvp-accent: #10725a;
+  --pvp-wash: #e6f6ef;
+  --pvp-line: #c6e1d6;
+}
+.tabs { display: flex; gap: clamp(.2rem, 2vw, 1.5rem); border-bottom: 1px solid var(--pvp-line); }
+.tabs button { position: relative; min-height: 3.25rem; padding: .5rem clamp(.625rem, 2vw, 1.125rem); color: var(--pvp-muted); font-size: .9375rem; font-weight: 680; white-space: nowrap; }
+.tabs button[aria-current='page'] { color: var(--pvp-accent); }
+.tabs button[aria-current='page']::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 3px; background: var(--pvp-accent); content: ''; }
+.heading { display: flex; justify-content: space-between; align-items: center; gap: .75rem 1.25rem; min-height: 5.5rem; padding: .875rem 0; }
+.heading h1 {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: .625rem;
+  margin: 0;
+  font-size: clamp(1.375rem, 2.4vw, 2.125rem);
+  line-height: 1.12;
+  letter-spacing: -.032em;
+  font-weight: 660;
+}
+.headingIcon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--pvp-accent) 20%, var(--pvp-line));
+  background: var(--pvp-wash);
+  color: var(--pvp-accent);
+}
+.date { color: var(--pvp-muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1.68fr) minmax(0, 1fr); align-items: stretch; gap: .875rem; }
+.workspace[data-five-slots='true'] { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.panel { min-width: 0; border: 1px solid var(--pvp-line); background: var(--pvp-panel); }
+.lineup { padding: 0 1rem 1rem; }
+.restrictions {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem .875rem;
+  min-height: 3.75rem;
+  padding: .25rem 0 .625rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--pvp-accent) 28%, var(--pvp-line));
+}
+.restrictions h2 { flex: 0 0 auto; margin: 0; font-size: .875rem; font-weight: 720; }
+.restrictionItems { display: flex; flex: 1 1 9rem; min-width: 0; flex-wrap: wrap; align-items: center; gap: .375rem; }
+.restriction, .iconButton { display: inline-grid; width: 2.375rem; height: 2.375rem; flex: 0 0 auto; place-items: center; border: 1px solid var(--pvp-line); background: #fff; color: #455774; }
+.restriction { position: relative; background: var(--pvp-portrait); }
+.restriction img { width: 100%; height: 100%; object-fit: contain; }
+.restriction button { position: absolute; right: -2px; top: -2px; display: grid; width: 1.125rem; height: 1.125rem; place-items: center; border: 1px solid var(--pvp-line); background: white; color: #30435b; }
+.emptyRestriction { padding-right: .25rem; color: var(--pvp-muted); font-size: .75rem; }
+.headingRow { display: flex; min-height: 3.75rem; align-items: center; gap: .5rem; }
+.headingRow h2 { margin: 0 auto 0 0; font-size: 1.0625rem; font-weight: 740; letter-spacing: -.022em; }
+.headingRow h2 span { margin-left: .625rem; color: var(--pvp-muted); font-size: .75rem; font-weight: 600; }
+.best { padding: 0 .875rem .875rem; }
+.best > .headingRow { border-bottom: 1px solid var(--pvp-line); }
+.slotGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .625rem; }
+.fiveSlots { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.slot, .compactSlot { position: relative; min-width: 0; border: 1px solid var(--pvp-line); }
+.slotButton { display: block; width: 100%; min-width: 0; color: var(--pvp-ink); text-align: left; }
+.portrait { position: relative; display: grid; width: 100%; aspect-ratio: 1; place-items: center; overflow: hidden; background: var(--pvp-portrait); color: #647793; }
+.slot .portrait { margin: .375rem; width: calc(100% - .75rem); }
+.portrait img { width: 100%; height: 100%; object-fit: cover; }
+.slotCaption { display: flex; align-items: center; justify-content: space-between; gap: .35rem; min-height: 2.25rem; padding: .375rem .5rem; border-top: 1px solid var(--pvp-line); }
+.slotCaption strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8125rem; font-weight: 650; }
+.slotCaption svg { flex: 0 0 auto; color: var(--pvp-muted); }
+.slot:hover, .compactSlot:hover { border-color: var(--pvp-accent); }
+.restrictedMarker, .removeMember { position: absolute; display: inline-flex; align-items: center; justify-content: center; gap: .2rem; background: #fff; }
+.restrictedMarker { inset: auto auto 3px 3px; padding: .15rem .25rem; color: #972d39; font-size: .6875rem; font-weight: 700; }
+.removeMember { top: .625rem; right: .625rem; width: 1.75rem; height: 1.75rem; border: 1px solid var(--pvp-line); color: #42526b; }
+.teamBoard { width: 100%; table-layout: fixed; border-collapse: collapse; border: 1px solid var(--pvp-line); }
+.teamBoardLabel { width: 18%; }
+.teamBoard :is(th, td) { padding: 0; vertical-align: middle; }
+.teamBoard tr + tr > * { border-top: 1px solid var(--pvp-line); }
+.teamBoard td { border-left: 1px solid var(--pvp-line); }
+.teamBoard th { text-align: left; }
+.teamBoard tr[data-selected='true'] > th { background: var(--pvp-wash); box-shadow: inset 2px 0 var(--pvp-accent); }
+.teamRowControls { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); align-items: center; padding-inline: .25rem; }
+.teamRowName {
+  width: 100%;
+  min-height: 3.75rem;
+  overflow: hidden;
+  padding: .375rem .25rem;
+  color: var(--pvp-ink);
+  font-size: .8125rem;
+  font-weight: 680;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.teamRowName[aria-pressed='true'] { color: var(--pvp-accent); }
+.teamBoard .slot { border: 0; }
+.teamBoard .slotButton { display: flex; align-items: center; gap: .5rem; min-height: 3.75rem; padding: .375rem .5rem; }
+.teamBoard .slotButton:hover { background: var(--pvp-wash); }
+.teamBoard .slot .portrait { width: 2.75rem; flex: 0 0 auto; margin: 0; }
+.teamBoard .slotCaption { flex: 1; min-width: 0; min-height: 0; padding: 0; border: 0; }
+.teamBoard :is(.slotCaption svg, .restrictedMarker span) { display: none; }
+.bestRows { display: grid; }
+.bestRow { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) minmax(5rem, 8rem) 1.75rem; align-items: center; gap: .375rem; padding: .625rem 0; }
+.bestRow + .bestRow, .leagueRow + .leagueRow { border-top: 1px solid var(--pvp-line); }
+.bestRow[data-strongest='true'], .leagueRow[data-active='true'] { background: var(--pvp-wash); }
+.bestRow[data-dragging='true'], .teamBoard tr[data-dragging='true'] { position: relative; z-index: 1; background: var(--pvp-wash); box-shadow: 0 4px 14px #1224421a; }
+.bestName { min-width: 0; overflow-wrap: anywhere; text-align: left; font-weight: 690; font-size: .8125rem; }
+.bestMembers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; }
+.bookmark { display: grid; min-height: 2rem; place-items: center; color: #62718a; }
+.bookmark[aria-pressed='true'] { color: var(--pvp-accent); }
+.reorder { display: grid; justify-items: center; gap: .125rem; }
+.reorder button { display: grid; min-width: 1.5rem; min-height: 1.25rem; place-items: center; color: var(--pvp-muted); }
+.reorder button:disabled { opacity: .25; }
+.reorder .dragHandle { cursor: grab; touch-action: none; }
+.reorder .dragHandle[aria-pressed='true'] { cursor: grabbing; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bestRow, .teamBoard tr { transition: none !important; }
+}
+.leagueRow { padding: .875rem 0; }
+.leagueRow h3 { display: flex; align-items: center; gap: .375rem; margin: 0 0 .625rem; font-size: .875rem; font-weight: 680; }
+.timelineBestSlots { padding-top: .75rem; }
+.settings { display: flex; max-width: 100%; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .375rem .625rem; }
+.score { display: flex; align-items: center; min-height: 2.75rem; border: 1px solid var(--pvp-line); background: #fff; color: var(--pvp-ink); font-size: .8125rem; }
+.score label { padding: .25rem .625rem; font-weight: 650; white-space: nowrap; }
+.score button { display: grid; width: 2.125rem; min-height: 2.625rem; place-items: center; flex: 0 0 auto; border-left: 1px solid var(--pvp-line); }
+.score input { width: 4.5rem; min-height: 2.625rem; border-left: 1px solid var(--pvp-line); padding: 0 .125rem; text-align: center; font-weight: 670; font-variant-numeric: tabular-nums; }
+.score:focus-within { border-color: var(--pvp-accent); }
+.surface .score input:focus-visible { outline-offset: -2px; }
+.tierSelect {
+  --mff-accent: var(--pvp-accent, #234edf);
+  width: 10.25rem;
+}
+.tierSelect > button {
+  min-height: 2.75rem;
+  gap: .5rem;
+  border: 1px solid var(--pvp-line);
+  border-radius: 0;
+  padding: .375rem .625rem;
+  color: var(--pvp-ink);
+  font-size: .8125rem;
+  font-weight: 660;
+}
+.tierSelect > button:is(:hover, [aria-expanded='true']) { border-color: var(--pvp-accent); }
+.tierSelect > button > img { width: 1.375rem; height: 1.375rem; }
+.tierSelect > button > span { flex: 1; white-space: nowrap; }
+.tierSelect > button > svg { width: .9375rem; height: .9375rem; }
+.tierSelect > button[aria-expanded='true'] > svg { transform: rotate(180deg); }
+.tierMenu[data-card-select-menu] {
+  --mff-accent: var(--pvp-accent, #234edf);
+  --mff-accent-soft: var(--pvp-wash, #edf3ff);
+  border-color: var(--pvp-line, #d6dfea);
+  border-radius: 0;
+  padding: 4px;
+}
+.tierMenu [role='option'] { border-radius: 0; }
+.tierMenu [role='option'] img { width: 1.25rem; height: 1.25rem; }
+.action, .primary { display: inline-flex; min-height: 2.375rem; flex: 0 0 auto; align-items: center; justify-content: center; gap: .25rem; padding: .375rem .625rem; border: 1px solid #d6dfea; background: #fff; color: #32425a; font-size: .8125rem; font-weight: 650; }
+.primary { background: var(--pvp-accent, #234edf); border-color: var(--pvp-accent, #234edf); color: white; }
+.iconButton:hover:not(:disabled), .action:hover { background: var(--pvp-wash, #edf3ff); color: var(--pvp-accent, #234edf); }
+.iconButton:disabled, .score button:disabled { opacity: .4; }
+.rename { display: flex; min-width: 0; gap: .25rem; }
+.rename input { min-width: 0; width: 8rem; border: 1px solid var(--pvp-line); padding: .375rem; font-size: .8125rem; }
+.error { margin: .5rem 0; color: #a5283c; font-size: .8125rem; }
+.controlError { flex-basis: 100%; order: 1; text-align: right; }
+.confirm { width: min(27rem, calc(100% - 2rem)); max-width: none; margin: auto; border: 1px solid #d6dfea; padding: 1.25rem; background: #fff; color: #172234; }
+.confirm::backdrop { background: #13223888; }
+.confirm h2 { margin: 0 0 .5rem; font-weight: 740; }
+.confirm p { font-size: .875rem; }
+.confirmActions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
+.surface :is(button, select, input):focus-visible, .confirm button:focus-visible { outline: 2px solid var(--pvp-accent, #234edf); outline-offset: 2px; }
+
+@media (max-width: 1050px) {
+  .workspace, .workspace[data-five-slots='true'] { grid-template-columns: minmax(0, 1fr); }
+  .leagueRows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .625rem; }
+  .leagueRow + .leagueRow { border-top: 0; }
+  .timelineBestSlots { max-width: 24rem; }
+}
+@media (max-width: 630px) {
+  .surface { padding: 0 .625rem .625rem; }
+  .tabs { gap: 0; }
+  .tabs button { flex: 1 1 auto; padding-inline: .375rem; min-height: 2.875rem; font-size: .8125rem; }
+  .heading { display: grid; min-height: 0; justify-content: stretch; padding-block: .875rem; }
+  .headingIcon { width: 2.125rem; height: 2.125rem; }
+  .headingIcon svg { width: 1.125rem; height: 1.125rem; }
+  .settings { justify-content: flex-start; gap: .5rem; }
+  .settings .controlError { text-align: left; }
+  .score label { padding-inline: .375rem; }
+  .score button { width: 1.6875rem; }
+  .score input { width: 3.875rem; font-size: 1rem; }
+  .tierSelect { width: 9.75rem; }
+  .lineup, .best { padding-inline: .625rem; }
+  .restrictions { gap: .375rem .5rem; }
+  .headingRow { min-height: 3.125rem; flex-wrap: wrap; padding-block: .25rem; }
+  .slotGrid { gap: .375rem; }
+  .fiveSlots .slot .portrait { width: 100%; margin: 0; }
+  .slotCaption { min-height: 2rem; padding: .25rem .3125rem; gap: .125rem; }
+  .slotCaption strong { font-size: .6875rem; }
+  .slotCaption svg { width: .6875rem; }
+  .fiveSlots .slotCaption svg { display: none; }
+  .teamBoardLabel { width: 4.75rem; }
+  .teamRowControls { grid-template-columns: minmax(0, 1fr); padding-inline: .125rem; }
+  .teamRowControls .reorder { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .teamRowControls .reorder button { width: 100%; min-width: 0; min-height: 1.5rem; }
+  .teamRowName { grid-row: 1; min-height: 1.5rem; padding: .1875rem .3125rem; font-size: .6875rem; }
+  .teamBoard .slotButton { display: grid; justify-items: center; align-content: center; gap: .25rem; padding: .3125rem .1875rem; }
+  .teamBoard .slot .portrait { width: min(100%, 2.375rem); }
+  .teamBoard .slotCaption { width: 100%; justify-content: center; }
+  .removeMember { top: .375rem; right: .375rem; }
+  .bestRow { grid-template-columns: 1.5rem minmax(0, 1fr) minmax(5rem, 7rem) 1.625rem; }
+  .leagueRows { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .leagueRow + .leagueRow { border-top: 1px solid var(--pvp-line); }
+}

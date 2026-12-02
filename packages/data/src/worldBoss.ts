@@ -1,7 +1,7 @@
 import rawWorldBoss from '../generated/worldboss.json';
 import { normalizeMffImageUrl } from './imageUrls';
 
-export type WorldBossMode = 'Legend' | 'Legend+';
+export type WorldBossMode = 'Legend' | 'Legend+' | 'Mythic';
 
 export type WorldBossUnlock = {
   stage: number;

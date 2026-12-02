@@ -1,126 +1,165 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { CatalogUniform } from '@mff-data-hub/data';
+import type { CatalogCharacterPickerOption } from '@/lib/catalogCharacterPicker';
+import type { PvpDeckMember, PvpDeckOverrides, PvpDeckRow, PvpDeckSlot } from '@/lib/pvpDeckState';
+import type { PvpScoreContent } from '@/lib/scoreDisplay';
+import { deckMemberFromSelection, pvpCatalogOptions } from '@/lib/pvpDeck';
+import type { TeamBattleRow } from '@/lib/teamBattleDeck';
+import { PvpModeSection } from './PvpModeSection';
 
-const sourcePath = fileURLToPath(new URL('./PvpModeSection.tsx', import.meta.url));
-const source = readFileSync(sourcePath, 'utf8');
-const vibraniumTierIconPath = fileURLToPath(new URL('../../../public/mff-assets/pvp/tier-vibranium.svg', import.meta.url));
+type SaveMember = (key: string, option: CatalogCharacterPickerOption, uniform: CatalogUniform) => void;
+type ArenaProps = {
+  rows?: PvpDeckRow[];
+  bestRows?: TeamBattleRow[];
+  slots?: PvpDeckSlot[];
+  bestSlots?: PvpDeckSlot[];
+  onSaveMember: SaveMember;
+  onSaveBestMember?: SaveMember;
+  onRemoveMember?: (key: string) => void;
+  onResetRow?: (row: 0 | 1) => void;
+  onResetDeck?: () => void;
+  onResetBestDeck?: () => void;
+  onAddRestriction: (option: CatalogCharacterPickerOption) => boolean;
+};
 
-describe('PvpModeSection shared catalog picker usage', () => {
-  it('uses the shared catalog DB picker helpers instead of local duplicate name/uniform matching', () => {
-    expect(source).toContain("from '@/lib/catalogCharacterPicker'");
-    expect(source).toContain('buildCatalogCharacterOptions');
-    expect(source).toContain('catalogFallbackUniform');
-    expect(source).not.toContain('const appCharacterByCatalogKey = new Map');
-    expect(source).not.toContain('function toRestrictionSearchText');
-    expect(source).toContain('option.displayName');
+const mocks = vi.hoisted(() => ({
+  current: null as { mode: PvpScoreContent; props: ArenaProps } | null,
+  overrides: {} as PvpDeckOverrides,
+  setOverride: vi.fn<(key: string, member: PvpDeckMember | null) => void>(),
+  updateOverrides: vi.fn<(update: (current: PvpDeckOverrides) => PvpDeckOverrides) => void>(),
+  addRestriction: vi.fn(() => true),
+}));
+
+vi.mock('@/lib/usePvpDeckOverrides', () => ({
+  usePvpDeckOverrides: () => mocks,
+}));
+vi.mock('@/lib/pvpRestrictions', () => ({
+  usePvpRestrictionOverrides: () => ({
+    restrictions: [], restrictedIds: new Set(), addRestriction: mocks.addRestriction,
+    removeRestriction: vi.fn(), clearRestrictions: vi.fn(),
+  }),
+}));
+vi.mock('../pvp/OtherworldArena', () => ({
+  OtherworldArena: (props: ArenaProps) => { mocks.current = { mode: 'Otherworld', props }; return null; },
+}));
+vi.mock('../pvp/TimelineArena', () => ({
+  TimelineArena: (props: ArenaProps) => { mocks.current = { mode: 'Timeline Battle', props }; return null; },
+}));
+vi.mock('../pvp/TeamBattleArena', () => ({
+  TeamBattleArena: (props: ArenaProps) => { mocks.current = { mode: 'Team Battle Arena', props }; return null; },
+}));
+
+function renderMode(content: PvpScoreContent) {
+  const onSelectCharacter = vi.fn();
+  renderToStaticMarkup(createElement(PvpModeSection, { content, onSelectCharacter }));
+  expect(mocks.current?.mode).toBe(content);
+  return { props: mocks.current!.props, onSelectCharacter };
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.overrides = {};
+  mocks.current = null;
+});
+
+describe('PVP mode routing and callbacks', () => {
+  it.each([
+    ['Otherworld', 2, 5], ['Team Battle Arena', 5, 3], ['Timeline Battle', 1, 3],
+  ] as const)('routes %s to its actual arena with the correct formation', (content, rowCount, members) => {
+    const { props } = renderMode(content);
+    if (props.rows) {
+      expect(props.rows).toHaveLength(rowCount);
+      expect(props.rows.every((row) => row.members.length === members)).toBe(true);
+    } else {
+      expect(props.slots).toHaveLength(members);
+      expect(props.bestSlots?.map((slot) => slot.member)).toEqual([null, null, null]);
+    }
   });
 
-  it('renders Team Battle Arena with one restriction panel and a 5 by 3 deck board', () => {
-    expect(source).toContain('const TEAM_BATTLE_RESTRICTION_SLOT_COUNT = 5');
-    expect(source).toContain('const TEAM_BATTLE_TEAM_COUNT = 5');
-    expect(source).toContain('const TEAM_BATTLE_MEMBERS_PER_TEAM = 3');
-    expect(source).toContain('function TeamBattleArenaLayout');
-    expect(source).toContain('function TeamBattleRestrictionPanel');
-    expect(source).toContain('캐릭터 제한 목록');
-    expect(source).toContain("const deckTitle = '덱 구성';");
-    expect(source).not.toContain('덱 구성 (5행 3열)');
-    expect(source).toContain("content === 'Team Battle Arena'");
+  it.each(['Otherworld', 'Timeline Battle'] as const)('uses the shared save adapter for %s', (content) => {
+    const { props, onSelectCharacter } = renderMode(content);
+    const option = pvpCatalogOptions.find((entry) => entry.appCharacter)!;
+    const uniform = option.uniforms[0];
+    props.onSaveMember('chosen-slot', option, uniform);
+    expect(mocks.setOverride).toHaveBeenCalledWith('chosen-slot', deckMemberFromSelection(option, uniform));
+    expect(onSelectCharacter).toHaveBeenCalledWith(option.appCharacter!.id);
   });
 
-  it('keeps Team Battle deck slots compact and shows uniform names under character names', () => {
-    expect(source.match(/member\.uniformName/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
-    expect(source).not.toContain('min-h-[92px]');
-    expect(source).not.toContain('md:min-h-[122px]');
-    expect(source).toContain('min-h-[78px]');
-    expect(source).toContain('md:min-h-[96px]');
+  it('saves catalog-only characters without changing the core-character selection', () => {
+    const { props, onSelectCharacter } = renderMode('Team Battle Arena');
+    const option = pvpCatalogOptions.find((entry) => !entry.appCharacter)!;
+    props.onSaveMember('Team Battle Arena:best:0:0', option, option.uniforms[0]);
+    expect(mocks.updateOverrides).toHaveBeenCalledOnce();
+    expect(onSelectCharacter).not.toHaveBeenCalled();
   });
 
-  it('uses an English red Pretendard title for Team Battle Arena', () => {
-    expect(source).toContain('modeTitle="TEAM BATTLE ARENA"');
-    expect(source).toContain('text-red-600');
-    expect(source).toContain("fontFamily: 'Pretendard");
-    expect(source).not.toContain('>팀 배틀 아레나</h1>');
+  it('preserves independent Timeline BEST editing, empty slots, and reset boundaries', () => {
+    const option = pvpCatalogOptions.find((entry) => entry.appCharacter)!;
+    const member = deckMemberFromSelection(option, option.uniforms[0]);
+    mocks.overrides = { 'Timeline Battle:0:0': member, 'Timeline Battle:best:0': member };
+    const { props, onSelectCharacter } = renderMode('Timeline Battle');
+    expect(props.bestSlots?.[0].member).toEqual(member);
+    props.onSaveBestMember!('Timeline Battle:best:0', option, option.uniforms[0]);
+    expect(onSelectCharacter).not.toHaveBeenCalled();
+    props.onRemoveMember!('Timeline Battle:0:0');
+    expect(mocks.setOverride).toHaveBeenLastCalledWith('Timeline Battle:0:0', null);
+    props.onResetDeck!();
+    expect(mocks.updateOverrides.mock.calls.at(-1)![0](mocks.overrides)).toEqual({ 'Timeline Battle:best:0': member });
+    props.onResetBestDeck!();
+    expect(mocks.updateOverrides.mock.calls.at(-1)![0](mocks.overrides)).toEqual({ 'Timeline Battle:0:0': member });
   });
 
-  it('keeps one empty restriction slot available after the first five are filled', () => {
-    expect(source).toContain('Math.max(TEAM_BATTLE_RESTRICTION_SLOT_COUNT, restrictions.length + 1)');
-    expect(source).not.toContain('Math.max(TEAM_BATTLE_RESTRICTION_SLOT_COUNT, restrictions.length)');
+  it('resets only the requested Otherworld league row', () => {
+    const { props } = renderMode('Otherworld');
+    props.onResetRow!(1);
+    const update = mocks.updateOverrides.mock.calls.at(-1)![0];
+    expect(update({ 'Otherworld:0:0': null, 'Otherworld:1:0': null })).toEqual({ 'Otherworld:0:0': null });
   });
 
-  it('shows a current tier button to the left of the Team Battle title', () => {
-    expect(source).toContain('function TeamBattleTierButton');
-    expect(source).toContain('const TEAM_BATTLE_TIERS');
-    expect(source).toContain("useState<TeamBattleTierId>('vibranium')");
-    expect(source).toContain('현재 티어: ${currentTier.label}');
-    expect(source).toContain('/mff-assets/pvp/tier-vibranium.svg');
-    expect(existsSync(vibraniumTierIconPath)).toBe(true);
+  it('retains legacy characters and empty slots in BEST when Lineup changes', () => {
+    const [original, lineupEdit, bestEdit] = pvpCatalogOptions.filter((option) => option.appCharacter);
+    const member = deckMemberFromSelection(original, original.uniforms[0]);
+    mocks.overrides = { 'Team Battle Arena:0:0': member, 'Team Battle Arena:0:1': null };
+    const { props, onSelectCharacter } = renderMode('Team Battle Arena');
+    expect(props.bestRows?.[0].members[0].member).toEqual(member);
+    expect(props.bestRows?.[0].members[1].member).toBeNull();
+
+    props.onSaveMember('Team Battle Arena:0:0', lineupEdit, lineupEdit.uniforms[0]);
+    const saveLineup = mocks.updateOverrides.mock.calls.at(-1)![0];
+    mocks.overrides = saveLineup(mocks.overrides);
+    expect(onSelectCharacter).toHaveBeenCalledWith(lineupEdit.appCharacter!.id);
+    expect(mocks.overrides['Team Battle Arena:best:0:0']).toEqual(member);
+    expect(mocks.overrides['Team Battle Arena:best:0:1']).toBeNull();
+
+    renderMode('Team Battle Arena').props.onSaveMember('Team Battle Arena:best:0:0', bestEdit, bestEdit.uniforms[0]);
+    const saveBest = mocks.updateOverrides.mock.calls.at(-1)![0];
+    mocks.overrides = saveBest(mocks.overrides);
+    const edited = renderMode('Team Battle Arena').props;
+    expect(edited.rows?.[0].members[0].member).toEqual(deckMemberFromSelection(lineupEdit, lineupEdit.uniforms[0]));
+    expect(edited.bestRows?.[0].members[0].member).toEqual(deckMemberFromSelection(bestEdit, bestEdit.uniforms[0]));
+
+    edited.onResetDeck!();
+    const reset = mocks.updateOverrides.mock.calls.at(-1)![0];
+    expect(reset(mocks.overrides)).toEqual(Object.fromEntries(Object.entries(mocks.overrides).filter(([key]) => key.includes(':best:'))));
   });
 
-  it('uses a wide Team Battle layout with a right-side best combination deck panel', () => {
-    expect(source).toContain('function TeamBattleBestDeckPanel');
-    expect(source).toContain('function PvpBestIconButton');
-    expect(source).toContain('xl:grid-cols-[minmax(0,1fr)_minmax(360px,430px)]');
-    expect(source).toContain('<TeamBattleBestDeckPanel');
+  it('snapshots the legacy BEST formation even if the first action is a Lineup reset', () => {
+    const { props } = renderMode('Team Battle Arena');
+    props.onResetDeck!();
+    const reset = mocks.updateOverrides.mock.calls.at(-1)![0];
+    const updated = reset({ 'Team Battle Arena:0:0': null });
+    expect(updated['Team Battle Arena:0:0']).toBeUndefined();
+    expect(updated['Team Battle Arena:best:0:0']).toBeNull();
   });
 
-  it('renders Team Battle BEST as compact icon rows with one strongest team pinned above', () => {
-    expect(source).toContain('strongestTeamIndex');
-    expect(source).toContain('strongestTeamKey');
-    expect(source).toContain('가장 강한팀');
-    expect(source).toContain('role="button"');
-    expect(source).toContain('onClick={() => setStrongestTeamKey(row.rowKey)}');
-    expect(source).toContain("event.key === 'Enter' || event.key === ' '");
-    expect(source).not.toContain('팀 ${teamIndex + 1} 대표 지정');
-    expect(source).toContain('rounded-full');
-    expect(source).toContain('{rows.length}행');
-    expect(source).toContain('draggable');
-    expect(source).toContain('moveTeamRow');
-    expect(source).toContain('onDragEnter');
-    expect(source).toContain('startViewTransition');
-    expect(source).toContain('transition-[transform,opacity,background-color,border-color,box-shadow]');
-    expect(source).toContain("event.dataTransfer.setData('text/plain', row.rowKey)");
-    expect(source).not.toContain('베스트 조합 덱 구성');
-  });
-
-  it('adds separate Otherworld Bronze-Platinum and Vibranium-Challenger deck rows', () => {
-    expect(source).toContain('function getPvpDeckRows');
-    expect(source).toContain('function PvpTierIconStrip');
-    expect(source).toContain('function PvpDeckRowBadge');
-    expect(source).toContain("content === 'Otherworld'");
-    expect(source).toContain('otherworld-bronze-platinum');
-    expect(source).toContain('otherworld-vibranium-challenger');
-    expect(source).toContain('브론즈~플래 덱');
-    expect(source).toContain('비브라늄~챌린저 덱');
-    expect(source).toContain("tierIds: ['bronze', 'silver', 'gold', 'platinum']");
-    expect(source).toContain("tierIds: ['vibranium', 'challenger']");
-    expect(source).not.toContain("content === 'Otherworld' ? '덱 구성 (5인 2행)'");
-    expect(source).not.toContain('덱 구성 (5인 2행)');
-  });
-
-  it('reuses the arena edit layout for Otherworld and Timeline Battle', () => {
-    expect(source).toContain('function PvpModeArenaLayout');
-    expect(source).toContain('function PvpModeDeckBoard');
-    expect(source).toContain('headerLead={<TeamBattleTierButton currentTier={currentTier} selectedTierId={selectedTierId} onSelectTier={setSelectedTierId} />}');
-    expect(source).toContain("membersPerTeam === 5 ? 'grid-cols-5' : 'grid-cols-3'");
-    expect(source).toContain('<PvpBestDeckPanel');
-    expect(source).toContain("modeTitle={pvpArenaTitles[content]}");
-    expect(source).not.toContain('function DeckCard');
-  });
-
-  it('removes PVP score logic and team-role labels from editable PVP decks', () => {
-    expect(source).toContain('function PvpBestIconButton');
-    expect(source).toContain('<h2 className="text-2xl font-black text-red-600">BEST</h2>');
-    expect(source).toContain('pickerLabel={rowLabel ? `BEST · ${rowLabel} ${slot.slotIndex + 1}번 슬롯`');
-    expect(source).not.toContain('function PvpBestSlotButton');
-    expect(source).not.toContain('베스트 조합 덱 구성');
-    expect(source).not.toContain('TOP PICK');
-    expect(source).not.toContain('평균');
-    expect(source).not.toContain('averageMemberScore');
-    expect(source).not.toContain('scoreForCharacter');
-    expect(source).not.toContain('option.score');
-    expect(source).not.toContain('member.score');
-    expect(source).not.toContain('slot.teamLabel');
-    expect(source).not.toContain('team.label');
+  it.each([
+    ['Otherworld', 'custom-5pct'], ['Timeline Battle', 'custom-restricted'], ['Team Battle Arena', 'custom-banned'],
+  ] as const)('retains %s restriction kinds through the common callback', (content, kind) => {
+    const { props } = renderMode(content);
+    const option = pvpCatalogOptions[0];
+    expect(props.onAddRestriction(option)).toBe(true);
+    expect(mocks.addRestriction).toHaveBeenCalledWith(expect.objectContaining({ kind, catalogId: option.catalogCharacter.id }));
   });
 });

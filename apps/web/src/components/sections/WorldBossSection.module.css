@@ -1,0 +1,147 @@
+.worldBoss {
+  container: world-boss / inline-size;
+  min-width: 0;
+  color: var(--mff-dossier-ink, #14191f);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.workspace { display: grid; grid-template-columns: minmax(215px, .9fr) minmax(275px, 1.1fr) minmax(430px, 2.15fr); gap: 20px; align-items: start; }
+.selectorColumns { display: contents; }
+.bossColumn, .stageColumn, .detailColumn { min-width: 0; border-top: 1px solid var(--mff-dossier-line); padding-top: 16px; }
+.detailColumn { container: world-boss-detail / inline-size; }
+.bossColumn, .stageColumn { padding-right: 14px; border-right: 1px solid var(--mff-dossier-line); }
+.columnHeading { margin: 0 0 16px; font-size: 16px; line-height: 24px; font-weight: 700; }
+.columnHeading > span { color: var(--mff-dossier-muted); font-size: 14px; font-weight: 600; }
+.bossList { display: grid; gap: 8px; }
+.mobileBossSelect { display: none; }
+.bossButton { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 66px; padding: 6px; border: 1px solid var(--mff-dossier-line); border-radius: 6px; background: #fff; text-align: left; transition: border-color 140ms, background-color 140ms; }
+.bossButton:hover { background: #f8faf9; border-color: #a8c2b6; }
+.bossButton.bossActive { border-color: var(--mff-accent); background: var(--mff-accent-soft); box-shadow: inset 0 0 0 .5px var(--mff-accent); }
+.bossThumbnail { width: 64px; height: 52px; flex-shrink: 0; border-radius: 4px; object-fit: contain; background: #f1f4f5; }
+.bossButtonText { display: grid; flex: 1; min-width: 0; justify-items: start; gap: 4px; }
+.bossName { font-size: 13px; line-height: 17px; font-weight: 700; overflow-wrap: anywhere; }
+.bossCurrentStage { display: inline-flex; flex-shrink: 0; align-items: baseline; justify-content: flex-end; gap: 2px; margin-left: auto; padding-right: 4px; color: var(--mff-accent, #08694c); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bossStageNumber { font-size: 20px; line-height: 1.2; font-weight: 650; letter-spacing: -.04em; }
+.bossStageUnit { font-size: 12px; line-height: 1; font-weight: 500; }
+.bossCurrentStage[data-empty='true'] { color: #a8b1ba; font-size: 16px; line-height: 24px; font-weight: 400; }
+.modeBadge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 6px; background: #4d75ef; color: #fff; font-size: 11px; line-height: 18px; font-weight: 600; }
+.legendPlus { background: #a64ad5; }
+.mythic { background: #956116; }
+.stageTableHead, .stageRow { display: grid; grid-template-columns: 72px minmax(0, 1fr) 64px; align-items: center; gap: 8px; }
+.stageTableHead { min-height: 29px; padding: 0 10px 7px; color: var(--mff-dossier-muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.stageRow { position: relative; width: 100%; min-height: 38px; padding: 2px 10px; border: 0; border-bottom: 1px solid var(--mff-dossier-line); text-align: left; background: #fff; transition: background-color 140ms; }
+.stageRow:hover { background: #f6f8f7; }
+.stageRow.stageActive { border-radius: 4px; background: var(--mff-accent-soft); box-shadow: inset 0 0 0 1px #d6e7de; }
+.stageRange { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.challengeMarker { width: 5px; height: 5px; border-radius: 50%; background: var(--mff-accent); flex-shrink: 0; }
+.unlockPortraits { display: flex; min-height: 32px; align-items: center; justify-content: flex-start; gap: 4px; color: var(--mff-dossier-muted); }
+.unlockPortrait { width: 32px; height: 32px; border-radius: 4px; object-fit: contain; background: transparent; }
+.mobileStageSelect { display: none; }
+.bossSummary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(208px, .95fr); gap: 14px; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--mff-dossier-line); }
+.bossIdentity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.selectedBossPortrait { width: clamp(54px, 16cqi, 88px); aspect-ratio: 1; height: auto; flex-shrink: 0; object-fit: contain; border-radius: 6px; background: #f2f5f6; }
+.selectedBossName { min-width: 0; }
+.selectedBossName h3 { margin: 5px 0 0; font-size: clamp(18px, 4.8cqi, 28px); line-height: 1.15; letter-spacing: -.4px; font-weight: 700; overflow-wrap: anywhere; }
+.selectedBossName .modeBadge { font-size: 12px; }
+.progressControls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; justify-self: end; width: 100%; max-width: 320px; }
+.progressControl { display: grid; min-width: 0; border: 1px solid var(--mff-dossier-line); border-radius: 6px; padding: 6px; background: #f8fafb; }
+.progressLabel { padding-inline: 2px; font-size: 11px; line-height: 15px; font-weight: 650; }
+.stepper { display: grid; grid-template-columns: 28px minmax(0, 1fr) 28px; height: 38px; margin-top: 5px; border: 1px solid var(--mff-dossier-line); border-radius: 5px; overflow: hidden; background: #fff; }
+.stepper button { display: grid; place-items: center; color: var(--mff-dossier-muted); background: #fff; transition: background-color 120ms; }
+.stepper button:hover { background: var(--mff-accent-soft); color: var(--mff-accent); }
+.stepper input { width: 100%; min-width: 0; border: 0; border-inline: 1px solid var(--mff-dossier-line); background: #fff; padding: 0 2px; text-align: center; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; }
+.stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.conditionSummary { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: clamp(6px, 2cqi, 12px); margin-top: 16px; border: 1px solid var(--mff-dossier-line); border-radius: 6px; padding: 10px clamp(8px, 2.6cqi, 16px); background: #f8fafb; }
+.conditionSummary > div { min-width: 0; }
+.conditionSummary > div + div { border-left: 1px solid var(--mff-dossier-line); padding-left: clamp(6px, 2cqi, 12px); text-align: center; }
+.conditionSummary .unlockPortraits { justify-content: center; }
+.conditionSummary .unlockPortrait { width: 30px; height: 30px; }
+.detailLabel { display: block; margin-bottom: 3px; font-size: clamp(10px, 3.1cqi, 12px); color: var(--mff-dossier-muted); white-space: nowrap; }
+.restrictions { display: flex; flex-wrap: wrap; gap: 6px 12px; min-height: 32px; align-items: center; padding-right: 12px; }
+.restriction { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+.restriction img { width: 24px; height: 24px; background: transparent; object-fit: contain; }
+.stageRow .restrictions { gap: 4px 5px; min-width: 0; padding-right: 0; }
+.stageRow .restriction img { width: 20px; height: 20px; }
+.conditionSummary .restrictions { flex-wrap: nowrap; gap: clamp(4px, 1.3cqi, 10px); padding-right: 0; }
+.conditionSummary .restriction { gap: clamp(2px, .9cqi, 5px); font-size: clamp(10px, 3.3cqi, 14px); white-space: nowrap; }
+.conditionSummary .restriction img { width: clamp(13px, 4.65cqi, 22px); height: auto; aspect-ratio: 1; flex-shrink: 0; }
+.savedTeams { margin-top: 24px; }
+.teamList { display: grid; gap: 12px; }
+.teamCard { position: relative; display: grid; grid-template-columns: 90px minmax(0, 1fr) 24px; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--mff-dossier-line); border-radius: 6px; background: #fff; }
+.incompleteTeam { border-color: #dfc88d; }
+.teamName { font-size: 15px; font-weight: 650; white-space: nowrap; }
+.teamMembers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; min-width: 0; }
+.teamMember { position: relative; display: grid; min-width: 0; gap: 3px; }
+.slotNumber { position: absolute; left: -4px; top: -6px; z-index: 1; display: grid; place-items: center; width: 23px; height: 23px; border: 2px solid #fff; border-radius: 50%; background: #e7ecf0; font-size: 11px; font-weight: 700; }
+.teamPortraitFrame { position: relative; display: block; width: 100%; height: 64px; border-radius: 5px; overflow: hidden; background: #f1f4f6; cursor: pointer; }
+.teamPortrait { object-fit: contain; background: #f1f4f6; }
+.replaceIcon { position: absolute; inset: 4px 4px auto auto; display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid #d6e7de; border-radius: 4px; background: #fff; color: var(--mff-accent, #08694c); }
+.teamPortraitFrame:hover .replaceIcon, .teamPortraitFrame:focus-visible .replaceIcon { background: var(--mff-accent-soft, #edf7f3); }
+.teamCharacterName { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; font-size: 12px; font-weight: 600; }
+.teamUniformName { min-width: 0; overflow: hidden; color: var(--mff-dossier-muted, #556273); text-align: center; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+.emptyTeamSlot { display: grid; place-items: center; min-height: 110px; border: 1px dashed var(--mff-dossier-line); border-radius: 5px; color: var(--mff-dossier-muted); }
+.teamMenu { position: relative; align-self: start; }
+.teamMenu summary { display: grid; place-items: center; width: 28px; height: 32px; cursor: pointer; border-radius: 4px; list-style: none; }
+.teamMenu summary::-webkit-details-marker { display: none; }
+.teamMenu summary:hover { background: #f1f4f6; }
+.deleteTeam { position: absolute; top: 36px; right: 0; z-index: 3; display: flex; align-items: center; gap: 8px; min-width: 90px; min-height: 40px; border: 1px solid var(--mff-dossier-line); border-radius: 6px; padding: 8px 12px; background: #fff; color: #ad3041; font-size: 13px; box-shadow: 0 6px 16px #17251b12; }
+.emptyTeams { display: grid; place-items: center; min-height: 170px; align-content: center; gap: 8px; border: 1px solid var(--mff-dossier-line); border-radius: 6px; color: var(--mff-dossier-muted); }
+.emptyTeams p { margin: 0; color: var(--mff-dossier-ink); font-size: 14px; font-weight: 600; }
+.emptyTeams > span { font-size: 12px; text-align: center; }
+.addTeam { display: flex; width: 100%; min-height: 58px; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; border: 1px dashed #c4d8cc; border-radius: 6px; background: #fff; color: var(--mff-accent); font-size: 14px; font-weight: 650; transition: background-color 140ms, border-color 140ms; }
+.addTeam:hover { background: var(--mff-accent-soft); border-color: var(--mff-accent); }
+.worldBoss :is(button, select, input, summary):focus-visible { outline: 2px solid var(--mff-accent); outline-offset: 2px; }
+
+@supports (grid-template-columns: subgrid) {
+  @container world-boss (width > 960px) {
+    .selectorColumns { display: grid; grid-column: span 2; grid-template-columns: subgrid; }
+    .bossColumn, .stageColumn { display: flex; flex-direction: column; }
+    .bossList, .stageTable { flex: 1; }
+    .stageTable { display: flex; flex-direction: column; }
+    .stageRow { flex: 1 0 auto; }
+  }
+}
+
+@container world-boss (max-width: 1250px) {
+  .workspace { gap: 16px; grid-template-columns: minmax(215px, .85fr) minmax(260px, 1.05fr) minmax(430px, 2fr); }
+  .teamCard { grid-template-columns: 60px minmax(0, 1fr) 22px; gap: 8px; }
+  .teamMembers { gap: 8px; }
+  .teamName { font-size: 13px; }
+  .stageTableHead, .stageRow { grid-template-columns: 60px minmax(0, 1fr) 60px; gap: 6px; padding-inline: 8px; }
+}
+
+@container world-boss (max-width: 960px) {
+  .workspace { grid-template-columns: 270px minmax(0, 1fr); }
+  .bossColumn { grid-column: 1 / -1; border-right: 0; padding-right: 0; }
+  .bossList { display: none; }
+  .mobileBossSelect { display: block; }
+  .teamCard { grid-template-columns: minmax(0, 1fr) 24px; }
+  .teamName { grid-column: 1; font-size: 14px; }
+  .teamMembers { grid-column: 1 / -1; grid-row: 2; }
+  .teamMenu { grid-column: 2; grid-row: 1; }
+}
+
+@container world-boss (max-width: 650px) {
+  .workspace { display: flex; flex-direction: column; gap: 20px; }
+  .bossColumn, .stageColumn, .detailColumn { width: 100%; border-right: 0; padding-right: 0; }
+  .columnHeading { margin-bottom: 12px; }
+  .stageTable { display: none; }
+  .mobileStageSelect { display: block; }
+  .bossSummary { gap: 10px; }
+  .bossIdentity { gap: 8px; }
+  .selectedBossPortrait { order: 1; }
+  .stepper { height: 42px; }
+  .teamPortraitFrame { height: 76px; }
+  .teamMenu summary { min-width: 36px; min-height: 36px; }
+}
+
+@container world-boss-detail (max-width: 380px) {
+  .bossSummary { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .progressControls { max-width: none; }
+  .stepper { grid-template-columns: 36px minmax(0, 1fr) 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .worldBoss * { transition: none; scroll-behavior: auto; }
+}

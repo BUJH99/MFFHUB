@@ -1,0 +1,68 @@
+.panel { border: 1px solid #e2e9e6; border-radius: 9px; padding: 24px; color: #182c27; min-width: 0; background: #fff; }
+.panel[hidden] { display: none; }
+.panel :is(button, input, textarea) { font-family: inherit; }
+.panel :is(button, input, textarea):focus-visible { outline: 2px solid #08694c; outline-offset: 3px; }
+.header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.title { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+.title > svg { color: #08694c; flex-shrink: 0; margin-top: 3px; }
+.title h4 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.04em; line-height: 1.35; }
+.title p { margin: 6px 0 0; font-size: 12px; line-height: 1.65; color: #75867f; word-break: keep-all; }
+.context { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 9px 15px; max-width: 45%; }
+.uniform { background: #eaf4ee; padding: 7px 13px; border-radius: 5px; color: #08694c; font-size: 12px; font-weight: 650; max-width: 100%; overflow-wrap: anywhere; }
+.context > span:last-child { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #70837a; white-space: nowrap; }
+.stateRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 43px; margin: 13px 0 5px; }
+.state { display: flex; align-items: center; gap: 6px; color: #6f8179; font-size: 12px; line-height: 1.6; }
+.state[data-dirty=true] { color: #947237; }
+.state > i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.editButton { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 13px; border: 1px solid #d8e4dd; border-radius: 5px; color: #08694c; font-size: 12px !important; font-weight: 650 !important; }
+.editButton:hover, .cancel:hover { background: #f1f7f3; }
+.rotationBlock + .rotationBlock { margin-top: 23px; }
+.fieldHeading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+.fieldHeading label, .notes > label { display: block; color: #24392f; font-size: 14px; font-weight: 650; }
+.fieldHeading label > span, .notes > label > span { margin-left: 7px; color: #8b978f; font-size: 12px; font-weight: 400; }
+.panel .sequenceInput { width: 100%; min-width: 0; height: 46px; border: 1px solid #dce5e0; border-radius: 6px; padding: 10px 13px; color: #213b31; background: #fff; font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 16px; letter-spacing: .02em; }
+.panel :is(input,textarea)::placeholder { color: #94a39c; letter-spacing: 0; }
+.inputMeta { display: flex; justify-content: space-between; gap: 12px; margin: 6px 0 10px; color: #83928a; font-size: 11px; line-height: 1.6; }
+.inputMeta p { margin: 0; }
+.inputMeta > span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.preview { display: flex; align-items: center; gap: 18px; min-height: 97px; padding: 14px 16px; background: #f7faf8; border: 1px solid #eaf0eb; border-radius: 6px; }
+.previewLabel { color: #74847c; font-size: 11px; white-space: nowrap; align-self: flex-start; padding-top: 5px; }
+.flow { display: flex; flex: 1; justify-content: center; align-items: flex-start; flex-wrap: wrap; gap: 10px 0; padding: 0; margin: 0; min-width: 0; list-style: none; }
+.flow li { display: flex; align-items: center; gap: 10px; }
+.connector { color: #699b83; margin-left: 10px; flex-shrink: 0; }
+.step { display: grid; justify-items: center; position: relative; min-width: 57px; padding: 10px 10px 5px; border: 1px solid #dce8e0; border-radius: 7px; background: #fff; color: #08694c; box-shadow: 0 2px 2px #234c3510; }
+.stepOrder { position: absolute; left: -5px; top: -5px; background: #374d43; border: 2px solid #f7faf8; border-radius: 50%; width: 22px; height: 22px; display: grid; place-items: center; font-size: 9px; color: #fff; font-weight: 600; }
+.step strong { font-size: 25px; font-weight: 650; line-height: 1.25; letter-spacing: -.03em; }
+.step small { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #688071; line-height: 1.5; min-height: 18px; }
+.flow li:last-child .step { background: #edf6f0; border-color: #9ac1a9; }
+.freeform { min-width: 0; flex: 1; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.9; color: #244f3e; font-family: ui-monospace, Consolas, monospace; }
+.previewEmpty { display: flex; flex: 1; align-items: center; justify-content: center; gap: 12px; color: #86988e; font-size: 12px; line-height: 1.6; min-height: 55px; }
+.previewEmpty svg { flex-shrink: 0; }
+.savedSequence { font-family: ui-monospace, Consolas, monospace; font-size: 15px; color: #496055; margin: 0 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.notSet { margin: 0; color: #8a9990; font-size: 12px; padding: 12px 0 6px; }
+.notes { margin-top: 23px; }
+.notes > p:not(.savedNotes) { margin: 7px 0 9px; color: #7e8e84; font-size: 12px; line-height: 1.6; }
+.panel .notes textarea { width: 100%; min-height: 93px; padding: 12px 13px; border: 1px solid #dce5e0; border-radius: 6px; background: #fff; color: #2d4538; font-size: 13px; line-height: 1.8; resize: vertical; }
+.noteCount { margin-top: 3px; text-align: right; color: #86948b; font-size: 11px; font-variant-numeric: tabular-nums; }
+.savedNotes { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.9; color: #5d7064; margin: 10px 0 0; padding: 16px 18px; background: #fafcfb; border-left: 2px solid #bfd8c9; }
+.footer { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-top: 20px; margin-top: 14px; border-top: 1px solid #edf1ee; }
+.footer > p { display: flex; align-items: flex-start; gap: 9px; margin: 0; font-size: 12px; line-height: 1.6; color: #6e8275; }
+.footer > p > svg { flex-shrink: 0; margin-top: 2px; }
+.footer small { display: block; font-size: 11px; color: #8c9b91; margin-top: 3px; }
+.actions { display: flex; gap: 8px; flex-shrink: 0; }
+.save, .cancel { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px; border: 1px solid #cbdad0; border-radius: 6px; font-size: 13px !important; font-weight: 650 !important; white-space: nowrap; }
+.save { background: #08694c; border-color: #08694c; color: #fff; }
+.save:hover { background: #07583f; }
+.cancel { background: #fff; color: #51695b; min-width: 76px; }
+.status { color: #08694c; font-size: 12px; }
+.error { border: 1px solid #e5ccc7; padding: 12px; border-radius: 6px; color: #a33b30 !important; background: #fff9f8; font-size: 12px; line-height: 1.7; margin: 14px 0 0; }
+.empty { display: flex; align-items: center; flex-direction: column; text-align: center; padding: 35px 16px 25px; }
+.emptyIcon { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 17px; color: #08694c; background: #edf5ef; margin-bottom: 20px; }
+.empty h5 { margin: 0; color: #244a35; font-size: 18px; font-weight: 650; letter-spacing: -.03em; }
+.empty p { color: #7a8b80; font-size: 13px; line-height: 1.9; margin: 11px 0 23px; overflow-wrap: anywhere; }
+.empty > small { margin-top: 15px; font-size: 11px; color: #8b9c91; }
+.loading { padding: 50px 20px; text-align: center; font-size: 13px; color: #74877a; }
+@media (max-width: 1199px) { .panel { padding: 20px; }.header { flex-wrap: wrap; gap: 12px; }.context { max-width: 100%; justify-content: flex-start; margin-left: 36px; }.preview { display: block; }.previewLabel { display: block; margin-bottom: 15px; padding: 0; }.footer { flex-wrap: wrap; }.actions { margin-left: auto; } }
+@media (max-width: 767px) {
+  .panel { padding: 18px 15px; border-radius: 7px; }.title h4 { font-size: 18px; }.title > svg { width: 21px; }.title { gap: 9px; }.context { margin-left: 30px; gap: 9px; }.context > span:last-child { font-size: 11px; }.stateRow { margin-top: 9px; }.state { font-size: 11px; }.preview { padding: 13px 10px; }.flow { justify-content: flex-start; padding: 4px 2px; row-gap: 15px; }.step { min-width: 48px; padding-inline: 7px; }.flow li { gap: 6px; }.connector { margin-left: 6px; width: 14px; }.inputMeta { font-size: 11px; }.inputMeta p { max-width: 75%; word-break: keep-all; }.panel .notes textarea { font-size: 16px; min-height: 125px; }.footer { gap: 17px; }.actions { width: 100%; }.actions .save { flex: 1; }.footer small { word-break: keep-all; }.previewEmpty { align-items: flex-start; justify-content: flex-start; font-size: 12px; }.previewEmpty svg { margin-top: 2px; }.empty { padding: 28px 5px 20px; }.empty h5 { font-size: 17px; }.empty p { font-size: 12px; }.savedNotes { padding: 12px; }
+}

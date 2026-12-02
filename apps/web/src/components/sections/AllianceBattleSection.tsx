@@ -1,14 +1,13 @@
 import { AllianceBattleSchedule } from '@/components/AllianceBattleSchedule';
 
 type AllianceBattleSectionProps = {
-  content: 'ABX' | 'ABL';
   today: string;
 };
 
-export function AllianceBattleSection({ content, today }: AllianceBattleSectionProps) {
+export function AllianceBattleSection({ today }: AllianceBattleSectionProps) {
   return (
     <section>
-      <AllianceBattleSchedule today={today} content={content} />
+      <AllianceBattleSchedule today={today} />
     </section>
   );
 }

@@ -1,0 +1,49 @@
+.dialog[data-mode] {
+  --picker-accent: #234edf;
+  --mff-accent: var(--picker-accent);
+  --picker-soft: #edf3ff;
+  --picker-line: #d6dfea;
+  --picker-max-width: 53rem;
+  height: min(42rem, calc(100dvh - 3rem));
+  border-radius: 0;
+}
+.dialog[data-mode='restriction'] { --picker-max-width: 34rem; }
+.header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  border-bottom: 1px solid var(--picker-line);
+  padding: .75rem 1rem;
+  background: #f6f8fd;
+}
+.header h2 { margin: 0; font-size: 1.125rem; font-weight: 740; }
+.header h2 + span { color: var(--picker-muted); font-size: .75rem; }
+.dialog .header button { display: grid; min-width: 2.5rem; min-height: 2.5rem; place-items: center; border-radius: 0; padding: 0; }
+.dialog .workspace { grid-template-columns: minmax(0, 1fr) minmax(19rem, 46%); }
+.dialog[data-mode='restriction'] .workspace { grid-template-columns: minmax(0, 1fr); }
+.typeFilters { display: flex; gap: .25rem; margin-bottom: .5rem; }
+.typeFilters button { display: grid; min-width: 2.125rem; min-height: 1.875rem; place-items: center; border: 1px solid var(--picker-line); padding-inline: .25rem; color: var(--picker-muted); font-size: .6875rem; }
+.typeFilters button[aria-pressed='true'] { border-color: var(--picker-accent); background: var(--picker-soft); color: var(--picker-accent); }
+.optionStatus { color: var(--picker-muted); font-size: .625rem; }
+.dialog .inspector { align-self: stretch; min-height: 0; border-bottom: 0; background: #fff; }
+.dialog .slots[data-five='true'] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.slots[data-five='true'] button { min-height: 4.25rem; }
+.slots[data-five='true'] strong { font-size: .625rem; }
+.slots[data-five='true'] button > :first-child { width: 1.875rem; height: 1.875rem; }
+.infoHeading { display: flex; align-items: center; gap: .5rem; margin-bottom: .375rem; }
+.infoHeading h3 { margin: 0 auto 0 0; }
+.error { margin: .5rem 0 0; color: #a5283c; font-size: .8125rem; }
+.restrictionActions:not(:empty) { padding: 0 1rem .75rem; }
+.selectedRestriction { align-self: center; margin-right: auto; color: var(--picker-muted); font-size: .8125rem; }
+
+@media (max-width: 700px) {
+  .dialog[data-mode] { height: 100dvh; }
+  .dialog .workspace { grid-template-columns: minmax(0, 1fr); }
+  .dialog[data-mode='restriction'] .workspace { grid-template-rows: minmax(0, 1fr); }
+  .dialog .inspector { padding-bottom: max(.625rem, env(safe-area-inset-bottom)); }
+  .dialog .workspace[data-inspector-open='true'] .inspector { inset: 0; }
+  .dialog .workspace[data-inspector-open='false'] .inspector > :not(.slots) { display: none; }
+  .dialog .workspace[data-inspector-open='true'] .inspector .slots { padding-bottom: .375rem; }
+}

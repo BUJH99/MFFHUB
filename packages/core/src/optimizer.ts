@@ -1,22 +1,18 @@
-import type { ChallengeRule, Character, ContentType, CustomOptimizerInput, DamageCalculatorInput, PveOptimizerContent, ScoreBreakdown, TeamRecommendation, UserAccount, UserCharacter } from '@mff-data-hub/types';
+import type {
+  Character,
+  CustomOptimizerInput,
+  PveOptimizerContent,
+  ScoreBreakdown,
+  TeamRecommendation,
+  UserAccount,
+  UserCharacter,
+} from '@mff-data-hub/types';
+import { type RosterLookup, createRosterLookup } from './roster';
+export { getTopCharacters, pveOverallScore, getModeTop3 } from './rankings';
 
-export type RosterLookup = ReadonlyMap<string, UserCharacter>;
-type ModeScoreContent = keyof Character['scores'];
+export { type RosterLookup, createRosterLookup, getRosterItem, getCurrentUniform, rosterCoverage } from './roster';
 
-export const createRosterLookup = (roster: UserCharacter[]): RosterLookup => new Map(roster.map((item) => [item.characterId, item]));
-
-function resolveRosterLookup(rosterOrLookup: UserCharacter[] | RosterLookup) {
-  return Array.isArray(rosterOrLookup) ? createRosterLookup(rosterOrLookup) : rosterOrLookup;
-}
-
-export function getRosterItem(character: Character, rosterOrLookup: UserCharacter[] | RosterLookup) {
-  return resolveRosterLookup(rosterOrLookup).get(character.id);
-}
-
-export function getCurrentUniform(character: Character, rosterOrLookup: UserCharacter[] | RosterLookup) {
-  const item = getRosterItem(character, rosterOrLookup);
-  return character.uniforms.find((uniform) => uniform.id === item?.uniformId) ?? character.uniforms[0];
-}
+export { calcDamage } from './calculator';
 
 export function getTierColor(score: number): TeamRecommendation['grade'] {
   if (score >= 120) return 'SS';
@@ -31,15 +27,9 @@ function normalizeTag(value: string) {
   return value.toLowerCase().replace(/\s+/g, '-');
 }
 
-function conditionScore(character: Character, input: CustomOptimizerInput | ChallengeRule) {
+function conditionScore(character: Character, input: CustomOptimizerInput) {
   let score = 0;
-  const content = 'content' in input ? input.content : 'ABX';
-  const wantedType = 'type' in input ? input.type : input.recommendedType;
-  const wantedAlignment = 'alignment' in input ? input.alignment : input.requiredAlignment ?? 'Any';
-  const wantedGender = 'gender' in input ? input.gender : input.requiredGender ?? 'Any';
-  const requiredTags = 'requiredTags' in input ? input.requiredTags : [];
-  const bonusTags = 'bonusTags' in input ? input.bonusTags : input.tags;
-  const bannedTags = 'bannedTags' in input ? input.bannedTags : [];
+  const { content, type: wantedType, alignment: wantedAlignment, gender: wantedGender } = input;
 
   if (wantedType !== 'Any' && character.type === wantedType) score += 18;
   if (wantedType !== 'Any' && character.type !== wantedType) score -= 14;
@@ -48,15 +38,8 @@ function conditionScore(character: Character, input: CustomOptimizerInput | Chal
   if (wantedGender !== 'Any' && character.gender === wantedGender) score += 9;
   if (wantedGender !== 'Any' && character.gender !== wantedGender) score -= 8;
 
-  for (const tag of requiredTags.map(normalizeTag)) {
-    if (character.tags.includes(tag)) score += 12;
-    else score -= 6;
-  }
-  for (const tag of bonusTags.map(normalizeTag)) {
+  for (const tag of input.tags.map(normalizeTag)) {
     if (character.tags.includes(tag)) score += 5;
-  }
-  for (const tag of bannedTags.map(normalizeTag)) {
-    if (character.tags.includes(tag)) score -= 100;
   }
   if (character.tags.includes(normalizeTag(content))) score += 6;
   if (content === 'Infinity Challenge' && (character.tags.includes('pve') || character.tags.includes('abx'))) score += 5;
@@ -95,8 +78,7 @@ function gearScore(character: Character, rosterById: RosterLookup, content: PveO
   if (item.ctp && recommended.includes(equippedCtp)) score += 8;
   if (content === 'ABL' && ['judgement', 'rage'].includes(equippedCtp)) score += 4;
   if (content === 'ABX' && ['rage', 'energy', 'mighty-destruction'].includes(equippedCtp)) score += 4;
-  if (content === 'Infinity Challenge' && ['rage', 'energy', 'mighty-destruction', 'judgement'].includes(equippedCtp)) score += 4;
-  if (content === 'World Boss' && ['rage', 'energy', 'mighty-destruction', 'judgement'].includes(equippedCtp)) score += 4;
+  if ((content === 'Infinity Challenge' || content === 'World Boss') && ['rage', 'energy', 'mighty-destruction', 'judgement'].includes(equippedCtp)) score += 4;
   score += Math.min(item.artifactStars, 6) * 0.8;
   if (item.skillCooldown < 47) score -= 4;
   if (item.ignoreDefense < 49) score -= 4;
@@ -201,72 +183,4 @@ export function optimizeTeams(input: CustomOptimizerInput, characters: Character
     const upgradeHints = [...buildHints(row.dealer, rosterById), ...(support1 ? buildHints(support1, rosterById).slice(0, 1) : [])];
     return { dealer: row.dealer, leader, support1, support2, score: total, grade: getTierColor(total), breakdown, reasons, upgradeHints };
   }).sort((a, b) => b.score - a.score);
-}
-
-export function getTopCharacters(content: ContentType, characters: Character[], count = 6) {
-  if (content === 'PVE Overall') {
-    return characters
-      .map((character) => ({ character, score: pveOverallScore(character) }))
-      .sort((a, b) => b.score - a.score)
-      .slice(0, count);
-  }
-
-  const scoreKey = isModeScoreContent(content) ? content : undefined;
-  return characters
-    .map((character) => ({ character, score: scoreKey ? character.scores[scoreKey] : 0 }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, count);
-}
-
-function isModeScoreContent(content: ContentType): content is ModeScoreContent {
-  return content !== 'PVP' && content !== 'PVE Overall';
-}
-
-export function pveOverallScore(character: Character) {
-  const scores = character.scores;
-  return Math.round(((scores['World Boss'] * 0.34) + (scores['Infinity Challenge'] * 0.26) + (scores.ABL * 0.22) + (scores.ABX * 0.18)) * 10) / 10;
-}
-
-export function getModeTop3(characters: Character[]) {
-  return {
-    pve: [
-      { label: 'PVE 종합', rows: getTopCharacters('PVE Overall', characters, 3) },
-      { label: '인피니티 챌린지', rows: getTopCharacters('Infinity Challenge', characters, 3) },
-      { label: 'ABX', rows: getTopCharacters('ABX', characters, 3) },
-      { label: 'ABL', rows: getTopCharacters('ABL', characters, 3) }
-    ],
-    pvp: [
-      { label: '팀 배틀 아레나', rows: getTopCharacters('Team Battle Arena', characters, 3) },
-      { label: '아더월드', rows: getTopCharacters('Otherworld', characters, 3) },
-      { label: '타임라인', rows: getTopCharacters('Timeline Battle', characters, 3) }
-    ]
-  };
-}
-
-export function calcDamage(input: DamageCalculatorInput) {
-  const attackMultiplier = 1 + (input.cardAttack + input.leadershipAttack) / 100;
-  const damageMultiplier = 1 + (input.supportDamageVillain + input.supportDamageHero + input.bossDamage + input.chainHit + input.elementalDamage) / 100;
-  const pierceMultiplier = 1 + input.pierce / 100;
-  const critMultiplier = 1 + Math.max(input.critDamage - 100, 0) / 200;
-  const procMultiplier = Math.max(input.procMultiplier, 100) / 100;
-  const totalMultiplier = attackMultiplier * damageMultiplier * pierceMultiplier * critMultiplier * procMultiplier;
-  const expected = Math.round(input.baseAttack * totalMultiplier);
-  return { attackMultiplier, damageMultiplier, pierceMultiplier, critMultiplier, procMultiplier, totalMultiplier, expected };
-}
-
-export function rosterCoverage(characters: Character[], roster: UserCharacter[]) {
-  let owned = 0;
-  let t4 = 0;
-  let insight = 0;
-  let mythicUniform = 0;
-
-  for (const item of roster) {
-    if (item.ctp === 'Insight') insight += 1;
-    if (!item.owned) continue;
-    owned += 1;
-    if (String(item.tier).includes('T4')) t4 += 1;
-    if (item.uniformRank === 'Mythic') mythicUniform += 1;
-  }
-
-  return { owned, total: characters.length, t4, insight, mythicUniform, coverage: Math.round((owned / characters.length) * 100) };
 }

@@ -1,0 +1,70 @@
+import { catalogCharacters, type CatalogArtifact, type CatalogCharacter } from '@mff-data-hub/data';
+import { catalogArtifactStars } from './characterCatalog';
+import { getRosterForCharacter, type StoredMyCharacterBuild } from './myCharacterBuild';
+import { clampInteger } from './valueGuards';
+
+export const artifactCategories = [
+  { value: 'team', label: '팀 버프' },
+  { value: 'undying', label: '불굴' },
+  { value: 'revive', label: '부활' },
+  { value: 'reflect', label: '반사' },
+  { value: 'personal', label: '개인 버프' },
+] as const;
+
+export const artifactStatuses = [
+  { value: 'equipped', label: '장착' },
+  { value: 'unequipped', label: '미장착' },
+  { value: 'missing', label: '미보유' },
+] as const;
+
+export type ArtifactCategory = typeof artifactCategories[number]['value'];
+export type ArtifactStatus = typeof artifactStatuses[number]['value'];
+export type ArtifactRecord = { grade: number; status: ArtifactStatus };
+
+export type ArtifactCatalogEntry = {
+  character: CatalogCharacter;
+  artifact: CatalogArtifact;
+  category: ArtifactCategory;
+  searchText: string;
+  defaultGrade: number;
+};
+
+export function classifyArtifact(effects: readonly string[]): ArtifactCategory {
+  const text = effects.join('\n');
+  if (/\brevives?\s+with\b|\bresurrects?\s+with\b|부활하/i.test(text)) return 'revive';
+  if (/HP does not drop to 1 or below|HP (?:will not|cannot) drop below 1|불굴|생명력이 1 이하로 떨어지지/i.test(text)) return 'undying';
+  if (/\breflects?\s+(?:a portion of|\d+(?:\.\d+)?%)|받은 피해.{0,30}반사/i.test(text)) return 'reflect';
+  if (/\bapplies to:[^\n]*(?:\ballies\b|\bteam members\b)|적용 대상:[^\n]*(?:팀원|아군)/i.test(text)) return 'team';
+  return 'personal';
+}
+
+export function normalizeArtifactSearch(value: string) {
+  return value.normalize('NFKC').toLocaleLowerCase('ko-KR').replace(/\s+/g, '');
+}
+
+export const artifactCatalog: ArtifactCatalogEntry[] = catalogCharacters.flatMap((character) => {
+  const artifact = character.artifact;
+  if (!artifact) return [];
+  return [{
+    character,
+    artifact,
+    category: classifyArtifact(artifact.effects),
+    searchText: [character.name, character.id, artifact.name, artifact.skill].map(normalizeArtifactSearch).join('|'),
+    defaultGrade: getRosterForCharacter(character)?.artifactStars ?? 0,
+  }];
+});
+
+export function getArtifactRecord(entry: ArtifactCatalogEntry, stored?: StoredMyCharacterBuild): ArtifactRecord {
+  const grade = clampInteger(stored?.artifactStars, entry.defaultGrade, 0, 6);
+  return { grade, status: grade === 0 ? 'missing' : stored?.artifactEquipped === false ? 'unequipped' : 'equipped' };
+}
+
+export function updateArtifactRecord(stored: StoredMyCharacterBuild | undefined, record: ArtifactRecord): StoredMyCharacterBuild {
+  if (record.status === 'missing') {
+    return { ...stored, artifactStars: 0, artifactEquipped: undefined };
+  }
+  const grade = catalogArtifactStars.find((star) => star === record.grade)
+    ?? ((record.grade === 1 || record.grade === 2) && record.grade === stored?.artifactStars ? stored.artifactStars : undefined);
+  if (!grade) return { ...stored };
+  return { ...stored, artifactStars: grade, artifactEquipped: record.status === 'equipped' };
+}

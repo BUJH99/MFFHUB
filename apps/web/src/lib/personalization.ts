@@ -1,23 +1,12 @@
-import { supabase } from './supabase';
+import {
+  accountMetadataKeys, accountStorage, accountStorageKeys, applyAccountServerValue, getAccountScope, isCurrentAccountScope,
+  readAccountMetadata, readGuestStorage, restoreAccountFallbacks, subscribeAccountWrites, writeAccountMetadata,
+  type AccountScope,
+} from './accountStorage';
+import { migrateLegacyWorldBossStagePicks } from './worldBossTeams';
+import { timelineTierStorageKey } from './timelineDeck';
 
-export type PersonalDataKey = {
-  storageKey: string;
-  contentKey: string;
-  label: string;
-};
-
-type PersonalSettingsRow = {
-  content_key?: string | null;
-  settings?: unknown;
-};
-
-type PersonalSettingsPayload = {
-  storageKey: string;
-  raw: string;
-  syncedAt: string;
-  version: 1;
-};
-
+export type PersonalDataKey = { storageKey: string; contentKey: string; label: string };
 export const personalDataKeys: PersonalDataKey[] = [
   { storageKey: 'mff-data-hub:comic-card-editor:v1', contentKey: 'character_info.cards', label: '카드' },
   { storageKey: 'mff-data-hub:x-sword-editor:v1', contentKey: 'character_info.x_swords', label: 'X-소드' },
@@ -25,91 +14,280 @@ export const personalDataKeys: PersonalDataKey[] = [
   { storageKey: 'mff-data-hub:ctp-inventory:v1', contentKey: 'character_info.ctp', label: 'CTP 인벤토리' },
   { storageKey: 'mff-data-hub:world-boss-stage-teams:v3', contentKey: 'world_boss.stage_picks', label: '월드보스 3인 세트' },
   { storageKey: 'mff-data-hub:world-boss-progress:v1', contentKey: 'world_boss.progress', label: '월드보스 진행' },
+  { storageKey: 'mff-data-hub:world-boss-account-stats:v1', contentKey: 'world_boss.account_stats', label: '월드보스 계정 수치' },
   { storageKey: 'mff-data-hub:pvp-deck-customizations:v1', contentKey: 'pvp.decks', label: 'PVP 덱' },
+  { storageKey: 'mff-data-hub:otherworld-settings:v1', contentKey: 'pvp.otherworld_settings', label: '아더월드 점수·리그' },
   { storageKey: 'mff-data-hub:pvp-restrictions:v1', contentKey: 'pvp.restrictions', label: 'PVP 제한' },
+  { storageKey: 'mff-data-hub:team-battle-workspace:v1', contentKey: 'pvp.team_battle_workspace', label: '팀배아 팀 설정' },
+  { storageKey: timelineTierStorageKey, contentKey: 'pvp.timeline_tier', label: '타임라인 티어' },
   { storageKey: 'mff-data-hub:my-character-builds:v1', contentKey: 'my_characters.builds', label: '나의 캐릭터' },
+  { storageKey: 'mff-data-hub:character-rotations:v1', contentKey: 'my_characters.rotations', label: '캐릭터 로테이션' },
+  { storageKey: 'mff-data-hub:alliance-battle-sheet:v1', contentKey: 'alliance_battle.personal_sheet', label: 'ABX/ABL 나의 조합' },
+  { storageKey: 'mff-data-hub:tier-list-editor:v1:pve', contentKey: 'tier_list.personal_pve', label: '나의 PVE 티어표' },
+  { storageKey: 'mff-data-hub:tier-list-editor:v1:pvp', contentKey: 'tier_list.personal_pvp', label: '나의 PVP 티어표' },
+  { storageKey: 'mff-data-hub:season-uniform-ownership:v1', contentKey: 'my_characters.season_uniforms', label: '시즌 유니폼' },
   { storageKey: 'mff-data-hub:alliance-score-analysis:v1', contentKey: 'analytics.scores', label: '통계 분석' },
   { storageKey: 'mff-data-hub:user-score-entries:v1', contentKey: 'scores.entries', label: '점수 입력' },
   { storageKey: 'mff-data-hub:board-posts:v1', contentKey: 'board.local_posts', label: '게시판' },
   { storageKey: 'mff-data-hub:sidebar-account-profile:v1', contentKey: 'account.profile', label: '계정 프로필' },
+  { storageKey: 'mff-data-hub:ui-preferences:v1', contentKey: 'account.preferences', label: '화면 설정' },
 ];
 
-function isPayload(value: unknown): value is PersonalSettingsPayload {
-  return typeof value === 'object'
-    && value !== null
-    && 'raw' in value
-    && typeof (value as { raw?: unknown }).raw === 'string';
+const byStorage = new Map(personalDataKeys.map((entry) => [entry.storageKey, entry]));
+const byContent = new Map(personalDataKeys.map((entry) => [entry.contentKey, entry]));
+export function personalKeyForStorage(key: string): PersonalDataKey | undefined {
+  return byStorage.get(key);
 }
 
-function readLocalRows(userId: string) {
-  if (typeof window === 'undefined') return [];
+export type PersonalSettingsPayload = { storageKey: string; raw: string | null; deleted?: boolean; version: 2 };
+export type PersonalRemoteRow = { content_key: string; settings: unknown; version: number };
+export type PersonalSaveResult = { status: 'ok' | 'conflict'; version: number; settings?: unknown };
+export type PersonalSyncTransport = {
+  read: (userId: string) => Promise<PersonalRemoteRow[]>;
+  save: (request: { contentKey: string; settings: PersonalSettingsPayload; expectedVersion: number; requestId: string }) => Promise<PersonalSaveResult>;
+};
+export type PersonalSyncConflict = { storageKey: string; label: string; local: string | null; server: string | null; serverVersion: number };
+export type PersonalSyncState = {
+  phase: 'guest' | 'loading' | 'ready' | 'saving' | 'offline' | 'error' | 'conflict' | 'expired';
+  userId: string | null;
+  pendingCount: number;
+  conflicts: PersonalSyncConflict[];
+  message: string;
+  lastSyncedAt: string | null;
+};
 
-  const syncedAt = new Date().toISOString();
-  return personalDataKeys.flatMap((entry) => {
-    const raw = window.localStorage.getItem(entry.storageKey);
-    if (raw === null) return [];
+let state: PersonalSyncState = { phase: 'guest', userId: null, pendingCount: 0, conflicts: [], message: '게스트 데이터는 이 브라우저에 보관됩니다.', lastSyncedAt: null };
+const stateListeners = new Set<() => void>();
+let currentController: PersonalSyncController | null = null;
+export function getPersonalSyncState() { return state; }
+export function subscribePersonalSync(listener: () => void) { stateListeners.add(listener); return () => { stateListeners.delete(listener); }; }
+function publishState(next: PersonalSyncState) { state = next; for (const listener of stateListeners) listener(); }
 
-    return [{
-      user_id: userId,
-      content_key: entry.contentKey,
-      settings: {
-        storageKey: entry.storageKey,
-        raw,
-        syncedAt,
-        version: 1,
-      } satisfies PersonalSettingsPayload,
-      updated_at: syncedAt,
-    }];
+function rawFromSettings(settings: unknown): string | null {
+  if (!settings || typeof settings !== 'object' || Array.isArray(settings) || !('raw' in settings)) {
+    throw new Error('서버 데이터 형식을 확인할 수 없어 기존 값을 유지했습니다.');
+  }
+  const raw = (settings as { raw: unknown }).raw;
+  if (raw !== null && typeof raw !== 'string') throw new Error('서버 데이터 형식이 올바르지 않습니다.');
+  return raw;
+}
+function checkedVersion(version: number) {
+  const number = Number(version);
+  if (!Number.isSafeInteger(number) || number < 0) throw new Error('서버 버전을 확인할 수 없습니다.');
+  return number;
+}
+function messageForError(error: unknown) {
+  const message = error instanceof Error ? error.message : typeof error === 'object' && error && 'message' in error ? String(error.message) : String(error);
+  if (error instanceof Error && error.name === 'AccountStorageDraftConflictError') return message;
+  if (/quota|브라우저 임시 저장|저장 권한|저장 공간/i.test(message)) return '브라우저 저장 공간이 부족하거나 저장 권한이 없습니다. 임시 저장 내용은 보관 중이며, 공간과 권한을 확인한 뒤 다시 시도해주세요.';
+  if (/jwt|token.*expired|session.*expired|not authenticated/i.test(message)) return '로그인 세션이 만료되었습니다. 다시 로그인하면 저장을 이어갑니다.';
+  if (/function.*does not exist|schema cache|PGRST202|column.*version/i.test(message)) return '서버 동기화 준비가 필요합니다. 변경 내용은 이 계정의 브라우저에 보관 중입니다.';
+  return '동기화에 연결하지 못했습니다. 변경 내용은 이 계정의 브라우저에 보관 중입니다.';
+}
+export function notifyPersonalDataHydrated(keys: string[], owner = getAccountScope()) {
+  if (!keys.length || !isCurrentAccountScope(owner) || typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent('mff-data-hub:personal-data-hydrated', { detail: { ...owner, keys, hydrated: keys.length } }));
+}
+
+/** One controller per identity; all reads, acknowledgements and retry IDs stay in that scope. */
+export class PersonalSyncController {
+  private active = true;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private running: Promise<void> | undefined;
+  private requested = false;
+  private refreshRequested = false;
+  private stopWrites: () => void;
+  private lastSyncedAt: string | null = null;
+  constructor(private transport: PersonalSyncTransport, readonly owner: AccountScope, private onState = publishState) {
+    this.stopWrites = subscribeAccountWrites((write) => {
+      if (!this.valid() || write.scope.generation !== owner.generation || !personalKeyForStorage(write.key)) return;
+      this.emit('ready');
+      this.schedule();
+    });
+  }
+  private valid() { return this.active && this.owner.userId !== null && isCurrentAccountScope(this.owner); }
+  private keys() {
+    return [...new Set([...personalDataKeys.map((entry) => entry.storageKey), ...accountMetadataKeys(this.owner), ...accountStorageKeys()])]
+      .filter((key) => personalKeyForStorage(key));
+  }
+  private emit(phase: PersonalSyncState['phase'], message?: string) {
+    if (!this.valid()) return;
+    const conflicts: PersonalSyncConflict[] = [];
+    let pendingCount = 0;
+    try {
+      for (const key of this.keys()) {
+        const meta = readAccountMetadata(key, this.owner);
+        if (meta.dirty || meta.pending) pendingCount++;
+        if (meta.conflict) conflicts.push({ storageKey: key, label: personalKeyForStorage(key)!.label,
+          local: accountStorage.getItem(key), server: meta.conflict.raw, serverVersion: meta.conflict.version });
+      }
+    } catch {
+      phase = 'error'; message = '브라우저 저장소에 접근하지 못했습니다. 저장 권한과 남은 공간을 확인해주세요.';
+    }
+    const effective = conflicts.length && phase !== 'loading' && phase !== 'saving' ? 'conflict' : phase;
+    this.onState({ phase: effective, userId: this.owner.userId, pendingCount, conflicts, lastSyncedAt: this.lastSyncedAt,
+      message: message ?? (effective === 'conflict' ? '다른 곳에서 수정된 항목이 있습니다. 사용할 값을 선택해주세요.'
+        : phase === 'saving' ? '변경 내용을 저장하고 있습니다.' : phase === 'loading' ? '내 계정 데이터를 불러오고 있습니다.'
+          : pendingCount ? '변경 내용이 브라우저에 저장되었습니다. 서버 저장을 기다리고 있습니다.' : '내 계정 데이터가 동기화되었습니다.') });
+  }
+  private schedule() {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = setTimeout(() => { void this.synchronize(false); }, 650);
+  }
+  stop() { this.active = false; this.stopWrites(); if (this.timer) clearTimeout(this.timer); }
+
+  async synchronize(refresh = true): Promise<void> {
+    if (!this.valid()) return;
+    this.refreshRequested ||= refresh;
+    if (this.running) { this.requested = true; return this.running; }
+    const shouldRefresh = this.refreshRequested;
+    this.refreshRequested = false;
+    this.running = this.run(shouldRefresh);
+    try { await this.running; }
+    finally {
+      this.running = undefined;
+      if (this.requested && this.valid()) { this.requested = false; this.schedule(); }
+    }
+  }
+  private async refreshFromServer() {
+    this.emit('loading');
+    const rows = await this.transport.read(this.owner.userId!);
+    if (!this.valid()) return;
+    const hydrated: string[] = [];
+    for (const row of rows) {
+      const entry = byContent.get(row.content_key);
+      if (!entry) continue;
+      const key = entry.storageKey;
+      const raw = rawFromSettings(row.settings);
+      const version = checkedVersion(row.version);
+      const meta = readAccountMetadata(key, this.owner);
+      const local = accountStorage.getItem(key);
+      if (version < meta.baseVersion) continue;
+      if (meta.pending) {
+        // An uncertain request must be replayed with its original ID before reconciliation.
+        continue;
+      } else if (meta.dirty) {
+        if (local === raw) {
+          writeAccountMetadata(key, { baseVersion: version, dirty: false }, this.owner);
+        } else if (version !== meta.baseVersion) {
+          writeAccountMetadata(key, { ...meta, conflict: { version, raw } }, this.owner);
+        }
+      } else {
+        applyAccountServerValue(key, raw, version, this.owner);
+        if (local !== raw) hydrated.push(key);
+      }
+    }
+    notifyPersonalDataHydrated(hydrated, this.owner);
+  }
+  private async run(refresh: boolean) {
+    try {
+      restoreAccountFallbacks(this.owner);
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) { this.emit('offline', '오프라인입니다. 연결되면 이 계정의 변경 내용을 다시 저장합니다.'); return; }
+      if (refresh) await this.refreshFromServer();
+      let replayAcknowledged = false;
+      for (const key of this.keys()) {
+        if (!this.valid()) return;
+        let meta = readAccountMetadata(key, this.owner);
+        if ((!meta.dirty && !meta.pending) || meta.conflict) continue;
+        const entry = personalKeyForStorage(key)!;
+        const replaying = Boolean(meta.pending);
+        const operation = meta.pending ?? { requestId: crypto.randomUUID(), raw: accountStorage.getItem(key), expectedVersion: meta.baseVersion };
+        meta = { ...meta, pending: operation };
+        writeAccountMetadata(key, meta, this.owner);
+        this.emit('saving');
+        const result = await this.transport.save({ contentKey: entry.contentKey,
+          settings: { storageKey: key, raw: operation.raw, ...(operation.raw === null ? { deleted: true } : {}), version: 2 },
+          expectedVersion: operation.expectedVersion, requestId: operation.requestId });
+        if (!this.valid()) return;
+        const version = checkedVersion(result.version);
+        const latest = readAccountMetadata(key, this.owner);
+        replayAcknowledged ||= replaying && result.status === 'ok';
+        if ((result.status === 'ok' && latest.baseVersion > version) || (latest.pending && latest.pending.requestId !== operation.requestId)) {
+          // Another tab may already have acknowledged this request and started a newer one.
+          this.requested = true;
+          continue;
+        }
+        if (result.status === 'conflict') {
+          writeAccountMetadata(key, { ...latest, pending: undefined, conflict: { version, raw: result.settings === null ? null : rawFromSettings(result.settings) } }, this.owner);
+        } else if (result.status === 'ok') {
+          const dirty = accountStorage.getItem(key) !== operation.raw;
+          writeAccountMetadata(key, { baseVersion: version, dirty }, this.owner);
+          if (dirty) this.requested = true;
+        } else { throw new Error('서버 저장 결과를 확인할 수 없습니다.'); }
+      }
+      // An idempotent replay can acknowledge an older version than the current server value.
+      // Reconcile before reporting ready; dirty edits made during the request stay protected.
+      if (replayAcknowledged && this.valid()) await this.refreshFromServer();
+      this.lastSyncedAt = new Date().toISOString();
+      this.emit('ready');
+    } catch (error) {
+      const message = messageForError(error);
+      this.emit(message.includes('세션이 만료') ? 'expired' : 'error', message);
+    }
+  }
+
+  async resolveConflict(key: string, choice: 'server' | 'local', expectedServerVersion?: number, expectedLocalRaw?: string | null) {
+    if (!this.valid()) return;
+    const meta = readAccountMetadata(key, this.owner);
+    if (!meta.conflict) return;
+    if (expectedServerVersion !== undefined && meta.conflict.version !== expectedServerVersion) {
+      this.emit('conflict');
+      throw new Error('비교 중 서버 값이 다시 바뀌었습니다. 갱신된 내용을 확인하고 선택해주세요.');
+    }
+    if (expectedLocalRaw !== undefined && accountStorage.getItem(key) !== expectedLocalRaw) {
+      this.emit('conflict');
+      throw new Error('비교 중 이 브라우저의 값이 다시 바뀌었습니다. 갱신된 내용을 확인하고 선택해주세요.');
+    }
+    if (choice === 'server') {
+      applyAccountServerValue(key, meta.conflict.raw, meta.conflict.version, this.owner);
+      notifyPersonalDataHydrated([key], this.owner);
+      this.emit('ready');
+    } else {
+      // This deliberate choice accepts the shown server version as the next CAS base.
+      writeAccountMetadata(key, { baseVersion: meta.conflict.version, dirty: true }, this.owner);
+      await this.synchronize(false);
+    }
+  }
+}
+
+export function startPersonalSync(transport: PersonalSyncTransport, owner = getAccountScope()) {
+  currentController?.stop();
+  if (!owner.userId) {
+    currentController = null;
+    publishState({ phase: 'guest', userId: null, pendingCount: 0, conflicts: [], message: '게스트 데이터는 이 브라우저에 보관됩니다.', lastSyncedAt: null });
+    return null;
+  }
+  const controller = new PersonalSyncController(transport, owner);
+  currentController = controller;
+  return controller;
+}
+export function stopPersonalSync() { currentController?.stop(); currentController = null; }
+export function retryPersonalSync() { return currentController?.synchronize(true) ?? Promise.resolve(); }
+export function resolvePersonalSyncConflict(key: string, choice: 'server' | 'local', expectedServerVersion?: number, expectedLocalRaw?: string | null) { return currentController?.resolveConflict(key, choice, expectedServerVersion, expectedLocalRaw) ?? Promise.resolve(); }
+
+export function previewGuestImport() {
+  const guest = readGuestStorage();
+  const teamsKey = 'mff-data-hub:world-boss-stage-teams:v3';
+  if (guest[teamsKey] === undefined && guest['mff-data-hub:world-boss-stage-picks:v2']) {
+    try { guest[teamsKey] = JSON.stringify(migrateLegacyWorldBossStagePicks(JSON.parse(guest['mff-data-hub:world-boss-stage-picks:v2']))); }
+    catch { /* Preserve malformed legacy data for manual backup; do not silently import an empty value. */ }
+  }
+  return Object.entries(guest).flatMap(([storageKey, raw]) => {
+    const entry = personalKeyForStorage(storageKey);
+    return entry ? [{ ...entry, raw, hasAccountValue: accountStorage.getItem(storageKey) !== null }] : [];
   });
 }
-
-export async function hydrateMissingPersonalData(userId: string) {
-  if (!supabase || typeof window === 'undefined') return 0;
-
-  const contentKeys = personalDataKeys.map((entry) => entry.contentKey);
-  const { data, error } = await supabase
-    .from('user_content_settings')
-    .select('content_key, settings')
-    .eq('user_id', userId)
-    .in('content_key', contentKeys);
-
-  if (error) throw error;
-
-  const storageKeyByContent = new Map(personalDataKeys.map((entry) => [entry.contentKey, entry.storageKey]));
-  let hydrated = 0;
-
-  for (const row of (data ?? []) as PersonalSettingsRow[]) {
-    const contentKey = row.content_key ?? '';
-    const storageKey = storageKeyByContent.get(contentKey);
-    if (!storageKey || window.localStorage.getItem(storageKey) !== null || !isPayload(row.settings)) continue;
-
-    window.localStorage.setItem(storageKey, row.settings.raw);
-    hydrated += 1;
+export async function importGuestData(keys: string[], overwriteExisting = false) {
+  const owner = getAccountScope();
+  if (!owner.userId) throw new Error('로그인한 계정으로 가져올 수 있습니다.');
+  const selected = new Set(keys);
+  const imported: string[] = [];
+  for (const item of previewGuestImport()) {
+    if (!selected.has(item.storageKey) || (item.hasAccountValue && !overwriteExisting)) continue;
+    accountStorage.setItem(item.storageKey, item.raw);
+    imported.push(item.storageKey);
   }
-
-  if (hydrated > 0) {
-    window.dispatchEvent(new CustomEvent('mff-data-hub:personal-data-hydrated', { detail: { hydrated } }));
-  }
-
-  return hydrated;
-}
-
-export async function uploadLocalPersonalData(userId: string) {
-  if (!supabase || typeof window === 'undefined') return 0;
-
-  const rows = readLocalRows(userId);
-  if (!rows.length) return 0;
-
-  const { error } = await supabase
-    .from('user_content_settings')
-    .upsert(rows, { onConflict: 'user_id,content_key' });
-
-  if (error) throw error;
-  return rows.length;
-}
-
-export async function syncPersonalData(userId: string) {
-  const hydrated = await hydrateMissingPersonalData(userId);
-  const uploaded = await uploadLocalPersonalData(userId);
-  return { hydrated, uploaded };
+  notifyPersonalDataHydrated(imported, owner);
+  await currentController?.synchronize(false);
+  return imported.length;
 }

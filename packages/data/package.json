@@ -5,14 +5,15 @@
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
+  "exports": {
+    ".": { "types": "./src/index.ts", "default": "./src/index.ts" },
+    "./images": { "types": "./src/imageUrls.ts", "default": "./src/imageUrls.ts" }
+  },
   "scripts": {
+    "build:runtime": "tsx scripts/build-runtime-catalog.ts",
     "typecheck": "tsc --noEmit",
     "sync:thanosvibs": "tsx scripts/thanosvibs-sync.ts",
     "sync:worldboss": "tsx scripts/worldboss-sync.ts"
-  },
-  "dependencies": {
-    "cheerio": "^1.0.0",
-    "zod": "^3.24.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.10",

@@ -12,7 +12,7 @@ export const supabaseSqlEditorUrl = supabaseProjectRef
 export const supabase = hasSupabaseConfig
   ? createClient(supabaseUrl!, supabaseAnonKey!, {
       auth: {
-        autoRefreshToken: false,
+        autoRefreshToken: true,
         detectSessionInUrl: false,
         storageKey: 'mff-data-hub-auth-token-v1',
       },

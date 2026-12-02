@@ -1,33 +1,31 @@
 import {
   getTeamUpLevelStats,
-  getTeamUpStats,
   teamUpCollectionThemes,
   teamUpLevelEffects,
+  teamUpOptionDefinitions,
   userTeamUpCollections,
-  type StatBlock,
   type TeamUpCollectionTheme,
+  type TeamUpOptionId,
   type UserTeamUpCollection,
 } from '@mff-data-hub/account';
 
 export type EditableTeamUpCollection = UserTeamUpCollection;
 
-export type TeamUpCollectionSummary = {
-  activeTeamUpCollections: number;
-  teamUpAttackBudget: number;
-  stats: StatBlock;
-};
-
-function round1(value: number) {
-  return Math.round(value * 10) / 10;
-}
-
 const teamUpMaxLevel = teamUpLevelEffects[teamUpLevelEffects.length - 1]?.level ?? 18;
+const teamUpMaxOptionLevel = 10;
 const teamUpEffectLabel = '모든 공격력 / 추가 관통 피해';
+const teamUpOptionIds = new Set<TeamUpOptionId>(teamUpOptionDefinitions.map((option) => option.id));
 
 export function clampTeamUpLevel(value: unknown) {
   const number = Number(value);
   if (!Number.isFinite(number)) return 0;
   return Math.min(teamUpMaxLevel, Math.max(0, Math.round(number)));
+}
+
+export function clampTeamUpOptionLevel(value: unknown) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 0;
+  return Math.min(teamUpMaxOptionLevel, Math.max(0, Math.round(number)));
 }
 
 const seededTeamUpCollectionsByThemeId = new Map(userTeamUpCollections.map((collection) => [collection.themeId, collection]));
@@ -38,12 +36,24 @@ function createEmptyTeamUpCollection(theme: TeamUpCollectionTheme): UserTeamUpCo
     completedSteps: 0,
     collectionLevel: 0,
     optionLevel: 0,
+    selectedOptions: Array<TeamUpOptionId | null>(teamUpMaxOptionLevel).fill(null),
     appliedOption: teamUpEffectLabel,
     stats: {},
     tokenProgress: 0,
     tokenGoal: 0,
     status: 'locked',
   };
+}
+
+function normalizeSelectedOptions(value: unknown, fallback: Array<TeamUpOptionId | null>) {
+  const options = Array.isArray(value) ? value : [];
+
+  return Array.from({ length: teamUpMaxOptionLevel }, (_, index): TeamUpOptionId | null => {
+    const option = options[index];
+    if (option === null) return null;
+    if (typeof option === 'string' && teamUpOptionIds.has(option as TeamUpOptionId)) return option as TeamUpOptionId;
+    return index in options ? null : fallback[index] ?? null;
+  });
 }
 
 function getDefaultTeamUpCollections() {
@@ -55,13 +65,18 @@ function normalizeTeamUpCollection(value: unknown, fallback: UserTeamUpCollectio
     ? value as Partial<UserTeamUpCollection>
     : {};
   const collectionLevel = clampTeamUpLevel(raw.collectionLevel ?? fallback.collectionLevel);
+  const hasSavedOptions = Array.isArray(raw.selectedOptions);
+  const optionLevel = clampTeamUpOptionLevel(hasSavedOptions ? raw.optionLevel : fallback.optionLevel);
+  const selectedOptions = normalizeSelectedOptions(raw.selectedOptions, fallback.selectedOptions)
+    .map((optionId, index) => (index < optionLevel ? optionId : null));
   const completedSteps = collectionLevel;
   const unlockedStatus = fallback.status === 'locked' ? 'farm' : fallback.status;
 
   return {
     ...fallback,
     collectionLevel,
-    optionLevel: collectionLevel,
+    optionLevel,
+    selectedOptions,
     completedSteps,
     appliedOption: teamUpEffectLabel,
     stats: getTeamUpLevelStats(collectionLevel),
@@ -104,18 +119,35 @@ export function updateTeamUpCollectionLevel(collections: EditableTeamUpCollectio
   );
 }
 
-export function summarizeTeamUpCollections(collections: EditableTeamUpCollection[]): TeamUpCollectionSummary {
-  const normalized = normalizeTeamUpCollections(collections);
-  const stats = getTeamUpStats(normalized);
-  const teamUpAttackBudget = round1(
-    (stats.allBasicAttack ?? 0)
-      + (stats.physicalAttack ?? 0) * 0.5
-      + (stats.energyAttack ?? 0) * 0.5,
+export function updateTeamUpOptionLevel(collections: EditableTeamUpCollection[], collectionIndex: number, optionLevel: unknown) {
+  return normalizeTeamUpCollections(
+    collections.map((collection, index) => (
+      index === collectionIndex
+        ? { ...collection, optionLevel: clampTeamUpOptionLevel(optionLevel) }
+        : collection
+    )),
   );
+}
 
-  return {
-    activeTeamUpCollections: normalized.filter((collection) => collection.collectionLevel > 0).length,
-    teamUpAttackBudget,
-    stats,
-  };
+export function updateTeamUpOption(
+  collections: EditableTeamUpCollection[],
+  collectionIndex: number,
+  optionIndex: number,
+  optionId: TeamUpOptionId | null,
+) {
+  if (optionIndex < 0 || optionIndex >= teamUpMaxOptionLevel) return normalizeTeamUpCollections(collections);
+
+  return normalizeTeamUpCollections(
+    collections.map((collection, index) => {
+      if (index !== collectionIndex || optionIndex >= collection.optionLevel) return collection;
+
+      return {
+        ...collection,
+        selectedOptions: collection.selectedOptions.map((current, currentIndex) => {
+          if (currentIndex === optionIndex) return optionId;
+          return optionId !== null && current === optionId ? null : current;
+        }),
+      };
+    }),
+  );
 }

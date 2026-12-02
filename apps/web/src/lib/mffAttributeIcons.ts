@@ -1,4 +1,4 @@
-import { thanosvibsAttributeIconUrl } from '@mff-data-hub/data';
+import { thanosvibsAttributeIconUrl } from '@mff-data-hub/data/images';
 
 export type AttributeFilterKey = 'type' | 'species' | 'gender' | 'side' | 'instinct' | 'ability';
 
@@ -133,7 +133,8 @@ const attributeAliases: Record<string, string> = {
 export function getMffAttributeIcon(value?: string, group?: AttributeFilterKey) {
   if (!value || value === 'ALL' || value === 'Any' || value === 'Unknown') return undefined;
   const normalized = attributeAliases[normalizeAttributeKey(value)] ?? normalizeAttributeKey(value);
-  return group ? iconsByGroupAndKey.get(`${group}:${normalized}`) : iconsByKey.get(normalized);
+  const key = group === 'side' && normalized === 'other' ? 'neutral' : normalized;
+  return group ? iconsByGroupAndKey.get(`${group}:${key}`) : iconsByKey.get(key);
 }
 
 export function getMffAbilityIcons(tags: string[] = []) {

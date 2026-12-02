@@ -1,3 +1,6 @@
+import { slugify } from './identity';
+import cachedImages from '../generated/image-assets.json';
+
 export const THANOSVIBS_ORIGIN = 'https://thanosvibs.money';
 
 const legacyPathRewrites = [
@@ -9,7 +12,7 @@ const legacyPathRewrites = [
   ['/static/cards/', '/images/cards/'],
 ] as const;
 
-export function normalizeMffImageUrl(value: string) {
+export function normalizeMffSourceImageUrl(value: string) {
   const normalizedSlashes = value.replace(/\\/g, '/');
   const publicAsset = normalizedSlashes.match(/(?:^|\/)apps\/web\/public\/(.+)$/i);
   if (publicAsset) return `/${publicAsset[1]}`;
@@ -40,6 +43,25 @@ export function normalizeMffImageUrl(value: string) {
   return value;
 }
 
+export const normalizeMffImageUrl = normalizeMffSourceImageUrl;
+
+/** Display-time resolution also covers old saved teams without rewriting their data. */
+export function resolveMffImageUrl(value: string) {
+  const normalized = normalizeMffSourceImageUrl(value);
+  let key: string | undefined;
+  if (normalized.startsWith('/mff-assets/')) {
+    key = normalized.split(/[?#]/, 1)[0];
+  } else {
+    try {
+      const url = new URL(normalized);
+      if (['http:', 'https:'].includes(url.protocol)
+        && ['thanosvibs.money', 'www.thanosvibs.money'].includes(url.hostname)
+        && [...url.searchParams.keys()].every((name) => ['v', 'version'].includes(name))) key = url.pathname;
+    } catch { /* Unknown local or custom images retain their existing source. */ }
+  }
+  return key && (cachedImages as Record<string, string>)[key] || normalized;
+}
+
 export const thanosvibsAttributeIconUrl = (filename: string) =>
   `${THANOSVIBS_ORIGIN}/images/attributes/${filename}.png`;
 
@@ -48,3 +70,10 @@ export const thanosvibsItemIconUrl = (filename: string) =>
 
 export const thanosvibsPortraitUrl = (filename: string) =>
   `${THANOSVIBS_ORIGIN}/images/portraits/${filename}.png`;
+
+export const catalogPortraitUrl = (name: string) => {
+  const filename = slugify(name);
+  return filename === 'coulson'
+    ? '/mff-assets/characters/philcoulson2.webp'
+    : thanosvibsPortraitUrl(filename);
+};

@@ -1,3 +1,5 @@
+
+import { slugify } from "../../src/identity";
 import { BASE_URL } from './config';
 import type {
   AppearanceAbilityKind,
@@ -129,9 +131,6 @@ export type ApiUpdate = {
   potes?: Array<{ version?: string; date?: string }>;
   uniforms?: Array<{ portrait?: string; added_in?: string }>;
 };
-
-const slugify = (name: string) =>
-  name.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '').trim();
 
 const clean = (value: unknown) =>
   String(value ?? '')

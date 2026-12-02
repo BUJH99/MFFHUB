@@ -95,10 +95,6 @@ function normalizeProfileRow(row: ProfileRow): AppProfile {
   };
 }
 
-export function normalizeAccountRole(role: unknown): AccountRole {
-  return normalizeRole(role);
-}
-
 export async function readAppProfile(userId: string) {
   if (!supabase) return null;
 

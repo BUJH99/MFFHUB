@@ -9,6 +9,7 @@ import {
   getTeamUpLevelStats,
   teamUpCollectionThemes,
   teamUpLevelEffects,
+  teamUpOptionDefinitions,
   teamUpAttackBonusByCharacter,
   userTeamUpCollections,
 } from './index';
@@ -72,6 +73,13 @@ describe('account spec calculations', () => {
     expect(getTeamUpLevelStats(6)).toEqual({ allBasicAttack: 9, pierce: 1 });
     expect(getTeamUpLevelStats(15)).toEqual({ allBasicAttack: 30, pierce: 5 });
     expect(getTeamUpLevelStats(18)).toEqual({ allBasicAttack: 40, pierce: 10 });
+  });
+
+  it('seeds independent team-up option levels and ten editable option slots', () => {
+    expect(teamUpOptionDefinitions.length).toBeGreaterThan(10);
+    expect(userTeamUpCollections.every((collection) => collection.selectedOptions.length === 10)).toBe(true);
+    expect(userTeamUpCollections.find((collection) => collection.themeId === 'midnight-suns')?.optionLevel).toBe(8);
+    expect(userTeamUpCollections.find((collection) => collection.themeId === 'avengers-part-1')?.optionLevel).toBe(10);
   });
 
   it('computes coverage without leaking UI state into the domain package', () => {

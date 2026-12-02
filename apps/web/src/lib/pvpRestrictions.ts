@@ -1,5 +1,7 @@
 'use client';
 
+import { accountStorage, subscribeAccountData } from '@/lib/accountStorage';
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { characters } from '@/lib/data';
 import type { PvpScoreContent } from '@/lib/scoreDisplay';
@@ -35,7 +37,7 @@ function normalize(value: string) {
 function readStore(): RestrictionStore {
   if (typeof window === 'undefined') return {};
   try {
-    const raw = window.localStorage.getItem(storageKey);
+    const raw = accountStorage.getItem(storageKey);
     if (!raw) return {};
     const parsed = JSON.parse(raw) as RestrictionStore;
     return parsed && typeof parsed === 'object' ? parsed : {};
@@ -45,7 +47,7 @@ function readStore(): RestrictionStore {
 }
 
 function writeStore(next: RestrictionStore) {
-  window.localStorage.setItem(storageKey, JSON.stringify(next));
+  accountStorage.setItem(storageKey, JSON.stringify(next));
   window.dispatchEvent(new Event(eventName));
 }
 
@@ -88,10 +90,10 @@ export function usePvpRestrictionOverrides(content: PvpScoreContent, defaults: r
   useEffect(() => {
     const sync = () => setStore(readStore());
     sync();
-    window.addEventListener('storage', sync);
+    const stop = subscribeAccountData([storageKey], sync);
     window.addEventListener(eventName, sync);
     return () => {
-      window.removeEventListener('storage', sync);
+      stop();
       window.removeEventListener(eventName, sync);
     };
   }, []);

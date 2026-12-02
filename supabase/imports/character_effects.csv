@@ -23,6 +23,9 @@ abomination,abomination,Modern,Artifact Exclusive Skill,All Basic Attacks,22,22%
 abomination,abomination,Modern,Artifact Exclusive Skill,HP,8,8%,Ability: Gamma Radiation,5★ | HP 8% 0.1%,https://thanosvibs.money/api/supports
 abomination,abomination,Modern,Artifact Exclusive Skill,All Basic Attacks,25,25%,Ability: Gamma Radiation,6★ | All Basic Attacks 25% 0.5%,https://thanosvibs.money/api/supports
 abomination,abomination,Modern,Artifact Exclusive Skill,HP,10,10%,Ability: Gamma Radiation,6★ | HP 10% 0.1%,https://thanosvibs.money/api/supports
+agathaharkness,agathaharkness,Modern,4★ Passive,Basic Damage Received from Villains,-40,-40%,Ability: Magic,Basic Damage Received from Villains -40%,https://thanosvibs.money/api/supports
+agathaharkness,agathaharkness,Modern,4★ Passive,Basic Damage Received from Heroes,-40,-40%,Ability: Magic,Basic Damage Received from Heroes -40%,https://thanosvibs.money/api/supports
+agathaharkness,agathaharkness,Modern,4★ Passive,Ignore Non-Boss Damage Decrease,15,15%,Ability: Magic,Ignore Non-Boss Damage Decrease 15%,https://thanosvibs.money/api/supports
 agentvenom,agentvenom,"All-New, All-Different",Leadership,Physical Attack,30,30%,,Physical Attack 30%,https://thanosvibs.money/api/supports
 agentvenom,agentvenom,"All-New, All-Different",Artifact Exclusive Skill,Basic Damage Dealt to Enemies with 25% HP or Higher,5,5%,Ability: Symbiote,3★ | Basic Damage Dealt to Enemies with 25% HP or Higher 5% 0.1%,https://thanosvibs.money/api/supports
 agentvenom,agentvenom,"All-New, All-Different",Artifact Exclusive Skill,Basic Damage Received,-15,-15%,Ability: Symbiote,3★ | Basic Damage Received -15% 0.15%,https://thanosvibs.money/api/supports
@@ -263,6 +266,7 @@ deadpool,deadpool7,Marvel Studios' Deadpool & Wolverine · Nicepool,Leadership,A
 deadpool,deadpool7,Marvel Studios' Deadpool & Wolverine · Nicepool,Leadership,All Basic Defenses,40,40%,,All Basic Defenses 40%,https://thanosvibs.money/api/supports
 deadpool,deadpool7,Marvel Studios' Deadpool & Wolverine · Nicepool,Leadership,All Speeds,15,15%,,All Speeds 15%,https://thanosvibs.money/api/supports
 deadpool,deadpool7,Marvel Studios' Deadpool & Wolverine · Nicepool,Leadership,Basic Damage Dealt to Boss Types,40,40%,Character: Deadpool,Basic Damage Dealt to Boss Types 40%,https://thanosvibs.money/api/supports
+deathbird,deathbird,Uncanny X-Men,Leadership,Physical Attack,50,50%,Type: Combat,Physical Attack 50%,https://thanosvibs.money/api/supports
 deathlok,deathlok,Marvel Studios' Agents of S.H.I.E.L.D.,Leadership,Physical Attack,30,30%,,Physical Attack 30%,https://thanosvibs.money/api/supports
 destroyer,destroyer2,The Mighty Thor,4★ Passive,HP,55,55%,Ability: Machine,HP 55%,https://thanosvibs.money/api/supports
 doctordoom,doctordoom,Modern,Leadership,Remove All Debuffs,12,N/A,,When Debuffed | Cooldown 20s | Remove All Debuffs N/A 12,https://thanosvibs.money/api/supports
@@ -552,6 +556,17 @@ lash,lash,Marvel Studios' Agents of S.H.I.E.L.D.,Leadership,Energy Attack,30,30%
 leader,leader,Modern,Leadership,Energy Attack,50,50%,Side: Villain,Energy Attack 50%,https://thanosvibs.money/api/supports
 leader,leader,Modern,4★ Passive,Basic Damage Dealt to Villains,25,25%,Side: Villain,Basic Damage Dealt to Villains 25%,https://thanosvibs.money/api/supports
 leader,leader,Modern,4★ Passive,Basic Damage Dealt to Heroes,25,25%,Side: Villain,Basic Damage Dealt to Heroes 25%,https://thanosvibs.money/api/supports
+lilandra,lilandra,Majestrix Lilandra,Leadership,All Basic Attacks,60,60%,Side: Hero,All Basic Attacks 60%,https://thanosvibs.money/api/supports
+lilandra,lilandra,Majestrix Lilandra,4★ Passive,Basic Damage Dealt to Villains,55,55%,Side: Hero,Basic Damage Dealt to Villains 55%,https://thanosvibs.money/api/supports
+lilandra,lilandra,Majestrix Lilandra,4★ Passive,Basic Damage Received from Villains,-40,-40%,Side: Hero,Basic Damage Received from Villains -40%,https://thanosvibs.money/api/supports
+lilandra,lilandra,Majestrix Lilandra,Artifact Exclusive Skill,Ignore Dodge,9,9%,Side: Hero,3★ | Ignore Dodge 9%,https://thanosvibs.money/api/supports
+lilandra,lilandra,Majestrix Lilandra,Artifact Exclusive Skill,All Basic Attacks,14,14%,Side: Hero,3★ | All Basic Attacks 14%,https://thanosvibs.money/api/supports
+lilandra,lilandra,Majestrix Lilandra,Artifact Exclusive Skill,Ignore Dodge,11,11%,Side: Hero,4★ | Ignore Dodge 11%,https://thanosvibs.money/api/supports
+lilandra,lilandra,Majestrix Lilandra,Artifact Exclusive Skill,All Basic Attacks,16,16%,Side: Hero,4★ | All Basic Attacks 16%,https://thanosvibs.money/api/supports
+lilandra,lilandra,Majestrix Lilandra,Artifact Exclusive Skill,Ignore Dodge,13,13%,Side: Hero,5★ | Ignore Dodge 13%,https://thanosvibs.money/api/supports
+lilandra,lilandra,Majestrix Lilandra,Artifact Exclusive Skill,All Basic Attacks,18,18%,Side: Hero,5★ | All Basic Attacks 18%,https://thanosvibs.money/api/supports
+lilandra,lilandra,Majestrix Lilandra,Artifact Exclusive Skill,Ignore Dodge,15,15%,Side: Hero,6★ | Ignore Dodge 15%,https://thanosvibs.money/api/supports
+lilandra,lilandra,Majestrix Lilandra,Artifact Exclusive Skill,All Basic Attacks,20,20%,Side: Hero,6★ | All Basic Attacks 20%,https://thanosvibs.money/api/supports
 lincolncampbell,lincolncampbell,Marvel Studios' Agents of S.H.I.E.L.D.,Leadership,Lightning Damage,60,60%,,Lightning Damage 60%,https://thanosvibs.money/api/supports
 lizard,lizard,Classic,Leadership,Physical Attack,30,30%,,Physical Attack 30%,https://thanosvibs.money/api/supports
 loki,loki8,Young Avengers,4★ Passive,Chain Hit Damage Received,-40,-40%,Ability: Young Avengers,Chain Hit Damage Received -40%,https://thanosvibs.money/api/supports
@@ -636,9 +651,36 @@ moleculeman,moleculeman,Modern,Leadership,Chain Hit Damage Received,-15,-15%,,Ch
 moleculeman,moleculeman,Modern,Leadership,Remove All Debuffs,6,N/A,,When Debuffed | Cooldown 10s | Remove All Debuffs N/A 6,https://thanosvibs.money/api/supports
 moongirl,moongirl,Marvel NOW!,Leadership,All Basic Attacks,36,36%,,All Basic Attacks 36%,https://thanosvibs.money/api/supports
 morbius,morbius,Modern,Leadership,HP,30,30%,,HP 30%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay2,Classic,Uniform Effect,All Basic Attacks,40,40%,Type: Universal,All Basic Attacks 40%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay2,Classic,Uniform Effect,Basic Damage Dealt to Boss Types,50,50%,Type: Universal,Basic Damage Dealt to Boss Types 50%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay2,Classic,Uniform Effect,Remove All Debuffs,10,N/A,Type: Universal,When Debuffed | Cooldown 18s | Remove All Debuffs N/A 10,https://thanosvibs.money/api/supports
+morganlefay,morganlefay2,Classic,Artifact Exclusive Skill,Basic Damage Dealt to Villains,8,8%,Type: Universal,3★ | Basic Damage Dealt to Villains 8%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay2,Classic,Artifact Exclusive Skill,Basic Damage Dealt to Heroes,8,8%,Type: Universal,3★ | Basic Damage Dealt to Heroes 8%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay2,Classic,Artifact Exclusive Skill,Basic Damage Dealt to Villains,10,10%,Type: Universal,4★ | Basic Damage Dealt to Villains 10%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay2,Classic,Artifact Exclusive Skill,Basic Damage Dealt to Heroes,10,10%,Type: Universal,4★ | Basic Damage Dealt to Heroes 10%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay2,Classic,Artifact Exclusive Skill,Basic Damage Dealt to Villains,12,12%,Type: Universal,5★ | Basic Damage Dealt to Villains 12%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay2,Classic,Artifact Exclusive Skill,Basic Damage Dealt to Heroes,12,12%,Type: Universal,5★ | Basic Damage Dealt to Heroes 12%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay2,Classic,Artifact Exclusive Skill,Basic Damage Dealt to Villains,15,15%,Type: Universal,6★ | Basic Damage Dealt to Villains 15%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay2,Classic,Artifact Exclusive Skill,Basic Damage Dealt to Heroes,15,15%,Type: Universal,6★ | Basic Damage Dealt to Heroes 15%,https://thanosvibs.money/api/supports
 morganlefay,morganlefay1,Fallen Soul,Uniform Effect,All Basic Attacks,35,35%,Type: Universal,All Basic Attacks 35%,https://thanosvibs.money/api/supports
 morganlefay,morganlefay1,Fallen Soul,Uniform Effect,Basic Damage Dealt to Boss Types,35,35%,Type: Universal,Basic Damage Dealt to Boss Types 35%,https://thanosvibs.money/api/supports
 morganlefay,morganlefay1,Fallen Soul,Uniform Effect,Remove All Debuffs,10,N/A,Type: Universal,When Debuffed | Cooldown 18s | Remove All Debuffs N/A 10,https://thanosvibs.money/api/supports
+morganlefay,morganlefay1,Fallen Soul,Artifact Exclusive Skill,Basic Damage Dealt to Villains,8,8%,Type: Universal,3★ | Basic Damage Dealt to Villains 8%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay1,Fallen Soul,Artifact Exclusive Skill,Basic Damage Dealt to Heroes,8,8%,Type: Universal,3★ | Basic Damage Dealt to Heroes 8%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay1,Fallen Soul,Artifact Exclusive Skill,Basic Damage Dealt to Villains,10,10%,Type: Universal,4★ | Basic Damage Dealt to Villains 10%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay1,Fallen Soul,Artifact Exclusive Skill,Basic Damage Dealt to Heroes,10,10%,Type: Universal,4★ | Basic Damage Dealt to Heroes 10%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay1,Fallen Soul,Artifact Exclusive Skill,Basic Damage Dealt to Villains,12,12%,Type: Universal,5★ | Basic Damage Dealt to Villains 12%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay1,Fallen Soul,Artifact Exclusive Skill,Basic Damage Dealt to Heroes,12,12%,Type: Universal,5★ | Basic Damage Dealt to Heroes 12%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay1,Fallen Soul,Artifact Exclusive Skill,Basic Damage Dealt to Villains,15,15%,Type: Universal,6★ | Basic Damage Dealt to Villains 15%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay1,Fallen Soul,Artifact Exclusive Skill,Basic Damage Dealt to Heroes,15,15%,Type: Universal,6★ | Basic Damage Dealt to Heroes 15%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay,Modern,Artifact Exclusive Skill,Basic Damage Dealt to Villains,8,8%,Type: Universal,3★ | Basic Damage Dealt to Villains 8%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay,Modern,Artifact Exclusive Skill,Basic Damage Dealt to Heroes,8,8%,Type: Universal,3★ | Basic Damage Dealt to Heroes 8%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay,Modern,Artifact Exclusive Skill,Basic Damage Dealt to Villains,10,10%,Type: Universal,4★ | Basic Damage Dealt to Villains 10%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay,Modern,Artifact Exclusive Skill,Basic Damage Dealt to Heroes,10,10%,Type: Universal,4★ | Basic Damage Dealt to Heroes 10%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay,Modern,Artifact Exclusive Skill,Basic Damage Dealt to Villains,12,12%,Type: Universal,5★ | Basic Damage Dealt to Villains 12%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay,Modern,Artifact Exclusive Skill,Basic Damage Dealt to Heroes,12,12%,Type: Universal,5★ | Basic Damage Dealt to Heroes 12%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay,Modern,Artifact Exclusive Skill,Basic Damage Dealt to Villains,15,15%,Type: Universal,6★ | Basic Damage Dealt to Villains 15%,https://thanosvibs.money/api/supports
+morganlefay,morganlefay,Modern,Artifact Exclusive Skill,Basic Damage Dealt to Heroes,15,15%,Type: Universal,6★ | Basic Damage Dealt to Heroes 15%,https://thanosvibs.money/api/supports
 morph,morph,Marvel Animation's X-Men '97,Tier-2 Passive,Basic Damage Dealt to Males,40,40%,,Basic Damage Dealt to Males 40%,https://thanosvibs.money/api/supports
 morph,morph,Marvel Animation's X-Men '97,Tier-2 Passive,Basic Damage Dealt to Females,40,40%,,Basic Damage Dealt to Females 40%,https://thanosvibs.money/api/supports
 mysterio,mysterio2,Summer Mystery,Uniform Effect,All Basic Attacks,30,30%,Side: Villain,All Basic Attacks 30%,https://thanosvibs.money/api/supports
@@ -1157,6 +1199,10 @@ vision,vision4,Ultimate Vision,Artifact Exclusive Skill,Heal,50,50%,Ability: Mac
 vision,vision4,Ultimate Vision,Artifact Exclusive Skill,Heal,60,60%,Ability: Machine,5★ | When HP is below 25%-40% (depending on level) | Cooldown 300s | Heal 60% 0.3%,https://thanosvibs.money/api/supports
 vision,vision4,Ultimate Vision,Artifact Exclusive Skill,Heal,70,70%,Ability: Machine,6★ | When HP is below 25%-40% (depending on level) | Cooldown 300s | Heal 70% 0.3%,https://thanosvibs.money/api/supports
 volstagg,volstagg,Modern,Tier-2 Passive,Basic Damage Received,-20,-20%,Side: Hero,Basic Damage Received -20%,https://thanosvibs.money/api/supports
+vulcan,vulcan,War of Kings,Leadership,Remove All Debuffs,12,N/A,N: o | n: e,When Debuffed | Cooldown 20s | Remove All Debuffs N/A 12,https://thanosvibs.money/api/supports
+vulcan,vulcan,War of Kings,Leadership,All Basic Attacks,30,30%,Character: Vulcan,All Basic Attacks 30%,https://thanosvibs.money/api/supports
+vulcan,vulcan,War of Kings,Leadership,All Basic Defenses,20,20%,Character: Vulcan,All Basic Defenses 20%,https://thanosvibs.money/api/supports
+vulcan,vulcan,War of Kings,Leadership,All Speeds,1,1%,Character: Vulcan,All Speeds 1%,https://thanosvibs.money/api/supports
 warmachine,warmachine7,3099,Leadership,Physical Attack,30,30%,,Physical Attack 30%,https://thanosvibs.money/api/supports
 warmachine,warmachine7,3099,4★ Passive,All Basic Attacks,40,40%,Ability: Machine,All Basic Attacks 40%,https://thanosvibs.money/api/supports
 warmachine,warmachine7,3099,4★ Passive,All Basic Defenses,40,40%,Ability: Machine,All Basic Defenses 40%,https://thanosvibs.money/api/supports
@@ -1239,6 +1285,8 @@ wiccan,wiccan,New Avengers,Leadership,All Basic Attacks,24,24%,,All Basic Attack
 wiccan,wiccan,New Avengers,Tier-2 Passive,Ignore Dodge,20,20%,,Ignore Dodge 20%,https://thanosvibs.money/api/supports
 wiccan,wiccan,New Avengers,Tier-2 Passive,1s Pierce Duration Increase,,,,1s Pierce Duration Increase N/A,https://thanosvibs.money/api/supports
 wiccan,wiccan,New Avengers,Tier-2 Passive,1s Snare Duration Increase,,,,1s Snare Duration Increase N/A,https://thanosvibs.money/api/supports
+wiccan,wiccan1,Young Avengers,Leadership,All Basic Attacks,24,24%,N: o | n: e,All Basic Attacks 24%,https://thanosvibs.money/api/supports
+wiccan,wiccan1,Young Avengers,Tier-2 Passive,Remove All Debuffs,12,N/A,Ability: Magic,When Debuffed | Cooldown 20s | Remove All Debuffs N/A 12,https://thanosvibs.money/api/supports
 wintersoldier,wintersoldier,Marvel Studios' Captain America: The Winter Soldier,Leadership,Physical Attack,30,30%,,Physical Attack 30%,https://thanosvibs.money/api/supports
 wintersoldier,wintersoldier5,Revolution,Leadership,Physical Attack,45,45%,,Physical Attack 45%,https://thanosvibs.money/api/supports
 wong,wong2,Marvel Studios' Doctor Strange 2,4★ Passive,Basic Damage Dealt to Heroes,53,53%,Ability: Magic,Basic Damage Dealt to Heroes 53%,https://thanosvibs.money/api/supports

@@ -1,5 +1,7 @@
 # MFF DATA HUB Final
 
+> 초기 설계와 배경 설명을 보존한 참고 문서입니다. 현재 화면·실행 명령·폴더 구조·산출물 규칙은 [README.md](README.md)를 기준으로 확인하세요. 아래의 초기 기능 설명은 현재 UI와 다를 수 있습니다.
+
 마블 퓨처파이트 개인 계정용 데이터 허브입니다.  
 처음에는 엑셀 대체용으로 시작했지만, 현재 구조는 **개인 계정 기반 캐릭터 DB + ABX/ABL 조합 추천 + 대미지 계산기 + 통계/분석 + 향후 iOS 확장**을 염두에 둔 TypeScript 모노레포입니다.
 
@@ -207,7 +209,7 @@ ABX와 ABL이 각각 별도 카드로 표시됩니다.
 관련 파일:
 
 ```txt
-apps/web/src/components/ChallengeCard.tsx
+apps/web/src/components/AllianceBattleSchedule.tsx
 apps/web/src/lib/data.ts
 packages/types/src/index.ts
 ```
@@ -925,21 +927,19 @@ tier
 
 좌측 메뉴.
 
-#### `apps/web/src/components/ChallengeCard.tsx`
+#### `apps/web/src/components/AllianceBattleSchedule.tsx`
 
-ABX / ABL 오늘 조건 카드.
+ABX / ABL 조건표와 편성 화면.
 
-#### `apps/web/src/components/CharacterCard.tsx`
+#### `apps/web/src/components/CharacterCatalogRegister.tsx`
 
-추천 캐릭터 카드.
+현재 캐릭터 카탈로그 목록.
 
-#### `apps/web/src/components/CharacterDetail.tsx`
+#### `apps/web/src/components/MyCharactersLedger.tsx`
 
-우측 캐릭터 상세 패널.
+나의 캐릭터 목록과 편집 패널 연결.
 
-#### `apps/web/src/components/CustomOptimizer.tsx`
-
-커스텀 ABX / ABL 조합 추천 화면.
+기존 커스텀 조합 추천 화면은 제거되었습니다. 공용 계산 로직은 `packages/core/src/optimizer.ts`에서 유지합니다.
 
 #### `apps/web/src/components/DamageCalculator.tsx`
 

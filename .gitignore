@@ -10,8 +10,13 @@ coverage/
 .env.*.local
 
 apps/web/.next/
+apps/web/out/
 apps/web/tsconfig.tsbuildinfo
 packages/data/generated/debug/
+supabase/.temp/
 
 .playwright-cli/
 *.log
+
+# Local mockups, browser captures, scratch work, and cleanup archives.
+/output/

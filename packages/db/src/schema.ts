@@ -252,6 +252,7 @@ export const userTeamUpCollections = pgTable('user_team_up_collections', {
   completedSteps: integer('completed_steps').default(0),
   collectionLevel: integer('collection_level').default(0),
   optionLevel: integer('option_level').default(0),
+  selectedOptions: text('selected_options').array().default([]),
   appliedOption: text('applied_option'),
   stats: jsonb('stats').default({}),
   tokenProgress: integer('token_progress').default(0),
@@ -370,6 +371,7 @@ export const userContentSettings = pgTable('user_content_settings', {
   userId: uuid('user_id').notNull().references(() => appProfiles.userId, { onDelete: 'cascade' }),
   contentKey: text('content_key').notNull(),
   settings: jsonb('settings').default({}),
+  version: bigint('version', { mode: 'number' }).notNull().default(1),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
 }, (t) => ({
   pk: primaryKey({ columns: [t.userId, t.contentKey] }),
@@ -487,3 +489,5 @@ export const rawSourceSnapshots = pgTable('raw_source_snapshots', {
   contentHash: text('content_hash'),
   payload: jsonb('payload').notNull(),
 });
+
+export * from './collaborationSchema';

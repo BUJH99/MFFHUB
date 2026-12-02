@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-10-13T04:10:17.016Z",
+  "syncedAt": "2026-12-01T04:04:58.829Z",
   "source": "https://thanosvibs.money",
   "pages": {
     "characters": "https://thanosvibs.money/api/characters",
@@ -107,6 +107,29 @@
       "sourceUrl": "https://thanosvibs.money",
       "localPortraitUrl": "/mff-assets/characters/aero1.webp",
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\aero1.webp"
+    },
+    {
+      "id": "agathaharkness",
+      "name": "Agatha Harkness",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/agathaharkness.png",
+      "combatType": "Blast",
+      "side": "Neutral",
+      "gender": "Female",
+      "species": "Human",
+      "tags": [
+        "Magic",
+        "Mind",
+        "Instinct:Destruction",
+        "Source:Comic",
+        "Tier-4",
+        "Tier-3",
+        "lead-support-data",
+        "artifact-data"
+      ],
+      "source": "thanosvibs",
+      "sourceUrl": "https://thanosvibs.money",
+      "localPortraitUrl": "/mff-assets/characters/agathaharkness.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\agathaharkness.webp"
     },
     {
       "id": "agent13",
@@ -1048,7 +1071,7 @@
     {
       "id": "clea",
       "name": "Clea",
-      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/clea.png",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/clea1.png",
       "combatType": "Universal",
       "side": "Hero",
       "gender": "Female",
@@ -1056,16 +1079,18 @@
       "tags": [
         "Magic",
         "Fast Movement",
-        "Energy",
         "Instinct:Order",
         "Source:Comic",
+        "Tier-4",
         "Transcended",
-        "artifact-data"
+        "Energy",
+        "artifact-data",
+        "uniform-data"
       ],
       "source": "thanosvibs",
       "sourceUrl": "https://thanosvibs.money",
-      "localPortraitUrl": "/mff-assets/characters/clea.webp",
-      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\clea.webp"
+      "localPortraitUrl": "/mff-assets/characters/clea1.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\clea1.webp"
     },
     {
       "id": "colossus",
@@ -1380,6 +1405,30 @@
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\deadpool7.webp"
     },
     {
+      "id": "deathbird",
+      "name": "Deathbird",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/deathbird.png",
+      "combatType": "Combat",
+      "side": "Villain",
+      "gender": "Female",
+      "species": "Alien",
+      "tags": [
+        "Fast Movement",
+        "Pure Evil",
+        "Weapons Master",
+        "Instinct:Destruction",
+        "Source:Comic",
+        "Tier-4",
+        "Tier-3",
+        "lead-support-data",
+        "artifact-data"
+      ],
+      "source": "thanosvibs",
+      "sourceUrl": "https://thanosvibs.money",
+      "localPortraitUrl": "/mff-assets/characters/deathbird.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\deathbird.webp"
+    },
+    {
       "id": "deathlok",
       "name": "Deathlok",
       "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/deathlok1.png",
@@ -1571,7 +1620,7 @@
     {
       "id": "dormammu",
       "name": "Dormammu",
-      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/dormammu1.png",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/dormammu2.png",
       "combatType": "Universal",
       "side": "Villain",
       "gender": "Male",
@@ -1579,18 +1628,20 @@
       "tags": [
         "Magic",
         "Pure Evil",
-        "Energy",
-        "Fire",
         "Instinct:Destruction",
         "Source:Comic",
+        "Tier-4",
         "Tier-3",
+        "Energy",
+        "Fire",
         "lead-support-data",
+        "artifact-data",
         "uniform-data"
       ],
       "source": "thanosvibs",
       "sourceUrl": "https://thanosvibs.money",
-      "localPortraitUrl": "/mff-assets/characters/dormammu1.webp",
-      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\dormammu1.webp"
+      "localPortraitUrl": "/mff-assets/characters/dormammu2.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\dormammu2.webp"
     },
     {
       "id": "drax",
@@ -3285,6 +3336,7 @@
         "Instinct:Order",
         "Source:Comic",
         "Transcended",
+        "Tier-4",
         "artifact-data",
         "uniform-data"
       ],
@@ -3591,6 +3643,29 @@
       "sourceUrl": "https://thanosvibs.money",
       "localPortraitUrl": "/mff-assets/characters/leader.webp",
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\leader.webp"
+    },
+    {
+      "id": "lilandra",
+      "name": "Lilandra",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/lilandra.png",
+      "combatType": "Speed",
+      "side": "Hero",
+      "gender": "Female",
+      "species": "Alien",
+      "tags": [
+        "Durability",
+        "Agility",
+        "Instinct:Order",
+        "Source:Comic",
+        "Tier-4",
+        "Tier-3",
+        "lead-support-data",
+        "artifact-data"
+      ],
+      "source": "thanosvibs",
+      "sourceUrl": "https://thanosvibs.money",
+      "localPortraitUrl": "/mff-assets/characters/lilandra.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\lilandra.webp"
     },
     {
       "id": "lincolncampbell",
@@ -4329,7 +4404,7 @@
     {
       "id": "morganlefay",
       "name": "Morgan le Fay",
-      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/morganlefay1.png",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/morganlefay2.png",
       "combatType": "Universal",
       "side": "Villain",
       "gender": "Female",
@@ -4337,10 +4412,12 @@
       "tags": [
         "Magic",
         "Pure Evil",
-        "Energy",
         "Instinct:Cruelty",
-        "Source:Original",
+        "Source:Comic",
+        "Tier-4",
         "Tier-3",
+        "Energy",
+        "Source:Original",
         "Poison",
         "lead-support-data",
         "artifact-data",
@@ -4348,8 +4425,8 @@
       ],
       "source": "thanosvibs",
       "sourceUrl": "https://thanosvibs.money",
-      "localPortraitUrl": "/mff-assets/characters/morganlefay1.webp",
-      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\morganlefay1.webp"
+      "localPortraitUrl": "/mff-assets/characters/morganlefay2.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\morganlefay2.webp"
     },
     {
       "id": "morph",
@@ -6870,6 +6947,29 @@
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\volstagg.webp"
     },
     {
+      "id": "vulcan",
+      "name": "Vulcan",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/vulcan.png",
+      "combatType": "Blast",
+      "side": "Villain",
+      "gender": "Male",
+      "species": "Mutant",
+      "tags": [
+        "Energy Projection",
+        "Pure Evil",
+        "Instinct:Destruction",
+        "Source:Comic",
+        "Tier-4",
+        "Tier-3",
+        "lead-support-data",
+        "artifact-data"
+      ],
+      "source": "thanosvibs",
+      "sourceUrl": "https://thanosvibs.money",
+      "localPortraitUrl": "/mff-assets/characters/vulcan.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\vulcan.webp"
+    },
+    {
       "id": "vulture",
       "name": "Vulture",
       "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/vulture1.png",
@@ -7198,7 +7298,7 @@
     {
       "id": "wiccan",
       "name": "Wiccan",
-      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/wiccan.png",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/wiccan1.png",
       "combatType": "Blast",
       "side": "Hero",
       "gender": "Male",
@@ -7206,17 +7306,20 @@
       "tags": [
         "Fast Movement",
         "Energy Projection",
-        "Energy",
+        "Magic",
         "Instinct:Justice",
         "Source:Comic",
+        "Tier-4",
         "Transcended",
+        "Energy",
         "lead-support-data",
-        "artifact-data"
+        "artifact-data",
+        "uniform-data"
       ],
       "source": "thanosvibs",
       "sourceUrl": "https://thanosvibs.money",
-      "localPortraitUrl": "/mff-assets/characters/wiccan.webp",
-      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\wiccan.webp"
+      "localPortraitUrl": "/mff-assets/characters/wiccan1.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\wiccan1.webp"
     },
     {
       "id": "wintersoldier",
@@ -9089,6 +9192,21 @@
       "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\carnage3.webp"
     },
     {
+      "character": "Clea",
+      "characterId": "clea",
+      "name": "Death of Doctor Strange",
+      "acquisition": "1750 Crystals",
+      "cost": "1750 Crystals",
+      "releaseUpdate": "Update 12.3.5",
+      "releaseDate": "October 28, 2026",
+      "portraitId": "clea1",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/clea1.png",
+      "imageUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/clea1.png",
+      "sourceUrl": "https://thanosvibs.money/uniforms",
+      "localImageUrl": "/mff-assets/uniforms/clea1.webp",
+      "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\clea1.webp"
+    },
+    {
       "character": "Colossus",
       "characterId": "colossus",
       "name": "Hellfire Gala",
@@ -9901,6 +10019,21 @@
       "sourceUrl": "https://thanosvibs.money/uniforms",
       "localImageUrl": "/mff-assets/uniforms/dormammu1.webp",
       "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\dormammu1.webp"
+    },
+    {
+      "character": "Dormammu",
+      "characterId": "dormammu",
+      "name": "The Living Dark Planet",
+      "acquisition": "2500 Crystals",
+      "cost": "2500 Crystals",
+      "releaseUpdate": "Update 12.3.5",
+      "releaseDate": "October 28, 2026",
+      "portraitId": "dormammu2",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/dormammu2.png",
+      "imageUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/dormammu2.png",
+      "sourceUrl": "https://thanosvibs.money/uniforms",
+      "localImageUrl": "/mff-assets/uniforms/dormammu2.webp",
+      "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\dormammu2.webp"
     },
     {
       "character": "Drax",
@@ -12768,6 +12901,21 @@
       "sourceUrl": "https://thanosvibs.money/uniforms",
       "localImageUrl": "/mff-assets/uniforms/morganlefay1.webp",
       "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\morganlefay1.webp"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "name": "Classic",
+      "acquisition": "1750 Crystals",
+      "cost": "1750 Crystals",
+      "releaseUpdate": "Update 12.3",
+      "releaseDate": "October 14, 2026",
+      "portraitId": "morganlefay2",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/morganlefay2.png",
+      "imageUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/morganlefay2.png",
+      "sourceUrl": "https://thanosvibs.money/uniforms",
+      "localImageUrl": "/mff-assets/uniforms/morganlefay2.webp",
+      "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\morganlefay2.webp"
     },
     {
       "character": "Ms. Marvel (Kamala Khan)",
@@ -16059,6 +16207,21 @@
       "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\whitetiger1.webp"
     },
     {
+      "character": "Wiccan",
+      "characterId": "wiccan",
+      "name": "Young Avengers",
+      "acquisition": "1750 Crystals",
+      "cost": "1750 Crystals",
+      "releaseUpdate": "Update 12.3",
+      "releaseDate": "October 14, 2026",
+      "portraitId": "wiccan1",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/wiccan1.png",
+      "imageUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/wiccan1.png",
+      "sourceUrl": "https://thanosvibs.money/uniforms",
+      "localImageUrl": "/mff-assets/uniforms/wiccan1.webp",
+      "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\wiccan1.webp"
+    },
+    {
       "character": "Winter Soldier",
       "characterId": "wintersoldier",
       "name": "Captain America",
@@ -16573,6 +16736,33 @@
       "sourceUrl": "https://thanosvibs.money/api/artifacts",
       "localImageUrl": "/mff-assets/artifacts/artifactaero.webp",
       "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\artifacts\\artifactaero.webp"
+    },
+    {
+      "character": "Agatha Harkness",
+      "characterId": "agathaharkness",
+      "name": "The Vishanti's Sorcerer Supreme",
+      "exclusiveSkill": "Mother of Magic",
+      "pveScore": "High",
+      "pvpScore": "Low",
+      "effects": [
+        "3★: Applies to: Allies with Magic Ability",
+        "3★: • Ignores target's Dodge Rate by 9%, and an additional 0.2% of Total Instinct. (Up to 200%)",
+        "3★: • Increases All Basic Attacks by 14%, and an additional 0.2% of Total Instinct. (Up to 200%)",
+        "4★: Applies to: Allies with Magic Ability",
+        "4★: • Ignores target's Dodge Rate by 11%, and an additional 0.3% of Total Instinct. (Up to 200%)",
+        "4★: • Increases All Basic Attacks by 16%, and an additional 0.3% of Total Instinct. (Up to 200%)",
+        "5★: Applies to: Allies with Magic Ability",
+        "5★: • Ignores target's Dodge Rate by 13%, and an additional 0.4% of Total Instinct. (Up to 200%)",
+        "5★: • Increases All Basic Attacks by 18%, and an additional 0.4% of Total Instinct. (Up to 200%)",
+        "6★: Applies to: Allies with Magic Ability",
+        "6★: • Ignores target's Dodge Rate by 15%, and an additional 0.5% of Total Instinct. (Up to 200%)",
+        "6★: • Increases All Basic Attacks by 20%, and an additional 0.5% of Total Instinct. (Up to 200%)"
+      ],
+      "releaseUpdate": "Update 12.3",
+      "imageUrl": "https://thanosvibs.money/images/artifacts/artifact_agathaharkness.png",
+      "sourceUrl": "https://thanosvibs.money/api/artifacts",
+      "localImageUrl": "/mff-assets/artifacts/artifactagathaharkness.webp",
+      "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\artifacts\\artifactagathaharkness.webp"
     },
     {
       "character": "Agent 13",
@@ -17850,6 +18040,33 @@
       "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\artifacts\\artifactdeadpool.webp"
     },
     {
+      "character": "Deathbird",
+      "characterId": "deathbird",
+      "name": "Exiled Princess",
+      "exclusiveSkill": "Mad Princess",
+      "pveScore": "High",
+      "pvpScore": "Low",
+      "effects": [
+        "3★: Applies to: Self",
+        "3★: • Increases Basic Damage Dealt to SUPER HERO faction by 10%, and an additional 0.2% of total Instinct. (Up to 200%)",
+        "3★: • Increases Basic Damage Dealt to SUPER VILLAIN faction by 10%, and an additional 0.2% of total Instinct. (Up to 200%)",
+        "4★: Applies to: Self",
+        "4★: • Increases Basic Damage Dealt to SUPER HERO faction by 13%, and an additional 0.3% of total Instinct. (Up to 200%)",
+        "4★: • Increases Basic Damage Dealt to SUPER VILLAIN faction by 13%, and an additional 0.3% of total Instinct. (Up to 200%)",
+        "5★: Applies to: Self",
+        "5★: • Increases Basic Damage Dealt to SUPER HERO faction by 16%, and an additional 0.4% of total Instinct. (Up to 200%)",
+        "5★: • Increases Basic Damage Dealt to SUPER VILLAIN faction by 16%, and an additional 0.4% of total Instinct. (Up to 200%)",
+        "6★: Applies to: Self",
+        "6★: • Increases Basic Damage Dealt to SUPER HERO faction by 20%, and an additional 0.5% of total Instinct. (Up to 200%)",
+        "6★: • Increases Basic Damage Dealt to SUPER VILLAIN faction by 20%, and an additional 0.5% of total Instinct. (Up to 200%)"
+      ],
+      "releaseUpdate": "Update 12.4",
+      "imageUrl": "https://thanosvibs.money/images/artifacts/artifact_deathbird.png",
+      "sourceUrl": "https://thanosvibs.money/api/artifacts",
+      "localImageUrl": "/mff-assets/artifacts/artifactdeathbird.webp",
+      "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\artifacts\\artifactdeathbird.webp"
+    },
+    {
       "character": "Destroyer",
       "characterId": "destroyer",
       "name": "Immortal Armor",
@@ -18041,6 +18258,33 @@
       "sourceUrl": "https://thanosvibs.money/api/artifacts",
       "localImageUrl": "/mff-assets/artifacts/artifactdomino.webp",
       "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\artifacts\\artifactdomino.webp"
+    },
+    {
+      "character": "Dormammu",
+      "characterId": "dormammu",
+      "name": "Lord of Chaos",
+      "exclusiveSkill": "Ruler of Darkness",
+      "pveScore": "High",
+      "pvpScore": "Medium",
+      "effects": [
+        "3★: Applies to: Self",
+        "3★: • Increases Basic Damage Dealt to SUPER HERO faction by 10%, and an additional 0.2% of total Instinct. (Up to 200%)",
+        "3★: • Increases Basic Damage Dealt to SUPER VILLAIN faction by 10%, and an additional 0.2% of total Instinct. (Up to 200%)",
+        "4★: Applies to: Self",
+        "4★: • Increases Basic Damage Dealt to SUPER HERO faction by 13%, and an additional 0.3% of total Instinct. (Up to 200%)",
+        "4★: • Increases Basic Damage Dealt to SUPER VILLAIN faction by 13%, and an additional 0.3% of total Instinct. (Up to 200%)",
+        "5★: Applies to: Self",
+        "5★: • Increases Basic Damage Dealt to SUPER HERO faction by 16%, and an additional 0.4% of total Instinct. (Up to 200%)",
+        "5★: • Increases Basic Damage Dealt to SUPER VILLAIN faction by 16%, and an additional 0.4% of total Instinct. (Up to 200%)",
+        "6★: Applies to: Self",
+        "6★: • Increases Basic Damage Dealt to SUPER HERO faction by 20%, and an additional 0.5% of total Instinct. (Up to 200%)",
+        "6★: • Increases Basic Damage Dealt to SUPER VILLAIN faction by 20%, and an additional 0.5% of total Instinct. (Up to 200%)"
+      ],
+      "releaseUpdate": "Update 12.3.5",
+      "imageUrl": "https://thanosvibs.money/images/artifacts/artifact_dormammu.png",
+      "sourceUrl": "https://thanosvibs.money/api/artifacts",
+      "localImageUrl": "/mff-assets/artifacts/artifactdormammu.webp",
+      "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\artifacts\\artifactdormammu.webp"
     },
     {
       "character": "Drax",
@@ -20195,6 +20439,33 @@
       "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\artifacts\\artifactleader.webp"
     },
     {
+      "character": "Lilandra",
+      "characterId": "lilandra",
+      "name": "Empress of the Shi'Ar Empire",
+      "exclusiveSkill": "Benevolent Empress",
+      "pveScore": "High",
+      "pvpScore": "Low",
+      "effects": [
+        "3★: Applies to: Super Hero Allies",
+        "3★: • Ignores target's Dodge Rate by 9%, and an additional 0.2% of Total Instinct. (Up to 200%)",
+        "3★: • Increases All Basic Attacks by 14%, and an additional 0.2% of Total Instinct. (Up to 200%)",
+        "4★: Applies to: Super Hero Allies",
+        "4★: • Ignores target's Dodge Rate by 11%, and an additional 0.3% of Total Instinct. (Up to 200%)",
+        "4★: • Increases All Basic Attacks by 16%, and an additional 0.3% of Total Instinct. (Up to 200%)",
+        "5★: Applies to: Super Hero Allies",
+        "5★: • Ignores target's Dodge Rate by 13%, and an additional 0.4% of Total Instinct. (Up to 200%)",
+        "5★: • Increases All Basic Attacks by 18%, and an additional 0.4% of Total Instinct. (Up to 200%)",
+        "6★: Applies to: Super Hero Allies",
+        "6★: • Ignores target's Dodge Rate by 15%, and an additional 0.5% of Total Instinct. (Up to 200%)",
+        "6★: • Increases All Basic Attacks by 20%, and an additional 0.5% of Total Instinct. (Up to 200%)"
+      ],
+      "releaseUpdate": "Update 12.4",
+      "imageUrl": "https://thanosvibs.money/images/artifacts/artifact_lilandra.png",
+      "sourceUrl": "https://thanosvibs.money/api/artifacts",
+      "localImageUrl": "/mff-assets/artifacts/artifactlilandra.webp",
+      "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\artifacts\\artifactlilandra.webp"
+    },
+    {
       "character": "Lincoln Campbell",
       "characterId": "lincolncampbell",
       "name": "Spark Release",
@@ -20914,14 +21185,18 @@
       "pveScore": "Medium",
       "pvpScore": "Low",
       "effects": [
-        "3★: Applies to: Self",
-        "3★: • Increases Basic Damage Dealt to enemies with 50% HP or below by 10%, and an additional 0.3% of total Instinct. (Up to 200%)",
-        "4★: Applies to: Self",
-        "4★: • Increases Basic Damage Dealt to enemies with 50% HP or below by 15%, and an additional 0.4% of total Instinct. (Up to 200%)",
-        "5★: Applies to: Self",
-        "5★: • Increases Basic Damage Dealt to enemies with 50% HP or below by 20%, and an additional 0.5% of total Instinct. (Up to 200%)",
-        "6★: Applies to: Self",
-        "6★: • Increases Basic Damage Dealt to enemies with 50% HP or below by 25%, and an additional 0.6% of total Instinct. (Up to 200%)"
+        "3★: Applies to: Universal Allies",
+        "3★: • Increases Basic Damage Dealt to SUPER VILLAIN faction by 8%, and an additional 0.2% of total Instinct. (Up to 200%)",
+        "3★: • Increases Basic Damage Dealt to SUPER HERO faction by 8%, and an additional 0.2% of total Instinct. (Up to 200%)",
+        "4★: Applies to: Universal Allies",
+        "4★: • Increases Basic Damage Dealt to SUPER VILLAIN faction by 10%, and an additional 0.3% of total Instinct. (Up to 200%)",
+        "4★: • Increases Basic Damage Dealt to SUPER HERO faction by 10%, and an additional 0.3% of total Instinct. (Up to 200%)",
+        "5★: Applies to: Universal Allies",
+        "5★: • Increases Basic Damage Dealt to SUPER VILLAIN faction by 12%, and an additional 0.4% of total Instinct. (Up to 200%)",
+        "5★: • Increases Basic Damage Dealt to SUPER HERO faction by 12%, and an additional 0.4% of total Instinct. (Up to 200%)",
+        "6★: Applies to: Universal Allies",
+        "6★: • Increases Basic Damage Dealt to SUPER VILLAIN faction by 15%, and an additional 0.5% of total Instinct. (Up to 200%)",
+        "6★: • Increases Basic Damage Dealt to SUPER HERO faction by 15%, and an additional 0.5% of total Instinct. (Up to 200%)"
       ],
       "releaseUpdate": "Update 8.4.5b",
       "imageUrl": "https://thanosvibs.money/images/artifacts/artifact_morganlefay.png",
@@ -23425,6 +23700,45 @@
       "sourceUrl": "https://thanosvibs.money/api/artifacts",
       "localImageUrl": "/mff-assets/artifacts/artifactvolstagg.webp",
       "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\artifacts\\artifactvolstagg.webp"
+    },
+    {
+      "character": "Vulcan",
+      "characterId": "vulcan",
+      "name": "Vulcan the Kingbreaker",
+      "exclusiveSkill": "Mad Tyrant",
+      "pveScore": "Low",
+      "pvpScore": "High",
+      "effects": [
+        "3★: Activation Rate: when HP is below 5%",
+        "3★: Applies to: Self",
+        "3★: • Guard Break Immunity",
+        "3★: • HP does not drop to 1 or below. Recovers HP by 10% of Max HP when the buff ends.",
+        "3★: • Recovers by an additional 0.5% of Total Instinct. (Up to 100% of HP Recovery) (4 sec.)",
+        "3★: Cooldown Time 180 seconds",
+        "4★: Activation Rate: when HP is below 5%",
+        "4★: Applies to: Self",
+        "4★: • Guard Break Immunity",
+        "4★: • HP does not drop to 1 or below. Recovers HP by 20% of Max HP when the buff ends.",
+        "4★: • Recovers by an additional 0.5% of Total Instinct. (Up to 100% of HP Recovery) (5 sec.)",
+        "4★: Cooldown Time 180 seconds",
+        "5★: Activation Rate: when HP is below 5%",
+        "5★: Applies to: Self",
+        "5★: • Guard Break Immunity",
+        "5★: • HP does not drop to 1 or below. Recovers HP by 35% of Max HP when the buff ends.",
+        "5★: • Recovers by an additional 0.5% of Total Instinct. (Up to 100% of HP Recovery) (6 sec.)",
+        "5★: Cooldown Time 180 seconds",
+        "6★: Activation Rate: when HP is below 5%",
+        "6★: Applies to: Self",
+        "6★: • Guard Break Immunity",
+        "6★: • HP does not drop to 1 or below. Recovers HP by 50% of Max HP when the buff ends.",
+        "6★: • Recovers by an additional 0.5% of Total Instinct. (Up to 100% of HP Recovery) (7 sec.)",
+        "6★: Cooldown Time 180 seconds"
+      ],
+      "releaseUpdate": "Update 12.4",
+      "imageUrl": "https://thanosvibs.money/images/artifacts/artifact_vulcan.png",
+      "sourceUrl": "https://thanosvibs.money/api/artifacts",
+      "localImageUrl": "/mff-assets/artifacts/artifactvulcan.webp",
+      "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\artifacts\\artifactvulcan.webp"
     },
     {
       "character": "Vulture",
@@ -33671,7 +33985,7 @@
         "Scorching Courage | Cooldown 0s | Increases Chain Hit damage by 25% when attacking. | Super Armor, increases all Basic Defenses by 50%. | Decreases basic damage received by 40%."
       ],
       "uniformEffect": [
-        "Merged | Cooldown 0s | Increases Additional Pierce Damage by 5% | Excluding bosses, ignores enemy's damage decrease by 15%."
+        "Merged | Cooldown 0s | Increases Additional Pierce Damage by 5% | Excluding bosses, ignores enemy's basic damage decrease by 15%."
       ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/sentry1/skills"
@@ -33689,7 +34003,7 @@
         "Scorching Courage | Cooldown 0s | Increases Chain Hit damage by 25% when attacking. | Super Armor, increases all Basic Defenses by 50%. | Decreases basic damage received by 45%."
       ],
       "uniformEffect": [
-        "Marvel Studios' Thunderbolts* | Cooldown 0s | Increases Additional Pierce Damage by 5% | Excluding bosses, ignores enemy's damage decrease by 20%. | Increases Skill damage by 20%, increases Bonus Damage by 20%."
+        "Marvel Studios' Thunderbolts* | Cooldown 0s | Increases Additional Pierce Damage by 5% | Excluding bosses, ignores enemy's basic damage decrease by 20%. | Increases Skill damage by 20%, increases Bonus Damage by 20%."
       ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/sentry2/skills"
@@ -33897,7 +34211,7 @@
         "Spider-Snare | Cooldown 0s | Increases Guaranteed Dodge Rate by 25% | Increases basic damage dealt to $HEROSUBTYPE1 faction by 60%."
       ],
       "uniformEffect": [
-        "Spider-Man: No Way Home (Integrated Suit) | Cooldown 0s | Dodge Rate increases by 25%. | Critical Rate increases by 30%. | Excluding bosses, ignores enemy's damage decrease by 50%."
+        "Spider-Man: No Way Home (Integrated Suit) | Cooldown 0s | Dodge Rate increases by 25%. | Critical Rate increases by 30%. | Excluding bosses, ignores enemy's basic damage decrease by 50%."
       ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/spiderman8/skills"
@@ -33933,7 +34247,7 @@
         "Spider-Snare | Cooldown 0s | Increases Guaranteed Dodge Rate by 25% | Increases basic damage dealt to $HEROSUBTYPE1 faction by 60%."
       ],
       "uniformEffect": [
-        "Back to Basics | Cooldown 0s | Dodge Rate increases by 30%. | Critical Rate increases by 30%. | Excluding bosses, ignores enemy's damage decrease by 50%."
+        "Back to Basics | Cooldown 0s | Dodge Rate increases by 30%. | Critical Rate increases by 30%. | Excluding bosses, ignores enemy's basic damage decrease by 50%."
       ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/spiderman10/skills"
@@ -33951,7 +34265,7 @@
         "Spider-Snare | Cooldown 0s | Increases Guaranteed Dodge Rate by 25% | Increases basic damage dealt to $HEROSUBTYPE1 faction by 60%."
       ],
       "uniformEffect": [
-        "The Symbiote Suit | Cooldown 0s | Dodge Rate increases by 35%. | Critical Rate increases by 35%. | Excluding bosses, ignores enemy's damage decrease by 50%."
+        "The Symbiote Suit | Cooldown 0s | Dodge Rate increases by 35%. | Critical Rate increases by 35%. | Excluding bosses, ignores enemy's basic damage decrease by 50%."
       ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/spiderman11/skills"
@@ -33969,7 +34283,7 @@
         "Spider-Snare | Cooldown 0s | Increases Guaranteed Dodge Rate by 30% | Increases basic damage dealt to $HEROSUBTYPE1 faction by 60%. | Super Armor, increases all Basic Defenses by 30%."
       ],
       "uniformEffect": [
-        "Marvel Studios' Spider-Man: Brand New Day | Cooldown 0s | Dodge Rate increases by 35%. | Critical Rate increases by 40%. | Excluding bosses, ignores enemy's damage decrease by 55%."
+        "Marvel Studios' Spider-Man: Brand New Day | Cooldown 0s | Dodge Rate increases by 35%. | Critical Rate increases by 40%. | Excluding bosses, ignores enemy's basic damage decrease by 55%."
       ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/spiderman12/skills"
@@ -35693,7 +36007,7 @@
         "Guardian's Roar | Cooldown 0s | Increases Skill damage by 40%, increases Bonus Damage by 35%. | Ignores target's Dodge Rate by 40%."
       ],
       "uniformEffect": [
-        "Marvel Studios' Thunderbolts* | Activation: when HP is below 35 % | Cooldown 0s | Decreases basic damage received by 30%. | Excluding bosses, ignores enemy's damage decrease by 10%. | Acquires the following effect for $TIME sec. | Recovers 60% of HP."
+        "Marvel Studios' Thunderbolts* | Activation: when HP is below 35 % | Cooldown 0s | Decreases basic damage received by 30%. | Excluding bosses, ignores enemy's basic damage decrease by 10%. | Acquires the following effect for $TIME sec. | Recovers 60% of HP."
       ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/redguardian2/skills"
@@ -36368,7 +36682,7 @@
       ],
       "passive": [
         "Pinnacle of Evolution | Activation: when dead | Cooldown 300s | Revive with 100% of Max HP",
-        "Perfected Evolution | Cooldown 0s | 70% chance to penetrate with Invincible, All Damage Immune, Shield, Barrier, Super Armor effect. | Decreases basic damage received by 30%. | Excluding bosses, ignores enemy's damage decrease by 35%."
+        "Perfected Evolution | Cooldown 0s | 70% chance to penetrate with Invincible, All Damage Immune, Shield, Barrier, Super Armor effect. | Decreases basic damage received by 30%. | Excluding bosses, ignores enemy's basic damage decrease by 35%."
       ],
       "uniformEffect": [
         "Marvel Studios' Guardians of the Galaxy 3 | Cooldown 0s | Guard Break Immunity | Increases Additional Pierce Damage by 5% | Increases Chain Hit damage by 15% when attacking."
@@ -37033,7 +37347,7 @@
       ],
       "passive": [
         "Self Embrace | Cooldown 0s | Super Armor, increases all Basic Defenses by 40%. | Decreases damage received from reflected effects by 50%.Effect: Reflect All Attacks | Decreases Chain Hit damage by 15% when attacked.",
-        "Power of Science | Cooldown 0s | Decreases basic damage received by 35%. | Excluding bosses, ignores enemy's damage decrease by 15%. | Increases Skill damage by 40%, increases Bonus Damage by 30%."
+        "Power of Science | Cooldown 0s | Decreases basic damage received by 35%. | Excluding bosses, ignores enemy's basic damage decrease by 15%. | Increases Skill damage by 40%, increases Bonus Damage by 30%."
       ],
       "uniformEffect": [
         "All-New X-Men | Target: All Allies | Cooldown 0s | 40% increase of HP. | Ignores target's Dodge Rate by 25%."
@@ -37051,7 +37365,7 @@
       ],
       "passive": [
         "Self Embrace | Cooldown 0s | Super Armor, increases all Basic Defenses by 40%. | Decreases damage received from reflected effects by 50%.Effect: Reflect All Attacks | Decreases Chain Hit damage by 15% when attacked.",
-        "Power of Science | Cooldown 0s | Decreases basic damage received by 35%. | Excluding bosses, ignores enemy's damage decrease by 15%. | Increases Skill damage by 40%, increases Bonus Damage by 30%."
+        "Power of Science | Cooldown 0s | Decreases basic damage received by 35%. | Excluding bosses, ignores enemy's basic damage decrease by 15%. | Increases Skill damage by 40%, increases Bonus Damage by 30%."
       ],
       "uniformEffect": [
         "Marvel Animation's X-Men '97 | Target: All Allies | Cooldown 0s | 45% increase of HP. | Ignores target's Dodge Rate by 25%."
@@ -38211,7 +38525,7 @@
         "High Voltage | Cooldown 0s | Increases Skill damage by 30%, increases Bonus Damage by 30%. | Increases Guaranteed Dodge Rate by 20%"
       ],
       "uniformEffect": [
-        "Spider-Man: No Way Home | Cooldown 0s | Excluding bosses, ignores enemy's damage decrease by 30%. | Increases damage dealt to targets with 108 effect by 90% | Decreases basic damage received by 25%."
+        "Spider-Man: No Way Home | Cooldown 0s | Excluding bosses, ignores enemy's basic damage decrease by 30%. | Increases damage dealt to targets with 108 effect by 90% | Decreases basic damage received by 25%."
       ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/electro1/skills"
@@ -40097,7 +40411,7 @@
         "Spark Show | Cooldown 0s | Increases Skill damage by 30%, increases Bonus Damage by 30%. | Super Armor, increases all Basic Defenses by 40%. | 40% increase of HP."
       ],
       "uniformEffect": [
-        "Marvel Animation's X-Men '97 | Target: Mutant Allies | Cooldown 0s | Excluding bosses, ignores enemy's damage decrease by 15%."
+        "Marvel Animation's X-Men '97 | Target: Mutant Allies | Cooldown 0s | Excluding bosses, ignores enemy's basic damage decrease by 15%."
       ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/jubilee1/skills"
@@ -40972,7 +41286,16 @@
         "Transcendence | Activation: 30 % rate when Do My Biddings skill is used | Cooldown 0s | Acquires the following effect for $TIME sec. | Increases summoned characters' Basic Attacks and Basic Defenses by 30%, Increases HP by 30%, increases duration of summoned characters by 30%. | Increases Skill damage by 32%, increases Bonus Damage by 15%. | Resets Cooldown for skill, 101770200."
       ],
       "uniformEffect": [],
-      "artifactExclusiveSkill": [],
+      "artifactExclusiveSkill": [
+        "Basic Damage Dealt to Villains 8%",
+        "Basic Damage Dealt to Heroes 8%",
+        "Basic Damage Dealt to Villains 10%",
+        "Basic Damage Dealt to Heroes 10%",
+        "Basic Damage Dealt to Villains 12%",
+        "Basic Damage Dealt to Heroes 12%",
+        "Basic Damage Dealt to Villains 15%",
+        "Basic Damage Dealt to Heroes 15%"
+      ],
       "sourceUrl": "https://thanosvibs.money/api/characters/morganlefay/skills"
     },
     {
@@ -40990,7 +41313,16 @@
       "uniformEffect": [
         "Fallen Soul | Target: Universal Type Allies | Cooldown 0s | Acquires the following effect for $TIME sec. | Increases all Basic Attacks by 35% | Increases basic damage dealt to boss types by 35%."
       ],
-      "artifactExclusiveSkill": [],
+      "artifactExclusiveSkill": [
+        "Basic Damage Dealt to Villains 8%",
+        "Basic Damage Dealt to Heroes 8%",
+        "Basic Damage Dealt to Villains 10%",
+        "Basic Damage Dealt to Heroes 10%",
+        "Basic Damage Dealt to Villains 12%",
+        "Basic Damage Dealt to Heroes 12%",
+        "Basic Damage Dealt to Villains 15%",
+        "Basic Damage Dealt to Heroes 15%"
+      ],
       "sourceUrl": "https://thanosvibs.money/api/characters/morganlefay1/skills"
     },
     {
@@ -42035,7 +42367,7 @@
         "Rhino Stampede | Activation: by default and reactivates 10 sec. after removed | Cooldown 10s | Decreases damage received from reflected effects by 100%.Effect: Physical Reflect | 70% chance to penetrate with All Damage Immune, Shield, Barrier effect. | Increases Skill damage by 35%, increases Bonus Damage by 35%."
       ],
       "uniformEffect": [
-        "Uncanny Spider-Man | Target: Super Villain Allies | Cooldown 0s | Decreases Chain Hit damage by 20% when attacked. | Excluding bosses, ignores enemy's damage decrease by 10%. | 35% increase of HP."
+        "Uncanny Spider-Man | Target: Super Villain Allies | Cooldown 0s | Decreases Chain Hit damage by 20% when attacked. | Excluding bosses, ignores enemy's basic damage decrease by 10%. | 35% increase of HP."
       ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/rhino1/skills"
@@ -44933,7 +45265,7 @@
         "Hero's Promise | Cooldown 0s | Increases Skill damage by 25%, increases Bonus Damage by 25%. | Increases Guaranteed Dodge Rate by 35% | 40% chance to penetrate with Invincible, All Damage Immune, Super Armor effect."
       ],
       "uniformEffect": [
-        "Marvel Studios' Echo | Cooldown 0s | Decreases basic damage received by 25%. | Dodge Rate increases by 20%. | Excluding bosses, ignores enemy's damage decrease by 30%."
+        "Marvel Studios' Echo | Cooldown 0s | Decreases basic damage received by 25%. | Dodge Rate increases by 20%. | Excluding bosses, ignores enemy's basic damage decrease by 30%."
       ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/echo2/skills"
@@ -44967,7 +45299,7 @@
         "Godless Prayer | Cooldown 0s | Increases Additional Pierce Damage by 5% | Decreases basic damage received by 40%. | Acquires the following effect for $TIME sec."
       ],
       "uniformEffect": [
-        "The God Butcher | Cooldown 0s | Excluding bosses, ignores enemy's damage decrease by 10%. | Increases Chain Hit damage by 10% when attacking."
+        "The God Butcher | Cooldown 0s | Excluding bosses, ignores enemy's basic damage decrease by 10%. | Increases Chain Hit damage by 10% when attacking."
       ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/gorr2/skills"
@@ -45099,7 +45431,7 @@
         "Kang's Fury | Cooldown 0s | Increases Additional Pierce Damage by 5% | Decreases basic damage received by 45%. | Increases Skill damage by 45%, increases Bonus Damage by 45%."
       ],
       "uniformEffect": [
-        "Rama-Tut | Cooldown 0s | Super Armor, increases all Basic Defenses by 50%. | Increases Chain Hit damage by 25% when attacking. | Excluding bosses, ignores enemy's damage decrease by 20%."
+        "Rama-Tut | Cooldown 0s | Super Armor, increases all Basic Defenses by 50%. | Increases Chain Hit damage by 25% when attacking. | Excluding bosses, ignores enemy's basic damage decrease by 20%."
       ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/kang1/skills"
@@ -45259,7 +45591,7 @@
         "Spell of Protection | Cooldown 0s | Increases Skill damage by 45%, increases Bonus Damage by 45%. | Decreases basic damage received by 40%. | Increases All Resistances by 50%."
       ],
       "uniformEffect": [
-        "Winter Queen | Cooldown 0s | Decreases Chain Hit damage by 25% when attacked. | Excluding bosses, ignores enemy's damage decrease by 20%."
+        "Winter Queen | Cooldown 0s | Decreases Chain Hit damage by 25% when attacked. | Excluding bosses, ignores enemy's basic damage decrease by 20%."
       ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/madelynepryor1/skills"
@@ -45657,7 +45989,7 @@
         "MRRRR! | Target: All Allies | Cooldown 0s | Decreases Debuff Duration by 24%."
       ],
       "passive": [
-        "Guardian of the Deep | Target: Super Hero Allies | Cooldown 0s | Excluding bosses, ignores enemy's damage decrease by 10%. | Increases basic damage dealt to $HEROSUBTYPE1 faction by 45%. | Decreases basic damage received from $HEROSUBTYPE1 faction by 40%.",
+        "Guardian of the Deep | Target: Super Hero Allies | Cooldown 0s | Excluding bosses, ignores enemy's basic damage decrease by 10%. | Increases basic damage dealt to $HEROSUBTYPE1 faction by 45%. | Decreases basic damage received from $HEROSUBTYPE1 faction by 40%.",
         "Oblivious Cuteness | Cooldown 0s | Decreases basic damage received by 30%. | Super Armor, increases all Basic Defenses by 30%."
       ],
       "uniformEffect": [],
@@ -45792,6 +46124,160 @@
       ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/redskull3/skills"
+    },
+    {
+      "character": "Agatha Harkness",
+      "characterId": "agathaharkness",
+      "portraitId": "agathaharkness",
+      "uniform": "Modern",
+      "leadership": [
+        "Witch's Blessing | Target: All Allies | Cooldown 0s | 50% increase of Energy Defense."
+      ],
+      "passive": [
+        "Rune Magic | Target: Magic Allies | Cooldown 0s | Excluding bosses, ignores enemy's basic damage decrease by 15%. | Decreases basic damage received from $HEROSUBTYPE1 faction by 40%.",
+        "Magic Energy Absorption | Cooldown 0s | Super Armor, increases all Basic Defenses by 40%. | Increases Skill damage by 40%, increases Bonus Damage by 40%. | 20% chance to Absorb Energy Damage, upon absorption all Basic Attacks increased by 5% (Max 20% )"
+      ],
+      "uniformEffect": [],
+      "artifactExclusiveSkill": [],
+      "sourceUrl": "https://thanosvibs.money/api/characters/agathaharkness/skills"
+    },
+    {
+      "character": "Wiccan",
+      "characterId": "wiccan",
+      "portraitId": "wiccan1",
+      "uniform": "Young Avengers",
+      "leadership": [
+        "Electrokinetic Boost | Target: All Allies | Cooldown 0s | Increases all Basic Attacks by 24%"
+      ],
+      "passive": [
+        "Reality Recreation | Activation: when dead | Cooldown 300s | Revive with 80% of Max HP",
+        "Wiccan's Healing | Target: Magic Allies | Activation: when debuffed | Cooldown 20s | Removes all Debuffs."
+      ],
+      "uniformEffect": [
+        "Young Avengers | Cooldown 0s | Increases Skill damage by 35%, increases Bonus Damage by 35%. | Decreases basic damage received by 25%."
+      ],
+      "artifactExclusiveSkill": [],
+      "sourceUrl": "https://thanosvibs.money/api/characters/wiccan1/skills"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay2",
+      "uniform": "Classic",
+      "leadership": [
+        "Anti-Magic | Target: All Allies | Cooldown 0s | Decreases Debuff Duration by 24%."
+      ],
+      "passive": [
+        "Back In Time | Activation: when dead | Cooldown 300s | Revive with 80% of Max HP",
+        "Witch's Curse | Cooldown 0s | Decreases basic damage received by 30%. | Increases Chain Hit damage by 10% when attacking. | Increases Skill damage by 35%, increases Bonus Damage by 25%."
+      ],
+      "uniformEffect": [
+        "Classic | Target: Universal Type Allies | Cooldown 0s | Acquires the following effect for $TIME sec. | Increases all Basic Attacks by 40% | Increases basic damage dealt to boss types by 50%."
+      ],
+      "artifactExclusiveSkill": [
+        "Basic Damage Dealt to Villains 8%",
+        "Basic Damage Dealt to Heroes 8%",
+        "Basic Damage Dealt to Villains 10%",
+        "Basic Damage Dealt to Heroes 10%",
+        "Basic Damage Dealt to Villains 12%",
+        "Basic Damage Dealt to Heroes 12%",
+        "Basic Damage Dealt to Villains 15%",
+        "Basic Damage Dealt to Heroes 15%"
+      ],
+      "sourceUrl": "https://thanosvibs.money/api/characters/morganlefay2/skills"
+    },
+    {
+      "character": "Dormammu",
+      "characterId": "dormammu",
+      "portraitId": "dormammu2",
+      "uniform": "The Living Dark Planet",
+      "leadership": [
+        "Dread One | Target: Super Villain Allies | Cooldown 0s | Increases basic damage dealt to $HEROSUBTYPE1 faction by 60%."
+      ],
+      "passive": [
+        "Dark Vitality | Activation: when dead | Cooldown 0s | Super Armor, increases all Basic Defenses by 40%. | Acquires the following effect for $TIME sec. | Revive with 100% of Max HP",
+        "Dark Planet | Cooldown 0s | Excluding bosses, ignores enemy's basic damage decrease by 25%. | Acquires the following effect for $TIME sec."
+      ],
+      "uniformEffect": [
+        "The Living Dark Planet | Cooldown 0s | Increases Skill damage by 40%, increases Bonus Damage by 40%. | Decreases basic damage received by 40%. | Increases Chain Hit damage by 15% when attacking."
+      ],
+      "artifactExclusiveSkill": [],
+      "sourceUrl": "https://thanosvibs.money/api/characters/dormammu2/skills"
+    },
+    {
+      "character": "Clea",
+      "characterId": "clea",
+      "portraitId": "clea1",
+      "uniform": "Death of Doctor Strange",
+      "leadership": [
+        "Mystic Aura | Target: All Allies | Cooldown 0s | Decreases Skill Cooldown by 24%."
+      ],
+      "passive": [
+        "Faltine Energy | Cooldown 0s | Ignores target's Dodge Rate by 30%. | 40% increase of Energy Attack.",
+        "Mystic Discharge | Cooldown 0s | Increases Skill damage by 35%, increases Bonus Damage by 35%. | Decreases basic damage received by 20%. | Increases Guaranteed Critical Rate by 20%"
+      ],
+      "uniformEffect": [
+        "Death of Doctor Strange | Cooldown 0s | Increases Chain Hit damage by 15% when attacking."
+      ],
+      "artifactExclusiveSkill": [],
+      "sourceUrl": "https://thanosvibs.money/api/characters/clea1/skills"
+    },
+    {
+      "character": "Lilandra",
+      "characterId": "lilandra",
+      "portraitId": "lilandra",
+      "uniform": "Majestrix Lilandra",
+      "leadership": [
+        "Glory of the Shi'ar Empire | Target: Super Hero Allies | Cooldown 0s | Increases all Basic Attacks by 60%"
+      ],
+      "passive": [
+        "Empress's Resolve | Target: Super Hero Allies | Cooldown 0s | Increases basic damage dealt to $HEROSUBTYPE1 faction by 55%. | Decreases basic damage received from $HEROSUBTYPE1 faction by 40%.",
+        "Shi'ar Empire Tactics | Cooldown 0s | Increases Guaranteed Critical Rate by 25% | Increases Skill damage by 40%, increases Bonus Damage by 40%."
+      ],
+      "uniformEffect": [],
+      "artifactExclusiveSkill": [
+        "Ignore Dodge 9%",
+        "All Basic Attacks 14%",
+        "Ignore Dodge 11%",
+        "All Basic Attacks 16%",
+        "Ignore Dodge 13%",
+        "All Basic Attacks 18%",
+        "Ignore Dodge 15%",
+        "All Basic Attacks 20%"
+      ],
+      "sourceUrl": "https://thanosvibs.money/api/characters/lilandra/skills"
+    },
+    {
+      "character": "Deathbird",
+      "characterId": "deathbird",
+      "portraitId": "deathbird",
+      "uniform": "Uncanny X-Men",
+      "leadership": [
+        "Violent Princess | Target: Combat Type Allies | Cooldown 0s | 50% increase of Physical Attack."
+      ],
+      "passive": [
+        "Nameless Princess | Cooldown 0s | Ignores target's Dodge Rate by 35%.",
+        "Wings of Death | Cooldown 0s | Increases Guaranteed Critical Rate by 25% | Increases Skill damage by 40%, increases Bonus Damage by 40%. | Decreases basic damage received by 20%."
+      ],
+      "uniformEffect": [],
+      "artifactExclusiveSkill": [],
+      "sourceUrl": "https://thanosvibs.money/api/characters/deathbird/skills"
+    },
+    {
+      "character": "Vulcan",
+      "characterId": "vulcan",
+      "portraitId": "vulcan",
+      "uniform": "War of Kings",
+      "leadership": [
+        "Emperor's Authority | Target: All Allies for the first effect, Self for the second effect | Cooldown 0s | Acquires the following effect for $TIME sec. | Increases all Basic Attacks by 30%, all Basic Defenses by 20%, and all Speeds by 1%."
+      ],
+      "passive": [
+        "Imperial Guard Shield | Cooldown 0s | Super Armor, increases all Basic Defenses by 30%. | Decreases basic damage received by 40%. | 30% chance to Absorb Energy Damage, upon absorption all Basic Attacks increased by 15% (Max 45% )",
+        "Omega-Level Emperor | Cooldown 0s | Increases Additional Pierce Damage by 5% | Increases Skill damage by 40%, increases Bonus Damage by 40%. | Increases Chain Hit damage by 15% when attacking."
+      ],
+      "uniformEffect": [],
+      "artifactExclusiveSkill": [],
+      "sourceUrl": "https://thanosvibs.money/api/characters/vulcan/skills"
     }
   ],
   "characterEffects": [
@@ -46105,6 +46591,45 @@
       "magnitudeText": "10%",
       "restrictionText": "Ability: Gamma Radiation",
       "rawText": "6★ | HP 10% 0.1%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Agatha Harkness",
+      "characterId": "agathaharkness",
+      "portraitId": "agathaharkness",
+      "uniform": "Modern",
+      "sourceKind": "4★ Passive",
+      "effectName": "Basic Damage Received from Villains",
+      "magnitude": -40,
+      "magnitudeText": "-40%",
+      "restrictionText": "Ability: Magic",
+      "rawText": "Basic Damage Received from Villains -40%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Agatha Harkness",
+      "characterId": "agathaharkness",
+      "portraitId": "agathaharkness",
+      "uniform": "Modern",
+      "sourceKind": "4★ Passive",
+      "effectName": "Basic Damage Received from Heroes",
+      "magnitude": -40,
+      "magnitudeText": "-40%",
+      "restrictionText": "Ability: Magic",
+      "rawText": "Basic Damage Received from Heroes -40%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Agatha Harkness",
+      "characterId": "agathaharkness",
+      "portraitId": "agathaharkness",
+      "uniform": "Modern",
+      "sourceKind": "4★ Passive",
+      "effectName": "Ignore Non-Boss Damage Decrease",
+      "magnitude": 15,
+      "magnitudeText": "15%",
+      "restrictionText": "Ability: Magic",
+      "rawText": "Ignore Non-Boss Damage Decrease 15%",
       "sourceUrl": "https://thanosvibs.money/api/supports"
     },
     {
@@ -49062,6 +49587,19 @@
       "magnitudeText": "40%",
       "restrictionText": "Character: Deadpool",
       "rawText": "Basic Damage Dealt to Boss Types 40%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Deathbird",
+      "characterId": "deathbird",
+      "portraitId": "deathbird",
+      "uniform": "Uncanny X-Men",
+      "sourceKind": "Leadership",
+      "effectName": "Physical Attack",
+      "magnitude": 50,
+      "magnitudeText": "50%",
+      "restrictionText": "Type: Combat",
+      "rawText": "Physical Attack 50%",
       "sourceUrl": "https://thanosvibs.money/api/supports"
     },
     {
@@ -52711,6 +53249,149 @@
       "sourceUrl": "https://thanosvibs.money/api/supports"
     },
     {
+      "character": "Lilandra",
+      "characterId": "lilandra",
+      "portraitId": "lilandra",
+      "uniform": "Majestrix Lilandra",
+      "sourceKind": "Leadership",
+      "effectName": "All Basic Attacks",
+      "magnitude": 60,
+      "magnitudeText": "60%",
+      "restrictionText": "Side: Hero",
+      "rawText": "All Basic Attacks 60%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Lilandra",
+      "characterId": "lilandra",
+      "portraitId": "lilandra",
+      "uniform": "Majestrix Lilandra",
+      "sourceKind": "4★ Passive",
+      "effectName": "Basic Damage Dealt to Villains",
+      "magnitude": 55,
+      "magnitudeText": "55%",
+      "restrictionText": "Side: Hero",
+      "rawText": "Basic Damage Dealt to Villains 55%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Lilandra",
+      "characterId": "lilandra",
+      "portraitId": "lilandra",
+      "uniform": "Majestrix Lilandra",
+      "sourceKind": "4★ Passive",
+      "effectName": "Basic Damage Received from Villains",
+      "magnitude": -40,
+      "magnitudeText": "-40%",
+      "restrictionText": "Side: Hero",
+      "rawText": "Basic Damage Received from Villains -40%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Lilandra",
+      "characterId": "lilandra",
+      "portraitId": "lilandra",
+      "uniform": "Majestrix Lilandra",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Ignore Dodge",
+      "magnitude": 9,
+      "magnitudeText": "9%",
+      "restrictionText": "Side: Hero",
+      "rawText": "3★ | Ignore Dodge 9%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Lilandra",
+      "characterId": "lilandra",
+      "portraitId": "lilandra",
+      "uniform": "Majestrix Lilandra",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "All Basic Attacks",
+      "magnitude": 14,
+      "magnitudeText": "14%",
+      "restrictionText": "Side: Hero",
+      "rawText": "3★ | All Basic Attacks 14%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Lilandra",
+      "characterId": "lilandra",
+      "portraitId": "lilandra",
+      "uniform": "Majestrix Lilandra",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Ignore Dodge",
+      "magnitude": 11,
+      "magnitudeText": "11%",
+      "restrictionText": "Side: Hero",
+      "rawText": "4★ | Ignore Dodge 11%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Lilandra",
+      "characterId": "lilandra",
+      "portraitId": "lilandra",
+      "uniform": "Majestrix Lilandra",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "All Basic Attacks",
+      "magnitude": 16,
+      "magnitudeText": "16%",
+      "restrictionText": "Side: Hero",
+      "rawText": "4★ | All Basic Attacks 16%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Lilandra",
+      "characterId": "lilandra",
+      "portraitId": "lilandra",
+      "uniform": "Majestrix Lilandra",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Ignore Dodge",
+      "magnitude": 13,
+      "magnitudeText": "13%",
+      "restrictionText": "Side: Hero",
+      "rawText": "5★ | Ignore Dodge 13%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Lilandra",
+      "characterId": "lilandra",
+      "portraitId": "lilandra",
+      "uniform": "Majestrix Lilandra",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "All Basic Attacks",
+      "magnitude": 18,
+      "magnitudeText": "18%",
+      "restrictionText": "Side: Hero",
+      "rawText": "5★ | All Basic Attacks 18%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Lilandra",
+      "characterId": "lilandra",
+      "portraitId": "lilandra",
+      "uniform": "Majestrix Lilandra",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Ignore Dodge",
+      "magnitude": 15,
+      "magnitudeText": "15%",
+      "restrictionText": "Side: Hero",
+      "rawText": "6★ | Ignore Dodge 15%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Lilandra",
+      "characterId": "lilandra",
+      "portraitId": "lilandra",
+      "uniform": "Majestrix Lilandra",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "All Basic Attacks",
+      "magnitude": 20,
+      "magnitudeText": "20%",
+      "restrictionText": "Side: Hero",
+      "rawText": "6★ | All Basic Attacks 20%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
       "character": "Lincoln Campbell",
       "characterId": "lincolncampbell",
       "portraitId": "lincolncampbell",
@@ -53747,6 +54428,149 @@
     {
       "character": "Morgan le Fay",
       "characterId": "morganlefay",
+      "portraitId": "morganlefay2",
+      "uniform": "Classic",
+      "sourceKind": "Uniform Effect",
+      "effectName": "All Basic Attacks",
+      "magnitude": 40,
+      "magnitudeText": "40%",
+      "restrictionText": "Type: Universal",
+      "rawText": "All Basic Attacks 40%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay2",
+      "uniform": "Classic",
+      "sourceKind": "Uniform Effect",
+      "effectName": "Basic Damage Dealt to Boss Types",
+      "magnitude": 50,
+      "magnitudeText": "50%",
+      "restrictionText": "Type: Universal",
+      "rawText": "Basic Damage Dealt to Boss Types 50%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay2",
+      "uniform": "Classic",
+      "sourceKind": "Uniform Effect",
+      "effectName": "Remove All Debuffs",
+      "magnitude": 10,
+      "magnitudeText": "N/A",
+      "restrictionText": "Type: Universal",
+      "rawText": "When Debuffed | Cooldown 18s | Remove All Debuffs N/A 10",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay2",
+      "uniform": "Classic",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Villains",
+      "magnitude": 8,
+      "magnitudeText": "8%",
+      "restrictionText": "Type: Universal",
+      "rawText": "3★ | Basic Damage Dealt to Villains 8%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay2",
+      "uniform": "Classic",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Heroes",
+      "magnitude": 8,
+      "magnitudeText": "8%",
+      "restrictionText": "Type: Universal",
+      "rawText": "3★ | Basic Damage Dealt to Heroes 8%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay2",
+      "uniform": "Classic",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Villains",
+      "magnitude": 10,
+      "magnitudeText": "10%",
+      "restrictionText": "Type: Universal",
+      "rawText": "4★ | Basic Damage Dealt to Villains 10%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay2",
+      "uniform": "Classic",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Heroes",
+      "magnitude": 10,
+      "magnitudeText": "10%",
+      "restrictionText": "Type: Universal",
+      "rawText": "4★ | Basic Damage Dealt to Heroes 10%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay2",
+      "uniform": "Classic",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Villains",
+      "magnitude": 12,
+      "magnitudeText": "12%",
+      "restrictionText": "Type: Universal",
+      "rawText": "5★ | Basic Damage Dealt to Villains 12%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay2",
+      "uniform": "Classic",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Heroes",
+      "magnitude": 12,
+      "magnitudeText": "12%",
+      "restrictionText": "Type: Universal",
+      "rawText": "5★ | Basic Damage Dealt to Heroes 12%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay2",
+      "uniform": "Classic",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Villains",
+      "magnitude": 15,
+      "magnitudeText": "15%",
+      "restrictionText": "Type: Universal",
+      "rawText": "6★ | Basic Damage Dealt to Villains 15%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay2",
+      "uniform": "Classic",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Heroes",
+      "magnitude": 15,
+      "magnitudeText": "15%",
+      "restrictionText": "Type: Universal",
+      "rawText": "6★ | Basic Damage Dealt to Heroes 15%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
       "portraitId": "morganlefay1",
       "uniform": "Fallen Soul",
       "sourceKind": "Uniform Effect",
@@ -53781,6 +54605,214 @@
       "magnitudeText": "N/A",
       "restrictionText": "Type: Universal",
       "rawText": "When Debuffed | Cooldown 18s | Remove All Debuffs N/A 10",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay1",
+      "uniform": "Fallen Soul",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Villains",
+      "magnitude": 8,
+      "magnitudeText": "8%",
+      "restrictionText": "Type: Universal",
+      "rawText": "3★ | Basic Damage Dealt to Villains 8%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay1",
+      "uniform": "Fallen Soul",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Heroes",
+      "magnitude": 8,
+      "magnitudeText": "8%",
+      "restrictionText": "Type: Universal",
+      "rawText": "3★ | Basic Damage Dealt to Heroes 8%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay1",
+      "uniform": "Fallen Soul",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Villains",
+      "magnitude": 10,
+      "magnitudeText": "10%",
+      "restrictionText": "Type: Universal",
+      "rawText": "4★ | Basic Damage Dealt to Villains 10%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay1",
+      "uniform": "Fallen Soul",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Heroes",
+      "magnitude": 10,
+      "magnitudeText": "10%",
+      "restrictionText": "Type: Universal",
+      "rawText": "4★ | Basic Damage Dealt to Heroes 10%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay1",
+      "uniform": "Fallen Soul",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Villains",
+      "magnitude": 12,
+      "magnitudeText": "12%",
+      "restrictionText": "Type: Universal",
+      "rawText": "5★ | Basic Damage Dealt to Villains 12%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay1",
+      "uniform": "Fallen Soul",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Heroes",
+      "magnitude": 12,
+      "magnitudeText": "12%",
+      "restrictionText": "Type: Universal",
+      "rawText": "5★ | Basic Damage Dealt to Heroes 12%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay1",
+      "uniform": "Fallen Soul",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Villains",
+      "magnitude": 15,
+      "magnitudeText": "15%",
+      "restrictionText": "Type: Universal",
+      "rawText": "6★ | Basic Damage Dealt to Villains 15%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay1",
+      "uniform": "Fallen Soul",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Heroes",
+      "magnitude": 15,
+      "magnitudeText": "15%",
+      "restrictionText": "Type: Universal",
+      "rawText": "6★ | Basic Damage Dealt to Heroes 15%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay",
+      "uniform": "Modern",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Villains",
+      "magnitude": 8,
+      "magnitudeText": "8%",
+      "restrictionText": "Type: Universal",
+      "rawText": "3★ | Basic Damage Dealt to Villains 8%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay",
+      "uniform": "Modern",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Heroes",
+      "magnitude": 8,
+      "magnitudeText": "8%",
+      "restrictionText": "Type: Universal",
+      "rawText": "3★ | Basic Damage Dealt to Heroes 8%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay",
+      "uniform": "Modern",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Villains",
+      "magnitude": 10,
+      "magnitudeText": "10%",
+      "restrictionText": "Type: Universal",
+      "rawText": "4★ | Basic Damage Dealt to Villains 10%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay",
+      "uniform": "Modern",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Heroes",
+      "magnitude": 10,
+      "magnitudeText": "10%",
+      "restrictionText": "Type: Universal",
+      "rawText": "4★ | Basic Damage Dealt to Heroes 10%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay",
+      "uniform": "Modern",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Villains",
+      "magnitude": 12,
+      "magnitudeText": "12%",
+      "restrictionText": "Type: Universal",
+      "rawText": "5★ | Basic Damage Dealt to Villains 12%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay",
+      "uniform": "Modern",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Heroes",
+      "magnitude": 12,
+      "magnitudeText": "12%",
+      "restrictionText": "Type: Universal",
+      "rawText": "5★ | Basic Damage Dealt to Heroes 12%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay",
+      "uniform": "Modern",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Villains",
+      "magnitude": 15,
+      "magnitudeText": "15%",
+      "restrictionText": "Type: Universal",
+      "rawText": "6★ | Basic Damage Dealt to Villains 15%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
+      "portraitId": "morganlefay",
+      "uniform": "Modern",
+      "sourceKind": "Artifact Exclusive Skill",
+      "effectName": "Basic Damage Dealt to Heroes",
+      "magnitude": 15,
+      "magnitudeText": "15%",
+      "restrictionText": "Type: Universal",
+      "rawText": "6★ | Basic Damage Dealt to Heroes 15%",
       "sourceUrl": "https://thanosvibs.money/api/supports"
     },
     {
@@ -60335,6 +61367,58 @@
       "sourceUrl": "https://thanosvibs.money/api/supports"
     },
     {
+      "character": "Vulcan",
+      "characterId": "vulcan",
+      "portraitId": "vulcan",
+      "uniform": "War of Kings",
+      "sourceKind": "Leadership",
+      "effectName": "Remove All Debuffs",
+      "magnitude": 12,
+      "magnitudeText": "N/A",
+      "restrictionText": "N: o | n: e",
+      "rawText": "When Debuffed | Cooldown 20s | Remove All Debuffs N/A 12",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Vulcan",
+      "characterId": "vulcan",
+      "portraitId": "vulcan",
+      "uniform": "War of Kings",
+      "sourceKind": "Leadership",
+      "effectName": "All Basic Attacks",
+      "magnitude": 30,
+      "magnitudeText": "30%",
+      "restrictionText": "Character: Vulcan",
+      "rawText": "All Basic Attacks 30%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Vulcan",
+      "characterId": "vulcan",
+      "portraitId": "vulcan",
+      "uniform": "War of Kings",
+      "sourceKind": "Leadership",
+      "effectName": "All Basic Defenses",
+      "magnitude": 20,
+      "magnitudeText": "20%",
+      "restrictionText": "Character: Vulcan",
+      "rawText": "All Basic Defenses 20%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Vulcan",
+      "characterId": "vulcan",
+      "portraitId": "vulcan",
+      "uniform": "War of Kings",
+      "sourceKind": "Leadership",
+      "effectName": "All Speeds",
+      "magnitude": 1,
+      "magnitudeText": "1%",
+      "restrictionText": "Character: Vulcan",
+      "rawText": "All Speeds 1%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
       "character": "War Machine",
       "characterId": "warmachine",
       "portraitId": "warmachine7",
@@ -61353,6 +62437,32 @@
       "sourceKind": "Tier-2 Passive",
       "effectName": "1s Snare Duration Increase",
       "rawText": "1s Snare Duration Increase N/A",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Wiccan",
+      "characterId": "wiccan",
+      "portraitId": "wiccan1",
+      "uniform": "Young Avengers",
+      "sourceKind": "Leadership",
+      "effectName": "All Basic Attacks",
+      "magnitude": 24,
+      "magnitudeText": "24%",
+      "restrictionText": "N: o | n: e",
+      "rawText": "All Basic Attacks 24%",
+      "sourceUrl": "https://thanosvibs.money/api/supports"
+    },
+    {
+      "character": "Wiccan",
+      "characterId": "wiccan",
+      "portraitId": "wiccan1",
+      "uniform": "Young Avengers",
+      "sourceKind": "Tier-2 Passive",
+      "effectName": "Remove All Debuffs",
+      "magnitude": 12,
+      "magnitudeText": "N/A",
+      "restrictionText": "Ability: Magic",
+      "rawText": "When Debuffed | Cooldown 20s | Remove All Debuffs N/A 12",
       "sourceUrl": "https://thanosvibs.money/api/supports"
     },
     {
@@ -115656,6 +116766,470 @@
       "icon": "redskull3",
       "sortOrder": 3,
       "sourceUrl": "https://thanosvibs.money/api/characters/redskull3/skills"
+    },
+    {
+      "id": "appearance-ability:agathaharkness:leader-skill",
+      "portraitId": "agathaharkness",
+      "characterId": "agathaharkness",
+      "character": "Agatha Harkness",
+      "uniform": "Modern",
+      "baseCharacter": true,
+      "kind": "leader",
+      "sourceSkillType": "Leader Skill",
+      "skillId": "102942006",
+      "skillName": "Witch's Blessing",
+      "cooldown": 0,
+      "target": "All Allies",
+      "icon": "icon_agathaharkness_skill20",
+      "sortOrder": 0,
+      "sourceUrl": "https://thanosvibs.money/api/characters/agathaharkness/skills"
+    },
+    {
+      "id": "appearance-ability:agathaharkness:passive",
+      "portraitId": "agathaharkness",
+      "characterId": "agathaharkness",
+      "character": "Agatha Harkness",
+      "uniform": "Modern",
+      "baseCharacter": true,
+      "kind": "passive",
+      "sourceSkillType": "Passive",
+      "skillId": "102940401",
+      "skillName": "Rune Magic",
+      "cooldown": 0,
+      "target": "Magic Allies",
+      "icon": "icon_agathaharkness_skill04",
+      "sortOrder": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/agathaharkness/skills"
+    },
+    {
+      "id": "appearance-ability:agathaharkness:tier-2-passive",
+      "portraitId": "agathaharkness",
+      "characterId": "agathaharkness",
+      "character": "Agatha Harkness",
+      "uniform": "Modern",
+      "baseCharacter": true,
+      "kind": "passive",
+      "sourceSkillType": "Tier-2 Passive",
+      "skillId": "102947001",
+      "skillName": "Magic Energy Absorption",
+      "cooldown": 0,
+      "icon": "icon_agathaharkness_skill70",
+      "sortOrder": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/agathaharkness/skills"
+    },
+    {
+      "id": "appearance-ability:wiccan1:leader-skill",
+      "portraitId": "wiccan1",
+      "characterId": "wiccan",
+      "character": "Wiccan",
+      "uniform": "Young Avengers",
+      "baseCharacter": false,
+      "kind": "leader",
+      "sourceSkillType": "Leader Skill",
+      "skillId": "100842006",
+      "skillName": "Electrokinetic Boost",
+      "cooldown": 0,
+      "target": "All Allies",
+      "icon": "icon_wiccan_skill20",
+      "sortOrder": 0,
+      "sourceUrl": "https://thanosvibs.money/api/characters/wiccan1/skills"
+    },
+    {
+      "id": "appearance-ability:wiccan1:passive",
+      "portraitId": "wiccan1",
+      "characterId": "wiccan",
+      "character": "Wiccan",
+      "uniform": "Young Avengers",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Passive",
+      "skillId": "100841101",
+      "skillName": "Reality Recreation",
+      "cooldown": 300,
+      "activation": "when dead",
+      "icon": "icon_wiccan_skill11",
+      "sortOrder": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/wiccan1/skills"
+    },
+    {
+      "id": "appearance-ability:wiccan1:tier-2-passive",
+      "portraitId": "wiccan1",
+      "characterId": "wiccan",
+      "character": "Wiccan",
+      "uniform": "Young Avengers",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Tier-2 Passive",
+      "skillId": "100841201",
+      "skillName": "Wiccan's Healing",
+      "cooldown": 20,
+      "target": "Magic Allies",
+      "activation": "when debuffed",
+      "icon": "icon_wiccan_skill12",
+      "sortOrder": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/wiccan1/skills"
+    },
+    {
+      "id": "appearance-ability:wiccan1:uniform-passive",
+      "portraitId": "wiccan1",
+      "characterId": "wiccan",
+      "character": "Wiccan",
+      "uniform": "Young Avengers",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "sourceSkillType": "Uniform Passive",
+      "skillId": "100845001",
+      "skillName": "Young Avengers",
+      "cooldown": 0,
+      "icon": "wiccan1",
+      "sortOrder": 3,
+      "sourceUrl": "https://thanosvibs.money/api/characters/wiccan1/skills"
+    },
+    {
+      "id": "appearance-ability:morganlefay2:leader-skill",
+      "portraitId": "morganlefay2",
+      "characterId": "morganlefay",
+      "character": "Morgan le Fay",
+      "uniform": "Classic",
+      "baseCharacter": false,
+      "kind": "leader",
+      "sourceSkillType": "Leader Skill",
+      "skillId": "101772006",
+      "skillName": "Anti-Magic",
+      "cooldown": 0,
+      "target": "All Allies",
+      "icon": "icon_morganlefay_skill20",
+      "sortOrder": 0,
+      "sourceUrl": "https://thanosvibs.money/api/characters/morganlefay2/skills"
+    },
+    {
+      "id": "appearance-ability:morganlefay2:passive",
+      "portraitId": "morganlefay2",
+      "characterId": "morganlefay",
+      "character": "Morgan le Fay",
+      "uniform": "Classic",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Passive",
+      "skillId": "101773601",
+      "skillName": "Back In Time",
+      "cooldown": 300,
+      "activation": "when dead",
+      "icon": "icon_morganlefay_skill04",
+      "sortOrder": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/morganlefay2/skills"
+    },
+    {
+      "id": "appearance-ability:morganlefay2:tier-2-passive",
+      "portraitId": "morganlefay2",
+      "characterId": "morganlefay",
+      "character": "Morgan le Fay",
+      "uniform": "Classic",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Tier-2 Passive",
+      "skillId": "101773701",
+      "skillName": "Witch's Curse",
+      "cooldown": 0,
+      "icon": "icon_morganlefay_skill11",
+      "sortOrder": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/morganlefay2/skills"
+    },
+    {
+      "id": "appearance-ability:morganlefay2:uniform-passive",
+      "portraitId": "morganlefay2",
+      "characterId": "morganlefay",
+      "character": "Morgan le Fay",
+      "uniform": "Classic",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "sourceSkillType": "Uniform Passive",
+      "skillId": "101775401",
+      "skillName": "Classic",
+      "cooldown": 0,
+      "target": "Universal Type Allies",
+      "icon": "morganlefay2",
+      "sortOrder": 3,
+      "sourceUrl": "https://thanosvibs.money/api/characters/morganlefay2/skills"
+    },
+    {
+      "id": "appearance-ability:dormammu2:leader-skill",
+      "portraitId": "dormammu2",
+      "characterId": "dormammu",
+      "character": "Dormammu",
+      "uniform": "The Living Dark Planet",
+      "baseCharacter": false,
+      "kind": "leader",
+      "sourceSkillType": "Leader Skill",
+      "skillId": "101163106",
+      "skillName": "Dread One",
+      "cooldown": 0,
+      "target": "Super Villain Allies",
+      "icon": "icon_dormmamu_skill11",
+      "sortOrder": 0,
+      "sourceUrl": "https://thanosvibs.money/api/characters/dormammu2/skills"
+    },
+    {
+      "id": "appearance-ability:dormammu2:passive",
+      "portraitId": "dormammu2",
+      "characterId": "dormammu",
+      "character": "Dormammu",
+      "uniform": "The Living Dark Planet",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Passive",
+      "skillId": "101164901",
+      "skillName": "Dark Vitality",
+      "cooldown": 0,
+      "activation": "when dead",
+      "icon": "icon_dormmamu_skill17",
+      "sortOrder": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/dormammu2/skills"
+    },
+    {
+      "id": "appearance-ability:dormammu2:tier-2-passive",
+      "portraitId": "dormammu2",
+      "characterId": "dormammu",
+      "character": "Dormammu",
+      "uniform": "The Living Dark Planet",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Tier-2 Passive",
+      "skillId": "101165301",
+      "skillName": "Dark Planet",
+      "cooldown": 0,
+      "icon": "icon_dormmamu_skill18",
+      "sortOrder": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/dormammu2/skills"
+    },
+    {
+      "id": "appearance-ability:dormammu2:uniform-passive",
+      "portraitId": "dormammu2",
+      "characterId": "dormammu",
+      "character": "Dormammu",
+      "uniform": "The Living Dark Planet",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "sourceSkillType": "Uniform Passive",
+      "skillId": "101165201",
+      "skillName": "The Living Dark Planet",
+      "cooldown": 0,
+      "icon": "dormammu2",
+      "sortOrder": 3,
+      "sourceUrl": "https://thanosvibs.money/api/characters/dormammu2/skills"
+    },
+    {
+      "id": "appearance-ability:clea1:leader-skill",
+      "portraitId": "clea1",
+      "characterId": "clea",
+      "character": "Clea",
+      "uniform": "Death of Doctor Strange",
+      "baseCharacter": false,
+      "kind": "leader",
+      "sourceSkillType": "Leader Skill",
+      "skillId": "100972006",
+      "skillName": "Mystic Aura",
+      "cooldown": 0,
+      "target": "All Allies",
+      "icon": "icon_clea_skill20",
+      "sortOrder": 0,
+      "sourceUrl": "https://thanosvibs.money/api/characters/clea1/skills"
+    },
+    {
+      "id": "appearance-ability:clea1:passive",
+      "portraitId": "clea1",
+      "characterId": "clea",
+      "character": "Clea",
+      "uniform": "Death of Doctor Strange",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Passive",
+      "skillId": "100971001",
+      "skillName": "Faltine Energy",
+      "cooldown": 0,
+      "icon": "icon_clea_skill11",
+      "sortOrder": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/clea1/skills"
+    },
+    {
+      "id": "appearance-ability:clea1:tier-2-passive",
+      "portraitId": "clea1",
+      "characterId": "clea",
+      "character": "Clea",
+      "uniform": "Death of Doctor Strange",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Tier-2 Passive",
+      "skillId": "100971101",
+      "skillName": "Mystic Discharge",
+      "cooldown": 0,
+      "icon": "icon_clea_skill12",
+      "sortOrder": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/clea1/skills"
+    },
+    {
+      "id": "appearance-ability:clea1:uniform-passive",
+      "portraitId": "clea1",
+      "characterId": "clea",
+      "character": "Clea",
+      "uniform": "Death of Doctor Strange",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "sourceSkillType": "Uniform Passive",
+      "skillId": "100975001",
+      "skillName": "Death of Doctor Strange",
+      "cooldown": 0,
+      "icon": "clea1",
+      "sortOrder": 3,
+      "sourceUrl": "https://thanosvibs.money/api/characters/clea1/skills"
+    },
+    {
+      "id": "appearance-ability:lilandra:leader-skill",
+      "portraitId": "lilandra",
+      "characterId": "lilandra",
+      "character": "Lilandra",
+      "uniform": "Majestrix Lilandra",
+      "baseCharacter": true,
+      "kind": "leader",
+      "sourceSkillType": "Leader Skill",
+      "skillId": "102952006",
+      "skillName": "Glory of the Shi'ar Empire",
+      "cooldown": 0,
+      "target": "Super Hero Allies",
+      "icon": "icon_lilandra_skill20",
+      "sortOrder": 0,
+      "sourceUrl": "https://thanosvibs.money/api/characters/lilandra/skills"
+    },
+    {
+      "id": "appearance-ability:lilandra:passive",
+      "portraitId": "lilandra",
+      "characterId": "lilandra",
+      "character": "Lilandra",
+      "uniform": "Majestrix Lilandra",
+      "baseCharacter": true,
+      "kind": "passive",
+      "sourceSkillType": "Passive",
+      "skillId": "102950401",
+      "skillName": "Empress's Resolve",
+      "cooldown": 0,
+      "target": "Super Hero Allies",
+      "icon": "icon_lilandra_skill04",
+      "sortOrder": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/lilandra/skills"
+    },
+    {
+      "id": "appearance-ability:lilandra:tier-2-passive",
+      "portraitId": "lilandra",
+      "characterId": "lilandra",
+      "character": "Lilandra",
+      "uniform": "Majestrix Lilandra",
+      "baseCharacter": true,
+      "kind": "passive",
+      "sourceSkillType": "Tier-2 Passive",
+      "skillId": "102957001",
+      "skillName": "Shi'ar Empire Tactics",
+      "cooldown": 0,
+      "icon": "icon_lilandra_skill70",
+      "sortOrder": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/lilandra/skills"
+    },
+    {
+      "id": "appearance-ability:deathbird:leader-skill",
+      "portraitId": "deathbird",
+      "characterId": "deathbird",
+      "character": "Deathbird",
+      "uniform": "Uncanny X-Men",
+      "baseCharacter": true,
+      "kind": "leader",
+      "sourceSkillType": "Leader Skill",
+      "skillId": "102962006",
+      "skillName": "Violent Princess",
+      "cooldown": 0,
+      "target": "Combat Type Allies",
+      "icon": "icon_deathbird_skill20",
+      "sortOrder": 0,
+      "sourceUrl": "https://thanosvibs.money/api/characters/deathbird/skills"
+    },
+    {
+      "id": "appearance-ability:deathbird:passive",
+      "portraitId": "deathbird",
+      "characterId": "deathbird",
+      "character": "Deathbird",
+      "uniform": "Uncanny X-Men",
+      "baseCharacter": true,
+      "kind": "passive",
+      "sourceSkillType": "Passive",
+      "skillId": "102960401",
+      "skillName": "Nameless Princess",
+      "cooldown": 0,
+      "icon": "icon_deathbird_skill04",
+      "sortOrder": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/deathbird/skills"
+    },
+    {
+      "id": "appearance-ability:deathbird:tier-2-passive",
+      "portraitId": "deathbird",
+      "characterId": "deathbird",
+      "character": "Deathbird",
+      "uniform": "Uncanny X-Men",
+      "baseCharacter": true,
+      "kind": "passive",
+      "sourceSkillType": "Tier-2 Passive",
+      "skillId": "102967001",
+      "skillName": "Wings of Death",
+      "cooldown": 0,
+      "icon": "icon_deathbird_skill70",
+      "sortOrder": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/deathbird/skills"
+    },
+    {
+      "id": "appearance-ability:vulcan:leader-skill",
+      "portraitId": "vulcan",
+      "characterId": "vulcan",
+      "character": "Vulcan",
+      "uniform": "War of Kings",
+      "baseCharacter": true,
+      "kind": "leader",
+      "sourceSkillType": "Leader Skill",
+      "skillId": "102972006",
+      "skillName": "Emperor's Authority",
+      "cooldown": 0,
+      "target": "All Allies for the first effect, Self for the second effect",
+      "icon": "icon_vulcan_skill20",
+      "sortOrder": 0,
+      "sourceUrl": "https://thanosvibs.money/api/characters/vulcan/skills"
+    },
+    {
+      "id": "appearance-ability:vulcan:passive",
+      "portraitId": "vulcan",
+      "characterId": "vulcan",
+      "character": "Vulcan",
+      "uniform": "War of Kings",
+      "baseCharacter": true,
+      "kind": "passive",
+      "sourceSkillType": "Passive",
+      "skillId": "102970401",
+      "skillName": "Imperial Guard Shield",
+      "cooldown": 0,
+      "icon": "icon_vulcan_skill04",
+      "sortOrder": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/vulcan/skills"
+    },
+    {
+      "id": "appearance-ability:vulcan:tier-2-passive",
+      "portraitId": "vulcan",
+      "characterId": "vulcan",
+      "character": "Vulcan",
+      "uniform": "War of Kings",
+      "baseCharacter": true,
+      "kind": "passive",
+      "sourceSkillType": "Tier-2 Passive",
+      "skillId": "102977001",
+      "skillName": "Omega-Level Emperor",
+      "cooldown": 0,
+      "icon": "icon_vulcan_skill70",
+      "sortOrder": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/vulcan/skills"
     }
   ],
   "appearanceAbilityEffects": [
@@ -136407,10 +137981,10 @@
       "effectId": "1023546012",
       "effectOrder": 1,
       "abilityCode": 433,
-      "effectName": "Excluding bosses, ignores enemy's damage decrease",
-      "description": "Excluding bosses, ignores enemy's damage decrease by 15%.",
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 15%.",
       "valueMetadata": {
-        "rawDescription": "Excluding bosses, ignores enemy's damage decrease by <b>15%</b>."
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>15%</b>."
       }
     },
     {
@@ -136519,10 +138093,10 @@
       "effectId": "1023571012",
       "effectOrder": 1,
       "abilityCode": 433,
-      "effectName": "Excluding bosses, ignores enemy's damage decrease",
-      "description": "Excluding bosses, ignores enemy's damage decrease by 20%.",
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 20%.",
       "valueMetadata": {
-        "rawDescription": "Excluding bosses, ignores enemy's damage decrease by <b>20%</b>."
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>20%</b>."
       }
     },
     {
@@ -137665,10 +139239,10 @@
       "effectId": "1201023013",
       "effectOrder": 2,
       "abilityCode": 433,
-      "effectName": "Excluding bosses, ignores enemy's damage decrease",
-      "description": "Excluding bosses, ignores enemy's damage decrease by 50%.",
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 50%.",
       "valueMetadata": {
-        "rawDescription": "Excluding bosses, ignores enemy's damage decrease by <b>50%</b>."
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>50%</b>."
       }
     },
     {
@@ -137895,10 +139469,10 @@
       "effectId": "1201047013",
       "effectOrder": 2,
       "abilityCode": 433,
-      "effectName": "Excluding bosses, ignores enemy's damage decrease",
-      "description": "Excluding bosses, ignores enemy's damage decrease by 50%.",
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 50%.",
       "valueMetadata": {
-        "rawDescription": "Excluding bosses, ignores enemy's damage decrease by <b>50%</b>."
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>50%</b>."
       }
     },
     {
@@ -138010,10 +139584,10 @@
       "effectId": "1201080013",
       "effectOrder": 2,
       "abilityCode": 433,
-      "effectName": "Excluding bosses, ignores enemy's damage decrease",
-      "description": "Excluding bosses, ignores enemy's damage decrease by 50%.",
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 50%.",
       "valueMetadata": {
-        "rawDescription": "Excluding bosses, ignores enemy's damage decrease by <b>50%</b>."
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>50%</b>."
       }
     },
     {
@@ -138150,10 +139724,10 @@
       "effectId": "1201082013",
       "effectOrder": 2,
       "abilityCode": 433,
-      "effectName": "Excluding bosses, ignores enemy's damage decrease",
-      "description": "Excluding bosses, ignores enemy's damage decrease by 55%.",
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 55%.",
       "valueMetadata": {
-        "rawDescription": "Excluding bosses, ignores enemy's damage decrease by <b>55%</b>."
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>55%</b>."
       }
     },
     {
@@ -147511,10 +149085,10 @@
       "effectId": "1222022012",
       "effectOrder": 1,
       "abilityCode": 433,
-      "effectName": "Excluding bosses, ignores enemy's damage decrease",
-      "description": "Excluding bosses, ignores enemy's damage decrease by 10%.",
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 10%.",
       "valueMetadata": {
-        "rawDescription": "Excluding bosses, ignores enemy's damage decrease by <b>10%</b>."
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>10%</b>."
       }
     },
     {
@@ -150884,10 +152458,10 @@
       "effectId": "1015262013",
       "effectOrder": 2,
       "abilityCode": 433,
-      "effectName": "Excluding bosses, ignores enemy's damage decrease",
-      "description": "Excluding bosses, ignores enemy's damage decrease by 35%.",
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 35%.",
       "valueMetadata": {
-        "rawDescription": "Excluding bosses, ignores enemy's damage decrease by <b>35%</b>."
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>35%</b>."
       }
     },
     {
@@ -154424,10 +155998,10 @@
       "effectId": "1012748012",
       "effectOrder": 1,
       "abilityCode": 433,
-      "effectName": "Excluding bosses, ignores enemy's damage decrease",
-      "description": "Excluding bosses, ignores enemy's damage decrease by 15%.",
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 15%.",
       "valueMetadata": {
-        "rawDescription": "Excluding bosses, ignores enemy's damage decrease by <b>15%</b>."
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>15%</b>."
       }
     },
     {
@@ -154564,10 +156138,10 @@
       "effectId": "1012774012",
       "effectOrder": 1,
       "abilityCode": 433,
-      "effectName": "Excluding bosses, ignores enemy's damage decrease",
-      "description": "Excluding bosses, ignores enemy's damage decrease by 15%.",
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 15%.",
       "valueMetadata": {
-        "rawDescription": "Excluding bosses, ignores enemy's damage decrease by <b>15%</b>."
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>15%</b>."
       }
     },
     {
@@ -160451,10 +162025,10 @@
       "effectId": "1019750011",
       "effectOrder": 0,
       "abilityCode": 433,
-      "effectName": "Excluding bosses, ignores enemy's damage decrease",
-      "description": "Excluding bosses, ignores enemy's damage decrease by 30%.",
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 30%.",
       "valueMetadata": {
-        "rawDescription": "Excluding bosses, ignores enemy's damage decrease by <b>30%</b>."
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>30%</b>."
       }
     },
     {
@@ -170403,10 +171977,10 @@
       "effectId": "1019416011",
       "effectOrder": 0,
       "abilityCode": 433,
-      "effectName": "Excluding bosses, ignores enemy's damage decrease",
-      "description": "Excluding bosses, ignores enemy's damage decrease by 15%.",
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 15%.",
       "valueMetadata": {
-        "rawDescription": "Excluding bosses, ignores enemy's damage decrease by <b>15%</b>."
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>15%</b>."
       }
     },
     {
@@ -180511,10 +182085,10 @@
       "effectId": "1013323012",
       "effectOrder": 1,
       "abilityCode": 433,
-      "effectName": "Excluding bosses, ignores enemy's damage decrease",
-      "description": "Excluding bosses, ignores enemy's damage decrease by 10%.",
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 10%.",
       "valueMetadata": {
-        "rawDescription": "Excluding bosses, ignores enemy's damage decrease by <b>10%</b>."
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>10%</b>."
       }
     },
     {
@@ -195778,10 +197352,10 @@
       "effectId": "1025247013",
       "effectOrder": 2,
       "abilityCode": 433,
-      "effectName": "Excluding bosses, ignores enemy's damage decrease",
-      "description": "Excluding bosses, ignores enemy's damage decrease by 30%.",
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 30%.",
       "valueMetadata": {
-        "rawDescription": "Excluding bosses, ignores enemy's damage decrease by <b>30%</b>."
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>30%</b>."
       }
     },
     {
@@ -196016,10 +197590,10 @@
       "effectId": "1025327011",
       "effectOrder": 0,
       "abilityCode": 433,
-      "effectName": "Excluding bosses, ignores enemy's damage decrease",
-      "description": "Excluding bosses, ignores enemy's damage decrease by 10%.",
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 10%.",
       "valueMetadata": {
-        "rawDescription": "Excluding bosses, ignores enemy's damage decrease by <b>10%</b>."
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>10%</b>."
       }
     },
     {
@@ -196861,10 +198435,10 @@
       "effectId": "1025940013",
       "effectOrder": 2,
       "abilityCode": 433,
-      "effectName": "Excluding bosses, ignores enemy's damage decrease",
-      "description": "Excluding bosses, ignores enemy's damage decrease by 20%.",
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 20%.",
       "valueMetadata": {
-        "rawDescription": "Excluding bosses, ignores enemy's damage decrease by <b>20%</b>."
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>20%</b>."
       }
     },
     {
@@ -197708,10 +199282,10 @@
       "effectId": "1026723012",
       "effectOrder": 1,
       "abilityCode": 433,
-      "effectName": "Excluding bosses, ignores enemy's damage decrease",
-      "description": "Excluding bosses, ignores enemy's damage decrease by 20%.",
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 20%.",
       "valueMetadata": {
-        "rawDescription": "Excluding bosses, ignores enemy's damage decrease by <b>20%</b>."
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>20%</b>."
       }
     },
     {
@@ -199717,10 +201291,10 @@
       "effectId": "1029004011",
       "effectOrder": 0,
       "abilityCode": 433,
-      "effectName": "Excluding bosses, ignores enemy's damage decrease",
-      "description": "Excluding bosses, ignores enemy's damage decrease by 10%.",
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 10%.",
       "valueMetadata": {
-        "rawDescription": "Excluding bosses, ignores enemy's damage decrease by <b>10%</b>."
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>10%</b>."
       }
     },
     {
@@ -200625,6 +202199,763 @@
       "description": "Increases Skill damage by 30%, increases Bonus Damage by 35%.",
       "valueMetadata": {
         "rawDescription": "Increases Skill damage by <b>30%</b>, increases Bonus Damage by <b>35%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:agathaharkness:leader-skill:stage:102942006:0:effect:1029420061:0",
+      "appearanceAbilityId": "appearance-ability:agathaharkness:leader-skill",
+      "stageId": "102942006",
+      "stageOrder": 0,
+      "effectId": "1029420061",
+      "effectOrder": 0,
+      "abilityCode": 28,
+      "effectName": "ENERGY DEFENSE ↑",
+      "description": "50% increase of Energy Defense.",
+      "valueMetadata": {
+        "rawDescription": "<b>50%</b> increase of Energy Defense."
+      }
+    },
+    {
+      "id": "appearance-ability:agathaharkness:passive:stage:102940401:0:effect:1029404011:0",
+      "appearanceAbilityId": "appearance-ability:agathaharkness:passive",
+      "stageId": "102940401",
+      "stageOrder": 0,
+      "effectId": "1029404011",
+      "effectOrder": 0,
+      "abilityCode": 433,
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 15%.",
+      "valueMetadata": {
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>15%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:agathaharkness:passive:stage:102940401:0:effect:1029404012:1",
+      "appearanceAbilityId": "appearance-ability:agathaharkness:passive",
+      "stageId": "102940401",
+      "stageOrder": 0,
+      "effectId": "1029404012",
+      "effectOrder": 1,
+      "abilityCode": 300,
+      "effectName": "Decreases basic damage based on character's faction",
+      "description": "Decreases basic damage received from $HEROSUBTYPE1 faction by 40%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases basic damage received from $HEROSUBTYPE1 faction by <b>40%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:agathaharkness:passive:stage:102940401:0:effect:1029404013:2",
+      "appearanceAbilityId": "appearance-ability:agathaharkness:passive",
+      "stageId": "102940401",
+      "stageOrder": 0,
+      "effectId": "1029404013",
+      "effectOrder": 2,
+      "abilityCode": 300,
+      "effectName": "Decreases basic damage based on character's faction",
+      "description": "Decreases basic damage received from $HEROSUBTYPE1 faction by 40%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases basic damage received from $HEROSUBTYPE1 faction by <b>40%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:agathaharkness:tier-2-passive:stage:102947001:0:effect:1029470011:0",
+      "appearanceAbilityId": "appearance-ability:agathaharkness:tier-2-passive",
+      "stageId": "102947001",
+      "stageOrder": 0,
+      "effectId": "1029470011",
+      "effectOrder": 0,
+      "abilityCode": 208,
+      "effectName": "SUPER ARMOR",
+      "description": "Super Armor, increases all Basic Defenses by 40%.",
+      "valueMetadata": {
+        "rawDescription": "Super Armor, increases all Basic Defenses by <b>40%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:agathaharkness:tier-2-passive:stage:102947001:0:effect:1029470012:1",
+      "appearanceAbilityId": "appearance-ability:agathaharkness:tier-2-passive",
+      "stageId": "102947001",
+      "stageOrder": 0,
+      "effectId": "1029470012",
+      "effectOrder": 1,
+      "abilityCode": 304,
+      "effectName": "SKILL AND BONUS DAMAGE ↑",
+      "description": "Increases Skill damage by 40%, increases Bonus Damage by 40%.",
+      "valueMetadata": {
+        "rawDescription": "Increases Skill damage by <b>40%</b>, increases Bonus Damage by <b>40%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:agathaharkness:tier-2-passive:stage:102947001:0:effect:1029470013:2",
+      "appearanceAbilityId": "appearance-ability:agathaharkness:tier-2-passive",
+      "stageId": "102947001",
+      "stageOrder": 0,
+      "effectId": "1029470013",
+      "effectOrder": 2,
+      "abilityCode": 506,
+      "effectName": "Absorb",
+      "description": "20% chance to Absorb Energy Damage, upon absorption all Basic Attacks increased by 5% (Max 20% )",
+      "valueMetadata": {
+        "rawDescription": "<b>20%</b> chance to Absorb Energy Damage, upon absorption all Basic Attacks increased by <b>5%</b> (Max <b>20%</b>)"
+      }
+    },
+    {
+      "id": "appearance-ability:wiccan1:leader-skill:stage:100842006:0:effect:1008420061:0",
+      "appearanceAbilityId": "appearance-ability:wiccan1:leader-skill",
+      "stageId": "100842006",
+      "stageOrder": 0,
+      "effectId": "1008420061",
+      "effectOrder": 0,
+      "abilityCode": 9,
+      "effectName": "ALL BASIC ATTACKS INCREASE",
+      "description": "Increases all Basic Attacks by 24%",
+      "valueMetadata": {
+        "rawDescription": "Increases all Basic Attacks by <b>24%</b>"
+      }
+    },
+    {
+      "id": "appearance-ability:wiccan1:passive:stage:100841101:0:effect:1008411011:0",
+      "appearanceAbilityId": "appearance-ability:wiccan1:passive",
+      "stageId": "100841101",
+      "stageOrder": 0,
+      "effectId": "1008411011",
+      "effectOrder": 0,
+      "abilityCode": 253,
+      "effectName": "REVIVE",
+      "description": "Revive with 80% of Max HP",
+      "valueMetadata": {
+        "rawDescription": "Revive with <b>80%</b> of Max HP"
+      }
+    },
+    {
+      "id": "appearance-ability:wiccan1:tier-2-passive:stage:100841201:0:effect:1008412011:0",
+      "appearanceAbilityId": "appearance-ability:wiccan1:tier-2-passive",
+      "stageId": "100841201",
+      "stageOrder": 0,
+      "effectId": "1008412011",
+      "effectOrder": 0,
+      "abilityCode": 206,
+      "effectName": "Removes all Debuffs.",
+      "description": "Removes all Debuffs.",
+      "duration": 12,
+      "valueMetadata": {
+        "rawDescription": "Removes all Debuffs."
+      }
+    },
+    {
+      "id": "appearance-ability:wiccan1:uniform-passive:stage:100845001:0:effect:1008450011:0",
+      "appearanceAbilityId": "appearance-ability:wiccan1:uniform-passive",
+      "stageId": "100845001",
+      "stageOrder": 0,
+      "effectId": "1008450011",
+      "effectOrder": 0,
+      "abilityCode": 304,
+      "effectName": "SKILL AND BONUS DAMAGE ↑",
+      "description": "Increases Skill damage by 35%, increases Bonus Damage by 35%.",
+      "valueMetadata": {
+        "rawDescription": "Increases Skill damage by <b>35%</b>, increases Bonus Damage by <b>35%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:wiccan1:uniform-passive:stage:100845001:0:effect:1008450012:1",
+      "appearanceAbilityId": "appearance-ability:wiccan1:uniform-passive",
+      "stageId": "100845001",
+      "stageOrder": 0,
+      "effectId": "1008450012",
+      "effectOrder": 1,
+      "abilityCode": 314,
+      "effectName": "Decreases all basic damage",
+      "description": "Decreases basic damage received by 25%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases basic damage received by <b>25%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:morganlefay2:leader-skill:stage:101772006:0:effect:1017720061:0",
+      "appearanceAbilityId": "appearance-ability:morganlefay2:leader-skill",
+      "stageId": "101772006",
+      "stageOrder": 0,
+      "effectId": "1017720061",
+      "effectOrder": 0,
+      "abilityCode": 20,
+      "effectName": "CROWD CONTROL TIME ↓",
+      "description": "Decreases Debuff Duration by 24%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases Debuff Duration by <b>24%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:morganlefay2:passive:stage:101773601:0:effect:1017736011:0",
+      "appearanceAbilityId": "appearance-ability:morganlefay2:passive",
+      "stageId": "101773601",
+      "stageOrder": 0,
+      "effectId": "1017736011",
+      "effectOrder": 0,
+      "abilityCode": 253,
+      "effectName": "REVIVE",
+      "description": "Revive with 80% of Max HP",
+      "valueMetadata": {
+        "rawDescription": "Revive with <b>80%</b> of Max HP"
+      }
+    },
+    {
+      "id": "appearance-ability:morganlefay2:tier-2-passive:stage:101773701:0:effect:1017737011:0",
+      "appearanceAbilityId": "appearance-ability:morganlefay2:tier-2-passive",
+      "stageId": "101773701",
+      "stageOrder": 0,
+      "effectId": "1017737011",
+      "effectOrder": 0,
+      "abilityCode": 314,
+      "effectName": "Decreases all basic damage",
+      "description": "Decreases basic damage received by 30%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases basic damage received by <b>30%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:morganlefay2:tier-2-passive:stage:101773701:0:effect:1017737012:1",
+      "appearanceAbilityId": "appearance-ability:morganlefay2:tier-2-passive",
+      "stageId": "101773701",
+      "stageOrder": 0,
+      "effectId": "1017737012",
+      "effectOrder": 1,
+      "abilityCode": 41,
+      "effectName": "CHAIN HIT DMG DEALT ↑",
+      "description": "Increases Chain Hit damage by 10% when attacking.",
+      "valueMetadata": {
+        "rawDescription": "Increases Chain Hit damage by <b>10%</b> when attacking."
+      }
+    },
+    {
+      "id": "appearance-ability:morganlefay2:tier-2-passive:stage:101773701:0:effect:1017737013:2",
+      "appearanceAbilityId": "appearance-ability:morganlefay2:tier-2-passive",
+      "stageId": "101773701",
+      "stageOrder": 0,
+      "effectId": "1017737013",
+      "effectOrder": 2,
+      "abilityCode": 304,
+      "effectName": "SKILL AND BONUS DAMAGE ↑",
+      "description": "Increases Skill damage by 35%, increases Bonus Damage by 25%.",
+      "valueMetadata": {
+        "rawDescription": "Increases Skill damage by <b>35%</b>, increases Bonus Damage by <b>25%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:morganlefay2:uniform-passive:stage:101775401:0:effect:1017754011:0",
+      "appearanceAbilityId": "appearance-ability:morganlefay2:uniform-passive",
+      "stageId": "101775401",
+      "stageOrder": 0,
+      "effectId": "1017754011",
+      "effectOrder": 0,
+      "abilityCode": 3251,
+      "effectName": "Give Power",
+      "description": "Acquires the following effect for $TIME sec.",
+      "valueMetadata": {
+        "rawDescription": "Acquires the following effect for $TIME sec."
+      }
+    },
+    {
+      "id": "appearance-ability:morganlefay2:uniform-passive:stage:101775401:0:effect:1017754012:1",
+      "appearanceAbilityId": "appearance-ability:morganlefay2:uniform-passive",
+      "stageId": "101775401",
+      "stageOrder": 0,
+      "effectId": "1017754012",
+      "effectOrder": 1,
+      "abilityCode": 9,
+      "effectName": "ALL BASIC ATTACKS INCREASE",
+      "description": "Increases all Basic Attacks by 40%",
+      "valueMetadata": {
+        "rawDescription": "Increases all Basic Attacks by <b>40%</b>"
+      }
+    },
+    {
+      "id": "appearance-ability:morganlefay2:uniform-passive:stage:101775401:0:effect:1017754013:2",
+      "appearanceAbilityId": "appearance-ability:morganlefay2:uniform-passive",
+      "stageId": "101775401",
+      "stageOrder": 0,
+      "effectId": "1017754013",
+      "effectOrder": 2,
+      "abilityCode": 377,
+      "effectName": "Increases basic damage when attacking boss types",
+      "description": "Increases basic damage dealt to boss types by 50%.",
+      "valueMetadata": {
+        "rawDescription": "Increases basic damage dealt to boss types by <b>50%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:dormammu2:leader-skill:stage:101163106:0:effect:1011631061:0",
+      "appearanceAbilityId": "appearance-ability:dormammu2:leader-skill",
+      "stageId": "101163106",
+      "stageOrder": 0,
+      "effectId": "1011631061",
+      "effectOrder": 0,
+      "abilityCode": 299,
+      "effectName": "Increases basic damage based on character's faction",
+      "description": "Increases basic damage dealt to $HEROSUBTYPE1 faction by 60%.",
+      "valueMetadata": {
+        "rawDescription": "Increases basic damage dealt to $HEROSUBTYPE1 faction by <b>60%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:dormammu2:passive:stage:101164901:0:effect:1011649011:0",
+      "appearanceAbilityId": "appearance-ability:dormammu2:passive",
+      "stageId": "101164901",
+      "stageOrder": 0,
+      "effectId": "1011649011",
+      "effectOrder": 0,
+      "abilityCode": 208,
+      "effectName": "SUPER ARMOR",
+      "description": "Super Armor, increases all Basic Defenses by 40%.",
+      "valueMetadata": {
+        "rawDescription": "Super Armor, increases all Basic Defenses by <b>40%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:dormammu2:passive:stage:101164901:0:effect:1011649012:1",
+      "appearanceAbilityId": "appearance-ability:dormammu2:passive",
+      "stageId": "101164901",
+      "stageOrder": 0,
+      "effectId": "1011649012",
+      "effectOrder": 1,
+      "abilityCode": 325,
+      "effectName": "Give Power",
+      "description": "Acquires the following effect for $TIME sec.",
+      "valueMetadata": {
+        "rawDescription": "Acquires the following effect for $TIME sec."
+      }
+    },
+    {
+      "id": "appearance-ability:dormammu2:passive:stage:101165101:1:effect:1011651011:0",
+      "appearanceAbilityId": "appearance-ability:dormammu2:passive",
+      "stageId": "101165101",
+      "stageOrder": 1,
+      "effectId": "1011651011",
+      "effectOrder": 0,
+      "abilityCode": 253,
+      "effectName": "REVIVE",
+      "description": "Revive with 100% of Max HP",
+      "valueMetadata": {
+        "rawDescription": "Revive with <b>100%</b> of Max HP"
+      }
+    },
+    {
+      "id": "appearance-ability:dormammu2:tier-2-passive:stage:101165301:0:effect:1011653011:0",
+      "appearanceAbilityId": "appearance-ability:dormammu2:tier-2-passive",
+      "stageId": "101165301",
+      "stageOrder": 0,
+      "effectId": "1011653011",
+      "effectOrder": 0,
+      "abilityCode": 433,
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 25%.",
+      "valueMetadata": {
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>25%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:dormammu2:tier-2-passive:stage:101165301:0:effect:1011653012:1",
+      "appearanceAbilityId": "appearance-ability:dormammu2:tier-2-passive",
+      "stageId": "101165301",
+      "stageOrder": 0,
+      "effectId": "1011653012",
+      "effectOrder": 1,
+      "abilityCode": 3251,
+      "effectName": "Give Power",
+      "description": "Acquires the following effect for $TIME sec.",
+      "valueMetadata": {
+        "rawDescription": "Acquires the following effect for $TIME sec."
+      }
+    },
+    {
+      "id": "appearance-ability:dormammu2:uniform-passive:stage:101165201:0:effect:1011652011:0",
+      "appearanceAbilityId": "appearance-ability:dormammu2:uniform-passive",
+      "stageId": "101165201",
+      "stageOrder": 0,
+      "effectId": "1011652011",
+      "effectOrder": 0,
+      "abilityCode": 304,
+      "effectName": "SKILL AND BONUS DAMAGE ↑",
+      "description": "Increases Skill damage by 40%, increases Bonus Damage by 40%.",
+      "valueMetadata": {
+        "rawDescription": "Increases Skill damage by <b>40%</b>, increases Bonus Damage by <b>40%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:dormammu2:uniform-passive:stage:101165201:0:effect:1011652012:1",
+      "appearanceAbilityId": "appearance-ability:dormammu2:uniform-passive",
+      "stageId": "101165201",
+      "stageOrder": 0,
+      "effectId": "1011652012",
+      "effectOrder": 1,
+      "abilityCode": 314,
+      "effectName": "Decreases all basic damage",
+      "description": "Decreases basic damage received by 40%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases basic damage received by <b>40%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:dormammu2:uniform-passive:stage:101165201:0:effect:1011652013:2",
+      "appearanceAbilityId": "appearance-ability:dormammu2:uniform-passive",
+      "stageId": "101165201",
+      "stageOrder": 0,
+      "effectId": "1011652013",
+      "effectOrder": 2,
+      "abilityCode": 41,
+      "effectName": "CHAIN HIT DMG DEALT ↑",
+      "description": "Increases Chain Hit damage by 15% when attacking.",
+      "valueMetadata": {
+        "rawDescription": "Increases Chain Hit damage by <b>15%</b> when attacking."
+      }
+    },
+    {
+      "id": "appearance-ability:clea1:leader-skill:stage:100972006:0:effect:1009720061:0",
+      "appearanceAbilityId": "appearance-ability:clea1:leader-skill",
+      "stageId": "100972006",
+      "stageOrder": 0,
+      "effectId": "1009720061",
+      "effectOrder": 0,
+      "abilityCode": 19,
+      "effectName": "COOLDOWN DURATION ↓",
+      "description": "Decreases Skill Cooldown by 24%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases Skill Cooldown by <b>24%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:clea1:passive:stage:100971001:0:effect:1009710011:0",
+      "appearanceAbilityId": "appearance-ability:clea1:passive",
+      "stageId": "100971001",
+      "stageOrder": 0,
+      "effectId": "1009710011",
+      "effectOrder": 0,
+      "abilityCode": 112,
+      "effectName": "IGNORE DODGE",
+      "description": "Ignores target's Dodge Rate by 30%.",
+      "valueMetadata": {
+        "rawDescription": "Ignores target's Dodge Rate by <b>30%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:clea1:passive:stage:100971001:0:effect:1009710012:1",
+      "appearanceAbilityId": "appearance-ability:clea1:passive",
+      "stageId": "100971001",
+      "stageOrder": 0,
+      "effectId": "1009710012",
+      "effectOrder": 1,
+      "abilityCode": 26,
+      "effectName": "ENERGY ATTACK ↑",
+      "description": "40% increase of Energy Attack.",
+      "valueMetadata": {
+        "rawDescription": "<b>40%</b> increase of Energy Attack."
+      }
+    },
+    {
+      "id": "appearance-ability:clea1:tier-2-passive:stage:100971101:0:effect:1009711011:0",
+      "appearanceAbilityId": "appearance-ability:clea1:tier-2-passive",
+      "stageId": "100971101",
+      "stageOrder": 0,
+      "effectId": "1009711011",
+      "effectOrder": 0,
+      "abilityCode": 304,
+      "effectName": "SKILL AND BONUS DAMAGE ↑",
+      "description": "Increases Skill damage by 35%, increases Bonus Damage by 35%.",
+      "valueMetadata": {
+        "rawDescription": "Increases Skill damage by <b>35%</b>, increases Bonus Damage by <b>35%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:clea1:tier-2-passive:stage:100971101:0:effect:1009711012:1",
+      "appearanceAbilityId": "appearance-ability:clea1:tier-2-passive",
+      "stageId": "100971101",
+      "stageOrder": 0,
+      "effectId": "1009711012",
+      "effectOrder": 1,
+      "abilityCode": 314,
+      "effectName": "Decreases all basic damage",
+      "description": "Decreases basic damage received by 20%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases basic damage received by <b>20%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:clea1:tier-2-passive:stage:100971101:0:effect:1009711013:2",
+      "appearanceAbilityId": "appearance-ability:clea1:tier-2-passive",
+      "stageId": "100971101",
+      "stageOrder": 0,
+      "effectId": "1009711013",
+      "effectOrder": 2,
+      "abilityCode": 44,
+      "effectName": "GUARANTEED CRITICAL RATE ↑",
+      "description": "Increases Guaranteed Critical Rate by 20%",
+      "valueMetadata": {
+        "rawDescription": "Increases Guaranteed Critical Rate by <b>20%</b>"
+      }
+    },
+    {
+      "id": "appearance-ability:clea1:uniform-passive:stage:100975001:0:effect:1009750011:0",
+      "appearanceAbilityId": "appearance-ability:clea1:uniform-passive",
+      "stageId": "100975001",
+      "stageOrder": 0,
+      "effectId": "1009750011",
+      "effectOrder": 0,
+      "abilityCode": 41,
+      "effectName": "CHAIN HIT DMG DEALT ↑",
+      "description": "Increases Chain Hit damage by 15% when attacking.",
+      "valueMetadata": {
+        "rawDescription": "Increases Chain Hit damage by <b>15%</b> when attacking."
+      }
+    },
+    {
+      "id": "appearance-ability:lilandra:leader-skill:stage:102952006:0:effect:1029520061:0",
+      "appearanceAbilityId": "appearance-ability:lilandra:leader-skill",
+      "stageId": "102952006",
+      "stageOrder": 0,
+      "effectId": "1029520061",
+      "effectOrder": 0,
+      "abilityCode": 9,
+      "effectName": "ALL BASIC ATTACKS INCREASE",
+      "description": "Increases all Basic Attacks by 60%",
+      "valueMetadata": {
+        "rawDescription": "Increases all Basic Attacks by <b>60%</b>"
+      }
+    },
+    {
+      "id": "appearance-ability:lilandra:passive:stage:102950401:0:effect:1029504011:0",
+      "appearanceAbilityId": "appearance-ability:lilandra:passive",
+      "stageId": "102950401",
+      "stageOrder": 0,
+      "effectId": "1029504011",
+      "effectOrder": 0,
+      "abilityCode": 299,
+      "effectName": "Increases basic damage based on character's faction",
+      "description": "Increases basic damage dealt to $HEROSUBTYPE1 faction by 55%.",
+      "valueMetadata": {
+        "rawDescription": "Increases basic damage dealt to $HEROSUBTYPE1 faction by <b>55%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:lilandra:passive:stage:102950401:0:effect:1029504012:1",
+      "appearanceAbilityId": "appearance-ability:lilandra:passive",
+      "stageId": "102950401",
+      "stageOrder": 0,
+      "effectId": "1029504012",
+      "effectOrder": 1,
+      "abilityCode": 300,
+      "effectName": "Decreases basic damage based on character's faction",
+      "description": "Decreases basic damage received from $HEROSUBTYPE1 faction by 40%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases basic damage received from $HEROSUBTYPE1 faction by <b>40%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:lilandra:tier-2-passive:stage:102957001:0:effect:1029570011:0",
+      "appearanceAbilityId": "appearance-ability:lilandra:tier-2-passive",
+      "stageId": "102957001",
+      "stageOrder": 0,
+      "effectId": "1029570011",
+      "effectOrder": 0,
+      "abilityCode": 44,
+      "effectName": "GUARANTEED CRITICAL RATE ↑",
+      "description": "Increases Guaranteed Critical Rate by 25%",
+      "valueMetadata": {
+        "rawDescription": "Increases Guaranteed Critical Rate by <b>25%</b>"
+      }
+    },
+    {
+      "id": "appearance-ability:lilandra:tier-2-passive:stage:102957001:0:effect:1029570012:1",
+      "appearanceAbilityId": "appearance-ability:lilandra:tier-2-passive",
+      "stageId": "102957001",
+      "stageOrder": 0,
+      "effectId": "1029570012",
+      "effectOrder": 1,
+      "abilityCode": 304,
+      "effectName": "SKILL AND BONUS DAMAGE ↑",
+      "description": "Increases Skill damage by 40%, increases Bonus Damage by 40%.",
+      "valueMetadata": {
+        "rawDescription": "Increases Skill damage by <b>40%</b>, increases Bonus Damage by <b>40%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:deathbird:leader-skill:stage:102962006:0:effect:1029620061:0",
+      "appearanceAbilityId": "appearance-ability:deathbird:leader-skill",
+      "stageId": "102962006",
+      "stageOrder": 0,
+      "effectId": "1029620061",
+      "effectOrder": 0,
+      "abilityCode": 25,
+      "effectName": "PHYSICAL ATTACK ↑",
+      "description": "50% increase of Physical Attack.",
+      "valueMetadata": {
+        "rawDescription": "<b>50%</b> increase of Physical Attack."
+      }
+    },
+    {
+      "id": "appearance-ability:deathbird:passive:stage:102960401:0:effect:1029604011:0",
+      "appearanceAbilityId": "appearance-ability:deathbird:passive",
+      "stageId": "102960401",
+      "stageOrder": 0,
+      "effectId": "1029604011",
+      "effectOrder": 0,
+      "abilityCode": 112,
+      "effectName": "IGNORE DODGE",
+      "description": "Ignores target's Dodge Rate by 35%.",
+      "valueMetadata": {
+        "rawDescription": "Ignores target's Dodge Rate by <b>35%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:deathbird:tier-2-passive:stage:102967001:0:effect:1029670011:0",
+      "appearanceAbilityId": "appearance-ability:deathbird:tier-2-passive",
+      "stageId": "102967001",
+      "stageOrder": 0,
+      "effectId": "1029670011",
+      "effectOrder": 0,
+      "abilityCode": 44,
+      "effectName": "GUARANTEED CRITICAL RATE ↑",
+      "description": "Increases Guaranteed Critical Rate by 25%",
+      "valueMetadata": {
+        "rawDescription": "Increases Guaranteed Critical Rate by <b>25%</b>"
+      }
+    },
+    {
+      "id": "appearance-ability:deathbird:tier-2-passive:stage:102967001:0:effect:1029670012:1",
+      "appearanceAbilityId": "appearance-ability:deathbird:tier-2-passive",
+      "stageId": "102967001",
+      "stageOrder": 0,
+      "effectId": "1029670012",
+      "effectOrder": 1,
+      "abilityCode": 304,
+      "effectName": "SKILL AND BONUS DAMAGE ↑",
+      "description": "Increases Skill damage by 40%, increases Bonus Damage by 40%.",
+      "valueMetadata": {
+        "rawDescription": "Increases Skill damage by <b>40%</b>, increases Bonus Damage by <b>40%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:deathbird:tier-2-passive:stage:102967001:0:effect:1029670013:2",
+      "appearanceAbilityId": "appearance-ability:deathbird:tier-2-passive",
+      "stageId": "102967001",
+      "stageOrder": 0,
+      "effectId": "1029670013",
+      "effectOrder": 2,
+      "abilityCode": 314,
+      "effectName": "Decreases all basic damage",
+      "description": "Decreases basic damage received by 20%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases basic damage received by <b>20%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:vulcan:leader-skill:stage:102972006:0:effect:1029720061:0",
+      "appearanceAbilityId": "appearance-ability:vulcan:leader-skill",
+      "stageId": "102972006",
+      "stageOrder": 0,
+      "effectId": "1029720061",
+      "effectOrder": 0,
+      "abilityCode": 3253,
+      "effectName": "Give Power",
+      "description": "Acquires the following effect for $TIME sec.",
+      "valueMetadata": {
+        "rawDescription": "Acquires the following effect for $TIME sec."
+      }
+    },
+    {
+      "id": "appearance-ability:vulcan:leader-skill:stage:102972006:0:effect:1029720062:1",
+      "appearanceAbilityId": "appearance-ability:vulcan:leader-skill",
+      "stageId": "102972006",
+      "stageOrder": 0,
+      "effectId": "1029720062",
+      "effectOrder": 1,
+      "abilityCode": 263,
+      "effectName": "Increases all basic stats",
+      "description": "Increases all Basic Attacks by 30%, all Basic Defenses by 20%, and all Speeds by 1%.",
+      "valueMetadata": {
+        "rawDescription": "Increases all Basic Attacks by <b>30%</b>, all Basic Defenses by <b>20%</b>, and all Speeds by <b>1%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:vulcan:passive:stage:102970401:0:effect:1029704011:0",
+      "appearanceAbilityId": "appearance-ability:vulcan:passive",
+      "stageId": "102970401",
+      "stageOrder": 0,
+      "effectId": "1029704011",
+      "effectOrder": 0,
+      "abilityCode": 208,
+      "effectName": "SUPER ARMOR",
+      "description": "Super Armor, increases all Basic Defenses by 30%.",
+      "valueMetadata": {
+        "rawDescription": "Super Armor, increases all Basic Defenses by <b>30%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:vulcan:passive:stage:102970401:0:effect:1029704012:1",
+      "appearanceAbilityId": "appearance-ability:vulcan:passive",
+      "stageId": "102970401",
+      "stageOrder": 0,
+      "effectId": "1029704012",
+      "effectOrder": 1,
+      "abilityCode": 314,
+      "effectName": "Decreases all basic damage",
+      "description": "Decreases basic damage received by 40%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases basic damage received by <b>40%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:vulcan:passive:stage:102970401:0:effect:1029704013:2",
+      "appearanceAbilityId": "appearance-ability:vulcan:passive",
+      "stageId": "102970401",
+      "stageOrder": 0,
+      "effectId": "1029704013",
+      "effectOrder": 2,
+      "abilityCode": 506,
+      "effectName": "Absorb",
+      "description": "30% chance to Absorb Energy Damage, upon absorption all Basic Attacks increased by 15% (Max 45% )",
+      "valueMetadata": {
+        "rawDescription": "<b>30%</b> chance to Absorb Energy Damage, upon absorption all Basic Attacks increased by <b>15%</b> (Max <b>45%</b>)"
+      }
+    },
+    {
+      "id": "appearance-ability:vulcan:tier-2-passive:stage:102977001:0:effect:1029770011:0",
+      "appearanceAbilityId": "appearance-ability:vulcan:tier-2-passive",
+      "stageId": "102977001",
+      "stageOrder": 0,
+      "effectId": "1029770011",
+      "effectOrder": 0,
+      "abilityCode": 124,
+      "effectName": "ADDITIONAL PIERCE DAMAGE INCREASE",
+      "description": "Increases Additional Pierce Damage by 5%",
+      "valueMetadata": {
+        "rawDescription": "Increases Additional Pierce Damage by <b>5%</b>"
+      }
+    },
+    {
+      "id": "appearance-ability:vulcan:tier-2-passive:stage:102977001:0:effect:1029770012:1",
+      "appearanceAbilityId": "appearance-ability:vulcan:tier-2-passive",
+      "stageId": "102977001",
+      "stageOrder": 0,
+      "effectId": "1029770012",
+      "effectOrder": 1,
+      "abilityCode": 304,
+      "effectName": "SKILL AND BONUS DAMAGE ↑",
+      "description": "Increases Skill damage by 40%, increases Bonus Damage by 40%.",
+      "valueMetadata": {
+        "rawDescription": "Increases Skill damage by <b>40%</b>, increases Bonus Damage by <b>40%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:vulcan:tier-2-passive:stage:102977001:0:effect:1029770013:2",
+      "appearanceAbilityId": "appearance-ability:vulcan:tier-2-passive",
+      "stageId": "102977001",
+      "stageOrder": 0,
+      "effectId": "1029770013",
+      "effectOrder": 2,
+      "abilityCode": 41,
+      "effectName": "CHAIN HIT DMG DEALT ↑",
+      "description": "Increases Chain Hit damage by 15% when attacking.",
+      "valueMetadata": {
+        "rawDescription": "Increases Chain Hit damage by <b>15%</b> when attacking."
       }
     }
   ],
@@ -235550,6 +237881,322 @@
       "abilityCount": 1,
       "effectCount": 2,
       "sourceUrl": "https://thanosvibs.money/api/characters/redskull3/skills"
+    },
+    {
+      "id": "appearance-coverage:agathaharkness:leader",
+      "portraitId": "agathaharkness",
+      "characterId": "agathaharkness",
+      "character": "Agatha Harkness",
+      "uniform": "Modern",
+      "baseCharacter": true,
+      "kind": "leader",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/agathaharkness/skills"
+    },
+    {
+      "id": "appearance-coverage:agathaharkness:passive",
+      "portraitId": "agathaharkness",
+      "characterId": "agathaharkness",
+      "character": "Agatha Harkness",
+      "uniform": "Modern",
+      "baseCharacter": true,
+      "kind": "passive",
+      "status": "complete",
+      "abilityCount": 2,
+      "effectCount": 6,
+      "sourceUrl": "https://thanosvibs.money/api/characters/agathaharkness/skills"
+    },
+    {
+      "id": "appearance-coverage:agathaharkness:uniform_effect",
+      "portraitId": "agathaharkness",
+      "characterId": "agathaharkness",
+      "character": "Agatha Harkness",
+      "uniform": "Modern",
+      "baseCharacter": true,
+      "kind": "uniform_effect",
+      "status": "not_applicable",
+      "abilityCount": 0,
+      "effectCount": 0,
+      "reason": "Base appearances do not have a uniform passive.",
+      "sourceUrl": "https://thanosvibs.money/api/characters/agathaharkness/skills"
+    },
+    {
+      "id": "appearance-coverage:wiccan1:leader",
+      "portraitId": "wiccan1",
+      "characterId": "wiccan",
+      "character": "Wiccan",
+      "uniform": "Young Avengers",
+      "baseCharacter": false,
+      "kind": "leader",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/wiccan1/skills"
+    },
+    {
+      "id": "appearance-coverage:wiccan1:passive",
+      "portraitId": "wiccan1",
+      "characterId": "wiccan",
+      "character": "Wiccan",
+      "uniform": "Young Avengers",
+      "baseCharacter": false,
+      "kind": "passive",
+      "status": "complete",
+      "abilityCount": 2,
+      "effectCount": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/wiccan1/skills"
+    },
+    {
+      "id": "appearance-coverage:wiccan1:uniform_effect",
+      "portraitId": "wiccan1",
+      "characterId": "wiccan",
+      "character": "Wiccan",
+      "uniform": "Young Avengers",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/wiccan1/skills"
+    },
+    {
+      "id": "appearance-coverage:morganlefay2:leader",
+      "portraitId": "morganlefay2",
+      "characterId": "morganlefay",
+      "character": "Morgan le Fay",
+      "uniform": "Classic",
+      "baseCharacter": false,
+      "kind": "leader",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/morganlefay2/skills"
+    },
+    {
+      "id": "appearance-coverage:morganlefay2:passive",
+      "portraitId": "morganlefay2",
+      "characterId": "morganlefay",
+      "character": "Morgan le Fay",
+      "uniform": "Classic",
+      "baseCharacter": false,
+      "kind": "passive",
+      "status": "complete",
+      "abilityCount": 2,
+      "effectCount": 4,
+      "sourceUrl": "https://thanosvibs.money/api/characters/morganlefay2/skills"
+    },
+    {
+      "id": "appearance-coverage:morganlefay2:uniform_effect",
+      "portraitId": "morganlefay2",
+      "characterId": "morganlefay",
+      "character": "Morgan le Fay",
+      "uniform": "Classic",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 3,
+      "sourceUrl": "https://thanosvibs.money/api/characters/morganlefay2/skills"
+    },
+    {
+      "id": "appearance-coverage:dormammu2:leader",
+      "portraitId": "dormammu2",
+      "characterId": "dormammu",
+      "character": "Dormammu",
+      "uniform": "The Living Dark Planet",
+      "baseCharacter": false,
+      "kind": "leader",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/dormammu2/skills"
+    },
+    {
+      "id": "appearance-coverage:dormammu2:passive",
+      "portraitId": "dormammu2",
+      "characterId": "dormammu",
+      "character": "Dormammu",
+      "uniform": "The Living Dark Planet",
+      "baseCharacter": false,
+      "kind": "passive",
+      "status": "complete",
+      "abilityCount": 2,
+      "effectCount": 5,
+      "sourceUrl": "https://thanosvibs.money/api/characters/dormammu2/skills"
+    },
+    {
+      "id": "appearance-coverage:dormammu2:uniform_effect",
+      "portraitId": "dormammu2",
+      "characterId": "dormammu",
+      "character": "Dormammu",
+      "uniform": "The Living Dark Planet",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 3,
+      "sourceUrl": "https://thanosvibs.money/api/characters/dormammu2/skills"
+    },
+    {
+      "id": "appearance-coverage:clea1:leader",
+      "portraitId": "clea1",
+      "characterId": "clea",
+      "character": "Clea",
+      "uniform": "Death of Doctor Strange",
+      "baseCharacter": false,
+      "kind": "leader",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/clea1/skills"
+    },
+    {
+      "id": "appearance-coverage:clea1:passive",
+      "portraitId": "clea1",
+      "characterId": "clea",
+      "character": "Clea",
+      "uniform": "Death of Doctor Strange",
+      "baseCharacter": false,
+      "kind": "passive",
+      "status": "complete",
+      "abilityCount": 2,
+      "effectCount": 5,
+      "sourceUrl": "https://thanosvibs.money/api/characters/clea1/skills"
+    },
+    {
+      "id": "appearance-coverage:clea1:uniform_effect",
+      "portraitId": "clea1",
+      "characterId": "clea",
+      "character": "Clea",
+      "uniform": "Death of Doctor Strange",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/clea1/skills"
+    },
+    {
+      "id": "appearance-coverage:lilandra:leader",
+      "portraitId": "lilandra",
+      "characterId": "lilandra",
+      "character": "Lilandra",
+      "uniform": "Majestrix Lilandra",
+      "baseCharacter": true,
+      "kind": "leader",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/lilandra/skills"
+    },
+    {
+      "id": "appearance-coverage:lilandra:passive",
+      "portraitId": "lilandra",
+      "characterId": "lilandra",
+      "character": "Lilandra",
+      "uniform": "Majestrix Lilandra",
+      "baseCharacter": true,
+      "kind": "passive",
+      "status": "complete",
+      "abilityCount": 2,
+      "effectCount": 4,
+      "sourceUrl": "https://thanosvibs.money/api/characters/lilandra/skills"
+    },
+    {
+      "id": "appearance-coverage:lilandra:uniform_effect",
+      "portraitId": "lilandra",
+      "characterId": "lilandra",
+      "character": "Lilandra",
+      "uniform": "Majestrix Lilandra",
+      "baseCharacter": true,
+      "kind": "uniform_effect",
+      "status": "not_applicable",
+      "abilityCount": 0,
+      "effectCount": 0,
+      "reason": "Base appearances do not have a uniform passive.",
+      "sourceUrl": "https://thanosvibs.money/api/characters/lilandra/skills"
+    },
+    {
+      "id": "appearance-coverage:deathbird:leader",
+      "portraitId": "deathbird",
+      "characterId": "deathbird",
+      "character": "Deathbird",
+      "uniform": "Uncanny X-Men",
+      "baseCharacter": true,
+      "kind": "leader",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/deathbird/skills"
+    },
+    {
+      "id": "appearance-coverage:deathbird:passive",
+      "portraitId": "deathbird",
+      "characterId": "deathbird",
+      "character": "Deathbird",
+      "uniform": "Uncanny X-Men",
+      "baseCharacter": true,
+      "kind": "passive",
+      "status": "complete",
+      "abilityCount": 2,
+      "effectCount": 4,
+      "sourceUrl": "https://thanosvibs.money/api/characters/deathbird/skills"
+    },
+    {
+      "id": "appearance-coverage:deathbird:uniform_effect",
+      "portraitId": "deathbird",
+      "characterId": "deathbird",
+      "character": "Deathbird",
+      "uniform": "Uncanny X-Men",
+      "baseCharacter": true,
+      "kind": "uniform_effect",
+      "status": "not_applicable",
+      "abilityCount": 0,
+      "effectCount": 0,
+      "reason": "Base appearances do not have a uniform passive.",
+      "sourceUrl": "https://thanosvibs.money/api/characters/deathbird/skills"
+    },
+    {
+      "id": "appearance-coverage:vulcan:leader",
+      "portraitId": "vulcan",
+      "characterId": "vulcan",
+      "character": "Vulcan",
+      "uniform": "War of Kings",
+      "baseCharacter": true,
+      "kind": "leader",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/vulcan/skills"
+    },
+    {
+      "id": "appearance-coverage:vulcan:passive",
+      "portraitId": "vulcan",
+      "characterId": "vulcan",
+      "character": "Vulcan",
+      "uniform": "War of Kings",
+      "baseCharacter": true,
+      "kind": "passive",
+      "status": "complete",
+      "abilityCount": 2,
+      "effectCount": 6,
+      "sourceUrl": "https://thanosvibs.money/api/characters/vulcan/skills"
+    },
+    {
+      "id": "appearance-coverage:vulcan:uniform_effect",
+      "portraitId": "vulcan",
+      "characterId": "vulcan",
+      "character": "Vulcan",
+      "uniform": "War of Kings",
+      "baseCharacter": true,
+      "kind": "uniform_effect",
+      "status": "not_applicable",
+      "abilityCount": 0,
+      "effectCount": 0,
+      "reason": "Base appearances do not have a uniform passive.",
+      "sourceUrl": "https://thanosvibs.money/api/characters/vulcan/skills"
     }
   ],
   "attributes": [
@@ -235761,6 +238408,29 @@
       "baseCharacter": true,
       "localPortraitUrl": "/mff-assets/uniforms/aero.webp",
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\aero.webp"
+    },
+    {
+      "character": "Agatha Harkness",
+      "characterId": "agathaharkness",
+      "uniform": "Modern",
+      "portraitId": "agathaharkness",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/agathaharkness.png",
+      "combatType": "Blast",
+      "side": "Neutral",
+      "gender": "Female",
+      "species": "Human",
+      "tags": [
+        "Magic",
+        "Mind",
+        "Instinct:Destruction",
+        "Source:Comic",
+        "Tier-4",
+        "Tier-3"
+      ],
+      "latestUniform": true,
+      "baseCharacter": true,
+      "localPortraitUrl": "/mff-assets/uniforms/agathaharkness.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\agathaharkness.webp"
     },
     {
       "character": "Agent 13",
@@ -239206,6 +241876,29 @@
     {
       "character": "Clea",
       "characterId": "clea",
+      "uniform": "Death of Doctor Strange",
+      "portraitId": "clea1",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/clea1.png",
+      "combatType": "Universal",
+      "side": "Hero",
+      "gender": "Female",
+      "species": "Alien",
+      "tags": [
+        "Magic",
+        "Fast Movement",
+        "Instinct:Order",
+        "Source:Comic",
+        "Tier-4",
+        "Transcended"
+      ],
+      "latestUniform": true,
+      "baseCharacter": false,
+      "localPortraitUrl": "/mff-assets/uniforms/clea1.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\clea1.webp"
+    },
+    {
+      "character": "Clea",
+      "characterId": "clea",
       "uniform": "Modern",
       "portraitId": "clea",
       "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/clea.png",
@@ -239219,9 +241912,10 @@
         "Energy",
         "Instinct:Order",
         "Source:Comic",
-        "Transcended"
+        "Transcended",
+        "Tier-4"
       ],
-      "latestUniform": true,
+      "latestUniform": false,
       "baseCharacter": true,
       "localPortraitUrl": "/mff-assets/uniforms/clea.webp",
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\clea.webp"
@@ -240350,6 +243044,30 @@
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\deadpool1.webp"
     },
     {
+      "character": "Deathbird",
+      "characterId": "deathbird",
+      "uniform": "Uncanny X-Men",
+      "portraitId": "deathbird",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/deathbird.png",
+      "combatType": "Combat",
+      "side": "Villain",
+      "gender": "Female",
+      "species": "Alien",
+      "tags": [
+        "Fast Movement",
+        "Pure Evil",
+        "Weapons Master",
+        "Instinct:Destruction",
+        "Source:Comic",
+        "Tier-4",
+        "Tier-3"
+      ],
+      "latestUniform": true,
+      "baseCharacter": true,
+      "localPortraitUrl": "/mff-assets/uniforms/deathbird.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\deathbird.webp"
+    },
+    {
       "character": "Deathlok",
       "characterId": "deathlok",
       "uniform": "Marvel Studios' Agents of S.H.I.E.L.D.",
@@ -241007,7 +243725,8 @@
         "Fire",
         "Instinct:Destruction",
         "Source:Comic",
-        "Tier-3"
+        "Tier-3",
+        "Tier-4"
       ],
       "latestUniform": false,
       "baseCharacter": true,
@@ -241031,12 +243750,36 @@
         "Fire",
         "Instinct:Destruction",
         "Source:Comic",
+        "Tier-3",
+        "Tier-4"
+      ],
+      "latestUniform": false,
+      "baseCharacter": false,
+      "localPortraitUrl": "/mff-assets/uniforms/dormammu1.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\dormammu1.webp"
+    },
+    {
+      "character": "Dormammu",
+      "characterId": "dormammu",
+      "uniform": "The Living Dark Planet",
+      "portraitId": "dormammu2",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/dormammu2.png",
+      "combatType": "Universal",
+      "side": "Villain",
+      "gender": "Male",
+      "species": "Other",
+      "tags": [
+        "Magic",
+        "Pure Evil",
+        "Instinct:Destruction",
+        "Source:Comic",
+        "Tier-4",
         "Tier-3"
       ],
       "latestUniform": true,
       "baseCharacter": false,
-      "localPortraitUrl": "/mff-assets/uniforms/dormammu1.webp",
-      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\dormammu1.webp"
+      "localPortraitUrl": "/mff-assets/uniforms/dormammu2.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\dormammu2.webp"
     },
     {
       "character": "Drax",
@@ -245790,7 +248533,8 @@
         "Physical",
         "Instinct:Order",
         "Source:Comic",
-        "Transcended"
+        "Transcended",
+        "Tier-4"
       ],
       "latestUniform": true,
       "baseCharacter": false,
@@ -245812,7 +248556,8 @@
         "Physical",
         "Instinct:Order",
         "Source:Comic",
-        "Transcended"
+        "Transcended",
+        "Tier-4"
       ],
       "latestUniform": false,
       "baseCharacter": true,
@@ -246366,6 +249111,29 @@
       "baseCharacter": true,
       "localPortraitUrl": "/mff-assets/uniforms/leader.webp",
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\leader.webp"
+    },
+    {
+      "character": "Lilandra",
+      "characterId": "lilandra",
+      "uniform": "Majestrix Lilandra",
+      "portraitId": "lilandra",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/lilandra.png",
+      "combatType": "Speed",
+      "side": "Hero",
+      "gender": "Female",
+      "species": "Alien",
+      "tags": [
+        "Durability",
+        "Agility",
+        "Instinct:Order",
+        "Source:Comic",
+        "Tier-4",
+        "Tier-3"
+      ],
+      "latestUniform": true,
+      "baseCharacter": true,
+      "localPortraitUrl": "/mff-assets/uniforms/lilandra.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\lilandra.webp"
     },
     {
       "character": "Lincoln Campbell",
@@ -248247,6 +251015,29 @@
     {
       "character": "Morgan le Fay",
       "characterId": "morganlefay",
+      "uniform": "Classic",
+      "portraitId": "morganlefay2",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/morganlefay2.png",
+      "combatType": "Universal",
+      "side": "Villain",
+      "gender": "Female",
+      "species": "Human",
+      "tags": [
+        "Magic",
+        "Pure Evil",
+        "Instinct:Cruelty",
+        "Source:Comic",
+        "Tier-4",
+        "Tier-3"
+      ],
+      "latestUniform": true,
+      "baseCharacter": false,
+      "localPortraitUrl": "/mff-assets/uniforms/morganlefay2.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\morganlefay2.webp"
+    },
+    {
+      "character": "Morgan le Fay",
+      "characterId": "morganlefay",
       "uniform": "Fallen Soul",
       "portraitId": "morganlefay1",
       "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/morganlefay1.png",
@@ -248260,9 +251051,10 @@
         "Energy",
         "Instinct:Cruelty",
         "Source:Original",
-        "Tier-3"
+        "Tier-3",
+        "Tier-4"
       ],
-      "latestUniform": true,
+      "latestUniform": false,
       "baseCharacter": false,
       "localPortraitUrl": "/mff-assets/uniforms/morganlefay1.webp",
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\morganlefay1.webp"
@@ -248284,7 +251076,8 @@
         "Poison",
         "Instinct:Cruelty",
         "Source:Original",
-        "Tier-3"
+        "Tier-3",
+        "Tier-4"
       ],
       "latestUniform": false,
       "baseCharacter": true,
@@ -252751,7 +255544,8 @@
         "Instinct:Justice",
         "Source:Mcu",
         "Tier-4",
-        "Tier-3"
+        "Tier-3",
+        "Agility"
       ],
       "latestUniform": true,
       "baseCharacter": false,
@@ -255534,6 +258328,29 @@
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\volstagg.webp"
     },
     {
+      "character": "Vulcan",
+      "characterId": "vulcan",
+      "uniform": "War of Kings",
+      "portraitId": "vulcan",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/vulcan.png",
+      "combatType": "Blast",
+      "side": "Villain",
+      "gender": "Male",
+      "species": "Mutant",
+      "tags": [
+        "Energy Projection",
+        "Pure Evil",
+        "Instinct:Destruction",
+        "Source:Comic",
+        "Tier-4",
+        "Tier-3"
+      ],
+      "latestUniform": true,
+      "baseCharacter": true,
+      "localPortraitUrl": "/mff-assets/uniforms/vulcan.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\vulcan.webp"
+    },
+    {
       "character": "Vulture",
       "characterId": "vulture",
       "uniform": "Classic",
@@ -256346,12 +259163,37 @@
         "Energy",
         "Instinct:Justice",
         "Source:Comic",
-        "Transcended"
+        "Transcended",
+        "Tier-4"
       ],
-      "latestUniform": true,
+      "latestUniform": false,
       "baseCharacter": true,
       "localPortraitUrl": "/mff-assets/uniforms/wiccan.webp",
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\wiccan.webp"
+    },
+    {
+      "character": "Wiccan",
+      "characterId": "wiccan",
+      "uniform": "Young Avengers",
+      "portraitId": "wiccan1",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/wiccan1.png",
+      "combatType": "Blast",
+      "side": "Hero",
+      "gender": "Male",
+      "species": "Human",
+      "tags": [
+        "Fast Movement",
+        "Energy Projection",
+        "Magic",
+        "Instinct:Justice",
+        "Source:Comic",
+        "Tier-4",
+        "Transcended"
+      ],
+      "latestUniform": true,
+      "baseCharacter": false,
+      "localPortraitUrl": "/mff-assets/uniforms/wiccan1.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\wiccan1.webp"
     },
     {
       "character": "Winter Soldier",
@@ -257172,11 +260014,13 @@
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\zeus.webp"
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "deferred unnamed uniforms not yet in the source uniform catalog: blackbolt5, karnak2"
+  ],
   "assetStats": {
-    "requested": 1559,
-    "downloaded": 2,
-    "skipped": 1557,
+    "requested": 1576,
+    "downloaded": 21,
+    "skipped": 1555,
     "failed": 0
   }
 }

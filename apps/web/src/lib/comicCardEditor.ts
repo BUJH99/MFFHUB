@@ -32,6 +32,29 @@ export type CalculatedComicCard = {
 
 export const premiumComicCards = comicCardDatabase.filter((card) => card.type === 'Premium');
 
+export function createCardSlot(slotId: string, card: ComicCardDefinition, selectedOptions?: EditableComicCardSlot['selectedOptions']): EditableComicCardSlot {
+  const selectedOptionFor = (group: CardOptionSlot) => {
+    const option = selectedOptions?.[group];
+    return option && card.optionalStats[group].includes(option) ? option : card.optionalStats[group][0];
+  };
+  return {
+    slotId,
+    cardId: card.id,
+    quality: 7,
+    selectedOptions: {
+      stat4: selectedOptionFor('stat4'), stat5: selectedOptionFor('stat5'), stat6: selectedOptionFor('stat6'),
+    },
+    crafted: createDefaultCraftState(6),
+  };
+}
+
+export function assignCardToSlots(slots: EditableComicCardSlot[], slotIndex: number, cardId: string, selectedOptions?: EditableComicCardSlot['selectedOptions']) {
+  const target = slots[slotIndex];
+  const card = premiumComicCards.find((entry) => entry.id === cardId);
+  if (!target || !card || slots.some((slot) => slot.cardId === cardId)) return slots;
+  return slots.map((slot, index) => index === slotIndex ? createCardSlot(target.slotId, card, selectedOptions) : slot);
+}
+
 export const craftColors: Array<{ id: CraftColor; label: string; className: string }> = [
   { id: 'blue', label: '파랑', className: 'bg-sky-500 text-white border-sky-500' },
   { id: 'red', label: '빨강', className: 'bg-rose-500 text-white border-rose-500' },

@@ -14,12 +14,7 @@
     "expo": "^52.0.0",
     "expo-router": "^4.0.0",
     "react": "^18.3.1",
-    "react-native": "^0.76.0",
-    "nativewind": "^4.1.23",
-    "zustand": "^5.0.3",
-    "@supabase/supabase-js": "^2.48.1",
-    "@mff-data-hub/types": "file:../../packages/types",
-    "@mff-data-hub/core": "file:../../packages/core"
+    "react-native": "^0.76.0"
   },
   "devDependencies": {
     "typescript": "^5.7.3",

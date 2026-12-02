@@ -1,0 +1,4 @@
+interface:
+  display_name: "MFF Data Hub"
+  short_description: "Project map for features, data flow, and debugging"
+  default_prompt: "Use $mff-data-hub to work on the MFF Data Hub project and verify the affected feature or data path."

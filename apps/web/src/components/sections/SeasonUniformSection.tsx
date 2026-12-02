@@ -1,9 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import Image from 'next/image';
+import { accountStorage, subscribeAccountData } from '@/lib/accountStorage';
+
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Image from '@/components/ui/MffImage';
+import styles from './SeasonUniformSection.module.css';
 
 const years = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030] as const;
+const matrixMinWidth = 720;
 
 type Year = (typeof years)[number];
 type Gender = '여성' | '남성';
@@ -21,7 +25,6 @@ type SeasonRow = {
 
 type SeasonBlock = {
   name: SeasonName;
-  className: string;
   rows: SeasonRow[];
 };
 
@@ -34,17 +37,9 @@ type RecommendationRow = {
 const portrait = (slug: string) => `/mff-assets/characters/${slug}.webp`;
 const hero = (name: string, slug: string): SeasonHero => ({ name, imageUrl: portrait(slug) });
 
-const seasonStyles: Record<SeasonName, string> = {
-  봄: 'bg-[#fff2cc] text-slate-950',
-  여름: 'bg-[#ffd700] text-slate-950',
-  할로윈: 'bg-[#ff7f32] text-slate-950',
-  홀리데이: 'bg-[#6384d9] text-slate-950',
-};
-
 const seasonUniforms: SeasonBlock[] = [
   {
     name: '봄',
-    className: seasonStyles.봄,
     rows: [
       {
         gender: '여성',
@@ -70,7 +65,6 @@ const seasonUniforms: SeasonBlock[] = [
   },
   {
     name: '여름',
-    className: seasonStyles.여름,
     rows: [
       {
         gender: '여성',
@@ -100,7 +94,6 @@ const seasonUniforms: SeasonBlock[] = [
   },
   {
     name: '할로윈',
-    className: seasonStyles.할로윈,
     rows: [
       {
         gender: '여성',
@@ -126,7 +119,6 @@ const seasonUniforms: SeasonBlock[] = [
   },
   {
     name: '홀리데이',
-    className: seasonStyles.홀리데이,
     rows: [
       {
         gender: '여성',
@@ -195,128 +187,151 @@ const seasonUniformKeySet = new Set(
   ),
 );
 
-function HeroTile({
-  hero: character,
-  dense = false,
-  owned = false,
-  ownedKey,
-  onToggleOwned,
-}: {
-  hero?: SeasonHero;
-  dense?: boolean;
-  owned?: boolean;
-  ownedKey?: string;
-  onToggleOwned?: (key: string) => void;
-}) {
-  if (!character) {
-    return <div className={dense ? 'min-h-[78px]' : 'min-h-[112px]'} />;
-  }
+type OwnershipControls = {
+  ownedUniformKeys: ReadonlySet<string>;
+  onToggleOwned: (key: string) => void;
+};
 
-  const ownedControl =
-    ownedKey && onToggleOwned ? (
-      <label
-        className={`mt-1 flex w-full cursor-pointer items-center justify-center gap-1 rounded-md border px-1 py-1 text-[10px] font-black leading-none ${
-          owned ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-500'
-        }`}
-      >
-        <input
-          type="checkbox"
-          checked={owned}
-          onChange={() => onToggleOwned(ownedKey)}
-          data-testid={`season-owned-${ownedKey}`}
-          aria-label={`${character.name} 시즌 유니폼 ${owned ? '보유' : '미보유'}`}
-          className="h-3 w-3 shrink-0 accent-emerald-600"
-        />
-        <span>{owned ? '보유' : '미보유'}</span>
-      </label>
-    ) : null;
+type UniformOwnership = {
+  key: string;
+  owned: boolean;
+  onToggleOwned: (key: string) => void;
+};
 
+const lastPopulatedYear = [...years].reverse().find((year) =>
+  seasonUniforms.some((season) => season.rows.some((row) => row.heroes[year])),
+);
+
+function HeroTile({ hero: character, ownership }: { hero: SeasonHero; ownership?: UniformOwnership }) {
   return (
-    <div className={`mx-auto flex h-full flex-col items-center justify-start ${dense ? 'min-h-[74px] w-[76px]' : 'min-h-[112px] w-[82px]'}`}>
-      <div className={`relative shrink-0 overflow-hidden border border-slate-950 bg-slate-100 ${dense ? 'h-[50px] w-[50px]' : 'h-[60px] w-[60px]'}`}>
-        <Image src={character.imageUrl} alt={character.name} fill sizes={dense ? '50px' : '60px'} unoptimized className="object-cover" />
-      </div>
-      <p className={`mt-1 w-full break-keep text-center font-semibold leading-tight text-slate-950 ${dense ? 'truncate whitespace-nowrap text-[10px]' : 'text-[12px]'}`}>{character.name}</p>
-      {ownedControl}
+    <div className={styles.heroTile}>
+      <Image src={character.imageUrl} alt="" width={36} height={36} unoptimized className={styles.portrait} />
+      <span className={styles.heroName}>{character.name}</span>
+      {ownership ? (
+        <label className={styles.ownedControl} data-owned={ownership.owned || undefined}>
+          <input
+            type="checkbox"
+            checked={ownership.owned}
+            onChange={() => ownership.onToggleOwned(ownership.key)}
+            data-testid={`season-owned-${ownership.key}`}
+            aria-label={`${character.name} 시즌 유니폼 보유`}
+          />
+          <span>{ownership.owned ? '보유' : '미보유'}</span>
+        </label>
+      ) : null}
     </div>
   );
 }
 
-function SeasonMatrix({ ownedUniformKeys, onToggleOwned }: { ownedUniformKeys: ReadonlySet<string>; onToggleOwned: (key: string) => void }) {
+function OwnedUniformTile({ season, row, year, ownedUniformKeys, onToggleOwned }: {
+  season: SeasonName;
+  row: SeasonRow;
+  year: Year;
+} & OwnershipControls) {
+  const character = row.heroes[year];
+  if (!character) return null;
+  const key = getSeasonUniformKey(season, row.gender, year, character);
+  return <HeroTile hero={character} ownership={{ key, owned: ownedUniformKeys.has(key), onToggleOwned }} />;
+}
+
+function SeasonMatrix(ownership: OwnershipControls) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-900 bg-white shadow-sm" data-testid="season-uniform-matrix">
-      <table className="min-w-[1320px] table-fixed border-collapse text-center">
+    <div className={`${styles.tablePanel} ${styles.matrixPanel}`} data-testid="season-uniform-matrix">
+      <table className={`${styles.table} ${styles.matrixTable}`} aria-label="연도별 시즌 유니폼">
+        <colgroup>
+          <col className={styles.seasonColumn} />
+          <col className={styles.genderColumn} />
+          {years.map((year) => <col key={year} className={lastPopulatedYear && year > lastPopulatedYear ? styles.futureColumn : undefined} />)}
+        </colgroup>
         <thead>
-          <tr className="bg-[#c9c9c9] text-[12px] font-black text-slate-950">
-            <th className="h-[66px] w-[150px] border-2 border-slate-950">시즌</th>
-            <th className="h-[66px] w-[64px] border-2 border-slate-950">성별</th>
-            {years.map((year) => (
-              <th key={year} className="h-[66px] w-[92px] border-2 border-slate-950">
-                {year}
-              </th>
-            ))}
+          <tr>
+            <th scope="col">시즌</th>
+            <th scope="col">성별</th>
+            {years.map((year) => <th scope="col" key={year}>{year}</th>)}
           </tr>
         </thead>
-        <tbody>
-          {seasonUniforms.map((season) =>
-            season.rows.map((row, rowIndex) => (
-              <tr key={`${season.name}-${row.gender}`} className="align-middle">
+        {seasonUniforms.map((season) => (
+          <tbody key={season.name}>
+            {season.rows.map((row, rowIndex) => (
+              <tr key={row.gender}>
                 {rowIndex === 0 ? (
-                  <th rowSpan={season.rows.length} className={`w-[150px] whitespace-nowrap border-2 border-slate-950 text-3xl font-black ${season.className}`}>
-                    {season.name}
-                  </th>
+                  <th scope="rowgroup" rowSpan={season.rows.length} className={styles.seasonLabel} data-season={season.name}>{season.name}</th>
                 ) : null}
-                <th className="w-[64px] border-2 border-slate-950 bg-[#c9c9c9] text-[13px] font-semibold text-slate-950">{row.gender}</th>
-                {years.map((year) => {
-                  const character = row.heroes[year];
-                  const ownedKey = character ? getSeasonUniformKey(season.name, row.gender, year, character) : undefined;
-
-                  return (
-                    <td key={`${season.name}-${row.gender}-${year}`} className="h-[122px] w-[92px] border border-slate-950 p-1 align-top">
-                      <HeroTile hero={character} owned={ownedKey ? ownedUniformKeys.has(ownedKey) : false} ownedKey={ownedKey} onToggleOwned={onToggleOwned} />
-                    </td>
-                  );
-                })}
+                <th scope="row" className={styles.genderLabel}>{row.gender}</th>
+                {years.map((year) => (
+                  <td key={year}>
+                    <OwnedUniformTile season={season.name} row={row} year={year} {...ownership} />
+                  </td>
+                ))}
               </tr>
-            )),
-          )}
-        </tbody>
+            ))}
+          </tbody>
+        ))}
       </table>
     </div>
   );
 }
 
-function RecommendationTable({ title, titleClassName, rows }: { title: string; titleClassName: string; rows: RecommendationRow[] }) {
+function CompactSeasonList(ownership: OwnershipControls) {
   return (
-    <div className="overflow-hidden rounded-lg border border-slate-900 bg-white shadow-sm">
-      <table className="w-full table-fixed border-collapse text-center">
+    <div className={styles.compactSeasons} data-testid="season-uniform-mobile">
+      {seasonUniforms.map((season) => {
+        const seasonYears = years.filter((year) => season.rows.some((row) => row.heroes[year])).reverse();
+        return (
+          <div key={season.name} className={styles.tablePanel}>
+            <table className={`${styles.table} ${styles.compactTable}`} aria-label={`${season.name} 시즌 유니폼`}>
+              <colgroup>
+                <col className={styles.yearColumn} />
+                {season.rows.map((row) => <col key={row.gender} />)}
+              </colgroup>
+              <thead>
+                <tr><th colSpan={season.rows.length + 1} className={styles.compactSeasonTitle} data-season={season.name}>{season.name}</th></tr>
+                <tr>
+                  <th scope="col">연도</th>
+                  {season.rows.map((row) => <th scope="col" key={row.gender}>{row.gender}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {seasonYears.map((year) => (
+                  <tr key={year}>
+                    <th scope="row">{year}</th>
+                    {season.rows.map((row) => (
+                      <td key={row.gender}>
+                        {row.heroes[year] ? <OwnedUniformTile season={season.name} row={row} year={year} {...ownership} /> : '—'}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function RecommendationTable({ title, rows }: { title: string; rows: RecommendationRow[] }) {
+  return (
+    <div className={`${styles.tablePanel} ${styles.recommendationPanel}`} style={{ flexGrow: rows.length }}>
+      <table className={`${styles.table} ${styles.recommendationTable}`} aria-label={title}>
         <colgroup>
-          <col className="w-[84px]" />
-          <col className="w-[36px]" />
+          <col className={styles.seasonColumn} />
+          <col className={styles.genderColumn} />
           <col />
         </colgroup>
         <thead>
-          <tr>
-            <th colSpan={3} className={`h-[58px] border-2 border-slate-950 bg-[#fff600] text-xl font-black ${titleClassName}`}>
-              {title}
-            </th>
-          </tr>
-          <tr className="bg-[#c9c9c9] text-[12px] font-black text-slate-950">
-            <th className="w-[84px] border-2 border-slate-950 py-2">시즌</th>
-            <th className="w-[36px] border-2 border-slate-950 px-0 py-2">성별</th>
-            <th className="border-2 border-slate-950 py-2">캐릭터</th>
-          </tr>
+          <tr><th colSpan={3} className={styles.recommendationTitle}>{title}</th></tr>
+          <tr><th scope="col">시즌</th><th scope="col">성별</th><th scope="col">캐릭터</th></tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={`${title}-${row.season}-${row.gender}`} className="align-middle">
-              <th className={`whitespace-nowrap border-2 border-slate-950 px-1.5 py-2 text-base font-black ${seasonStyles[row.season]}`}>{row.season}</th>
-              <td className="whitespace-nowrap border-2 border-slate-950 bg-[#c9c9c9] px-0 py-2 text-[13px] font-semibold text-slate-950">{row.gender}</td>
-              <td className="overflow-hidden border border-slate-950 px-1 py-2">
-                <div className="flex min-h-[74px] max-w-full flex-nowrap items-start justify-center gap-1.5 overflow-hidden">
-                  {row.heroes.map((character) => (
-                    <HeroTile key={`${row.season}-${row.gender}-${character.name}`} hero={character} dense />
-                  ))}
+            <tr key={`${row.season}-${row.gender}`}>
+              <th scope="row" className={styles.seasonLabel} data-season={row.season}>{row.season}</th>
+              <td className={styles.genderLabel}>{row.gender}</td>
+              <td>
+                <div className={styles.recommendationHeroes}>
+                  {row.heroes.map((character) => <HeroTile key={character.name} hero={character} />)}
                 </div>
               </td>
             </tr>
@@ -328,24 +343,40 @@ function RecommendationTable({ title, titleClassName, rows }: { title: string; t
 }
 
 export function SeasonUniformSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [compact, setCompact] = useState(false);
   const [ownedUniformKeys, setOwnedUniformKeys] = useState<Set<string>>(() => new Set());
   const [ownershipReady, setOwnershipReady] = useState(false);
+  const lastPersistedOwnership = useRef<string | null>(null);
   const ownedUniformCount = ownedUniformKeys.size;
   const missingUniformCount = Math.max(totalUniforms - ownedUniformCount, 0);
 
-  useEffect(() => {
-    try {
-      const storedKeys = window.localStorage.getItem(seasonUniformOwnershipStorageKey);
-      const parsedKeys: unknown = storedKeys ? JSON.parse(storedKeys) : [];
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const updateLayout = () => setCompact(section.clientWidth < matrixMinWidth);
+    updateLayout();
+    const observer = new ResizeObserver(updateLayout);
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
 
-      if (Array.isArray(parsedKeys)) {
-        setOwnedUniformKeys(new Set(parsedKeys.filter((key): key is string => typeof key === 'string' && seasonUniformKeySet.has(key))));
+  useEffect(() => {
+    const hydrate = () => {
+      let keys: string[] = [];
+      try {
+        const storedKeys = accountStorage.getItem(seasonUniformOwnershipStorageKey);
+        const parsedKeys: unknown = storedKeys ? JSON.parse(storedKeys) : [];
+        if (Array.isArray(parsedKeys)) keys = parsedKeys.filter((key): key is string => typeof key === 'string' && seasonUniformKeySet.has(key));
+      } catch {
+        keys = [];
       }
-    } catch {
-      setOwnedUniformKeys(new Set());
-    } finally {
+      lastPersistedOwnership.current = JSON.stringify([...new Set(keys)]);
+      setOwnedUniformKeys(new Set(keys));
       setOwnershipReady(true);
-    }
+    };
+    hydrate();
+    return subscribeAccountData([seasonUniformOwnershipStorageKey], hydrate);
   }, []);
 
   useEffect(() => {
@@ -353,7 +384,10 @@ export function SeasonUniformSection() {
       return;
     }
 
-    window.localStorage.setItem(seasonUniformOwnershipStorageKey, JSON.stringify([...ownedUniformKeys]));
+    const raw = JSON.stringify([...ownedUniformKeys]);
+    if (raw === lastPersistedOwnership.current) return;
+    accountStorage.setItem(seasonUniformOwnershipStorageKey, raw);
+    lastPersistedOwnership.current = raw;
   }, [ownedUniformKeys, ownershipReady]);
 
   const toggleOwnedUniform = (key: string) => {
@@ -371,29 +405,27 @@ export function SeasonUniformSection() {
   };
 
   return (
-    <section className="space-y-5" data-testid="season-uniform-page">
-      <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-sm font-black uppercase tracking-[0.2em] text-slate-500">Season Uniforms</p>
-            <h3 className="mt-1 text-2xl font-black text-slate-950">시즌 유니폼</h3>
-          </div>
-          <div className="flex flex-wrap gap-2 text-sm font-black">
-            <span className="rounded-md bg-slate-950 px-3 py-2 text-white">2019-2030</span>
-            <span className="rounded-md bg-blue-50 px-3 py-2 text-blue-700">총 {totalUniforms}종</span>
-            <span className="rounded-md bg-red-50 px-3 py-2 text-red-600">PVP 추천 {pvpRecommendations.reduce((sum, row) => sum + row.heroes.length, 0)}명</span>
-            <span className="rounded-md bg-blue-50 px-3 py-2 text-blue-700">PVE 추천 {pveRecommendations.reduce((sum, row) => sum + row.heroes.length, 0)}명</span>
-            <span className="rounded-md bg-emerald-50 px-3 py-2 text-emerald-700">보유 {ownedUniformCount}종</span>
-            <span className="rounded-md bg-slate-100 px-3 py-2 text-slate-600">미보유 {missingUniformCount}종</span>
-          </div>
+    <section ref={sectionRef} className={styles.workspace} aria-labelledby="season-uniform-title" data-testid="season-uniform-page">
+      <header className={styles.summary}>
+        <div className={styles.summaryTitle}>
+          <h2 id="season-uniform-title">시즌 유니폼</h2>
+          <span>{years[0]}–{years[years.length - 1]}</span>
         </div>
-      </div>
+        <div className={styles.summaryStats}>
+          <span>총 <strong>{totalUniforms}</strong>종</span>
+          <span className={styles.ownedStat}>보유 <strong>{ownedUniformCount}</strong>종</span>
+          <span>미보유 <strong>{missingUniformCount}</strong>종</span>
+          <span>PVP 추천 <strong>{pvpRecommendations.reduce((sum, row) => sum + row.heroes.length, 0)}</strong>명</span>
+          <span>PVE 추천 <strong>{pveRecommendations.reduce((sum, row) => sum + row.heroes.length, 0)}</strong>명</span>
+        </div>
+      </header>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
-        <SeasonMatrix ownedUniformKeys={ownedUniformKeys} onToggleOwned={toggleOwnedUniform} />
-        <div className="grid content-start gap-5" data-testid="season-recommendations">
-          <RecommendationTable title="PVP 추천" titleClassName="text-red-600" rows={pvpRecommendations} />
-          <RecommendationTable title="PVE 추천" titleClassName="text-blue-700" rows={pveRecommendations} />
+      <div className={styles.layout}>
+        {compact ? <CompactSeasonList ownedUniformKeys={ownedUniformKeys} onToggleOwned={toggleOwnedUniform} />
+          : <SeasonMatrix ownedUniformKeys={ownedUniformKeys} onToggleOwned={toggleOwnedUniform} />}
+        <div className={styles.recommendations} data-testid="season-recommendations">
+          <RecommendationTable title="PVP 추천" rows={pvpRecommendations} />
+          <RecommendationTable title="PVE 추천" rows={pveRecommendations} />
         </div>
       </div>
     </section>

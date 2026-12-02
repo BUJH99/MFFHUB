@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { worldBosses } from './worldBoss';
 
-describe('world boss legend data', () => {
-  it('contains only Legend and Legend+ bosses', () => {
-    expect(worldBosses).toHaveLength(10);
-    expect(worldBosses.every((boss) => boss.mode === 'Legend' || boss.mode === 'Legend+')).toBe(true);
+describe('world boss data', () => {
+  it('contains Legend, Legend+, and Mythic bosses', () => {
+    expect(worldBosses).toHaveLength(11);
+    expect(worldBosses.every((boss) => ['Legend', 'Legend+', 'Mythic'].includes(boss.mode))).toBe(true);
     expect(worldBosses.map((boss) => boss.name)).toEqual([
       'Knull',
       'Mephisto',
@@ -16,7 +16,17 @@ describe('world boss legend data', () => {
       'Corvus & Proxima',
       'Black Dwarf & Ebony Maw',
       'Thanos & The Black Order',
+      'Annihilus',
     ]);
+  });
+
+  it('includes the verified Annihilus Mythic restrictions and unlock characters', () => {
+    const boss = worldBosses.find((item) => item.id === 'annihilus');
+    expect(boss?.mode).toBe('Mythic');
+    expect(boss?.portraitUrl).toBe('/mff-assets/characters/annihilus.webp');
+    expect(boss?.stages.find((stage) => stage.range === '10-14')?.restrictions.map((rule) => rule.label)).toEqual(['Female']);
+    expect(boss?.stages.find((stage) => stage.range === '95-99')?.restrictions.map((rule) => rule.label)).toEqual(['Mind Resist']);
+    expect(boss?.unlocks.map((unlock) => unlock.character)).toEqual(['Star-Lord', 'Thanos', 'Groot', 'Green Goblin', 'The Thing', 'Emma Frost', 'Human Torch', 'Hades (Pluto)', 'Hellstorm']);
   });
 
   it('includes stage unlocks, restrictions, and eligible character examples', () => {

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { ContentAdminOverview } from '@/components/ContentAdminOverview';
 import {
   AlertTriangle,
   BadgeCheck,
@@ -260,6 +261,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
         </div>
       </section>
 
+      <ContentAdminOverview />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <AdminMetric icon={<UsersRound size={22} />} label="전체 계정" value={stats.total} />
         <AdminMetric icon={<ShieldCheck size={22} />} label="관리자" value={stats.admins} />

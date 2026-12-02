@@ -1,0 +1,29 @@
+.header { container: sheet-header / inline-size; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px 10px; min-height: 54px; padding: 8px 12px; border-bottom: 1px solid #16386c; background: #194a98; }
+.heading { grid-column: 2; grid-row: 1; justify-self: center; }
+.heading h2 { margin: 0; color: #fff; font-size: 20px; line-height: 1.2; font-weight: 800; }
+.leading { grid-column: 1; grid-row: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; min-width: 0; }
+.metadata { color: #d7e9ff; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.trailing { grid-column: 3; grid-row: 1; justify-self: end; color: #d7e9ff; font-size: 13px; font-weight: 750; }
+.switcher { grid-column: 3; grid-row: 1; justify-self: end; display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 3px; border: 1px solid #e5e8eb; border-radius: 8px; background: #fff; color: #4e5968; font-size: 12px; font-weight: 750; }
+.switcher button { min-width: 68px; min-height: 28px; padding: 4px 10px; border-radius: 5px; transition: background-color 120ms; }
+.switcher button[aria-pressed='true'] { background: #1b64da; color: #fff; }
+.switcher button:hover:not([aria-pressed='true'], :disabled) { background: #e8f3ff; color: #1b64da; }
+.switcher button:focus-visible { outline: 2px solid #1b64da; outline-offset: -3px; }
+.switcher button[aria-pressed='true']:focus-visible { outline-color: #fff; }
+.switcher button:disabled { opacity: .6; }
+.heading .switcher { vertical-align: middle; }
+.heading .switcher button { min-width: 56px; }
+
+@container sheet-header (max-width: 440px) {
+  .leading { display: contents; }
+  .metadata { grid-column: 1; grid-row: 1; justify-self: start; }
+  .leadingAction { grid-column: 1 / 3; grid-row: 2; justify-self: start; }
+  .switcher { grid-column: 2 / -1; grid-row: 2; }
+  .switcher button { min-width: 55px; min-height: 32px; }
+  .heading .switcher button { min-width: 44px; padding-inline: 6px; }
+}
+
+@container sheet-header (246px <= width <= 440px) {
+  .switcher[data-inline='true'] { grid-column: 3; grid-row: 1; }
+  .switcher[data-inline='true'] button { min-width: 36px; padding-inline: 5px; }
+}

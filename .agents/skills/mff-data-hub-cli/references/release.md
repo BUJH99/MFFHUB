@@ -1,0 +1,29 @@
+# MFF Data Hub release workflow
+
+MFFHUB uses `main`, a Next.js static export, and Cloudflare Pages Direct Upload. The Pages project is `mff-data-hub` and production is `https://mff-data-hub.pages.dev/`. Use `wrangler.jsonc`, the installed Wrangler, and `package-lock.json`. A Git push and a Pages upload are separate operations.
+
+## Prepare
+
+1. Compare local `main` with `origin/main`. Review staged and unstaged changes, including generated runtime data and public assets needed by source. Check the remote visibility before publishing. Keep `.env*` values, diagnostic output, `supabase/.temp/`, and the compiled `apps/web/out` out of Git. `.env.example` files are templates.
+2. Run `npm run hub -- check --fast`, `npm run lint`, and `npm run build` for the release source. To keep a running dev server intact, use an isolated checkout or source snapshot with the same lockfile and run `npm ci` there. Provide the intended web build environment in that workspace. Verify the build and Git upload represent the same app source.
+3. `apps/web/.env.local` or the build environment supplies compile-time `NEXT_PUBLIC_*` values. Use the project's publishable/anon key for the web app. Supabase management tokens, DB URLs, service role keys, and account credentials belong in the operator's host, outside the repository and build artifacts.
+
+## Supabase
+
+- Resolve the destination project from the configured Supabase host. Inspect live migration history and the SQL objects required by the app before publishing. Some early migrations were recorded under provider-assigned timestamps. Compare names and live definitions when version numbers differ, and document the mapping. Existing schema and account data can be verified without replaying historical migrations.
+- `supabase/schema.sql` bootstraps a fresh project. Apply pending, reviewed SQL from `supabase/migrations/` through the linked migration workflow or the Supabase connector. Check RLS, grants, affected RPCs, and relevant read queries after a change. `mff db push` is a separate Drizzle path and may propose schema reconciliation beyond a release migration.
+- CSVs in `supabase/imports/` are generated seed inputs. During a catalog refresh, inspect constraints, validate rows and foreign keys, and use source keys for idempotent upserts. Preserve unrelated rows and separate user tables. Apply in dependency order with characters before their appearances and abilities before ability effects. `supports.csv` is source data for generated effects. ABX/ABL collaborative releases have their own publishing paths.
+
+## Publish and verify
+
+1. Commit and push the reviewed source, then verify the SHA on `origin/main`. For a clean local direct upload, `npm run deploy:cloudflare` builds and uploads the app. To upload the already verified static build and label it with the source SHA, use the installed Wrangler.
+
+   ```powershell
+   npx --no-install wrangler whoami
+   npx --no-install wrangler pages deployment list --project-name=mff-data-hub --environment=production
+   npx --no-install wrangler pages deploy apps/web/out --project-name=mff-data-hub --branch=main --commit-hash=<sha>
+   ```
+
+   Pass the verified export directory if the build was isolated. Check Wrangler help for options supported by the installed version.
+2. Record the new Pages deployment ID, immutable deployment URL, source SHA, and previous production deployment. Verify the production alias, a generated asset, and the feature that triggered the release. A working HTML response alone does not establish that hydration or a Supabase call works. Use read-only checks on the production origin unless a production write is part of the request.
+3. Pages rollback restores the selected static deployment. Supabase schema and data have an independent recovery path, so assess them separately before any rollback.

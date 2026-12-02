@@ -12,12 +12,14 @@
     "start": "npm run start -w @mff-data-hub/web",
     "lint": "npm run lint -w @mff-data-hub/web",
     "test": "vitest run",
-    "typecheck": "npm run typecheck -w @mff-data-hub/web && npm run typecheck -w @mff-data-hub/core && npm run typecheck -w @mff-data-hub/account && npm run typecheck -w @mff-data-hub/types && npm run typecheck -w @mff-data-hub/db && npm run typecheck -w @mff-data-hub/data",
+    "typecheck": "npm run typecheck -w @mff-data-hub/web && npm run typecheck -w @mff-data-hub/core && npm run typecheck -w @mff-data-hub/account && npm run typecheck -w @mff-data-hub/types && npm run typecheck -w @mff-data-hub/db && npm run typecheck -w @mff-data-hub/data && npm run typecheck:cli",
     "sync:thanosvibs": "tsx packages/data/scripts/thanosvibs-sync.ts",
     "sync:worldboss": "tsx packages/data/scripts/worldboss-sync.ts",
+    "sync:assets": "tsx scripts/sync-web-assets.ts",
     "db:push": "drizzle-kit push --config drizzle.config.ts",
     "db:studio": "drizzle-kit studio --config drizzle.config.ts",
-    "ios:note": "node scripts/ios-note.mjs"
+    "ios:note": "node scripts/ios-note.mjs",
+    "typecheck:cli": "tsc -p scripts/tsconfig.json --noEmit"
   },
   "workspaces": [
     "apps/web",
@@ -29,18 +31,15 @@
   ],
   "devDependencies": {
     "@types/node": "^22.10.10",
-    "cheerio": "^1.0.0",
     "drizzle-kit": "^0.30.2",
+    "sharp": "^0.34.5",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3",
     "vitest": "^4.1.6",
     "wrangler": "^4.98.0"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.48.1",
-    "drizzle-orm": "^0.38.4",
-    "postgres": "^3.4.5",
-    "zod": "^3.24.1"
+    "postgres": "^3.4.5"
   },
   "main": "index.js",
   "repository": {

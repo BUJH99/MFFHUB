@@ -1,0 +1,278 @@
+import { catalogCharacters } from '@mff-data-hub/data';
+import { ALLIANCE_BATTLE_ROTATION_START_DATE, allianceBattleRotation, restrictionLabels, type AllianceBattleCondition, type AllianceBattleRestriction } from './allianceBattle';
+import { allianceCatalogId, appearanceMeetsAllianceCondition, buildRotationSheetCalendar, ctpOptions, getBestComboForDay, getCatalogCharacterForMember, getSlotRole, makeSlotKey, type RoleOverrides, type ScheduleContent, type SheetCustomizations, type SheetMember, type TeamKind, type UsageRoleGroup } from './allianceBattleSheet';
+import type { ContentChange, ContentEntity } from './collaborationTypes';
+import { parseCtpName } from './ctpInventory';
+
+export type BattleMemberPayload = { characterId: string; appearanceId: string; ctpId: string; ctpGrade?: 'normal' | 'mighty' | 'brilliant'; role: UsageRoleGroup; legacyName?: string; legacyPortraitUrl?: string; unresolved?: string };
+export type BattleTeamPayload = { type: 'battle-team'; roundNo: number; teamKind: TeamKind; rotationId: string; members: BattleMemberPayload[] };
+export type BattleConditionPayload = { type: 'battle-condition'; roundNo: number; rotationId: string; condition: AllianceBattleCondition };
+export type AllianceTeams = Record<string, Array<SheetMember | null>>;
+export type AllianceMemberIssue = { label: string; message: string; detail: string };
+export type AllianceSlotIssues = Record<string, AllianceMemberIssue[]>;
+
+export const allianceRotationId = `rotation-${ALLIANCE_BATTLE_ROTATION_START_DATE}-28`;
+const infinityRounds = new Set(allianceBattleRotation.filter(({ conditions }) => conditions.some(({ content }) => content === 'Infinity Challenge')).map(({ round }) => round));
+const byCharacterId = new Map(catalogCharacters.map((character) => [character.id, character]));
+const ctpIds = new Set(ctpOptions.map((ctp) => ctp.toLowerCase()));
+const token = (value?: string) => value?.split(/[\\/]/).pop()?.replace(/\.[a-z0-9]+$/i, '').toLowerCase();
+export const allianceTeamKey = (content: ScheduleContent, roundNo: number, teamKind: TeamKind) => `${content}:${roundNo}:${teamKind}`;
+
+export function normalizeAllianceCtp(ctp: string) {
+  return parseCtpName(ctp)?.ctpId ?? ctp.replace(/^(Mighty|Brilliant)\s+/i, '').replace(/\s+/g, '').toLowerCase();
+}
+
+export function allianceMemberPayload(member: SheetMember | null, role: UsageRoleGroup): BattleMemberPayload {
+  const character = member ? getCatalogCharacterForMember(member) : undefined;
+  const portrait = token(member?.portraitUrl);
+  const appearance = character?.uniforms.find((uniform) => member?.appearanceId && uniform.portraitId === member.appearanceId)
+    ?? character?.uniforms.find((uniform) => member?.uniformName && uniform.name === member.uniformName)
+    ?? character?.uniforms.find((uniform) => portrait && [uniform.portraitId, token(uniform.imageUrl), token(uniform.sourceImageUrl)].includes(portrait));
+  return {
+    characterId: character?.id ?? '', appearanceId: appearance?.portraitId ?? '', ctpId: normalizeAllianceCtp(member?.ctp ?? 'Rage'), role,
+    ctpGrade: parseCtpName(member?.ctp)?.grade ?? 'normal',
+    legacyName: member?.name, legacyPortraitUrl: member?.portraitUrl,
+    ...(!character || !appearance?.portraitId ? { unresolved: '캐릭터와 유니폼을 확인해 주세요.' } : {}),
+  };
+}
+
+export function createAllianceSeed(content: ScheduleContent): ContentEntity[] {
+  const entities: ContentEntity[] = [];
+  for (const day of buildRotationSheetCalendar(ALLIANCE_BATTLE_ROTATION_START_DATE)) {
+    const condition = content === 'ABX' ? day.abx : day.abl ?? day.infinite;
+    const combo = getBestComboForDay(day, content);
+    if (condition) entities.push({ id: `condition-${day.round}`, version: 0, deleted: false, payload: { type: 'battle-condition', roundNo: day.round, rotationId: allianceRotationId, condition } satisfies BattleConditionPayload });
+    for (const teamKind of ['tagPlay', 'soloDeal'] as const) {
+      if (!combo?.[teamKind]) continue;
+      const members = combo[teamKind];
+      entities.push({ id: `team-${day.round}-${teamKind}`, version: 0, deleted: false, payload: {
+        type: 'battle-team', roundNo: day.round, teamKind, rotationId: allianceRotationId,
+        members: members.map((member, index) => allianceMemberPayload(member, getSlotRole(content, day.round, teamKind, index, {}, member))),
+      } satisfies BattleTeamPayload });
+    }
+  }
+  return entities;
+}
+
+export function battlePayloadMember(payload: BattleMemberPayload): SheetMember | null {
+  if (!payload.characterId && !payload.legacyName) return null;
+  const character = byCharacterId.get(allianceCatalogId(payload.characterId));
+  const appearance = character?.uniforms.find((uniform) => uniform.portraitId === payload.appearanceId);
+  const ctpName = ctpOptions.find((ctp) => ctp.toLowerCase() === payload.ctpId) ?? payload.ctpId;
+  const prefix = payload.ctpGrade === 'mighty' ? 'Mighty ' : payload.ctpGrade === 'brilliant' ? 'Brilliant ' : '';
+  return {
+    id: character?.id ?? payload.characterId, name: character?.name ?? payload.legacyName ?? '확인 필요',
+    portraitUrl: appearance?.imageUrl ?? payload.legacyPortraitUrl ?? character?.imageUrl ?? '/icon.svg',
+    uniformName: appearance?.name ?? '유니폼 확인 필요', appearanceId: appearance?.portraitId,
+    ctp: `${prefix}${ctpName}`,
+  };
+}
+
+function isCondition(value: unknown): value is AllianceBattleCondition {
+  if (!value || typeof value !== 'object') return false;
+  const condition = value as AllianceBattleCondition;
+  return ['restrictions', 'cancelEffects', 'requiredTags'].every((key) => Array.isArray(condition[key as 'restrictions']) && condition[key as 'restrictions'].every((item) => typeof item === 'string'));
+}
+
+function isBattleMember(value: unknown): value is BattleMemberPayload {
+  if (!value || typeof value !== 'object') return false;
+  const member = value as BattleMemberPayload;
+  return typeof member.characterId === 'string' && typeof member.appearanceId === 'string' && typeof member.ctpId === 'string';
+}
+
+export function allianceEntitiesToView(content: ScheduleContent, entities: ContentEntity[], calendar = buildRotationSheetCalendar(ALLIANCE_BATTLE_ROTATION_START_DATE)) {
+  const teamsByKey: AllianceTeams = {};
+  const roles: RoleOverrides = {};
+  const conditions = new Map<number, AllianceBattleCondition>();
+  for (const entity of entities) {
+    if (entity.deleted) continue;
+    if (entity.payload.type === 'battle-condition' && isCondition(entity.payload.condition)) conditions.set(Number(entity.payload.roundNo), entity.payload.condition);
+    if (entity.payload.type !== 'battle-team' || !Array.isArray(entity.payload.members)) continue;
+    const team = entity.payload as BattleTeamPayload;
+    teamsByKey[allianceTeamKey(content, team.roundNo, team.teamKind)] = team.members.map((member, index) => {
+      if (!isBattleMember(member)) return null;
+      roles[makeSlotKey(content, team.roundNo, team.teamKind, index)] = member.role === 'dealer' ? 'dealer' : 'buffer';
+      return battlePayloadMember(member);
+    });
+  }
+  const slotIssues: AllianceSlotIssues = {};
+  const roundIssueCounts: Record<number, number> = {};
+  for (const entity of entities) {
+    if (entity.deleted || entity.payload.type !== 'battle-team' || !Array.isArray(entity.payload.members)) continue;
+    const team = entity.payload as BattleTeamPayload;
+    const seenCharacters = new Set<string>();
+    for (let index = 0; index < 3; index += 1) {
+      const member = team.members[index];
+      const characterId = allianceCatalogId(member?.characterId ?? '');
+      const warnings = getAllianceMemberIssues(member, conditions.get(team.roundNo), Boolean(characterId && seenCharacters.has(characterId)));
+      if (!conditions.has(team.roundNo)) warnings.push({ label: '회차 확인', message: '회차 조건을 등록해 주세요.', detail: '편집자 작업실에서 이 회차의 입장 조건을 등록해 주세요.' });
+      if (characterId) seenCharacters.add(characterId);
+      if (warnings.length) {
+        slotIssues[makeSlotKey(content, team.roundNo, team.teamKind, index)] = warnings;
+        roundIssueCounts[team.roundNo] = (roundIssueCounts[team.roundNo] ?? 0) + 1;
+      }
+    }
+  }
+  return {
+    teamsByKey, roleOverrides: roles, slotIssues, roundIssueCounts,
+    calendar: calendar.map((day) => {
+      const condition = conditions.get(day.round);
+      return { ...day, conditions: condition ? [condition] : [],
+        abx: content === 'ABX' && condition?.content !== 'Infinity Challenge' ? condition : undefined,
+        abl: content === 'ABL' && condition?.content !== 'Infinity Challenge' ? condition : undefined,
+        infinite: content === 'ABL' && condition?.content === 'Infinity Challenge' ? condition : undefined,
+      };
+    }),
+    issues: validateAllianceEntities(entities),
+  };
+}
+
+export function applyLegacyAllianceCustomizations(content: ScheduleContent, entities: ContentEntity[], stored: SheetCustomizations): ContentEntity[] {
+  return entities.map((entity) => {
+    if (entity.deleted || entity.payload.type !== 'battle-team') return entity;
+    const payload = entity.payload as BattleTeamPayload;
+    return { ...entity, payload: { ...payload, members: payload.members.map((member, index) => {
+      const slot = makeSlotKey(content, payload.roundNo, payload.teamKind, index);
+      const oldSlot = content === 'ABL' && infinityRounds.has(payload.roundNo) ? makeSlotKey('ABX', payload.roundNo, payload.teamKind, index) : slot;
+      const role = stored.roleOverrides[slot] ?? stored.roleOverrides[oldSlot] ?? member.role;
+      const override = stored.memberOverrides[slot] ?? stored.memberOverrides[oldSlot];
+      const next = override ? allianceMemberPayload(override, role) : { ...member, role };
+      const ctp = stored.ctpOverrides[slot] ?? stored.ctpOverrides[oldSlot];
+      return ctp ? { ...next, ctpId: normalizeAllianceCtp(ctp), ctpGrade: parseCtpName(ctp)?.grade ?? 'normal' } : next;
+    }) } };
+  });
+}
+
+/** Present earlier saved rotations in the current tables while preserving personal Infinity teams. */
+export function resolveAllianceReadEntities(content: ScheduleContent, base: ContentEntity[], stored?: SheetCustomizations): ContentEntity[] {
+  const personal = stored?.documents?.[content];
+  const entities = personal?.entities ?? base;
+  const belongsToInfinityRound = (entity: ContentEntity) => infinityRounds.has(Number(entity.payload.roundNo));
+  if (content === 'ABX') {
+    const filtered = entities.filter((entity) => !belongsToInfinityRound(entity));
+    return stored && !personal ? applyLegacyAllianceCustomizations(content, filtered, stored) : filtered;
+  }
+
+  let aligned = entities;
+  if (entities.some((entity) => !entity.deleted && entity.payload.type === 'battle-condition' && entity.payload.rotationId === allianceRotationId)) {
+    const entriesByRound = new Set(entities.map((entity) => Number(entity.payload.roundNo)));
+    const legacy = stored?.documents?.ABX?.entities ?? [];
+    const legacyRounds = new Set(legacy
+      .filter((entity) => !entity.deleted && entity.payload.type === 'battle-condition' && belongsToInfinityRound(entity))
+      .filter((entity) => (entity.payload as BattleConditionPayload).condition?.content === 'Infinity Challenge')
+      .map((entity) => Number(entity.payload.roundNo)));
+    const missing = new Set([...infinityRounds].filter((round) => !entriesByRound.has(round)));
+    const transfer = new Set([...legacyRounds].filter((round) => !personal || missing.has(round)));
+    if (missing.size || transfer.size) {
+      const defaults = createAllianceSeed('ABL').filter((entity) => missing.has(Number(entity.payload.roundNo)) && !transfer.has(Number(entity.payload.roundNo)));
+      aligned = [...entities.filter((entity) => !transfer.has(Number(entity.payload.roundNo))), ...legacy.filter((entity) => transfer.has(Number(entity.payload.roundNo))), ...defaults];
+    }
+  }
+  return stored && !personal ? applyLegacyAllianceCustomizations(content, aligned, stored) : aligned;
+}
+
+export function getAllianceMemberIssues(value: unknown, condition?: AllianceBattleCondition, duplicate = false): AllianceMemberIssue[] {
+  if (!isBattleMember(value)) return [{ label: '슬롯 확인', message: '팀원 데이터 형식을 확인해 주세요.', detail: '이 슬롯의 캐릭터를 다시 선택해 주세요.' }];
+  const character = byCharacterId.get(allianceCatalogId(value.characterId));
+  const appearance = character?.uniforms.find((uniform) => uniform.portraitId === value.appearanceId && Boolean(value.appearanceId));
+  const warnings: AllianceMemberIssue[] = [];
+  if (!character || !appearance) warnings.push({ label: !value.characterId ? '캐릭터 선택' : '외형 확인', message: '캐릭터·유니폼을 확인해 주세요.', detail: !value.characterId ? '이 슬롯에 캐릭터를 선택해 주세요.' : '선택된 캐릭터의 외형을 다시 확인해 주세요.' });
+  if (duplicate) warnings.push({ label: '중복 편성', message: '같은 캐릭터가 중복 편성되었습니다.', detail: '한 조합에 같은 캐릭터를 두 번 배치할 수 없습니다.' });
+  if (!ctpIds.has(value.ctpId)) warnings.push({ label: 'CTP 확인', message: 'CTP를 확인해 주세요.', detail: '사용할 CTP를 다시 선택해 주세요.' });
+  if (!['dealer', 'buffer'].includes(value.role)) warnings.push({ label: '역할 확인', message: '역할을 확인해 주세요.', detail: '딜러 또는 버퍼 역할을 선택해 주세요.' });
+  if (character && appearance && condition && !appearanceMeetsAllianceCondition(appearance, character, condition)) {
+    const required = condition.restrictions.filter((item) => item !== 'No Restrictions').map((item) => restrictionLabels[item] ?? item);
+    warnings.push({ label: '조건 확인', message: '선택한 유니폼이 회차 조건과 맞지 않습니다.', detail: `이 회차의 ${required.join(' · ') || '입장'} 조건에 맞는 캐릭터와 외형을 선택해 주세요.` });
+  }
+  return warnings;
+}
+
+export function validateAllianceEntities(entities: ContentEntity[]): string[] {
+  const active = entities.filter((entity) => !entity.deleted);
+  const issues: string[] = [];
+  const teamKeys = new Set<string>();
+  const conditions = new Map<number, AllianceBattleCondition>();
+  for (const entity of active) {
+    const round = Number(entity.payload.roundNo);
+    if (!Number.isInteger(round) || round < 1 || round > 28) issues.push(`${entity.id}: 회차는 1~28이어야 합니다.`);
+    if (entity.payload.type !== 'battle-condition') continue;
+    if (!isCondition(entity.payload.condition)) { issues.push(`${entity.id}: 회차 조건이 올바르지 않습니다.`); continue; }
+    if (conditions.has(round)) issues.push(`${round}회차 조건이 중복되었습니다.`);
+    const condition = entity.payload.condition;
+    if (condition.restrictions.some((restriction) => !(restriction in restrictionLabels))) issues.push(`${round}회차: 알 수 없는 입장 조건입니다.`);
+    conditions.set(round, condition);
+  }
+  for (const entity of active) {
+    if (entity.payload.type === 'battle-condition') continue;
+    if (entity.payload.type !== 'battle-team') { issues.push(`${entity.id}: 지원하지 않는 조합표 데이터입니다.`); continue; }
+    const team = entity.payload as BattleTeamPayload;
+    const key = `${team.roundNo}:${team.teamKind}`;
+    if (teamKeys.has(key)) issues.push(`${key}: 같은 회차·조합의 팀이 중복되었습니다.`);
+    teamKeys.add(key);
+    if (!['tagPlay', 'soloDeal'].includes(team.teamKind)) issues.push(`${entity.id}: 조합 유형이 올바르지 않습니다.`);
+    if (!Array.isArray(team.members) || team.members.length !== 3) { issues.push(`${key}: 3인 팀을 구성해 주세요.`); continue; }
+    const condition = conditions.get(team.roundNo);
+    if (!condition) issues.push(`${key}: 회차 조건을 등록해 주세요.`);
+    const characterIds = new Set<string>();
+    for (const [index, member] of team.members.entries()) {
+      const characterId = allianceCatalogId(member?.characterId ?? '');
+      const warnings = getAllianceMemberIssues(member, condition, Boolean(characterId && characterIds.has(characterId)));
+      if (characterId) characterIds.add(characterId);
+      issues.push(...warnings.map((warning) => `${key} ${index + 1}번: ${warning.message}`));
+    }
+  }
+  return issues;
+}
+
+export function allianceEntityChanges(before: ContentEntity[], after: ContentEntity[]): ContentChange[] {
+  const byId = new Map(before.map((entity) => [entity.id, entity]));
+  return after.flatMap((entity) => {
+    const previous = byId.get(entity.id);
+    if (previous && Boolean(previous.deleted) === Boolean(entity.deleted) && JSON.stringify(previous.payload) === JSON.stringify(entity.payload)) return [];
+    return [{ id: entity.id, expectedVersion: previous?.version ?? 0, payload: entity.deleted ? null : entity.payload }];
+  });
+}
+
+/** Personal editing changes members only; round definitions and team structure stay intact. */
+export function restrictAlliancePersonalChanges(previous: ContentEntity[], next: ContentEntity[]): ContentEntity[] {
+  const candidates = new Map(next.map((entity) => [entity.id, entity]));
+  return previous.map((entity) => {
+    if (entity.deleted || entity.payload.type !== 'battle-team') return entity;
+    const candidate = candidates.get(entity.id);
+    if (!candidate || candidate.deleted || candidate.payload.type !== 'battle-team' || !Array.isArray(candidate.payload.members) || candidate.payload.members.length !== 3) return entity;
+    return { ...entity, payload: { ...entity.payload, members: candidate.payload.members } };
+  });
+}
+
+export function changeAllianceSlot(entities: ContentEntity[], content: ScheduleContent, slotKey: string, change: Partial<BattleMemberPayload>): ContentEntity[] {
+  const [slotContent, roundText, teamKind, indexText] = slotKey.split(':');
+  const roundNo = Number(roundText);
+  const index = Number(indexText);
+  if (slotContent !== content || !['tagPlay', 'soloDeal'].includes(teamKind) || !Number.isInteger(index) || index < 0 || index > 2) return entities;
+  const existing = entities.find((entity) => !entity.deleted && entity.payload.type === 'battle-team' && entity.payload.roundNo === roundNo && entity.payload.teamKind === teamKind);
+  const payload: BattleTeamPayload = existing ? existing.payload as BattleTeamPayload : {
+    type: 'battle-team', roundNo, teamKind: teamKind as TeamKind, rotationId: allianceRotationId,
+    members: [0, 1, 2].map((memberIndex) => allianceMemberPayload(null, memberIndex === 1 ? 'dealer' : 'buffer')),
+  };
+  const members = Array.from({ length: 3 }, (_, memberIndex) => {
+    const candidate = Array.isArray(payload.members) ? payload.members[memberIndex] : undefined;
+    const member = isBattleMember(candidate) ? candidate : allianceMemberPayload(null, memberIndex === 1 ? 'dealer' : 'buffer');
+    return memberIndex === index ? { ...member, ...change } : member;
+  });
+  const next = { ...payload, members };
+  if (existing) return entities.map((entity) => entity.id === existing.id ? { ...entity, payload: next } : entity);
+  return [...entities, { id: `team-${roundNo}-${teamKind}-${crypto.randomUUID()}`, version: 0, deleted: false, payload: next }];
+}
+
+export function makeAllianceCondition(content: ScheduleContent, restrictions: AllianceBattleRestriction[], cancelEffects: string[], previous?: AllianceBattleCondition): AllianceBattleCondition {
+  const values = restrictions.length ? [...new Set(restrictions)].filter((value) => value !== 'No Restrictions') : [];
+  const type = values.find((value) => ['Combat', 'Blast', 'Speed', 'Universal'].includes(value)) as AllianceBattleCondition['recommendedType'] | undefined;
+  const alignment = values.find((value) => ['Hero', 'Villain', 'Neutral'].includes(value)) as AllianceBattleCondition['requiredAlignment'] | undefined;
+  const gender = values.find((value) => ['Male', 'Female', 'Other'].includes(value)) as AllianceBattleCondition['requiredGender'] | undefined;
+  return {
+    mode: previous?.mode ?? (content === 'ABX' ? 'Extreme' : 'Legend'), content: previous?.content ?? content,
+    restrictions: values.length ? values : ['No Restrictions'], recommendedType: type ?? 'Any', requiredAlignment: alignment ?? 'Any', requiredGender: gender ?? 'Any',
+    requiredTags: values.filter((value) => !([type, alignment, gender] as Array<string | undefined>).includes(value)).map((value) => value.toLowerCase()),
+    cancelEffects: [...new Set(cancelEffects)], label: values.length ? values.map((value) => restrictionLabels[value]).join(' + ') : '제한 없음',
+  };
+}

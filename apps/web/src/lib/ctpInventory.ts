@@ -1,4 +1,5 @@
 import type { UserCharacter } from '@mff-data-hub/types';
+import { thanosvibsItemIconUrl } from '@mff-data-hub/data/images';
 
 export type CtpGrade = 'normal' | 'mighty' | 'brilliant';
 export type CtpRole = 'PVE' | 'SEMI PVE' | 'Support' | 'PVP' | 'SEMI PVP' | 'WASTE';
@@ -9,6 +10,7 @@ export type CtpDefinition = {
   koreanName: string;
   role: CtpRole;
   priority: 'core' | 'situational' | 'low';
+  iconSrc?: string;
 };
 
 export type CtpInventoryEntry = {
@@ -42,10 +44,13 @@ export const ctpDefinitions: CtpDefinition[] = [
   { id: 'competition', name: 'Competition', koreanName: '경쟁', role: 'PVE', priority: 'core' },
   { id: 'insight', name: 'Insight', koreanName: '통찰', role: 'Support', priority: 'core' },
   { id: 'liberation', name: 'Liberation', koreanName: '해방', role: 'Support', priority: 'situational' },
+  // Official 12.3 release: https://forum.netmarble.com/futurefight_en/view/2196/1896956
+  // Official item icon with its background removed; local until THANO$VIB$ adds the asset.
+  { id: 'ascent', name: 'Ascent', koreanName: '도약', role: 'Support', priority: 'situational', iconSrc: '/mff-assets/items/ctp_ascent.png?v=2' },
   { id: 'conquest', name: 'Conquest', koreanName: '극복', role: 'PVP', priority: 'situational' },
   { id: 'greed', name: 'Greed', koreanName: '탐욕', role: 'PVP', priority: 'situational' },
   { id: 'judgement', name: 'Judgement', koreanName: '심판', role: 'SEMI PVE', priority: 'core' },
-  { id: 'energy', name: 'Energy', koreanName: '격동[에너지]', role: 'SEMI PVE', priority: 'core' },
+  { id: 'energy', name: 'Energy', koreanName: '격동', role: 'SEMI PVE', priority: 'core' },
   { id: 'destruction', name: 'Destruction', koreanName: '파괴', role: 'SEMI PVE', priority: 'situational' },
   { id: 'authority', name: 'Authority', koreanName: '권능', role: 'SEMI PVP', priority: 'situational' },
   { id: 'regeneration', name: 'Regeneration', koreanName: '재생', role: 'SEMI PVP', priority: 'situational' },
@@ -59,6 +64,9 @@ const ctpAliases: Record<string, string> = {
   judgement: 'judgement',
   regen: 'regeneration',
   regeneration: 'regeneration',
+  격동: 'energy',
+  '격동[에너지]': 'energy',
+  에너지: 'energy',
 };
 
 function normalizeCount(value: unknown) {
@@ -69,16 +77,27 @@ function normalizeCount(value: unknown) {
 
 export function parseCtpName(value?: string) {
   if (!value) return undefined;
-  const grade: CtpGrade = value.toLowerCase().startsWith('brilliant ')
+  const input = value.trim();
+  const grade: CtpGrade = /^(brilliant|찬란(?:한)?)\s+/i.test(input)
     ? 'brilliant'
-    : value.toLowerCase().startsWith('mighty ')
+    : /^(mighty|강력(?:한)?)\s+/i.test(input)
       ? 'mighty'
       : 'normal';
-  const baseName = value.replace(/^(brilliant|mighty)\s+/i, '').trim();
+  const baseName = input.replace(/^(brilliant|mighty|찬란(?:한)?|강력(?:한)?)\s+/i, '')
+    .replace(/^C\.?T\.?P\.?\s+of\s+/i, '')
+    .replace(/(?:의\s*)?C\.?T\.?P\.?$/i, '').trim();
   const id = ctpAliases[baseName.toLowerCase()] ?? baseName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  const definition = ctpDefinitions.find((ctp) => ctp.id === id);
+  const definition = ctpDefinitions.find((ctp) => ctp.id === id || ctp.koreanName === baseName);
 
   return definition ? { ctpId: definition.id, grade } : undefined;
+}
+
+/** All equipment surfaces resolve overrides and English/Korean aliases together. */
+export function getCtpIconSrc(value: string) {
+  const parsed = parseCtpName(value);
+  const definition = parsed ? ctpDefinitions.find((ctp) => ctp.id === parsed.ctpId) : undefined;
+  const fallbackId = value.replace(/^(brilliant|mighty)\s+/i, '').replace(/\s+/g, '').toLowerCase();
+  return definition?.iconSrc ?? thanosvibsItemIconUrl(`ctp_${definition?.id ?? fallbackId}`);
 }
 
 export function createEmptyCtpInventory(): CtpInventoryEntry[] {

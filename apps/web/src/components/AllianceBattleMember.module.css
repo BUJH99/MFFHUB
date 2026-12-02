@@ -1,0 +1,54 @@
+.warning { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:3px; max-width:100%; padding:2px 5px; border:1px solid #edd191; border-radius:4px; background:#fff5d8; color:#815a0e; font-size:10px; font-weight:650; line-height:1.3; white-space:nowrap; cursor:pointer; }
+.warning:hover,.warning[aria-expanded=true] { background:#ffe9aa; border-color:#c69a3d; }
+.warning:focus-visible,.card button:focus-visible { outline:2px solid #167b5b; outline-offset:2px; }
+.warningDetail { position:fixed; z-index:240; overflow:auto; padding:12px 14px; border:1px solid #e9d3a4; border-radius:7px; background:#fffdf7; color:#5c4823; box-shadow:0 6px 24px #35270d20; font-size:12px; line-height:1.65; }
+.warningDetail strong { font-weight:750; color:#54411f; }
+.warningDetail p { margin:6px 0 0; }
+.card { min-width:0; padding:12px; border:1px solid #dce7e1; border-radius:7px; background:#fff; color:#193e30; }
+.cardWarning { border-color:#e7c881; }
+.cardTop { display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; }
+.slotNumber { display:grid; width:24px; height:24px; place-items:center; border-radius:4px; background:#087456; color:#fff; font-size:12px; font-weight:750; }
+.clear { display:inline-flex; align-items:center; gap:3px; padding:4px 5px; border:1px solid #efd6d1; border-radius:4px; color:#a35d51; font-size:10px; }
+.clear:hover { background:#fff6f4; border-color:#d6a89c; }
+.identity { display:flex; align-items:center; gap:10px; min-height:76px; margin-bottom:9px; }
+.identity>div { min-width:0; }
+.identity h3 { margin:0 0 6px; color:#18352b; font-size:15px; font-weight:750; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere; }
+.portrait { flex-shrink:0; border:1px solid #d9e4dd; border-radius:6px; overflow:hidden; }
+.portrait img { display:block; width:72px; height:72px; object-fit:cover; }
+.field { display:grid; grid-template-columns:44px minmax(0,1fr); align-items:center; gap:6px; margin-top:8px; }
+.field>span { color:#587062; font-size:13px; font-weight:650; }
+.selection { display:flex; align-items:center; gap:7px; width:100%; min-width:0; min-height:38px; padding:5px 8px; border:1px solid #dbe5df; border-radius:5px; background:#fbfdfc; text-align:left; font-size:13px; }
+.selection:hover { border-color:#75a28b; background:#f1f7f3; }
+.selection>span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.selection>svg,.selection>img { flex-shrink:0; }
+.selection>img { object-fit:contain; }
+.roles { display:flex; gap:5px; }
+.roles button { display:flex; flex:1; align-items:center; justify-content:center; gap:4px; min-height:36px; padding:5px 3px; border:1px solid #dce5df; border-radius:5px; background:#f8faf9; color:#596d61; font-size:13px; font-weight:650; }
+.roles button[aria-pressed=true] { border-color:#087456; background:#087456; color:#fff; }
+.card button:disabled { cursor:not-allowed; opacity:.55; }
+.empty { display:flex; min-height:229px; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
+.empty>button { display:flex; align-items:center; flex-direction:column; gap:9px; width:100%; min-height:140px; border:1px dashed #bed4c6; border-radius:6px; background:#f7fbf8; color:#4b745f; font-size:13px; }
+.empty>button>svg { margin-top:34px; }
+.tableMember { display:grid; grid-template-rows:38px 22px; align-content:center; justify-items:center; gap:2px; min-width:0; min-height:64px; padding:var(--alliance-member-top-padding,5px) 0 1px; text-align:center; }
+.tableIdentity { display:grid; grid-template-columns:22px 38px 22px; align-items:center; gap:3px; }
+.tableRole { display:flex; width:16px; height:38px; justify-self:center; flex-direction:column; align-items:center; justify-content:center; border:1px solid #e2e8f0; background:#f8fafc; color:#64748b; font-size:9px; font-weight:800; line-height:1; }
+.tableRole[aria-pressed=true] { border-color:#eab308; background:#fde047; color:#020617; }
+.tableRole:hover:not(:disabled):not([aria-pressed=true]) { border-color:#fde047; background:#fefce8; color:#020617; }
+.tablePortrait { display:grid; width:38px; height:38px; place-items:center; border:1px solid #cbd5e1; background:#fff; }
+.tablePortrait img { display:block; width:36px; height:36px; object-fit:cover; }
+.tablePortrait:hover:not(:disabled) { border-color:#10b981; box-shadow:0 0 0 2px #d1fae5; }
+.tablePortraitWarning { border-color:#f59e0b; }
+.tableCtp { display:grid; width:22px; height:22px; place-items:center; border-radius:50%; }
+.tableCtp img { display:block; width:20px; height:20px; object-fit:contain; }
+.tableCtp:hover:not(:disabled) { background:#ecfdf5; box-shadow:0 0 0 2px #d1fae5; }
+.tableNameRow { display:flex; width:100%; max-width:104px; min-width:0; align-items:center; justify-content:center; gap:3px; }
+.tableName { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; min-width:0; margin:0; overflow:hidden; overflow-wrap:anywhere; font-size:var(--alliance-member-name-size,10px); font-weight:var(--alliance-member-name-weight,600); line-height:1.1; color:var(--alliance-member-name-color,#020617); }
+.tableEmpty .tablePortrait { background:#f8fafc; color:#94a3b8; }
+.tableEmpty .tableName { color:#94a3b8; }
+.tableMember button:focus-visible { outline:2px solid #167b5b; outline-offset:2px; }
+.warningCompact { width:18px; min-height:18px; height:18px; flex-shrink:0; padding:0; }
+.warningCompact .warningText { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media(max-width:1200px) and (min-width:901px) { .card { padding:10px; }.identity { gap:7px; }.portrait img { width:50px; height:50px; }.identity h3 { font-size:13px; }.field { grid-template-columns:35px minmax(0,1fr); gap:4px; }.selection { padding-inline:5px; font-size:11px; }.roles button { font-size:11px; gap:3px; } }
+@media(max-width:600px) { .identity { min-height:68px; margin-bottom:10px; }.field { grid-template-columns:48px minmax(0,1fr); }.card { padding:12px; }.empty { min-height:180px; } }
+@media(max-width:600px) { .warning { min-height:24px; } }
+@media(max-width:600px) { .warningCompact { width:24px; height:24px; } }

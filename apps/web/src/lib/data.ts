@@ -43,19 +43,6 @@ const buff = (
   note?: string,
 ): BuffEffect => ({ stat, magnitude, appliesTo, source, note });
 
-export const sourceLinks = [
-  { label: '티어표', href: 'https://thanosvibs.money/tierlist', note: '타입별 티어, C.T.P 추천, 티어 히스토리 참고용' },
-  { label: '리더/서포터', href: 'https://thanosvibs.money/supports', note: '리더/서포터 효과, 필터 구조 참고용' },
-  { label: '아티팩트', href: 'https://thanosvibs.money/artifacts', note: '전용 아티팩트 효과/별점 구조 참고용' },
-  { label: '캐릭터 초상화', href: 'https://thanosvibs.money/assets/portraits', note: '캐릭터 초상화 URL 패턴 참고용' },
-  { label: '코믹 카드', href: 'https://thanosvibs.money/cards', note: '카드 고정/랜덤 옵션과 이미지 경로 참고용' },
-  { label: 'X-소드', href: 'https://thanosvibs.money/dailybuggle/script_guide_swords', note: '원소 레벨, 마스터리 공격력, 룬 전략 참고용' },
-  { label: 'ABX/ABL 조건표', href: 'https://thanosvibs.money/abxl', note: '28라운드 월간 로테이션, 조건 아이콘, 해제 효과 참고용' },
-  { label: '얼라이언스 배틀', href: 'https://future-fight.fandom.com/wiki/Alliance_Battle', note: '일일 요구 조건/입장 구조 검증용' },
-  { label: '팀업 컬렉션', href: 'https://future-fight.fandom.com/wiki/Team-Up_Collection', note: '대상 영웅과 적용 범위 참고용' },
-  { label: '네이버 카페 커뮤니티', href: 'https://section.cafe.naver.com/ca-fe/home/search/articles?q=%EB%A7%88%EB%B8%94%20%ED%93%A8%EC%B2%98%ED%8C%8C%EC%9D%B4%ED%8A%B8%20ABX%20ABL%20%EC%A1%B0%EA%B1%B4%ED%91%9C', note: '로그인/검색 기반 수동 검증 채널. ABX/ABL 조건표와 조합 논의 확인용' }
-];
-
 export const account: UserAccount = {
   agentName: 'Agent#5248',
   agentLevel: 300,
@@ -262,26 +249,6 @@ export const userRoster: UserCharacter[] = [
   { characterId: 'kang', owned: false, level: 70, tier: 'T3', uniformOwned: false, uniformRank: 'None', artifactStars: 0, buildQuality: 65, skillCooldown: 40, ignoreDefense: 45, criticalDamage: 130 }
 ];
 
-export const optimizerPresets = [
-  { name: 'ABX 컴뱃 빌런', content: 'ABX', type: 'Combat', alignment: 'Villain', gender: 'Any', tags: ['combat', 'villain'] },
-  { name: 'ABL 블래스트 여성', content: 'ABL', type: 'Blast', alignment: 'Any', gender: 'Female', tags: ['blast', 'female'] },
-  { name: 'IC 일요일 범용', content: 'Infinity Challenge', type: 'Any', alignment: 'Any', gender: 'Any', tags: ['pve', 'boss'] },
-  { name: 'IC 유니버셜 영웅', content: 'Infinity Challenge', type: 'Universal', alignment: 'Hero', gender: 'Any', tags: ['universal', 'hero', 'pve'] },
-  { name: 'WBL 범용 보스', content: 'World Boss', type: 'Any', alignment: 'Any', gender: 'Any', tags: ['pve', 'boss'] },
-  { name: '리더십 딜러 + White Fox', content: 'ABL', type: 'Any', alignment: 'Hero', gender: 'Any', tags: ['leadership'] },
-  { name: 'PVE 범용 보스 딜', content: 'World Boss', type: 'Any', alignment: 'Any', gender: 'Any', tags: ['pve'] }
-] as const;
-
-export const modeColumns = [
-  { key: 'PVE Overall', label: 'PVE 종합' },
-  { key: 'Infinity Challenge', label: '인피니티 챌린지' },
-  { key: 'ABX', label: 'ABX' },
-  { key: 'ABL', label: 'ABL' },
-  { key: 'Team Battle Arena', label: '팀 배틀 아레나' },
-  { key: 'Otherworld', label: '아더월드' },
-  { key: 'Timeline Battle', label: '타임라인' }
-] as const;
-
 export const pvpModeRules = [
   {
     content: 'Timeline Battle',
@@ -359,17 +326,3 @@ export const pvpDecks = [
   note: string;
   tags: readonly string[];
 }>;
-
-export const usageStats = [
-  ['Mephisto', 42], ['Luna Snow', 38], ['Cyclops', 35], ['Storm', 31], ['Black Cat', 28], ['Loki', 27], ['Doctor Strange', 24], ['Scarlet Witch', 22], ['Hulk (Red)', 20], ['Wolverine', 18]
-] as const;
-
-export const gearRows = [
-  { name: 'C.T.P', value: '분노 / 심판 / 통찰 자동 추천', icon: '⚔️', rating: '★★★★★' },
-  { name: '아티팩트', value: '전용 아티팩트 별점 반영', icon: '🏵️', rating: '★★★★★' },
-  { name: 'ISO-8', value: '공격형 ISO-8 우선', icon: '🔴', rating: '★★★★★' },
-  { name: '우루', value: '공격력 / 쿨감 / 무방 상한 체크', icon: '💎', rating: '★★★★★' },
-  { name: '카드', value: `공격 ${accountSpecSummary.cardAttack}% · 피어스 ${accountSpecSummary.cardPierce}%`, icon: '🃏', rating: '★★★★★' },
-  { name: 'X-소드', value: `마스터리 ${accountSpecSummary.swordMasteryLevel}/36 · 올공 ${accountSpecSummary.swordMasteryAllAttack}%`, icon: '⚔️', rating: '★★★★☆' },
-  { name: '팀업', value: `${accountSpecSummary.activeTeamUpCollections}개 테마 활성 · 대상 영웅별 보너스`, icon: '🤝', rating: '★★★★☆' }
-];

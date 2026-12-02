@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { getCharacterInstinctLabel, translateMffEffectText } from './mffTextKorean';
+import { translateMffEffectText } from './mffTextKorean';
 
 describe('mff Korean display helpers', () => {
-  it('maps character instinct tags to Korean labels', () => {
-    expect(getCharacterInstinctLabel(['Gender:Female', 'Instinct:Justice'])).toBe('정의');
-    expect(getCharacterInstinctLabel(['Instinct:Cruelty'])).toBe('잔혹');
-    expect(getCharacterInstinctLabel(['Instinct:Order'])).toBe('질서');
-    expect(getCharacterInstinctLabel(['Instinct:Destruction'])).toBe('파괴');
-  });
-
   it('translates common artifact and support effect wording into Korean', () => {
     expect(translateMffEffectText('6★: Applies to: Gamma Radiation Allies')).toBe('적용 대상: 감마선 능력 아군');
     expect(translateMffEffectText('• Increases All Basic Attacks by 25%, and an additional 0.5% of total Instinct. (Up to 200%)')).toBe('• 모든 공격력 25% 증가, 총 천성의 0.5% 추가. (최대 200%)');

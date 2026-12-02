@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { boardStorageKey } from '../lib/boardPosts';
+import { userScoreStorageKey } from '../lib/userScores';
+import { pveWeeklyModes } from '../lib/scoreDisplay';
 
 const readSource = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
 
@@ -8,7 +11,6 @@ const appShellSource = readSource('./AppShell.tsx');
 const sidebarSource = readSource('./Sidebar.tsx');
 const mobileNavSource = readSource('./MobileNav.tsx');
 const navigationSource = readSource('../lib/navigation.ts');
-const userScoreSource = readSource('./sections/UserScoreSection.tsx');
 const boardSource = readSource('./sections/BoardSection.tsx');
 const dbSchemaSource = readSource('../../../../packages/db/src/schema.ts');
 const supabaseSchemaSource = readSource('../../../../supabase/schema.sql');
@@ -27,18 +29,13 @@ describe('user score and board sections', () => {
   });
 
   it('adds user-scoped score entry storage for ABX, ABL, and Infinity Challenge', () => {
-    expect(userScoreSource).toContain("from('user_score_entries')");
-    expect(userScoreSource).toContain('score-ranking-board');
-    expect(userScoreSource).toContain('buildRankings');
-    expect(userScoreSource).toContain('player_nickname');
-    expect(userScoreSource).toContain("content: mode.content");
-    expect(userScoreSource).toContain("'Infinity Challenge'");
-    expect(userScoreSource).toContain("userScoreStorageKey = 'mff-data-hub:user-score-entries:v1'");
+    expect(pveWeeklyModes.map(mode => mode.content)).toEqual(['ABX', 'ABL', 'Infinity Challenge']);
+    expect(userScoreStorageKey).toBe('mff-data-hub:user-score-entries:v1');
   });
 
   it('adds board posts backed by Supabase and local fallback storage', () => {
     expect(boardSource).toContain("from('board_posts')");
-    expect(boardSource).toContain("boardStorageKey = 'mff-data-hub:board-posts:v1'");
+    expect(boardStorageKey).toBe('mff-data-hub:board-posts:v1');
     expect(boardSource).toContain('author_nickname');
     expect(dbSchemaSource).toContain("pgTable('user_score_entries'");
     expect(dbSchemaSource).toContain("playerNickname: text('player_nickname')");

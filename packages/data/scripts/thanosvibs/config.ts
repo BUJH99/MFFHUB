@@ -1,6 +1,7 @@
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-export const ROOT = process.cwd();
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 export const BASE_URL = process.env.THANOSVIBS_BASE_URL ?? 'https://thanosvibs.money';
 export const OUT_JSON_PACKAGE = path.join(ROOT, 'packages/data/generated/thanosvibs.json');
 export const OUT_IMPORTS = path.join(ROOT, 'supabase/imports');

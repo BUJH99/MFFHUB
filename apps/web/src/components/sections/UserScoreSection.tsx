@@ -1,449 +1,182 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { Save, Trash2, Trophy } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowDownToLine, ChevronLeft, ChevronRight, Crown, RefreshCw, Search, Trophy, UserRound, X } from 'lucide-react';
+import { getAccountScope, isCurrentAccountScope, accountStorage } from '@/lib/accountStorage';
 import { getKstDateKey } from '@/lib/allianceBattle';
-import { readAppProfile, type AppProfile } from '@/lib/auth';
-import { hasSupabaseConfig, supabase } from '@/lib/supabase';
 import { pveWeeklyModes, type PveWeeklyContent } from '@/lib/scoreDisplay';
+import { formatScore, mergeEntries, type ScoreEntry } from '@/lib/userScores';
+import { buildScoreRankings, formatScoreDifference, isScoreDate, recordsToScoreEntries, scoreConditionFor, scoreConditionKey, scoreConditionOptions, scoreConditionsForDate, scoreRangeError, scoreWeekRange, shiftScoreDate, type ScoreDateRange, type ScoreModeFilter, type ScoreRanking, type ScoreRankingView } from '@/lib/scoreComparison';
+import { createManualTeamSnapshot, createRecord, readStoredRecords, recordScoreStorageKey, withRecordTeamSnapshot } from '@/lib/scoreRecords';
+import { deleteScoreEntry, saveScoreEntry } from '@/lib/scoreData';
+import { useScoreData } from '@/lib/useScoreData';
+import { useModalDialog } from '@/lib/useModalDialog';
+import { ScoreQuickEditor } from '@/components/ScoreQuickEditor';
+import { ScoreConditionChips, ScoreTeamPreview } from '@/components/ScoreTeamControls';
+import styles from './UserScoreSection.module.css';
 
-type ScoreEntry = {
-  userId: string;
-  playerNickname: string;
-  scoreDate: string;
-  content: PveWeeklyContent;
-  score: number;
-  memo: string;
-  isPublic: boolean;
-  updatedAt: string;
-};
-type ScoreDraft = Record<PveWeeklyContent, { score: string; memo: string; isPublic: boolean }>;
-type ScoreRow = {
-  user_id?: string | null;
-  player_nickname?: string | null;
-  score_date?: string | null;
-  content?: string | null;
-  score?: string | number | null;
-  memo?: string | null;
-  is_public?: boolean | null;
-  updated_at?: string | null;
-};
-type RankingRow = {
-  userId: string;
-  playerNickname: string;
-  total: number;
-  scores: Record<PveWeeklyContent, number>;
-  isMine: boolean;
-};
+export { scoreDraftForDate } from '@/components/ScoreQuickEditor';
 
-const userScoreStorageKey = 'mff-data-hub:user-score-entries:v1';
-
-function emptyDraft(): ScoreDraft {
-  return {
-    ABX: { score: '', memo: '', isPublic: false },
-    ABL: { score: '', memo: '', isPublic: false },
-    'Infinity Challenge': { score: '', memo: '', isPublic: false },
-  };
+function RankingDetail({ row, onClose }: { row: ScoreRanking; onClose: () => void }) {
+  const dialogRef = useModalDialog();
+  return <dialog ref={dialogRef} className={styles.detailDialog} aria-labelledby="score-ranking-detail-title" onCancel={(event) => { event.preventDefault(); onClose(); }}>
+    <header><div><p>{row.rank}위 · {formatScore(row.total)}점</p><h3 id="score-ranking-detail-title">{row.playerNickname}의 비교 기록</h3></div><button type="button" onClick={onClose} aria-label="랭킹 기록 닫기"><X size={21} /></button></header>
+    <div className={styles.detailBody}>{row.entries.map((entry) => <article key={`${entry.scoreDate}-${entry.content}`}>
+      <div className={styles.detailLine}><strong>{entry.scoreDate} · {pveWeeklyModes.find((mode) => mode.content === entry.content)?.label}</strong><b>{formatScore(entry.score)}점</b></div>
+      <ScoreConditionChips condition={scoreConditionFor(entry.scoreDate, entry.content, entry.teamSnapshot)} />
+      {entry.memo ? <p className={styles.detailMemo}>{entry.memo}</p> : null}
+      {entry.teamSnapshot ? <ScoreTeamPreview snapshot={entry.teamSnapshot} compact /> : <p className={styles.note}>첨부한 팀 상세가 없습니다.</p>}
+      {entry.teamSnapshot?.releaseVersion ? <p className={styles.note}>저장한 공용 기준 v{entry.teamSnapshot.releaseVersion}</p> : null}
+    </article>)}</div>
+  </dialog>;
 }
 
-function normalizeEntry(row: ScoreRow, fallbackNickname = 'Agent'): ScoreEntry | null {
-  const content = row.content;
-  if (content !== 'ABX' && content !== 'ABL' && content !== 'Infinity Challenge') return null;
-
-  return {
-    userId: row.user_id ?? 'local-user',
-    playerNickname: row.player_nickname ?? fallbackNickname,
-    scoreDate: row.score_date ?? getKstDateKey(),
-    content,
-    score: Math.max(0, Math.round(Number(row.score ?? 0))),
-    memo: row.memo ?? '',
-    isPublic: Boolean(row.is_public),
-    updatedAt: row.updated_at ?? new Date().toISOString(),
-  };
+function writeEntryToRecord(entry: ScoreEntry, remove = false) {
+  const records = readStoredRecords(entry.scoreDate);
+  let record = records.find((value) => value.date === entry.scoreDate) ?? createRecord(entry.scoreDate);
+  record = { ...record, scores: { ...record.scores, [entry.content]: remove ? 0 : entry.score }, memos: { ...record.memos, [entry.content]: remove ? '' : entry.memo } };
+  if (remove) {
+    const snapshots = { ...record.teamSnapshots }; delete snapshots[entry.content];
+    record = { ...record, combos: { ...record.combos, [entry.content]: ['', '', ''] }, teamSnapshots: snapshots };
+  } else if (entry.teamSnapshot) record = withRecordTeamSnapshot(record, entry.content, entry.teamSnapshot);
+  accountStorage.setItem(recordScoreStorageKey, JSON.stringify([...records.filter((value) => value.date !== record.date), record]));
 }
 
-function readLocalEntries() {
-  if (typeof window === 'undefined') return [];
-
-  try {
-    const parsed = JSON.parse(window.localStorage.getItem(userScoreStorageKey) ?? '[]') as ScoreRow[];
-    return parsed.map((row) => normalizeEntry(row, 'LOCAL')).filter((entry): entry is ScoreEntry => Boolean(entry));
-  } catch {
-    return [];
-  }
-}
-
-function writeLocalEntries(entries: ScoreEntry[]) {
-  window.localStorage.setItem(userScoreStorageKey, JSON.stringify(entries));
-}
-
-function formatScore(value: number) {
-  return value.toLocaleString('ko-KR');
-}
-
-function modeTotal(entries: ScoreEntry[], content: PveWeeklyContent) {
-  return entries.filter((entry) => entry.content === content).reduce((sum, entry) => sum + entry.score, 0);
-}
-
-function mergeEntries(primaryEntries: ScoreEntry[], overrideEntries: ScoreEntry[]) {
-  const entryMap = new Map<string, ScoreEntry>();
-
-  for (const entry of primaryEntries) {
-    entryMap.set(`${entry.userId}:${entry.scoreDate}:${entry.content}`, entry);
-  }
-  for (const entry of overrideEntries) {
-    entryMap.set(`${entry.userId}:${entry.scoreDate}:${entry.content}`, entry);
-  }
-
-  return Array.from(entryMap.values());
-}
-
-function buildRankings(entries: ScoreEntry[], scoreDate: string, currentUserId?: string): RankingRow[] {
-  const rankingMap = new Map<string, RankingRow>();
-
-  for (const entry of entries) {
-    if (entry.scoreDate !== scoreDate) continue;
-
-    const current = rankingMap.get(entry.userId) ?? {
-      userId: entry.userId,
-      playerNickname: entry.playerNickname,
-      total: 0,
-      scores: { ABX: 0, ABL: 0, 'Infinity Challenge': 0 },
-      isMine: currentUserId === entry.userId,
-    };
-
-    current.playerNickname = entry.playerNickname || current.playerNickname;
-    current.scores[entry.content] = entry.score;
-    current.total = pveWeeklyModes.reduce((sum, mode) => sum + current.scores[mode.content], 0);
-    current.isMine = current.isMine || currentUserId === entry.userId;
-    rankingMap.set(entry.userId, current);
-  }
-
-  return Array.from(rankingMap.values()).sort((left, right) => right.total - left.total).slice(0, 20);
-}
-
-export function UserScoreSection() {
+export function UserScoreSection({ compareDate, onCompareHandled }: { compareDate?: string | null; onCompareHandled?: () => void } = {}) {
   const today = getKstDateKey();
-  const [profile, setProfile] = useState<AppProfile | null>(null);
-  const [entries, setEntries] = useState<ScoreEntry[]>([]);
-  const [publicEntries, setPublicEntries] = useState<ScoreEntry[]>([]);
-  const [scoreDate, setScoreDate] = useState(today);
-  const [draft, setDraft] = useState<ScoreDraft>(() => emptyDraft());
-  const [status, setStatus] = useState('준비됨');
-  const [busy, setBusy] = useState(false);
-
-  const loadEntries = async () => {
-    if (!supabase) {
-      const localEntries = readLocalEntries();
-      setEntries(localEntries);
-      setPublicEntries(localEntries);
-      return;
+  const [view, setView] = useState<ScoreRankingView>(compareDate ? 'date' : 'sum');
+  const [date, setDate] = useState(compareDate && isScoreDate(compareDate) ? compareDate : today);
+  const [scoreDate, setScoreDate] = useState(date);
+  const [range, setRange] = useState<ScoreDateRange>(() => scoreWeekRange(today));
+  const [period, setPeriod] = useState<'week' | '28' | 'custom'>('week');
+  const [content, setContent] = useState<ScoreModeFilter>('all');
+  const [conditionKey, setConditionKey] = useState('');
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [imported, setImported] = useState<{ entries: ScoreEntry[]; revision: number } | null>(null);
+  const [editorImport, setEditorImport] = useState<{ entries: ScoreEntry[]; revision: number } | null>(null);
+  const [status, setStatus] = useState('');
+  const [statusError, setStatusError] = useState(false);
+  const [detail, setDetail] = useState<ScoreRanking | null>(null);
+  const handledCompare = useRef(false);
+  const active = useRef(true);
+  useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
+  const effectiveRange = useMemo(() => view === 'date' ? { start: date, end: date } : range, [view, date, range]);
+  const data = useScoreData(effectiveRange, scoreDate);
+  const userId = data.owner.userId ?? 'local-user';
+  const nickname = data.profile?.nickname ?? data.localNickname;
+  const selectedConditionContent = content === 'all' ? 'ABX' : content;
+  const combined = useMemo(() => mergeEntries(data.rankingEntries, imported?.entries ?? []), [data.rankingEntries, imported]);
+  const conditionOptions = useMemo(() => scoreConditionOptions(selectedConditionContent, combined), [combined, selectedConditionContent]);
+  const selectedConditionKey = conditionOptions.some((item) => item.value === conditionKey) ? conditionKey : conditionOptions[0]?.value;
+  const rankings = useMemo(() => data.loading || data.error ? [] : buildScoreRankings(combined, { ...effectiveRange, view, content: view === 'condition' ? selectedConditionContent : content, conditionKey: selectedConditionKey }, userId), [combined, effectiveRange, view, content, selectedConditionContent, selectedConditionKey, userId, data.loading, data.error]);
+  const mine = rankings.find((row) => row.isMine);
+  const filtered = rankings.filter((row) => !query.trim() || row.playerNickname.toLowerCase().includes(query.trim().toLowerCase()));
+  const pageCount = Math.max(1, Math.ceil(filtered.length / 12));
+  const currentPage = Math.min(page, pageCount);
+  const rows = filtered.slice((currentPage - 1) * 12, currentPage * 12);
+  const invalidRange = scoreRangeError(effectiveRange);
+  const chooseView = (next: ScoreRankingView) => {
+    setView(next); setPage(1); setDetail(null);
+    if (next === 'condition') {
+      const nextContent = content === 'all' ? (scoreConditionsForDate(date)[0]?.content ?? 'ABX') as PveWeeklyContent : content;
+      setContent(nextContent);
+      const condition = scoreConditionFor(date, nextContent);
+      setConditionKey(condition ? scoreConditionKey(condition) : '');
+      setRange({ start: shiftScoreDate(date, -27), end: date }); setPeriod('28');
     }
-
-    const { data: userData } = await supabase.auth.getUser();
-    let ownEntries: ScoreEntry[] = [];
-    let nickname = 'Agent';
-
-    if (!userData.user) {
-      setProfile(null);
-      ownEntries = readLocalEntries();
-    } else {
-      const nextProfile = await readAppProfile(userData.user.id);
-      setProfile(nextProfile);
-      nickname = nextProfile?.nickname ?? 'Agent';
-
-      const { data, error } = await supabase
-        .from('user_score_entries')
-        .select('user_id, player_nickname, score_date, content, score, memo, is_public, updated_at')
-        .eq('user_id', userData.user.id)
-        .order('score_date', { ascending: false })
-        .limit(90);
-
-      if (error) throw error;
-      ownEntries = (data ?? []).map((row) => normalizeEntry(row as ScoreRow, nickname)).filter((entry): entry is ScoreEntry => Boolean(entry));
-    }
-
-    const { data: rankingData, error: rankingError } = await supabase
-      .from('user_score_entries')
-      .select('user_id, player_nickname, score_date, content, score, memo, is_public, updated_at')
-      .eq('is_public', true)
-      .order('score_date', { ascending: false })
-      .limit(300);
-
-    if (rankingError) throw rankingError;
-    setEntries(ownEntries);
-    setPublicEntries((rankingData ?? []).map((row) => normalizeEntry(row as ScoreRow)).filter((entry): entry is ScoreEntry => Boolean(entry)));
   };
-
+  const choosePeriod = (next: typeof period) => {
+    setPeriod(next); setPage(1);
+    if (next === 'week') setRange(scoreWeekRange(today));
+    if (next === '28') setRange({ start: shiftScoreDate(today, -27), end: today });
+  };
+  const importRecords = (targetRange = effectiveRange) => {
+    if (scoreRangeError(targetRange)) return;
+    const values = recordsToScoreEntries(readStoredRecords(today), userId, nickname, targetRange);
+    setImported((current) => ({ entries: mergeEntries(current?.entries ?? [], values), revision: (current?.revision ?? 0) + 1 }));
+    setEditorImport((current) => ({ entries: values, revision: (current?.revision ?? 0) + 1 }));
+    const days = new Set(values.map((entry) => entry.scoreDate)).size;
+    setStatus(days ? '' : '불러올 기록 없음');
+    setStatusError(false); setPage(1);
+  };
   useEffect(() => {
-    loadEntries().catch((error) => setStatus(error instanceof Error ? error.message : '불러오기 실패'));
-  }, []);
-
-  const selectedEntries = useMemo(() => entries.filter((entry) => entry.scoreDate === scoreDate), [entries, scoreDate]);
-  const selectedTotal = useMemo(() => selectedEntries.reduce((sum, entry) => sum + entry.score, 0), [selectedEntries]);
-  const grandTotal = useMemo(() => entries.reduce((sum, entry) => sum + entry.score, 0), [entries]);
-  const rankingEntries = useMemo(() => mergeEntries(publicEntries, entries), [entries, publicEntries]);
-  const rankings = useMemo(() => buildRankings(rankingEntries, scoreDate, profile?.userId), [profile?.userId, rankingEntries, scoreDate]);
-  const myRankingIndex = useMemo(() => rankings.findIndex((rank) => rank.isMine), [rankings]);
-
-  const updateDraft = (content: PveWeeklyContent, patch: Partial<ScoreDraft[PveWeeklyContent]>) => {
-    setDraft((current) => ({ ...current, [content]: { ...current[content], ...patch } }));
-  };
-
-  const saveScores = async () => {
-    const now = new Date().toISOString();
-    const playerNickname = profile?.nickname ?? 'LOCAL';
-    const draftUserId = profile?.userId ?? 'local-user';
-    const nextEntries = pveWeeklyModes.map((mode) => ({
-      userId: draftUserId,
-      playerNickname,
-      scoreDate,
-      content: mode.content,
-      score: Math.max(0, Math.round(Number(draft[mode.content].score) || 0)),
-      memo: draft[mode.content].memo.trim(),
-      isPublic: draft[mode.content].isPublic,
-      updatedAt: now,
-    }));
-
-    setBusy(true);
+    if (!compareDate || handledCompare.current) return;
+    handledCompare.current = true;
+    importRecords({ start: compareDate, end: compareDate }); onCompareHandled?.();
+    // A navigation request is consumed once; background profile loads must not re-import it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [compareDate]);
+  const save = async (entry: ScoreEntry) => {
+    const owner = getAccountScope();
+    let cloudSaved = false;
     try {
-      if (supabase) {
-        const { data: userData } = await supabase.auth.getUser();
-        if (!userData.user) throw new Error('로그인이 필요합니다.');
-        const userId = userData.user.id;
-        const scoreOwner = profile?.nickname ?? (await readAppProfile(userId))?.nickname ?? 'Agent';
-
-        const { error } = await supabase.from('user_score_entries').upsert(
-          nextEntries.map((entry) => ({
-            user_id: userId,
-            player_nickname: scoreOwner,
-            score_date: entry.scoreDate,
-            content: entry.content,
-            score: entry.score,
-            memo: entry.memo,
-            is_public: entry.isPublic,
-            updated_at: now,
-          })),
-          { onConflict: 'user_id,score_date,content' },
-        );
-        if (error) throw error;
-        await loadEntries();
-      } else {
-        const others = readLocalEntries().filter((entry) => entry.scoreDate !== scoreDate);
-        const merged = [...nextEntries, ...others].sort((left, right) => right.scoreDate.localeCompare(left.scoreDate));
-        writeLocalEntries(merged);
-        setEntries(merged);
-      }
-
-      setDraft(emptyDraft());
-      setStatus('저장 완료');
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : '저장 실패');
-    } finally {
-      setBusy(false);
+      const snapshot = entry.teamSnapshot ?? createManualTeamSnapshot(entry.scoreDate, entry.content, []);
+      const condition = scoreConditionFor(entry.scoreDate, entry.content, snapshot);
+      const saved = { ...entry, teamSnapshot: snapshot.condition || !condition ? snapshot : { ...snapshot, condition: structuredClone(condition) as unknown as Record<string, unknown> } };
+      await saveScoreEntry(saved, owner); cloudSaved = Boolean(owner.userId);
+      if (!active.current || !isCurrentAccountScope(owner)) return false;
+      writeEntryToRecord(saved);
+      setEditorImport((current) => current ? { ...current, entries: current.entries.filter((value) => value.scoreDate !== saved.scoreDate || value.content !== saved.content) } : null);
+      setImported((current) => ({ entries: mergeEntries(current?.entries ?? [], [saved]), revision: (current?.revision ?? 0) + 1 }));
+      setStatus(''); setStatusError(false);
+      data.refresh(); return true;
+    } catch (cause) {
+      if (active.current && isCurrentAccountScope(owner)) { setStatus(`${cloudSaved ? '서버에는 저장됐지만 내 기록을 갱신하지 못했습니다. ' : ''}${cause instanceof Error ? cause.message : '저장에 실패했습니다.'}`); setStatusError(true); }
+      return false;
     }
   };
-
-  const removeDate = async (targetDate: string) => {
-    setBusy(true);
+  const remove = async (mode: PveWeeklyContent) => {
+    const owner = getAccountScope();
     try {
-      if (supabase) {
-        const { data: userData } = await supabase.auth.getUser();
-        if (!userData.user) throw new Error('로그인이 필요합니다.');
-
-        const { error } = await supabase
-          .from('user_score_entries')
-          .delete()
-          .eq('user_id', userData.user.id)
-          .eq('score_date', targetDate);
-        if (error) throw error;
-        await loadEntries();
-      } else {
-        const next = readLocalEntries().filter((entry) => entry.scoreDate !== targetDate);
-        writeLocalEntries(next);
-        setEntries(next);
-      }
-      setStatus('삭제 완료');
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : '삭제 실패');
-    } finally {
-      setBusy(false);
+      await deleteScoreEntry(scoreDate, mode, owner);
+      if (!active.current || !isCurrentAccountScope(owner)) return false;
+      writeEntryToRecord({ userId, playerNickname: nickname, scoreDate, content: mode, score: 0, memo: '', isPublic: false, updatedAt: '' }, true);
+      setEditorImport((current) => current ? { ...current, entries: current.entries.filter((value) => value.scoreDate !== scoreDate || value.content !== mode) } : null);
+      setImported((current) => current ? { entries: current.entries.filter((entry) => entry.scoreDate !== scoreDate || entry.content !== mode), revision: current.revision + 1 } : null);
+      data.refresh(); setStatus(''); setStatusError(false); return true;
+    } catch (cause) {
+      if (active.current && isCurrentAccountScope(owner)) { setStatus(cause instanceof Error ? cause.message : '삭제에 실패했습니다.'); setStatusError(true); }
+      return false;
     }
   };
+  const changeDate = (next: string) => { if (isScoreDate(next)) { setDate(next); setScoreDate(next); setPage(1); } };
+  const shiftPeriod = (direction: number) => {
+    if (view === 'date') { changeDate(shiftScoreDate(date, direction)); return; }
+    if (invalidRange) return;
+    const days = Math.round((Date.parse(range.end) - Date.parse(range.start)) / 86_400_000) + 1;
+    setRange({ start: shiftScoreDate(range.start, direction * days), end: shiftScoreDate(range.end, direction * days) }); setPeriod('custom'); setPage(1);
+  };
 
-  const groupedByDate = useMemo(() => {
-    const dateMap = new Map<string, ScoreEntry[]>();
-    for (const entry of entries) {
-      dateMap.set(entry.scoreDate, [...(dateMap.get(entry.scoreDate) ?? []), entry]);
-    }
-    return Array.from(dateMap.entries()).sort((left, right) => right[0].localeCompare(left[0]));
-  }, [entries]);
-
-  return (
-    <section className="space-y-5" data-testid="user-score-section">
-      <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-black uppercase tracking-[0.26em] text-purple-600">User Scores</p>
-            <h2 className="mt-2 text-2xl font-black text-slate-950">점수 입력</h2>
-            <p className="mt-1 text-sm font-bold text-slate-500">{profile?.nickname ?? (hasSupabaseConfig ? '로그인 전' : 'LOCAL')}</p>
-          </div>
-          <div className="rounded-2xl bg-slate-950 px-5 py-3 text-right text-white">
-            <p className="text-xs font-black text-slate-300">누적 합계</p>
-            <p className="mt-1 text-2xl font-black">{formatScore(grandTotal)}</p>
-          </div>
+  return <section className={styles.page} data-testid="user-score-section">
+    <div className={styles.workspace}>
+      <section className={styles.ranking} data-testid="score-ranking-board" aria-label="사용자 점수 랭킹">
+        <header className={styles.heading}><span className={styles.titleIcon}><Trophy size={25} /></span><div><h2>사용자 랭킹</h2></div></header>
+        <div className={styles.viewTabs} aria-label="랭킹 구분">{([{ id: 'date', label: '날짜별' }, { id: 'condition', label: '조건별' }, { id: 'sum', label: '합산' }] as const).map((tab) => <button key={tab.id} type="button" aria-pressed={view === tab.id} onClick={() => chooseView(tab.id)}>{tab.label}</button>)}</div>
+        <div className={styles.periodRow}>
+          <button type="button" className={styles.iconButton} aria-label="이전 기간" onClick={() => shiftPeriod(-1)}><ChevronLeft size={17} /></button>
+          {view === 'date' ? <input type="date" aria-label="랭킹 날짜" value={date} onChange={(event) => changeDate(event.target.value)} /> : <div className={styles.rangeInputs}><input type="date" aria-label="랭킹 시작일" value={range.start} onChange={(event) => { setRange({ ...range, start: event.target.value }); setPeriod('custom'); setPage(1); }} /><span>–</span><input type="date" aria-label="랭킹 종료일" value={range.end} onChange={(event) => { setRange({ ...range, end: event.target.value }); setPeriod('custom'); setPage(1); }} /></div>}
+          <button type="button" className={styles.iconButton} aria-label="다음 기간" onClick={() => shiftPeriod(1)}><ChevronRight size={17} /></button>
+          {view === 'date' ? <button type="button" className={styles.secondaryButton} onClick={() => changeDate(today)}>오늘</button> : <div className={styles.periodTabs}>{([{ id: 'week', label: '이번 주' }, { id: '28', label: '28일' }, { id: 'custom', label: '기간 선택' }] as const).map((tab) => <button type="button" key={tab.id} aria-pressed={period === tab.id} onClick={() => choosePeriod(tab.id)}>{tab.label}</button>)}</div>}
         </div>
-
-        <div className="mt-5 grid gap-3 md:grid-cols-4">
-          <label className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
-            <span className="text-xs font-black text-slate-500">날짜</span>
-            <input
-              type="date"
-              value={scoreDate}
-              onChange={(event) => setScoreDate(event.currentTarget.value)}
-              className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-black text-slate-900 outline-none focus:border-purple-300 focus:ring-4 focus:ring-purple-100"
-            />
-          </label>
-          {pveWeeklyModes.map((mode) => (
-            <div key={`total-${mode.content}`} className={`rounded-2xl p-4 ring-1 ${mode.accent}`}>
-              <p className="text-xs font-black">{mode.label}</p>
-              <p className="mt-2 text-2xl font-black">{formatScore(modeTotal(entries, mode.content))}</p>
-            </div>
-          ))}
+        <div className={styles.filterRow}>
+          <div className={styles.modeTabs} aria-label="랭킹 콘텐츠 필터">{view !== 'condition' ? <button type="button" aria-pressed={content === 'all'} onClick={() => { setContent('all'); setPage(1); }}>전체</button> : null}{pveWeeklyModes.map((mode) => <button type="button" key={mode.content} aria-pressed={content === mode.content} onClick={() => { setContent(mode.content); setConditionKey(''); setPage(1); }}>{mode.content === 'Infinity Challenge' ? '인피니티' : mode.label}</button>)}</div>
+          <button type="button" className={styles.importButton} disabled={Boolean(invalidRange)} onClick={() => importRecords()}><ArrowDownToLine size={19} /><span>내 기록 불러오기</span><ChevronRight size={16} /></button>
         </div>
+        {view === 'condition' ? <label className={styles.conditionSelect}><span>같은 조건의 개인 최고점</span><select aria-label="랭킹 참가 조건" value={selectedConditionKey} onChange={(event) => { setConditionKey(event.target.value); setPage(1); }}>{conditionOptions.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label> : null}
+        <div className={styles.myComparison}><span>내 순위 <b>{mine ? `${mine.rank}위` : '—'}</b></span><span>내 점수 <b>{mine ? formatScore(mine.total) : '—'}</b></span><span>1위와 차이 <b>{mine ? formatScore(rankings[0].total - mine.total) : '—'}{mine ? '점' : ''}</b></span></div>
+        <div className={styles.tableToolbar}><span>{data.loading ? '랭킹을 불러오는 중…' : data.error ? '랭킹 조회 실패' : `총 ${rankings.length.toLocaleString('ko-KR')}명의 사용자`}</span><label className={styles.search}><Search size={14} /><input aria-label="랭킹 닉네임 검색" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="닉네임 검색" /></label><button type="button" className={styles.iconButton} onClick={data.refresh} disabled={data.loading} aria-label="랭킹 새로고침"><RefreshCw size={15} /></button></div>
+        {data.error ? <p role="alert" className={styles.error}>{data.error}<button type="button" onClick={data.refresh}>다시 시도</button></p> : null}
+        <div className={styles.tableScroll} tabIndex={0} aria-label="점수 랭킹 표, 가로로 스크롤 가능" aria-busy={data.loading}>
+          <table className={styles.table}><thead><tr><th scope="col">순위</th><th scope="col">닉네임</th>{pveWeeklyModes.map((mode) => <th scope="col" key={mode.content}>{mode.content === 'Infinity Challenge' ? '인피니티' : mode.label}{view === 'sum' ? ' 합계' : ''}</th>)}<th scope="col">{view === 'condition' ? '최고점' : '총합'}</th><th scope="col">기록일</th><th scope="col" title="상대 점수에서 내 점수를 뺀 값">점수 차이</th></tr></thead>
+          <tbody>{rows.map((row) => <tr key={row.userId} data-mine={row.isMine}><td className={styles.rankNumber}>{row.rank <= 3 ? <Crown size={18} data-rank={row.rank} aria-label={`${row.rank}위`} /> : row.rank}</td><th scope="row"><button type="button" className={styles.playerButton} onClick={() => setDetail(row)}><UserRound size={23} /><span>{row.playerNickname}{row.isMine ? <small> · 나</small> : null}</span></button></th>{pveWeeklyModes.map((mode) => <td key={mode.content} data-muted={row.scores[mode.content] === 0}>{row.scores[mode.content] ? formatScore(row.scores[mode.content]) : '—'}</td>)}<td className={styles.total}>{formatScore(row.total)}</td><td className={styles.recordDate}><span>{row.lastDate.slice(5).replace('-', '.')}</span><small>{row.recordDays}일 기록</small></td><td className={styles.difference} data-sign={row.difference && row.difference > 0 ? 'positive' : row.difference && row.difference < 0 ? 'negative' : 'zero'}>{formatScoreDifference(row.difference)}</td></tr>)}</tbody></table>
+        </div>
+        {!rows.length && !data.loading && !data.error ? <div className={styles.empty}><Trophy size={29} /><strong>{query ? '검색한 닉네임이 없습니다.' : '아직 비교할 점수가 없습니다.'}</strong></div> : null}
+        {pageCount > 1 ? <div className={styles.tableFooter}><nav className={styles.pagination} aria-label="랭킹 페이지"><button type="button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)} aria-label="랭킹 이전 페이지"><ChevronLeft size={15} /></button><span>{currentPage} / {pageCount}</span><button type="button" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)} aria-label="랭킹 다음 페이지"><ChevronRight size={15} /></button></nav></div> : null}
+        {status ? <p role={statusError ? "alert" : "status"} className={styles.status} data-error={statusError}>{status}</p> : null}
       </section>
-
-      <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm" data-testid="score-ranking-board">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-black uppercase tracking-[0.26em] text-amber-600">Ranking</p>
-            <h3 className="mt-2 flex items-center gap-2 text-2xl font-black text-slate-950">
-              <Trophy size={24} className="text-amber-500" /> 합산 랭킹
-            </h3>
-            <p className="mt-1 text-sm font-bold text-slate-500">{scoreDate} · ABX + ABL + 인피니티 챌린지</p>
-          </div>
-          <div className="rounded-2xl bg-amber-50 px-4 py-3 text-right text-amber-700 ring-1 ring-amber-100">
-            <p className="text-xs font-black">내 순위</p>
-            <p className="mt-1 text-2xl font-black">{myRankingIndex >= 0 ? `${myRankingIndex + 1}위` : '-'}</p>
-          </div>
-        </div>
-
-        <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200">
-          <div className="grid grid-cols-[64px_minmax(120px,1fr)_108px_repeat(3,92px)] bg-slate-950 px-3 py-3 text-xs font-black text-white max-xl:hidden">
-            <span>순위</span>
-            <span>닉네임</span>
-            <span className="text-right">합산</span>
-            {pveWeeklyModes.map((mode) => <span key={`rank-head-${mode.content}`} className="text-right">{mode.shortLabel}</span>)}
-          </div>
-          <div className="divide-y divide-slate-100">
-            {rankings.length ? rankings.map((rank, index) => (
-              <article
-                key={`${rank.userId}-${scoreDate}`}
-                className={`grid gap-3 px-3 py-3 xl:grid-cols-[64px_minmax(120px,1fr)_108px_repeat(3,92px)] xl:items-center ${rank.isMine ? 'bg-purple-50/70' : 'bg-white'}`}
-              >
-                <div className="flex items-center gap-3">
-                  <span className={`grid h-9 w-9 place-items-center rounded-xl text-sm font-black ${index < 3 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}`}>{index + 1}</span>
-                  <div className="min-w-0 xl:hidden">
-                    <p className="truncate text-sm font-black text-slate-950">{rank.playerNickname}</p>
-                    <p className="text-xs font-bold text-slate-500">합산 {formatScore(rank.total)}</p>
-                  </div>
-                </div>
-                <p className="hidden truncate text-sm font-black text-slate-950 xl:block">{rank.playerNickname}{rank.isMine ? ' · MY' : ''}</p>
-                <p className="hidden text-right text-lg font-black text-purple-700 xl:block">{formatScore(rank.total)}</p>
-                <div className="grid grid-cols-3 gap-2 xl:contents">
-                  {pveWeeklyModes.map((mode) => (
-                    <div key={`${rank.userId}-${mode.content}`} className="rounded-xl bg-slate-50 px-3 py-2 text-right xl:bg-transparent xl:p-0">
-                      <p className="text-[11px] font-black text-slate-500 xl:hidden">{mode.shortLabel}</p>
-                      <p className="text-sm font-black text-slate-800">{formatScore(rank.scores[mode.content])}</p>
-                    </div>
-                  ))}
-                </div>
-              </article>
-            )) : (
-              <p className="p-6 text-center text-sm font-bold text-slate-500">공개된 점수 없음</p>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section className="grid gap-3 xl:grid-cols-3">
-        {pveWeeklyModes.map((mode) => (
-          <article key={mode.content} className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="text-lg font-black text-slate-950">{mode.label}</h3>
-              <span className={`rounded-full px-3 py-1 text-xs font-black ring-1 ${mode.accent}`}>{formatScore(selectedEntries.find((entry) => entry.content === mode.content)?.score ?? 0)}</span>
-            </div>
-            <label className="mt-4 block">
-              <span className="text-xs font-black text-slate-500">점수</span>
-              <input
-                type="number"
-                min={0}
-                value={draft[mode.content].score}
-                onChange={(event) => updateDraft(mode.content, { score: event.currentTarget.value })}
-                placeholder="0"
-                className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-right text-lg font-black text-slate-950 outline-none focus:border-purple-300 focus:ring-4 focus:ring-purple-100"
-              />
-            </label>
-            <label className="mt-3 block">
-              <span className="text-xs font-black text-slate-500">메모</span>
-              <textarea
-                value={draft[mode.content].memo}
-                onChange={(event) => updateDraft(mode.content, { memo: event.currentTarget.value })}
-                className="mt-2 h-24 w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm font-bold text-slate-700 outline-none focus:border-purple-300 focus:ring-4 focus:ring-purple-100"
-              />
-            </label>
-            <label className="mt-3 flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 text-sm font-black text-slate-700">
-              공개
-              <input
-                type="checkbox"
-                checked={draft[mode.content].isPublic}
-                onChange={(event) => updateDraft(mode.content, { isPublic: event.currentTarget.checked })}
-                className="h-5 w-5 accent-purple-600"
-              />
-            </label>
-          </article>
-        ))}
-      </section>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
-        <p className="text-sm font-black text-slate-600">{scoreDate} 합계 <span className="text-purple-700">{formatScore(selectedTotal)}</span></p>
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={saveScores} disabled={busy} className="flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-3 text-sm font-black text-white hover:bg-slate-800 disabled:bg-slate-300">
-            <Save size={18} /> 저장
-          </button>
-          <span className="rounded-xl bg-slate-50 px-3 py-3 text-sm font-bold text-slate-500">{status}</span>
-        </div>
-      </div>
-
-      <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-        <div className="grid grid-cols-[120px_repeat(3,minmax(0,1fr))_72px] bg-slate-950 px-3 py-3 text-xs font-black text-white max-lg:hidden">
-          <span>날짜</span>
-          {pveWeeklyModes.map((mode) => <span key={`head-${mode.content}`}>{mode.label}</span>)}
-          <span className="text-right">관리</span>
-        </div>
-        <div className="divide-y divide-slate-100">
-          {groupedByDate.length ? groupedByDate.map(([dateKey, dateEntries]) => (
-            <article key={dateKey} className="grid gap-3 p-4 lg:grid-cols-[120px_repeat(3,minmax(0,1fr))_72px] lg:items-center">
-              <p className="text-sm font-black text-slate-950">{dateKey}</p>
-              {pveWeeklyModes.map((mode) => {
-                const entry = dateEntries.find((item) => item.content === mode.content);
-                return (
-                  <div key={`${dateKey}-${mode.content}`} className="rounded-2xl bg-slate-50 px-3 py-2">
-                    <p className="text-xs font-black text-slate-500 lg:hidden">{mode.label}</p>
-                    <p className="text-base font-black text-slate-950">{formatScore(entry?.score ?? 0)}</p>
-                    {entry?.memo ? <p className="mt-1 line-clamp-1 text-xs font-bold text-slate-500">{entry.memo}</p> : null}
-                  </div>
-                );
-              })}
-              <button type="button" onClick={() => removeDate(dateKey)} disabled={busy} aria-label={`${dateKey} 점수 삭제`} className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-slate-500 hover:border-red-200 hover:text-red-600 disabled:text-slate-300">
-                <Trash2 size={18} />
-              </button>
-            </article>
-          )) : (
-            <p className="p-6 text-center text-sm font-bold text-slate-500">기록 없음</p>
-          )}
-        </div>
-      </section>
-    </section>
-  );
+      <ScoreQuickEditor key={scoreDate} date={scoreDate} today={today} entries={data.ownDateEntries} loading={data.editorLoading} error={data.editorError} userId={data.owner.userId} nickname={nickname} imported={editorImport} onDateChange={(value) => { setScoreDate(value); if (view === 'date') setDate(value); }} onSave={save} onDelete={remove} onRetry={data.refresh} />
+    </div>
+    {detail ? <RankingDetail row={detail} onClose={() => setDetail(null)} /> : null}
+  </section>;
 }

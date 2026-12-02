@@ -1,20 +1,28 @@
+import { BookOpen, ChartNoAxesColumnIncreasing, GalleryVerticalEnd, MessageSquare, UsersRound } from 'lucide-react';
 import type { Section } from '@/lib/navigation';
+import styles from './MobileNav.module.css';
 
-export function MobileNav({ setSection }: { setSection?: (section: Section) => void }) {
-  const items: Array<[string, string, Section]> = [
-    ['정보', '⌂', 'accountCards'],
-    ['점수', '▤', 'userScores'],
-    ['내캐릭', '▥', 'myCharacters'],
-    ['DB', '▣', 'db'],
-    ['게시판', '▧', 'board']
-  ];
+const items = [
+  { label: '정보', Icon: GalleryVerticalEnd, section: 'accountCards' },
+  { label: '랭킹', Icon: ChartNoAxesColumnIncreasing, section: 'userScores' },
+  { label: '내 캐릭터', Icon: UsersRound, section: 'myCharacters' },
+  { label: '캐릭터 DB', Icon: BookOpen, section: 'db' },
+  { label: '게시판', Icon: MessageSquare, section: 'board' },
+] as const;
+const accountSections: Section[] = ['accountCards', 'accountXSwords', 'accountTeamUps', 'ctpInventory', 'artifactInventory'];
+
+export function MobileNav({ section, setSection }: { section?: Section; setSection?: (section: Section) => void }) {
   return (
-    <nav aria-label="모바일 주요 메뉴" className="mff-mobile-nav fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 grid grid-cols-5 rounded-3xl border border-slate-200 bg-white/95 p-2 shadow-soft backdrop-blur xl:hidden">
-      {items.map(([label, icon, section]) => (
-        <button type="button" key={label} onClick={() => setSection?.(section)} className="min-w-0 rounded-2xl px-1.5 py-2 text-center text-xs font-black text-slate-600 hover:bg-purple-50 hover:text-purple-700">
-          <span className="block text-lg">{icon}</span>{label}
-        </button>
-      ))}
+    <nav aria-label="모바일 주요 메뉴" className={`mff-mobile-nav ${styles.nav}`}>
+      {items.map(({ label, Icon, section: target }) => {
+        const active = section === target || (target === 'accountCards' && section !== undefined && accountSections.includes(section));
+        return (
+          <button type="button" key={target} onClick={() => setSection?.(target)} aria-current={active ? 'page' : undefined} className={`${styles.item} ${active ? styles.active : ''}`}>
+            <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
+            <span>{label}</span>
+          </button>
+        );
+      })}
     </nav>
   );
 }

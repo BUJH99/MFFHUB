@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest';
+import { allianceEntitiesToView, allianceEntityChanges, allianceMemberPayload, applyLegacyAllianceCustomizations, battlePayloadMember, changeAllianceSlot, createAllianceSeed, getAllianceMemberIssues, resolveAllianceReadEntities, restrictAlliancePersonalChanges, validateAllianceEntities, type BattleConditionPayload, type BattleTeamPayload } from './collabAlliance';
+import { buildRotationSheetCalendar, buildUsageLookup, emptySheetCustomizations } from './allianceBattleSheet';
+
+describe('canonical collaborative alliance documents', () => {
+  it.each(['hades', 'hadespluto'])('reads a saved Hades slot with ID %s', (characterId) => {
+    const saved = { characterId, appearanceId: 'hades', ctpId: 'competition', ctpGrade: 'brilliant', role: 'dealer', legacyName: '하데스 (플루토)' } as const;
+    const member = battlePayloadMember(saved);
+    expect(member).toMatchObject({ id: 'hadespluto', name: '하데스', appearanceId: 'hades', ctp: 'Brilliant Competition' });
+    expect(getAllianceMemberIssues(saved)).toEqual([]);
+    expect(allianceMemberPayload(member, saved.role)).toMatchObject({ ...saved, characterId: 'hadespluto', legacyName: '하데스' });
+  });
+
+  it.each(['normal', 'mighty', 'brilliant'] as const)('round-trips %s Ascent in collaborative team payloads', (grade) => {
+    const seed = createAllianceSeed('ABX');
+    const source = (seed.find((entity) => entity.id === 'team-1-tagPlay')!.payload as BattleTeamPayload).members[0];
+    const saved = { ...source, ctpId: 'ascent', ctpGrade: grade };
+    const view = battlePayloadMember(saved)!;
+    const expected = { characterId: source.characterId, appearanceId: source.appearanceId, role: source.role, ctpId: 'ascent', ctpGrade: grade };
+    expect(allianceMemberPayload(view, saved.role)).toMatchObject(expected);
+    const korean = `${grade === 'mighty' ? '강력한 ' : grade === 'brilliant' ? '찬란한 ' : ''}도약의 C.T.P.`;
+    expect(allianceMemberPayload({ ...view, ctp: korean }, saved.role)).toMatchObject(expected);
+    const next = changeAllianceSlot(seed, 'ABX', 'ABX:1:tagPlay:0', { ctpId: 'ascent', ctpGrade: grade });
+    expect(validateAllianceEntities(next)).toEqual(validateAllianceEntities(seed));
+  });
+  it('places Infinity Challenge in ABL and leaves those four ABX rounds empty', () => {
+    const abx = createAllianceSeed('ABX');
+    const abl = createAllianceSeed('ABL');
+    expect(abx.filter((entity) => entity.payload.type === 'battle-team')).toHaveLength(48);
+    expect(abx.filter((entity) => entity.payload.type === 'battle-condition')).toHaveLength(24);
+    expect(abl.filter((entity) => entity.payload.type === 'battle-team')).toHaveLength(56);
+    expect(abl.filter((entity) => entity.payload.type === 'battle-condition')).toHaveLength(28);
+    expect(allianceEntitiesToView('ABL', abl).calendar.filter((day) => day.infinite).map((day) => day.round)).toEqual([3, 10, 17, 24]);
+    expect(Math.max(...abx.map((entity) => Number(entity.payload.roundNo)))).toBe(28);
+    expect(new Set(abx.map((entity) => entity.id)).size).toBe(abx.length);
+    for (const entity of abx.filter((item) => item.payload.type === 'battle-team')) {
+      expect((entity.payload as BattleTeamPayload).members.every((member) => member.ctpId === member.ctpId.toLowerCase())).toBe(true);
+    }
+    expect(validateAllianceEntities(abx)).toEqual([]);
+    expect(validateAllianceEntities(abl)).toEqual([]);
+
+    const team = (round: number, kind: string) => (abx.find((entity) => entity.id === `team-${round}-${kind}`)!.payload as BattleTeamPayload).members;
+    expect(team(1, 'tagPlay').map(({ appearanceId, ctpId }) => [appearanceId, ctpId])).toEqual([
+      ['lunasnow5', 'competition'], ['mistyknight', 'ascent'], ['whitefox3', 'liberation'],
+    ]);
+    expect(team(4, 'soloDeal')[1]).toMatchObject({ characterId: 'deathbird', appearanceId: 'deathbird', ctpId: 'rage', role: 'dealer' });
+    expect(team(6, 'soloDeal')[1]).toMatchObject({ characterId: 'hadespluto', ctpId: 'competition', role: 'buffer' });
+    expect(team(14, 'tagPlay')[0]).toMatchObject({ characterId: 'jeangrey', appearanceId: 'jeangrey3' });
+  });
+
+  it('moves saved Infinity members from an earlier ABX document into the earlier ABL rotation', () => {
+    const infinityRounds = [3, 10, 17, 24];
+    const abl = createAllianceSeed('ABL');
+    const moved = abl.filter(({ payload }) => infinityRounds.includes(Number(payload.roundNo)));
+    const edited = changeAllianceSlot([...createAllianceSeed('ABX'), ...moved], 'ABX', 'ABX:3:soloDeal:0', { ctpId: 'rage', role: 'dealer' });
+    const stored = { ...emptySheetCustomizations(), documents: {
+      ABX: { entities: edited, baseReleaseId: null },
+      ABL: { entities: abl.filter(({ payload }) => !infinityRounds.includes(Number(payload.roundNo))), baseReleaseId: null },
+    } };
+    expect(resolveAllianceReadEntities('ABX', [], stored)).toEqual(createAllianceSeed('ABX'));
+    const view = allianceEntitiesToView('ABL', resolveAllianceReadEntities('ABL', [], stored));
+    expect(view.calendar.filter((day) => day.infinite).map((day) => day.round)).toEqual(infinityRounds);
+    expect(view.teamsByKey['ABL:3:soloDeal'][0]).toMatchObject({ id: 'mephisto', ctp: 'Rage' });
+    expect(view.teamsByKey['ABL:2:soloDeal'][1]).toMatchObject({ id: 'odin' });
+  });
+
+  it('changes a whole team atomically, preserving other members and the server version', () => {
+    const seed = createAllianceSeed('ABX').map((entity) => ({ ...entity, version: 9 }));
+    const next = changeAllianceSlot(seed, 'ABX', 'ABX:1:tagPlay:1', { ctpId: 'energy', role: 'dealer' });
+    const changes = allianceEntityChanges(seed, next);
+    expect(changes).toHaveLength(1);
+    expect(changes[0]).toMatchObject({ id: 'team-1-tagPlay', expectedVersion: 9 });
+    const members = (changes[0].payload as BattleTeamPayload).members;
+    expect(members).toHaveLength(3);
+    expect(members[1].ctpId).toBe('energy');
+    expect(members[0]).toEqual((seed.find((entity) => entity.id === 'team-1-tagPlay')!.payload as BattleTeamPayload).members[0]);
+  });
+
+  it('does not resurrect deleted teams and counts exactly the displayed snapshot', () => {
+    const source = createAllianceSeed('ABX').map((entity) => entity.id === 'team-1-tagPlay' ? { ...entity, deleted: true } : entity);
+    const calendar = buildRotationSheetCalendar('2026-10-17').slice(0, 1);
+    const view = allianceEntitiesToView('ABX', source, calendar);
+    expect(view.teamsByKey['ABX:1:tagPlay']).toBeUndefined();
+    const lookup = buildUsageLookup(view.calendar, {}, {}, { contents: ['ABX'], teamKinds: ['tagPlay'], teamsByKey: view.teamsByKey, roleOverrides: view.roleOverrides });
+    expect(lookup.buffer.size + lookup.dealer.size).toBe(0);
+  });
+
+  it('migrates private CTP and role overrides without changing a public seed', () => {
+    const seed = createAllianceSeed('ABL');
+    const stored = { ...emptySheetCustomizations(), ctpOverrides: { 'ABL:1:soloDeal:0': 'Mighty Rage' }, roleOverrides: { 'ABL:1:soloDeal:0': 'dealer' as const } };
+    const next = applyLegacyAllianceCustomizations('ABL', seed, stored);
+    const team = next.find((entity) => entity.id === 'team-1-soloDeal')!.payload as BattleTeamPayload;
+    expect(team.members[0]).toMatchObject({ ctpId: 'rage', role: 'dealer' });
+    expect((seed.find((entity) => entity.id === 'team-1-soloDeal')!.payload as BattleTeamPayload).members[0].ctpId).not.toBe('rage');
+  });
+
+  it('attaches an ineligible appearance warning to the edited member slot', () => {
+    const seed = changeAllianceSlot(createAllianceSeed('ABX'), 'ABX', 'ABX:14:tagPlay:0', { appearanceId: 'jeangrey4' });
+    const view = allianceEntitiesToView('ABX', seed);
+    expect(Object.keys(view.slotIssues)).toEqual(['ABX:14:tagPlay:0']);
+    expect(view.roundIssueCounts).toEqual({ 14: 1 });
+    expect(view.slotIssues['ABX:14:tagPlay:0'][0]).toMatchObject({ label: '조건 확인' });
+    expect(view.slotIssues['ABX:1:tagPlay:0']).toBeUndefined();
+  });
+
+  it('clears only the affected member warning when its round condition is corrected', () => {
+    const seed = changeAllianceSlot(createAllianceSeed('ABX'), 'ABX', 'ABX:14:tagPlay:0', { appearanceId: 'jeangrey4' });
+    const fixed = seed.map((entity) => {
+      if (entity.id !== 'condition-14') return entity;
+      const payload = entity.payload as BattleConditionPayload;
+      return { ...entity, payload: { ...payload, condition: { ...payload.condition, restrictions: ['No Restrictions'], requiredTags: [], requiredAlignment: 'Any', label: '제한 없음' } } };
+    });
+    const view = allianceEntitiesToView('ABX', fixed);
+    expect(view.slotIssues['ABX:14:tagPlay:0']).toBeUndefined();
+    expect(Object.keys(view.slotIssues)).toEqual([]);
+    expect(validateAllianceEntities(fixed)).toEqual([]);
+  });
+
+  it('identifies duplicate characters on the repeated slot and explains invalid gear and roles locally', () => {
+    const seed = createAllianceSeed('ABX');
+    const original = seed.find((entity) => entity.id === 'team-1-tagPlay')!.payload as BattleTeamPayload;
+    const duplicate = seed.map((entity) => entity.id === 'team-1-tagPlay' ? { ...entity, payload: { ...original, members: [original.members[0], original.members[0], original.members[2]] } } : entity);
+    const view = allianceEntitiesToView('ABX', duplicate);
+    expect(view.slotIssues['ABX:1:tagPlay:1'].map((issue) => issue.label)).toEqual(['중복 편성']);
+    expect(view.slotIssues['ABX:1:tagPlay:0']).toBeUndefined();
+    expect(getAllianceMemberIssues({ ...original.members[0], ctpId: 'missing', role: 'missing' }).map((issue) => issue.label)).toEqual(['CTP 확인', '역할 확인']);
+  });
+
+  it('permits personal member edits while preserving round definitions and team structure', () => {
+    const seed = createAllianceSeed('ABX');
+    const changed = changeAllianceSlot(seed, 'ABX', 'ABX:1:tagPlay:0', { ctpId: 'energy', role: 'dealer' }).map((entity) => {
+      if (entity.id === 'condition-1') return { ...entity, deleted: true };
+      if (entity.id === 'team-1-tagPlay') return { ...entity, payload: { ...entity.payload, roundNo: 99, teamKind: 'soloDeal' } };
+      if (entity.id === 'team-2-tagPlay') return { ...entity, deleted: true };
+      return entity;
+    });
+    changed.push({ ...seed.find((entity) => entity.id === 'team-1-tagPlay')!, id: 'extra-team' });
+    const result = restrictAlliancePersonalChanges(seed, changed);
+    expect(result.map((entity) => entity.id)).toEqual(seed.map((entity) => entity.id));
+    expect(result.find((entity) => entity.id === 'condition-1')).toEqual(seed.find((entity) => entity.id === 'condition-1'));
+    expect(result.find((entity) => entity.id === 'team-2-tagPlay')).toEqual(seed.find((entity) => entity.id === 'team-2-tagPlay'));
+    const team = result.find((entity) => entity.id === 'team-1-tagPlay')!.payload as BattleTeamPayload;
+    expect(team).toMatchObject({ roundNo: 1, teamKind: 'tagPlay' });
+    expect(team.members[0]).toMatchObject({ ctpId: 'energy', role: 'dealer' });
+    expect((seed.find((entity) => entity.id === 'team-1-tagPlay')!.payload as BattleTeamPayload).members[0].ctpId).toBe('competition');
+  });
+
+  it('keeps missing round conditions discoverable after removing the global warning list', () => {
+    const source = createAllianceSeed('ABX').filter((entity) => entity.id !== 'condition-1');
+    const view = allianceEntitiesToView('ABX', source);
+    expect(view.roundIssueCounts[1]).toBe(6);
+    expect(view.slotIssues['ABX:1:tagPlay:0'].some((issue) => issue.label === '회차 확인')).toBe(true);
+    expect(validateAllianceEntities(source).some((issue) => issue.includes('회차 조건을 등록해 주세요.'))).toBe(true);
+  });
+});

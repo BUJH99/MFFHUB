@@ -1,7 +1,11 @@
+import { parseCsv } from '../../data/scripts/csv';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const drizzleSchema = readFileSync(new URL('./schema.ts', import.meta.url), 'utf8');
+const drizzleSchema = [
+  readFileSync(new URL('./schema.ts', import.meta.url), 'utf8'),
+  readFileSync(new URL('./collaborationSchema.ts', import.meta.url), 'utf8'),
+].join('\n');
 const supabaseSchema = readFileSync(new URL('../../../supabase/schema.sql', import.meta.url), 'utf8');
 const appearanceMigration = readFileSync(
   new URL('../../../supabase/migrations/202608300001_normalize_appearance_abilities.sql', import.meta.url),
@@ -21,48 +25,8 @@ function uniqueMatches(source: string, pattern: RegExp) {
 }
 
 function readCsvRecords(path: URL) {
-  const source = readFileSync(path, 'utf8');
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let cell = '';
-  let quoted = false;
-
-  for (let index = 0; index < source.length; index += 1) {
-    const character = source[index];
-    if (quoted) {
-      if (character === '"' && source[index + 1] === '"') {
-        cell += '"';
-        index += 1;
-      } else if (character === '"') {
-        quoted = false;
-      } else {
-        cell += character;
-      }
-    } else if (character === '"') {
-      quoted = true;
-    } else if (character === ',') {
-      row.push(cell);
-      cell = '';
-    } else if (character === '\n') {
-      row.push(cell.replace(/\r$/, ''));
-      if (row.some((value) => value.length > 0)) rows.push(row);
-      row = [];
-      cell = '';
-    } else {
-      cell += character;
-    }
-  }
-
-  if (cell || row.length) {
-    row.push(cell.replace(/\r$/, ''));
-    rows.push(row);
-  }
-
-  const [headers, ...values] = rows;
-  return {
-    headers,
-    records: values.map((cells) => Object.fromEntries(headers.map((header, index) => [header, cells[index] ?? '']))),
-  };
+  const [headers = [], ...values] = parseCsv(readFileSync(path, 'utf8'));
+  return { headers, records: values.map(cells => Object.fromEntries(headers.map((header, index) => [header, cells[index] ?? '']))) };
 }
 
 describe('database schema sources', () => {
@@ -70,6 +34,9 @@ describe('database schema sources', () => {
     expect(uniqueMatches(supabaseSchema, /create table if not exists public\.([a-z_]+)/gi)).toEqual(
       uniqueMatches(drizzleSchema, /pgTable\('([^']+)'/g),
     );
+    expect(drizzleSchema).toContain("selectedOptions: text('selected_options').array().default([])");
+    expect(supabaseSchema).toContain("selected_options text[] default '{}'");
+    expect(supabaseSchema).toContain("'selected_options', utuc.selected_options");
   });
 
   it('keeps normalized appearance tables in Drizzle, the snapshot, and the migration', () => {

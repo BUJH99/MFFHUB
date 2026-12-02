@@ -1,0 +1,623 @@
+.root {
+  --folio-ink: #0a1020;
+  --folio-muted: #758091;
+  --folio-line: #e1e6ed;
+  --folio-purple: #871ff0;
+  container: xsword-folio / inline-size;
+  min-width: 0;
+  padding: 0 0 16px;
+  color: var(--folio-ink);
+  background: #fff;
+}
+
+.root button,
+.root input,
+.root a {
+  font-family: inherit;
+}
+
+.mobileTabs {
+  display: none;
+}
+
+.folio {
+  display: flex;
+  width: 100%;
+  margin-top: 20px;
+  height: clamp(650px, calc(100svh - 250px), 800px);
+  isolation: isolate;
+  padding: 2px 6px 0 0;
+}
+
+.leaf {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex: 1 1 0;
+  border-radius: 8px;
+  transform-origin: left center;
+  isolation: isolate;
+  filter: drop-shadow(-4px 9px 9px rgb(31 48 66 / 10%));
+}
+
+.leafPaper {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -1px;
+  border: 1px solid #e6e9ee;
+  border-left: 4px solid var(--sword-color);
+  border-radius: 9px 7px 7px 9px;
+  background: linear-gradient(90deg, #f3f5f7 0, #fff 10px, #fff 66%, #ebeff3 100%);
+  clip-path: polygon(0 0, 100% 1.3%, 100% 98.5%, 0 100%);
+}
+
+.expanded {
+  z-index: 2;
+  flex: 6.8 1 0;
+}
+
+.expanded .leafPaper {
+  border-left-width: 5px;
+  background: linear-gradient(90deg, #fdfbff 0%, #faf7ff 35%, #eeebf2 39.5%, #fff 42%, #fff 100%);
+  clip-path: polygon(0 0, 39.5% 2.2%, 99% 0, 100% 0.7%, 100% 99.3%, 99% 100%, 39.5% 97.5%, 0 100%);
+}
+
+.expanded::after {
+  position: absolute;
+  z-index: -2;
+  inset: 4px -5px 4px 7px;
+  border: 1px solid #dfe4eb;
+  border-radius: 7px;
+  background: #fbfcfd;
+  clip-path: polygon(0 0, 39.5% 2.2%, 99% 0, 100% 0.7%, 100% 99.3%, 99% 100%, 39.5% 97.5%, 0 100%);
+  content: '';
+}
+
+.swordPage {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-rows: 158px minmax(0, 1fr) 163px;
+  padding: 36px 16px 64px 23px;
+}
+
+.leafSelect {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.leafSelect:focus-visible {
+  outline: 2px solid var(--sword-color);
+  outline-offset: 3px;
+}
+
+.folded .swordPage {
+  pointer-events: none;
+}
+
+.folded .leafSelect {
+  pointer-events: auto;
+}
+
+.folded:hover .leafPaper {
+  background: linear-gradient(90deg, var(--sword-soft) 0, #fff 16px, #fff 70%, #f2f5f7 100%);
+}
+
+.swordTitle {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.leafIndex {
+  display: block;
+  margin-bottom: 22px;
+  color: var(--folio-muted);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.swordTitle h3 {
+  margin: 0 0 9px;
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.065em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.swordTitle p {
+  margin: 0;
+  color: #718094;
+  font-size: 0.875rem;
+  letter-spacing: -0.045em;
+  line-height: 1.3;
+}
+
+.folded .swordTitle p span {
+  display: block;
+}
+
+.swordArt {
+  position: relative;
+  min-height: 0;
+  width: calc(100% + 40px);
+  margin-left: -23px;
+  pointer-events: none;
+}
+
+.swordImage {
+  background: transparent;
+  object-fit: contain;
+  object-position: 50% 50%;
+  user-select: none;
+  transform: rotate(13deg) scale(1.15);
+}
+
+.folded .swordArt {
+  width: calc(100% + 82px);
+  margin-left: -42px;
+}
+
+.folded .swordImage {
+  object-position: 50% 50%;
+}
+
+.foldedMastery {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  align-self: end;
+  gap: 0;
+}
+
+.levelBadge {
+  display: inline-flex;
+  min-width: 52px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--sword-color) 40%, #fff);
+  border-radius: 5px;
+  padding: 0 8px;
+  background: #ffffffb8;
+  color: var(--sword-color);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.masteryLabel {
+  display: block;
+  color: #334057;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.foldedMastery .masteryLabel {
+  margin-top: 18px;
+  margin-bottom: 4px;
+}
+
+.foldedMastery > strong {
+  font-size: 1.6875rem;
+  font-weight: 750;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.masteryTrack {
+  display: flex;
+  width: 100%;
+  max-width: 64px;
+  gap: 2px;
+  margin-top: 7px;
+  transform: skewY(-5deg);
+}
+
+.masteryTrack > span {
+  height: 14px;
+  min-width: 0;
+  flex: 1;
+  border: 1px solid #e5eaf0;
+  border-radius: 2px;
+  background: #f4f6f8;
+}
+
+.masteryTrack > span[data-filled='true'] {
+  border-color: var(--sword-color);
+  background: var(--sword-color);
+}
+
+.expanded .swordPage {
+  width: 39.5%;
+  flex: 0 0 39.5%;
+  grid-template-rows: 110px minmax(0, 1fr) 224px;
+  padding: 36px 26px 56px 32px;
+}
+
+.expanded .leafSelect {
+  height: 143px;
+  bottom: auto;
+}
+
+.expanded .leafIndex {
+  margin-bottom: 14px;
+  color: var(--sword-color);
+}
+
+.expanded .swordTitle h3 {
+  margin-bottom: 9px;
+  font-size: 1.8125rem;
+  letter-spacing: -0.06em;
+}
+
+.expanded .swordTitle p {
+  font-size: 1.0625rem;
+  letter-spacing: -0.02em;
+}
+
+.expanded .swordArt {
+  width: calc(100% + 44px);
+  margin-left: -25px;
+}
+
+.expanded .swordImage {
+  transform: translateY(-10px) rotate(17deg) scale(1.4);
+}
+
+.activeMastery {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-direction: column;
+  align-self: end;
+}
+
+.activeMastery .levelBadge {
+  margin-bottom: 12px;
+  background: var(--sword-soft);
+}
+
+.activeMastery .masteryLabel {
+  margin-bottom: 10px;
+  font-size: 0.875rem;
+}
+
+.masteryStepper {
+  display: grid;
+  width: min(100%, 186px);
+  height: 48px;
+  grid-template-columns: 47px minmax(0, 1fr) 47px;
+  overflow: hidden;
+  border: 1px solid #ccd6e2;
+  border-radius: 6px;
+  background: #ffffff80;
+}
+
+.masteryStepper button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--folio-ink);
+  cursor: pointer;
+}
+
+.masteryStepper button:hover:not(:disabled) {
+  background: var(--sword-soft);
+  color: var(--sword-color);
+}
+
+.masteryStepper button:disabled {
+  color: #b7bec9;
+  cursor: not-allowed;
+}
+
+.masteryStepper input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-right: 1px solid #edf0f5;
+  border-left: 1px solid #edf0f5;
+  padding: 0;
+  background: transparent;
+  color: var(--folio-ink);
+  font-size: 1.4375rem;
+  font-weight: 760;
+  line-height: 1;
+  text-align: center;
+  appearance: textfield;
+}
+
+.masteryStepper input::-webkit-inner-spin-button,
+.masteryStepper input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.elementEffect {
+  width: 100%;
+  margin-top: 21px;
+  border: 1px solid color-mix(in srgb, var(--sword-color) 9%, #fff);
+  border-radius: 6px;
+  padding: 17px 14px;
+  background: var(--sword-soft);
+}
+
+.elementEffect > span {
+  display: block;
+  margin-bottom: 6px;
+  color: #49536b;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.elementEffect p {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -0.035em;
+  word-break: keep-all;
+}
+
+.elementEffect strong {
+  color: var(--sword-color);
+  font-weight: 730;
+  white-space: nowrap;
+}
+
+.editorPage {
+  position: relative;
+  width: 60.5%;
+  min-width: 0;
+  padding: 76px 23px 112px 20px;
+}
+
+.editorPage[hidden] {
+  display: none;
+}
+
+.editorPage::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-left: 1px solid #e0e5ed;
+  background: #ffffff95;
+  clip-path: polygon(0 2.2%, 98.5% 0, 100% 0.7%, 100% 99.3%, 98.5% 100%, 0 97.5%);
+  content: '';
+}
+
+.editorReveal,
+.optionEditor {
+  height: 100%;
+  min-height: 0;
+}
+
+.optionEditor {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid #e0e5ed;
+  padding-left: 15px;
+}
+
+.optionsHeading {
+  display: flex;
+  height: 58px;
+  flex-shrink: 0;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 6px 0;
+  font-size: 1.0625rem;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+}
+
+.optionsHeading span {
+  color: #748094;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.optionRows {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.optionRow {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 25px minmax(0, 1fr) 112px;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid #e3e8ef;
+  border-radius: 6px;
+  padding: 11px 11px 11px 12px;
+  background: #ffffffa8;
+}
+
+.optionNumber {
+  display: grid;
+  width: 24px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid #0b1325;
+  border-radius: 5px;
+  background: #0c1424;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+
+.optionSelect {
+  min-width: 0;
+}
+
+.optionSelect > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 4px;
+  min-height: 44px;
+  border-radius: 4px;
+  padding: 2px 0;
+  color: var(--folio-ink);
+  font-size: 1rem;
+  font-weight: 540;
+  line-height: 1.5;
+  letter-spacing: -0.035em;
+  text-align: left;
+}
+
+.optionSelect > button > span {
+  min-width: 0;
+  flex: 1;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.optionSelect > button > svg {
+  width: 11px;
+  flex-shrink: 0;
+  color: #8b92a1;
+}
+
+.optionValue {
+  display: flex;
+  height: 47px;
+  min-width: 0;
+  align-items: center;
+  gap: 0;
+  border: 1px solid #d6dfeb;
+  border-radius: 5px;
+  padding: 0 10px 0 12px;
+  background: #ffffff9c;
+  color: var(--folio-ink);
+  font-size: 1rem;
+  font-weight: 550;
+}
+
+.optionValue input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.optionValue:focus-within {
+  border-color: var(--sword-color);
+  box-shadow: 0 0 0 2px var(--sword-soft);
+}
+
+.optionValue span {
+  margin-left: 2px;
+}
+
+.root button:focus-visible,
+.root a:focus-visible,
+.masteryStepper input:focus-visible {
+  outline: 2px solid var(--sword-color, var(--folio-purple));
+  outline-offset: 3px;
+}
+
+@container xsword-folio (max-width: 1180px) {
+  .swordPage { padding-left: 15px; padding-right: 11px; }
+  .swordTitle h3 { font-size: 1.125rem; }
+  .swordTitle p { font-size: 0.75rem; }
+  .expanded { flex-grow: 7.2; }
+  .expanded .swordPage { padding-left: 23px; padding-right: 20px; }
+  .optionRow { grid-template-columns: 22px minmax(0, 1fr) 84px; gap: 9px; padding-right: 9px; padding-left: 9px; }
+  .optionSelect > button { font-size: 0.8125rem; }
+  .editorPage { padding-left: 13px; padding-right: 15px; }
+  .optionEditor { padding-left: 10px; }
+}
+
+@container xsword-folio (max-width: 970px) {
+  .mobileTabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 20px 0 17px; }
+  .mobileTabs button { display: flex; min-width: 0; min-height: 66px; align-items: flex-start; flex-direction: column; justify-content: center; gap: 6px; border: 1px solid #e5e9ef; border-bottom: 3px solid var(--sword-color); border-radius: 6px; padding: 9px 13px; background: #fff; color: #485264; font-size: 0.875rem; font-weight: 600; letter-spacing: -0.04em; cursor: pointer; }
+  .mobileTabs button > span { color: #9099a7; font-size: 0.6875rem; font-weight: 450; }
+  .mobileTabs .selectedTab { border-top-color: var(--sword-color); border-right-color: var(--sword-color); border-left-color: var(--sword-color); background: color-mix(in srgb, var(--sword-color) 4%, white); color: var(--folio-ink); }
+  .folio { height: 720px; margin-top: 0; }
+  .folded { display: none; }
+  .expanded .leafSelect { display: none; }
+  .expanded { flex: 1; }
+  .expanded .swordImage { transform: translateY(-10px) rotate(17deg) scale(1.16); }
+  .expanded .swordPage { padding-left: 31px; padding-right: 28px; }
+  .editorPage { padding: 65px 23px 65px 20px; }
+  .optionEditor { padding-left: 15px; }
+  .optionRow { grid-template-columns: 25px minmax(0, 1fr) 95px; gap: 11px; padding: 11px; }
+  .optionSelect > button { font-size: 0.875rem; }
+}
+
+@container xsword-folio (max-width: 620px) {
+  .root { padding-bottom: 20px; }
+  .mobileTabs { gap: 4px; margin-bottom: 15px; }
+  .mobileTabs button { min-height: 59px; align-items: center; gap: 5px; padding: 8px 1px; font-size: 0.6875rem; letter-spacing: -0.065em; }
+  .mobileTabs button > span { font-size: 0.625rem; }
+  .folio { height: auto; min-height: 0; padding-right: 3px; }
+  .expanded { display: block; }
+  .leaf { filter: drop-shadow(0 7px 9px rgb(31 48 66 / 7%)); }
+  .expanded .leafPaper { clip-path: none; background: #fff; }
+  .expanded::after { display: none; }
+  .expanded .swordPage { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 91px 218px; padding: 25px 21px 23px; }
+  .expanded .leafSelect { width: 50%; height: 119px; }
+  .expanded .swordTitle { grid-column: 1; grid-row: 1; }
+  .expanded .leafIndex { margin-bottom: 10px; font-size: 0.75rem; }
+  .expanded .swordTitle h3 { margin-bottom: 5px; font-size: 1.5625rem; }
+  .expanded .swordTitle p { font-size: 0.875rem; }
+  .expanded .swordArt { width: calc(100% + 38px); height: 236px; grid-column: 1; grid-row: 2; align-self: center; margin-left: -20px; }
+  .activeMastery { grid-column: 2; grid-row: 1 / span 2; align-self: end; margin-bottom: 9px; }
+  .activeMastery .levelBadge { margin-bottom: 13px; }
+  .activeMastery .masteryLabel { font-size: 0.75rem; }
+  .masteryStepper { height: 44px; grid-template-columns: 36px minmax(0, 1fr) 36px; }
+  .masteryStepper input { font-size: 1.375rem; }
+  .elementEffect { margin-top: 17px; padding: 13px 10px; }
+  .elementEffect > span { font-size: 0.6875rem; }
+  .elementEffect p { font-size: 0.8125rem; }
+  .editorPage { width: 100%; padding: 0 19px 24px; }
+  .editorPage::before { display: none; }
+  .optionEditor { height: auto; border-top: 1px solid #e5e8ee; border-left: 0; padding: 19px 0 0; }
+  .optionsHeading { height: 40px; padding: 0 1px; font-size: 0.9375rem; }
+  .optionsHeading span { font-size: 0.875rem; }
+  .optionRows { grid-template-rows: none; gap: 9px; }
+  .optionRow { min-height: 78px; grid-template-columns: 23px minmax(0, 1fr) 88px; gap: 10px; padding: 10px; }
+  .optionNumber { width: 22px; height: 25px; font-size: 0.75rem; }
+  .optionSelect > button { min-height: 44px; font-size: 0.8125rem; line-height: 1.5; }
+  .optionValue { height: 44px; padding: 0 7px 0 9px; font-size: 0.875rem; }
+  .optionValue input { font-size: 0.875rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaf,
+  .swordPage,
+  .editorReveal { transition: none !important; }
+}

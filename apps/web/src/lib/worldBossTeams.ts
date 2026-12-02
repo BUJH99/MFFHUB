@@ -1,3 +1,5 @@
+
+import { isRecord } from "./valueGuards";
 export const WORLD_BOSS_TEAM_SIZE = 3;
 
 export type WorldBossStagePick = {
@@ -16,10 +18,6 @@ export type WorldBossStageTeam = {
 };
 
 export type WorldBossStageTeamStore = Record<string, WorldBossStageTeam[]>;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function readRequiredString(value: unknown) {
   return typeof value === 'string' && value.trim() ? value : undefined;
@@ -119,4 +117,28 @@ export function createWorldBossStageTeam(id: string, members: WorldBossStagePick
   }
 
   return { id, members: [...members] };
+}
+
+export function replaceWorldBossStageTeamMember(
+  store: WorldBossStageTeamStore,
+  stageKey: string,
+  teamId: string,
+  slot: number,
+  expected: WorldBossStagePick,
+  replacement: Omit<WorldBossStagePick, 'id'>,
+): WorldBossStageTeamStore {
+  const teams = store[stageKey];
+  const team = teams?.find((entry) => entry.id === teamId);
+  const member = team?.members[slot];
+  if (!team || !member || member.id !== expected.id || member.characterId !== expected.characterId
+    || member.uniformName !== expected.uniformName || member.uniformImageUrl !== expected.uniformImageUrl
+    || team.members.some((entry, index) => index !== slot && entry.characterId === replacement.characterId)) return store;
+
+  return {
+    ...store,
+    [stageKey]: teams.map((entry) => entry === team ? {
+      ...team,
+      members: team.members.map((entryMember, index) => index === slot ? { id: member.id, ...replacement } : entryMember),
+    } : entry),
+  };
 }

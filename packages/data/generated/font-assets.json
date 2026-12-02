@@ -1,0 +1,74 @@
+[
+  {
+    "weight": 100,
+    "localName": "Pretendard Thin",
+    "source": "https://cdn.jsdelivr.net/gh/orioncactus/pretendard/packages/pretendard/dist/web/static/woff2/Pretendard-Thin.woff2",
+    "url": "/fonts/pretendard/1539755224a64719d5b18406.woff2",
+    "sha256": "1539755224a64719d5b18406762c476db74fcc299b9e4641ca1e9812fbc7a09b",
+    "bytes": 694804
+  },
+  {
+    "weight": 200,
+    "localName": "Pretendard ExtraLight",
+    "source": "https://cdn.jsdelivr.net/gh/orioncactus/pretendard/packages/pretendard/dist/web/static/woff2/Pretendard-ExtraLight.woff2",
+    "url": "/fonts/pretendard/df43dc9165dff4542114674b.woff2",
+    "sha256": "df43dc9165dff4542114674bcd8b79b7daae6dec004004586d5d076fec6fe2aa",
+    "bytes": 734392
+  },
+  {
+    "weight": 300,
+    "localName": "Pretendard Light",
+    "source": "https://cdn.jsdelivr.net/gh/orioncactus/pretendard/packages/pretendard/dist/web/static/woff2/Pretendard-Light.woff2",
+    "url": "/fonts/pretendard/b7426635cce2ea2b95c9c802.woff2",
+    "sha256": "b7426635cce2ea2b95c9c802e43fba1c620e0dafaf25f737c069b8b4e09fa841",
+    "bytes": 757000
+  },
+  {
+    "weight": 400,
+    "localName": "Pretendard Regular",
+    "source": "https://cdn.jsdelivr.net/gh/orioncactus/pretendard/packages/pretendard/dist/web/static/woff2/Pretendard-Regular.woff2",
+    "url": "/fonts/pretendard/fad853f7f47c6c8b103171e7.woff2",
+    "sha256": "fad853f7f47c6c8b103171e7193fa095708cdcd70850a71d93aa5379e8a61d63",
+    "bytes": 765892
+  },
+  {
+    "weight": 500,
+    "localName": "Pretendard Medium",
+    "source": "https://cdn.jsdelivr.net/gh/orioncactus/pretendard/packages/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2",
+    "url": "/fonts/pretendard/d03481330eeba0659ab5b87f.woff2",
+    "sha256": "d03481330eeba0659ab5b87f25ceb504a35de377dd90a0d0aba2982eb2d05e2c",
+    "bytes": 778432
+  },
+  {
+    "weight": 600,
+    "localName": "Pretendard SemiBold",
+    "source": "https://cdn.jsdelivr.net/gh/orioncactus/pretendard/packages/pretendard/dist/web/static/woff2/Pretendard-SemiBold.woff2",
+    "url": "/fonts/pretendard/c863f76a7de5c1ddc1ed8b2f.woff2",
+    "sha256": "c863f76a7de5c1ddc1ed8b2fa794964530774592c4f31407a84e2a2ae93f17f0",
+    "bytes": 785856
+  },
+  {
+    "weight": 700,
+    "localName": "Pretendard Bold",
+    "source": "https://cdn.jsdelivr.net/gh/orioncactus/pretendard/packages/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2",
+    "url": "/fonts/pretendard/4609c3356e536fafe38f4add.woff2",
+    "sha256": "4609c3356e536fafe38f4add0daeceb3d8595d3057bce13c428c33ddbd43d362",
+    "bytes": 791156
+  },
+  {
+    "weight": 800,
+    "localName": "Pretendard ExtraBold",
+    "source": "https://cdn.jsdelivr.net/gh/orioncactus/pretendard/packages/pretendard/dist/web/static/woff2/Pretendard-ExtraBold.woff2",
+    "url": "/fonts/pretendard/dd7c1e156f508eb962acc7a3.woff2",
+    "sha256": "dd7c1e156f508eb962acc7a33a7a1896d1e0b71e11156fad96e731689ceb6dc3",
+    "bytes": 793540
+  },
+  {
+    "weight": 900,
+    "localName": "Pretendard Black",
+    "source": "https://cdn.jsdelivr.net/gh/orioncactus/pretendard/packages/pretendard/dist/web/static/woff2/Pretendard-Black.woff2",
+    "url": "/fonts/pretendard/c5fd0c3568fc1368a3edc0d0.woff2",
+    "sha256": "c5fd0c3568fc1368a3edc0d0fbb36df029935954276e3573451b3bae09e27296",
+    "bytes": 800404
+  }
+]

@@ -1,10 +1,13 @@
 import {
   catalogCharacters,
+  getLatestUniform,
   normalizeMffImageUrl,
   type CatalogCharacter,
   type CatalogUniform,
   type TierListEntry,
 } from '@mff-data-hub/data';
+
+export { getLatestUniform } from '@mff-data-hub/data';
 
 export type ResolvedTierEntry = TierListEntry & {
   character?: CatalogCharacter;
@@ -107,38 +110,6 @@ function resolveCharacter(entry: TierListEntry, matchers: CharacterMatcher[] = d
       const rightIndex = sourceKey.indexOf(right.key);
       return leftIndex - rightIndex || left.priority - right.priority || right.key.length - left.key.length;
     })[0]?.character;
-}
-
-function assetToken(value?: string) {
-  const fileName = value?.split(/[\\/]/).pop();
-  return fileName?.replace(/\.[a-z0-9]+$/i, '').toLowerCase();
-}
-
-function releaseScore(uniform: CatalogUniform) {
-  const release = uniform.release ?? '';
-  const update = /Update\s+(\d+(?:\.\d+)*)([a-z])?/i.exec(release);
-  if (update) {
-    const parts = update[1].split('.').map((part) => Number(part));
-    const suffix = update[2] ? update[2].toLowerCase().charCodeAt(0) - 96 : 0;
-    return (parts[0] ?? 0) * 1_000_000 + (parts[1] ?? 0) * 10_000 + (parts[2] ?? 0) * 100 + suffix;
-  }
-
-  const dateText = release.split('·').pop()?.trim();
-  const dateValue = dateText ? Date.parse(dateText) : NaN;
-  return Number.isFinite(dateValue) ? dateValue / 100_000_000 : 0;
-}
-
-export function getLatestUniform(character: CatalogCharacter) {
-  const characterToken = assetToken(character.imageUrl);
-  const currentUniform = character.uniforms.find((uniform) => (
-    characterToken
-      && [uniform.imageUrl, uniform.sourceImageUrl].some((imageUrl) => assetToken(imageUrl) === characterToken)
-  ));
-  if (currentUniform) return currentUniform;
-
-  return character.uniforms
-    .map((uniform) => ({ uniform, score: releaseScore(uniform) }))
-    .sort((left, right) => right.score - left.score)[0]?.uniform;
 }
 
 export function resolveTierListEntry(entry: TierListEntry): ResolvedTierEntry {

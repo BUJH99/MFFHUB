@@ -1,9 +1,4 @@
-const instinctLabels: Record<string, string> = {
-  Justice: '정의',
-  Cruelty: '잔혹',
-  Order: '질서',
-  Destruction: '파괴',
-};
+
 
 const plainReplacements: Array<[RegExp, string]> = [
   [/Activation Rate:/gi, '발동 조건:'],
@@ -87,11 +82,6 @@ function translateSentencePatterns(effect: string) {
     .replace(/Restores HP equal to ([^,.]+?) of Reflect Damage dealt to the target/gi, '대상에게 준 반사 피해의 $1만큼 생명력 회복')
     .replace(/Restores bonus HP equal to \(([^)]+)\)/gi, '추가 생명력 회복: $1')
     .replace(/Can restore up to ([^,.]+?) of Max HP/gi, '최대 생명력의 $1까지 회복 가능');
-}
-
-export function getCharacterInstinctLabel(tags: string[]) {
-  const instinct = tags.find((tag) => tag.startsWith('Instinct:'))?.slice('Instinct:'.length);
-  return instinct ? instinctLabels[instinct] ?? instinct : undefined;
 }
 
 export function translateMffEffectText(effect: string) {

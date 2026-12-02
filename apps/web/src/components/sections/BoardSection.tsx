@@ -1,117 +1,64 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { BadgeCheck, Filter, Inbox, MessageSquare, MessageSquarePlus, Pin, Search, Trash2, UserRound } from 'lucide-react';
+import { getAccountScope, isCurrentAccountScope, subscribeAccountData } from '@/lib/accountStorage';
+import { getScopedAccessToken } from '@/lib/personalDataScope';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Inbox, PenLine, Pin, Search, Trash2, UserRound, X } from 'lucide-react';
 import { readAppProfile, type AppProfile } from '@/lib/auth';
 import { hasSupabaseConfig, supabase } from '@/lib/supabase';
+import { useModalDialog } from '@/lib/useModalDialog';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import {
+  type BoardCategory,
+  type BoardPost,
+  type BoardRow,
+  boardStorageKey,
+  categories,
+  normalizeCategory,
+  getCategoryMeta,
+  normalizePost,
+  readLocalPosts,
+  writeLocalPosts,
+  createLocalId,
+  formatDate,
+} from '@/lib/boardPosts';
+import styles from './BoardSection.module.css';
 
-type BoardCategory = 'general' | 'strategy' | 'question' | 'notice';
-type BoardPost = {
-  id: string;
-  userId: string;
-  authorNickname: string;
-  category: BoardCategory;
-  title: string;
-  body: string;
-  isPinned: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
-type BoardRow = {
-  id?: string | null;
-  user_id?: string | null;
-  author_nickname?: string | null;
-  category?: string | null;
-  title?: string | null;
-  body?: string | null;
-  is_pinned?: boolean | null;
-  created_at?: string | null;
-  updated_at?: string | null;
-};
+const filters = ['notice', 'strategy', 'question', 'general'] as const;
+const compactBoardQuery = '(max-width: 900px)';
+const postsPerPage = 10;
 
-const boardStorageKey = 'mff-data-hub:board-posts:v1';
-const categories: Array<{ value: BoardCategory; label: string; badgeClass: string; filterClass: string; accentClass: string }> = [
-  {
-    value: 'general',
-    label: '자유',
-    badgeClass: 'bg-slate-100 text-slate-700 ring-slate-200',
-    filterClass: 'bg-slate-950 text-white',
-    accentClass: 'border-l-slate-300',
-  },
-  {
-    value: 'strategy',
-    label: '공략',
-    badgeClass: 'bg-blue-50 text-blue-700 ring-blue-100',
-    filterClass: 'bg-blue-600 text-white',
-    accentClass: 'border-l-blue-500',
-  },
-  {
-    value: 'question',
-    label: '질문',
-    badgeClass: 'bg-violet-50 text-violet-700 ring-violet-100',
-    filterClass: 'bg-violet-600 text-white',
-    accentClass: 'border-l-violet-500',
-  },
-  {
-    value: 'notice',
-    label: '공지',
-    badgeClass: 'bg-amber-50 text-amber-700 ring-amber-100',
-    filterClass: 'bg-amber-500 text-white',
-    accentClass: 'border-l-amber-500',
-  },
-];
-
-function normalizeCategory(value: unknown): BoardCategory {
-  return categories.some((category) => category.value === value) ? value as BoardCategory : 'general';
+function Composer({ category, title, body, busy, status, onCategory, onTitle, onBody, onSubmit, onClose }: {
+  category: BoardCategory; title: string; body: string; busy: boolean; status: string;
+  onCategory: (category: BoardCategory) => void; onTitle: (title: string) => void; onBody: (body: string) => void;
+  onSubmit: () => void; onClose: () => void;
+}) {
+  const dialogRef = useModalDialog({ initialFocus: '#board-post-title' });
+  return <dialog ref={dialogRef} className={styles.composer} aria-labelledby="board-compose-heading"
+    onCancel={(event) => { event.preventDefault(); if (!busy) onClose(); }}>
+    <div className={styles.dialogHeading}><h2 id="board-compose-heading">글쓰기</h2><button type="button" aria-label="글쓰기 닫기" disabled={busy} onClick={onClose}><X size={20} aria-hidden="true" /></button></div>
+    {!hasSupabaseConfig ? <p className={styles.localNote}>이 브라우저에만 저장됩니다.</p> : null}
+    <form onSubmit={(event) => { event.preventDefault(); onSubmit(); }}>
+      <label>분류<select value={category} onChange={(event) => onCategory(normalizeCategory(event.currentTarget.value))} disabled={busy}>{categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+      <label>제목<input id="board-post-title" value={title} onChange={(event) => onTitle(event.currentTarget.value)} disabled={busy} required /></label>
+      <label>내용<textarea value={body} onChange={(event) => onBody(event.currentTarget.value)} disabled={busy} required /></label>
+      {status ? <p role="status" className={styles.formStatus}>{status}</p> : null}
+      <div className={styles.dialogActions}><button type="button" className={styles.secondary} disabled={busy} onClick={onClose}>취소</button><button type="submit" className={styles.primary} disabled={busy}>{busy ? '등록 중…' : '게시글 등록'}</button></div>
+    </form>
+  </dialog>;
 }
 
-function getCategoryMeta(value: BoardCategory) {
-  return categories.find((category) => category.value === value) ?? categories[0];
-}
-
-function normalizePost(row: BoardRow): BoardPost | null {
-  if (!row.id || !row.title || !row.body) return null;
-
-  return {
-    id: row.id,
-    userId: row.user_id ?? 'local-user',
-    authorNickname: row.author_nickname ?? 'Agent',
-    category: normalizeCategory(row.category),
-    title: row.title,
-    body: row.body,
-    isPinned: Boolean(row.is_pinned),
-    createdAt: row.created_at ?? new Date().toISOString(),
-    updatedAt: row.updated_at ?? row.created_at ?? new Date().toISOString(),
-  };
-}
-
-function readLocalPosts() {
-  if (typeof window === 'undefined') return [];
-
-  try {
-    const parsed = JSON.parse(window.localStorage.getItem(boardStorageKey) ?? '[]') as BoardRow[];
-    return parsed.map(normalizePost).filter((post): post is BoardPost => Boolean(post));
-  } catch {
-    return [];
-  }
-}
-
-function writeLocalPosts(posts: BoardPost[]) {
-  window.localStorage.setItem(boardStorageKey, JSON.stringify(posts));
-}
-
-function createLocalId() {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
-  return `local-${Date.now()}`;
-}
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('ko-KR', {
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(value));
+function MobileReader({ children, onClose }: { children: ReactNode; onClose: () => void }) {
+  const dialogRef = useModalDialog({ initialFocus: '[data-board-back]', lockScroll: false, restoreFocusPreventScroll: true });
+  return (
+    <dialog ref={dialogRef} className={styles.readerDialog} aria-labelledby="board-reader-title"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}>
+      <div className={styles.readerNav}>
+        <button type="button" data-board-back onClick={onClose}><ArrowLeft size={17} aria-hidden="true" />목록으로</button>
+      </div>
+      {children}
+    </dialog>
+  );
 }
 
 export function BoardSection() {
@@ -122,15 +69,26 @@ export function BoardSection() {
   const [query, setQuery] = useState('');
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
-  const [status, setStatus] = useState('준비됨');
+  const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<BoardPost | null>(null);
+  const [onlyMine, setOnlyMine] = useState(false);
+  const [page, setPage] = useState(0);
+  const [compact, setCompact] = useState(false);
+  const [mobileReading, setMobileReading] = useState(false);
 
   const canWrite = !hasSupabaseConfig || Boolean(profile);
 
   const loadPosts = async () => {
+    const owner = getAccountScope();
     if (!supabase) {
-      setPosts(readLocalPosts());
-      return;
+      const loadedPosts = readLocalPosts();
+      setPosts(loadedPosts);
+      return loadedPosts;
     }
 
     const { data: userData } = await supabase.auth.getUser();
@@ -148,43 +106,65 @@ export function BoardSection() {
       .limit(100);
 
     if (error) throw error;
-    setPosts((data ?? []).map((row) => normalizePost(row as BoardRow)).filter((post): post is BoardPost => Boolean(post)));
+    const loadedPosts = (data ?? []).map((row) => normalizePost(row as BoardRow)).filter((post): post is BoardPost => Boolean(post));
+    if (isCurrentAccountScope(owner)) setPosts(loadedPosts);
+    return loadedPosts;
   };
 
   useEffect(() => {
-    loadPosts().catch((error) => setStatus(error instanceof Error ? error.message : '불러오기 실패'));
+    const refresh = async () => {
+      try {
+        await loadPosts();
+        setLoadFailed(false);
+      } catch {
+        setLoadFailed(true);
+      } finally {
+        setLoading(false);
+      }
+    };
+    void refresh();
+    return subscribeAccountData([boardStorageKey], () => { void refresh(); });
   }, []);
 
-  const boardStats = useMemo(() => {
-    const mine = profile ? posts.filter((post) => post.userId === profile.userId).length : (!hasSupabaseConfig ? posts.length : 0);
-    return {
-      mine,
-      pinned: posts.filter((post) => post.isPinned).length,
-      total: posts.length,
+  useEffect(() => {
+    const media = window.matchMedia(compactBoardQuery);
+    const update = () => {
+      setCompact(media.matches);
+      if (!media.matches) setMobileReading(false);
     };
-  }, [posts, profile]);
-
-  const categoryCounts = useMemo(() => {
-    const counts = Object.fromEntries(categories.map((item) => [item.value, 0])) as Record<BoardCategory, number>;
-    posts.forEach((post) => {
-      counts[post.category] += 1;
-    });
-    return counts;
-  }, [posts]);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
 
   const visiblePosts = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     return posts.filter((post) => {
       const matchesFilter = filter === 'all' || post.category === filter;
+      const matchesOwner = !onlyMine || (!hasSupabaseConfig || post.userId === profile?.userId);
       const matchesQuery = !normalizedQuery
         || post.title.toLowerCase().includes(normalizedQuery)
         || post.body.toLowerCase().includes(normalizedQuery)
         || post.authorNickname.toLowerCase().includes(normalizedQuery);
-      return matchesFilter && matchesQuery;
-    });
-  }, [filter, posts, query]);
+      return matchesFilter && matchesQuery && matchesOwner;
+    }).sort((left, right) => Number(right.isPinned) - Number(left.isPinned) || right.createdAt.localeCompare(left.createdAt));
+  }, [filter, posts, query, onlyMine, profile]);
+  const pageCount = Math.max(1, Math.ceil(visiblePosts.length / postsPerPage));
+  const currentPage = Math.min(page, pageCount - 1);
+  const pagePosts = visiblePosts.slice(currentPage * postsPerPage, (currentPage + 1) * postsPerPage);
+  const selectedPost = pagePosts.find((post) => post.id === selectedId) ?? pagePosts[0];
+  const openComposer = () => {
+    if (filter !== 'all') setCategory(filter);
+    setStatus('');
+    setComposerOpen(true);
+  };
+  const selectPost = (id: string) => {
+    setSelectedId(id);
+    if (compact) setMobileReading(true);
+  };
 
   const submitPost = async () => {
+    const owner = getAccountScope();
     const trimmedTitle = title.trim();
     const trimmedBody = body.trim();
     if (!trimmedTitle || !trimmedBody) {
@@ -194,20 +174,27 @@ export function BoardSection() {
 
     setBusy(true);
     try {
+      let submittedPostId: string | null = null;
       if (supabase) {
         const { data: userData } = await supabase.auth.getUser();
         if (!userData.user) throw new Error('로그인이 필요합니다.');
+        if (!isCurrentAccountScope(owner) || userData.user.id !== owner.userId) return;
+        const userId = userData.user.id;
+        const token = await getScopedAccessToken(owner);
 
         const author = profile?.nickname ?? 'Agent';
         const { error } = await supabase.from('board_posts').insert({
-          user_id: userData.user.id,
+          user_id: userId,
           author_nickname: author,
           category,
           title: trimmedTitle,
           body: trimmedBody,
-        });
+        }).setHeader('Authorization', `Bearer ${token}`);
         if (error) throw error;
-        await loadPosts();
+        if (!isCurrentAccountScope(owner)) return;
+        const loadedPosts = await loadPosts();
+        submittedPostId = loadedPosts.filter((post) => post.userId === userId && post.title === trimmedTitle && post.body === trimmedBody)
+          .sort((left, right) => right.createdAt.localeCompare(left.createdAt))[0]?.id ?? null;
       } else {
         const now = new Date().toISOString();
         const nextPost: BoardPost = {
@@ -224,11 +211,18 @@ export function BoardSection() {
         const nextPosts = [nextPost, ...readLocalPosts()];
         writeLocalPosts(nextPosts);
         setPosts(nextPosts);
+        submittedPostId = nextPost.id;
       }
 
       setTitle('');
       setBody('');
       setStatus('등록 완료');
+      setComposerOpen(false);
+      setFilter('all');
+      setOnlyMine(false);
+      setQuery('');
+      setPage(0);
+      setSelectedId(submittedPostId);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : '등록 실패');
     } finally {
@@ -237,19 +231,27 @@ export function BoardSection() {
   };
 
   const deletePost = async (post: BoardPost) => {
+    const owner = getAccountScope();
     setBusy(true);
     try {
       if (supabase) {
         const { data: userData } = await supabase.auth.getUser();
         if (!userData.user) throw new Error('로그인이 필요합니다.');
+        if (!isCurrentAccountScope(owner) || userData.user.id !== owner.userId) return;
+        const token = await getScopedAccessToken(owner);
 
-        const { error } = await supabase.from('board_posts').delete().eq('id', post.id);
+        const { error } = await supabase.from('board_posts').delete().eq('id', post.id).setHeader('Authorization', `Bearer ${token}`);
         if (error) throw error;
+        if (!isCurrentAccountScope(owner)) return;
         await loadPosts();
       } else {
         const nextPosts = readLocalPosts().filter((item) => item.id !== post.id);
         writeLocalPosts(nextPosts);
         setPosts(nextPosts);
+      }
+      if (selectedId === post.id) {
+        setSelectedId(null);
+        setMobileReading(false);
       }
       setStatus('삭제 완료');
     } catch (error) {
@@ -259,185 +261,95 @@ export function BoardSection() {
     }
   };
 
+  const reader = selectedPost ? (
+    <article key={selectedPost.id} className={styles.reader} aria-label="선택한 게시글" data-testid="board-post-reader">
+      <span className={styles.category} data-category={selectedPost.category}>
+        {selectedPost.isPinned ? <Pin size={12} aria-label="고정된 글" /> : null}
+        {getCategoryMeta(selectedPost.category).label}
+      </span>
+      <h3 id="board-reader-title">{selectedPost.title}</h3>
+      <div className={styles.readerMeta}>
+        <span>{selectedPost.authorNickname}</span>
+        <span aria-hidden="true">·</span>
+        <time dateTime={selectedPost.createdAt}>{formatDate(selectedPost.createdAt, true)}</time>
+        {profile?.userId === selectedPost.userId || !hasSupabaseConfig ? (
+          <button type="button" className={styles.deleteButton} disabled={busy} onClick={() => setPendingDelete(selectedPost)} aria-label={`${selectedPost.title} 삭제`} title="삭제">
+            <Trash2 size={16} aria-hidden="true" />
+          </button>
+        ) : null}
+      </div>
+      <p className={styles.postBody}>{selectedPost.body}</p>
+    </article>
+  ) : null;
+
   return (
-    <section className="space-y-5" data-testid="board-section">
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="grid gap-4 border-b border-slate-200 bg-[linear-gradient(135deg,#ffffff,#f8fbff_62%,#fff7ed)] p-5 lg:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="grid h-9 w-9 place-items-center rounded-lg bg-blue-600 text-white shadow-sm">
-                <MessageSquare size={18} />
-              </span>
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-blue-600">Community</p>
-            </div>
-            <h2 className="mt-3 text-2xl font-black text-slate-950">게시판</h2>
-            <p className="mt-1 text-sm font-bold text-slate-500">
-              {profile?.nickname ?? (hasSupabaseConfig ? '로그인 전' : 'LOCAL')} · 전략 공유, 질문, 공지 기록
-            </p>
-          </div>
-          <div className="grid grid-cols-3 gap-2 text-right">
-            <div className="rounded-lg border border-slate-200 bg-white/80 px-3 py-2">
-              <p className="text-[11px] font-black text-slate-400">전체글</p>
-              <p className="mt-1 text-lg font-black text-slate-950">{boardStats.total}</p>
-            </div>
-            <div className="rounded-lg border border-slate-200 bg-white/80 px-3 py-2">
-              <p className="text-[11px] font-black text-slate-400">내 글</p>
-              <p className="mt-1 text-lg font-black text-blue-700">{boardStats.mine}</p>
-            </div>
-            <div className="rounded-lg border border-slate-200 bg-white/80 px-3 py-2">
-              <p className="text-[11px] font-black text-slate-400">공지</p>
-              <p className="mt-1 text-lg font-black text-amber-600">{boardStats.pinned}</p>
-            </div>
-          </div>
+    <section className={styles.board} data-testid="board-section" aria-label="게시판">
+      <header className={styles.heading}>
+        <h2>게시판</h2>
+        <div className={styles.writeAction}>
+          {!canWrite ? <span className={styles.loginNote}>로그인 후 글쓰기</span> : null}
+          <button type="button" className={styles.primary} disabled={!canWrite} onClick={openComposer}><PenLine size={16} aria-hidden="true" />글쓰기</button>
         </div>
-
-        <div className="grid gap-3 p-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-black text-slate-500">
-              <Filter size={15} /> 분류
-            </span>
-            <button
-              type="button"
-              aria-pressed={filter === 'all'}
-              onClick={() => setFilter('all')}
-              className={`rounded-lg px-3 py-2 text-xs font-black transition ${filter === 'all' ? 'bg-slate-950 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
-            >
-              전체 {boardStats.total}
-            </button>
-            {categories.map((item) => (
-              <button
-                type="button"
-                aria-pressed={filter === item.value}
-                key={item.value}
-                onClick={() => setFilter(item.value)}
-                className={`rounded-lg px-3 py-2 text-xs font-black transition ${filter === item.value ? item.filterClass : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
-              >
-                {item.label} {categoryCounts[item.value]}
-              </button>
-            ))}
-          </div>
-          <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 focus-within:border-blue-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-100">
-            <Search size={16} className="shrink-0 text-slate-400" />
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.currentTarget.value)}
-              placeholder="제목, 내용, 작성자 검색"
-              className="min-w-0 flex-1 bg-transparent py-2.5 text-sm font-bold text-slate-800 outline-none placeholder:text-slate-400"
-            />
-          </label>
+      </header>
+      <div className={styles.toolbar}>
+        <div className={styles.tabs} role="group" aria-label="게시글 분류">
+          <button type="button" aria-pressed={filter === 'all'} onClick={() => { setFilter('all'); setPage(0); }}>전체</button>
+          {filters.map((item) => (
+            <button type="button" key={item} aria-pressed={filter === item} onClick={() => { setFilter(item); setPage(0); }}>{getCategoryMeta(item).label}</button>
+          ))}
         </div>
-      </section>
-
-      <section className="grid gap-5 xl:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
-        <aside className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex items-start justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-4">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="grid h-9 w-9 place-items-center rounded-lg bg-slate-950 text-white">
-                  <MessageSquarePlus size={18} />
-                </span>
-                <h3 className="text-lg font-black text-slate-950">글쓰기</h3>
-              </div>
-              <p className="mt-2 text-xs font-bold text-slate-500">{canWrite ? '새 글을 등록해 팀 기록을 남깁니다.' : '로그인 후 게시글을 작성할 수 있습니다.'}</p>
-            </div>
-            <span className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-500">{status}</span>
+        <div className={styles.searchTools}>
+          <div className={styles.search}>
+            <Search size={17} aria-hidden="true" />
+            <input type="search" aria-label="게시글 검색" value={query} onChange={(event) => { setQuery(event.currentTarget.value); setPage(0); }} placeholder="게시글 검색" />
+            {query ? <button type="button" aria-label="검색어 지우기" onClick={() => { setQuery(''); setPage(0); }}><X size={15} aria-hidden="true" /></button> : null}
           </div>
-          <div className="grid gap-3 p-4">
-            <label className="block">
-              <span className="text-xs font-black text-slate-500">분류</span>
-              <select
-                value={category}
-                onChange={(event) => setCategory(normalizeCategory(event.currentTarget.value))}
-                disabled={!canWrite || busy}
-                className="mt-2 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-3 text-sm font-black text-slate-800 outline-none focus:border-blue-300 focus:ring-4 focus:ring-blue-100 disabled:text-slate-400"
-              >
-                {categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-              </select>
-            </label>
-            <label className="block">
-              <span className="text-xs font-black text-slate-500">제목</span>
-              <input
-                value={title}
-                onChange={(event) => setTitle(event.currentTarget.value)}
-                disabled={!canWrite || busy}
-                placeholder="예: 이번 주 ABL 추천 조합"
-                className="mt-2 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-3 text-sm font-black text-slate-800 outline-none placeholder:text-slate-400 focus:border-blue-300 focus:ring-4 focus:ring-blue-100 disabled:text-slate-400"
-              />
-            </label>
-            <label className="block">
-              <span className="text-xs font-black text-slate-500">내용</span>
-              <textarea
-                value={body}
-                onChange={(event) => setBody(event.currentTarget.value)}
-                disabled={!canWrite || busy}
-                placeholder="공략, 질문, 기록 공유 내용을 적어주세요."
-                className="mt-2 h-44 w-full resize-none rounded-lg border border-slate-200 bg-slate-50 px-3 py-3 text-sm font-bold leading-6 text-slate-700 outline-none placeholder:text-slate-400 focus:border-blue-300 focus:ring-4 focus:ring-blue-100 disabled:text-slate-400"
-              />
-            </label>
-            <button
-              type="button"
-              onClick={submitPost}
-              disabled={!canWrite || busy}
-              className="flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-3 text-sm font-black text-white shadow-sm transition hover:bg-blue-700 disabled:bg-slate-300 disabled:shadow-none"
-            >
-              <MessageSquarePlus size={18} /> 게시글 등록
-            </button>
-          </div>
-        </aside>
-
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-            <div className="flex items-center gap-2 text-sm font-black text-slate-800">
-              <BadgeCheck size={17} className="text-blue-600" />
-              {filter === 'all' ? '전체 게시글' : `${getCategoryMeta(filter).label} 게시글`}
-            </div>
-            <span className="text-xs font-bold text-slate-500">{visiblePosts.length}개 표시</span>
-          </div>
-
-          {visiblePosts.length ? visiblePosts.map((post) => {
-            const owned = profile?.userId === post.userId || !hasSupabaseConfig;
-            const meta = getCategoryMeta(post.category);
-            const initial = (post.authorNickname || 'A').slice(0, 1).toUpperCase();
-            return (
-              <article key={post.id} className={`rounded-xl border border-l-4 border-slate-200 ${meta.accentClass} bg-white p-4 shadow-sm transition hover:border-slate-300 hover:shadow-md`}>
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex min-w-0 gap-3">
-                    <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-slate-950 text-sm font-black text-white">
-                      {initial}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className={`rounded-full px-3 py-1 text-xs font-black ring-1 ${meta.badgeClass}`}>{meta.label}</span>
-                        {post.isPinned ? (
-                          <span className="flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-black text-amber-700 ring-1 ring-amber-100">
-                            <Pin size={13} /> 공지
-                          </span>
-                        ) : null}
-                        <span className="flex items-center gap-1 text-xs font-bold text-slate-500">
-                          <UserRound size={13} /> {post.authorNickname} · {formatDate(post.createdAt)}
-                        </span>
-                      </div>
-                      <h3 className="mt-3 break-words text-xl font-black text-slate-950">{post.title}</h3>
-                    </div>
-                  </div>
-                  {owned ? (
-                    <button type="button" onClick={() => deletePost(post)} disabled={busy} aria-label={`${post.title} 삭제`} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:text-slate-300">
-                      <Trash2 size={18} />
-                    </button>
-                  ) : null}
-                </div>
-                <p className="mt-3 whitespace-pre-wrap break-words text-sm font-semibold leading-6 text-slate-700">{post.body}</p>
-              </article>
-            );
-          }) : (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm font-bold text-slate-500 shadow-sm">
-              <Inbox size={28} className="mx-auto text-slate-400" />
-              <p className="mt-3 text-slate-700">게시글 없음</p>
-              <p className="mt-1 text-xs text-slate-500">필터나 검색어를 바꾸거나 첫 게시글을 작성해보세요.</p>
+          <button type="button" aria-pressed={onlyMine} className={styles.mineToggle} onClick={() => { setOnlyMine((current) => !current); setPage(0); }}>
+            <UserRound size={17} aria-hidden="true" />내 글만
+          </button>
+        </div>
+      </div>
+      {status && !composerOpen ? <p className={styles.status} role="status">{status}</p> : null}
+      {loadFailed && pagePosts.length ? <p className={styles.status} role="status">게시글을 새로 불러오지 못했습니다.</p> : null}
+      <div className={styles.layout} data-reader={Boolean(reader && !compact)}>
+        <div className={styles.listPane} aria-busy={loading}>
+          <div className={styles.listHeading} aria-hidden="true"><span>분류</span><span>제목</span><span>작성자</span><span>작성일</span></div>
+          {pagePosts.length ? (
+            <ul className={styles.list} aria-label="게시글 목록" role="list">
+              {pagePosts.map((post) => (
+                <li key={post.id}>
+                  <button type="button" className={styles.postRow} aria-pressed={compact ? undefined : selectedPost?.id === post.id}
+                    aria-haspopup={compact ? 'dialog' : undefined} onClick={() => selectPost(post.id)}>
+                    <span className={styles.category} data-category={post.category}>{getCategoryMeta(post.category).label}</span>
+                    <span className={styles.postTitle} title={post.title}>
+                      {post.isPinned ? <Pin size={13} aria-label="고정된 글" /> : null}
+                      <span>{post.title}</span>
+                    </span>
+                    <span className={styles.author}>{post.authorNickname}</span>
+                    <time className={styles.postDate} dateTime={post.createdAt}>{formatDate(post.createdAt)}</time>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className={styles.empty}>
+              {!loading ? <Inbox size={23} aria-hidden="true" /> : null}
+              <p role="status">{loading ? '게시글을 불러오는 중입니다.' : loadFailed ? '게시글을 불러오지 못했습니다.' : filter !== 'all' || query.trim() || onlyMine ? '조건에 맞는 글이 없습니다.' : '아직 게시글이 없습니다.'}</p>
             </div>
           )}
+          {pageCount > 1 ? (
+            <nav className={styles.pagination} aria-label="게시글 페이지">
+              <button type="button" aria-label="이전 게시글 페이지" disabled={currentPage === 0} onClick={() => { setPage(currentPage - 1); setSelectedId(null); }}><ChevronLeft size={17} aria-hidden="true" /></button>
+              <span>{currentPage + 1} / {pageCount}</span>
+              <button type="button" aria-label="다음 게시글 페이지" disabled={currentPage === pageCount - 1} onClick={() => { setPage(currentPage + 1); setSelectedId(null); }}><ChevronRight size={17} aria-hidden="true" /></button>
+            </nav>
+          ) : null}
         </div>
-      </section>
+        {!compact && reader ? <div className={styles.readerPane}>{reader}</div> : null}
+      </div>
+      {compact && mobileReading && reader ? <MobileReader onClose={() => setMobileReading(false)}>{reader}</MobileReader> : null}
+      {composerOpen ? <Composer category={category} title={title} body={body} busy={busy} status={status} onCategory={setCategory} onTitle={setTitle} onBody={setBody} onSubmit={() => void submitPost()} onClose={() => setComposerOpen(false)} /> : null}
+      {pendingDelete ? <ConfirmDialog titleId="board-delete-title" title="게시글을 삭제할까요?" description={`「${pendingDelete.title}」을 삭제하면 되돌릴 수 없습니다.`} confirmLabel="삭제" classNames={{ dialog: styles.confirmDialog, actions: styles.dialogActions, cancel: styles.secondary, confirm: styles.danger, error: styles.status }} onConfirm={() => void deletePost(pendingDelete)} onClose={() => setPendingDelete(null)} /> : null}
     </section>
   );
 }

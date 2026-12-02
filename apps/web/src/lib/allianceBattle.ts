@@ -1,5 +1,5 @@
 import type { Alignment, ChallengeRule, CombatType, Gender } from '@mff-data-hub/types';
-import { thanosvibsAttributeIconUrl } from '@mff-data-hub/data';
+import { thanosvibsAttributeIconUrl } from '@mff-data-hub/data/images';
 
 export type AllianceBattleMode = 'Normal' | 'Extreme' | 'Legend' | 'Infinite Challenge';
 export type AllianceBattleContent = 'AB' | 'ABX' | 'ABL' | 'Infinity Challenge';
@@ -45,10 +45,6 @@ export interface AllianceBattleCalendarDay {
 }
 
 export const ALLIANCE_BATTLE_SOURCE_URL = 'https://thanosvibs.money/abxl';
-export const ALLIANCE_BATTLE_WIKI_URL = 'https://future-fight.fandom.com/wiki/Alliance_Battle';
-export const NAVER_ABXL_SEARCH_URL =
-  'https://section.cafe.naver.com/ca-fe/home/search/articles?q=%EB%A7%88%EB%B8%94%20%ED%93%A8%EC%B2%98%ED%8C%8C%EC%9D%B4%ED%8A%B8%20ABX%20ABL%20%EC%A1%B0%EA%B1%B4%ED%91%9C';
-export const ALLIANCE_BATTLE_ROTATION_VERSION = 'MFF 11.8 community rotation';
 export const ALLIANCE_BATTLE_ROTATION_START_DATE = '2026-05-15';
 export const KST_TIME_ZONE = 'Asia/Seoul';
 
@@ -250,12 +246,6 @@ function dateKey(year: number, month: number, day: number) {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-function addDays(date: string, days: number) {
-  const [year, month, day] = date.split('-').map(Number);
-  const value = new Date(Date.UTC(year, month - 1, day + days));
-  return dateKey(value.getUTCFullYear(), value.getUTCMonth() + 1, value.getUTCDate());
-}
-
 function modulo(value: number, divisor: number) {
   return ((value % divisor) + divisor) % divisor;
 }
@@ -285,31 +275,6 @@ export function buildMonthlyAllianceBattleCalendar(monthKey = getAllianceBattleM
       date,
       dayName: getKoreanDayName(date),
       dayOfMonth,
-      round: round.round,
-      isResetDay: round.isResetDay,
-      isToday: date === today,
-      conditions: round.conditions,
-      abx,
-      abl,
-      infinite,
-    };
-  });
-}
-
-export function getWeekAllianceBattleCalendar(today = getKstDateKey()): AllianceBattleCalendarDay[] {
-  const [year, month, day] = today.split('-').map(Number);
-  const dayOfWeek = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-  const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-  return Array.from({ length: 7 }, (_, index) => {
-    const date = addDays(today, mondayOffset + index);
-    const round = getAllianceBattleRoundForDate(date);
-    const abx = round.conditions.find((item) => item.content === 'ABX');
-    const abl = round.conditions.find((item) => item.content === 'ABL');
-    const infinite = round.conditions.find((item) => item.content === 'Infinity Challenge');
-    return {
-      date,
-      dayName: getKoreanDayName(date),
-      dayOfMonth: Number(date.slice(-2)),
       round: round.round,
       isResetDay: round.isResetDay,
       isToday: date === today,
@@ -366,7 +331,6 @@ export function getTodaysChallenges(today = getKstDateKey()): ChallengeRule[] {
 }
 
 export const APP_TODAY = getKstDateKey();
-export const ALLIANCE_BATTLE_MONTH = getAllianceBattleMonth(APP_TODAY);
 export const todaysChallenges: ChallengeRule[] = getTodaysChallenges(APP_TODAY);
 
 export function getRestrictionIcons(condition?: AllianceBattleCondition): AllianceBattleIcon[] {
@@ -385,26 +349,6 @@ export function getCancelEffectIcons(condition?: AllianceBattleCondition): Allia
   return condition?.cancelEffects.map(cancelIcon) ?? [];
 }
 
-export function getChallengeRestrictionIcons(rule: ChallengeRule): AllianceBattleIcon[] {
-  const restrictions = [
-    rule.recommendedType !== 'Any' ? rule.recommendedType : undefined,
-    rule.requiredAlignment !== 'Any' ? rule.requiredAlignment : undefined,
-    rule.requiredGender !== 'Any' ? rule.requiredGender : undefined,
-    ...rule.requiredTags.map((tag) => tagToRestriction[normalizeTag(tag)] ?? tag),
-  ].filter(Boolean) as string[];
-
-  return (restrictions.length ? restrictions : ['No Restrictions']).map(restrictionIcon);
-}
-
-export function getChallengeCancelIcons(rule: ChallengeRule): AllianceBattleIcon[] {
-  return (rule.cancelEffects ?? []).map(cancelIcon);
-}
-
 export function formatRestrictionLabel(condition?: AllianceBattleCondition) {
   return condition?.label ?? '인피니티 챌린지';
-}
-
-export function formatCancelLabels(condition?: AllianceBattleCondition) {
-  if (!condition || condition.cancelEffects.length === 0) return '자유';
-  return condition.cancelEffects.map((effect) => cancelEffectLabels[effect] ?? effect).join(' / ');
 }

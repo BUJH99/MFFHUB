@@ -2,21 +2,30 @@
 
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
-import { AllianceBattleSection } from '@/components/sections/AllianceBattleSection';
-import { AnalysisSection } from '@/components/sections/AnalysisSection';
 import { DashboardSection } from '@/components/sections/DashboardSection';
 import { Header } from '@/components/layout/Header';
 import { MobileNav } from '@/components/MobileNav';
 import { PanelSkeleton } from '@/components/layout/PanelSkeleton';
-import { PlaceholderSection } from '@/components/sections/PlaceholderSection';
-import { RecordSection } from '@/components/sections/RecordSection';
 import { Sidebar } from '@/components/Sidebar';
 import { characters } from '@/lib/data';
 import { getKstDateKey } from '@/lib/allianceBattle';
 import type { Section } from '@/lib/navigation';
+import styles from './AppShell.module.css';
 
+const AllianceBattleSection = dynamic(() => import('@/components/sections/AllianceBattleSection').then((mod) => mod.AllianceBattleSection), {
+  loading: () => <PanelSkeleton title="ABX & ABL" />,
+});
+const ArtifactInventorySection = dynamic(() => import('@/components/sections/ArtifactInventorySection').then((mod) => mod.ArtifactInventorySection), {
+  loading: () => <PanelSkeleton title="Artifact" />,
+});
+const RecordSection = dynamic(() => import('@/components/sections/RecordSection').then((mod) => mod.RecordSection), {
+  loading: () => <PanelSkeleton title="내 기록" />,
+});
 const DamageCalculator = dynamic(() => import('@/components/DamageCalculator').then((mod) => mod.DamageCalculator), {
   loading: () => <PanelSkeleton title="데미지 계산기" />,
+});
+const AnalysisSection = dynamic(() => import('@/components/sections/AnalysisSection').then((mod) => mod.AnalysisSection), {
+  loading: () => <PanelSkeleton title="통계 / 분석" />,
 });
 const EnhancedCharacterDB = dynamic(() => import('@/components/EnhancedCharacterDB').then((mod) => mod.EnhancedCharacterDB), {
   loading: () => <PanelSkeleton title="캐릭터 DB" />,
@@ -34,10 +43,13 @@ const TierListSection = dynamic(() => import('@/components/sections/TierListSect
   loading: () => <PanelSkeleton title="티어리스트" />,
 });
 const UserScoreSection = dynamic(() => import('@/components/sections/UserScoreSection').then((mod) => mod.UserScoreSection), {
-  loading: () => <PanelSkeleton title="점수 입력" />,
+  loading: () => <PanelSkeleton title="사용자 랭킹" />,
 });
 const BoardSection = dynamic(() => import('@/components/sections/BoardSection').then((mod) => mod.BoardSection), {
   loading: () => <PanelSkeleton title="게시판" />,
+});
+const CharacterGuideSection = dynamic(() => import('@/components/sections/CharacterGuideSection').then((mod) => mod.CharacterGuideSection), {
+  loading: () => <PanelSkeleton title="캐릭터 가이드" />,
 });
 const AdminSection = dynamic(() => import('@/components/sections/AdminSection').then((mod) => mod.AdminSection), {
   loading: () => <PanelSkeleton title="관리자 콘솔" />,
@@ -45,49 +57,48 @@ const AdminSection = dynamic(() => import('@/components/sections/AdminSection').
 
 export function AppShell() {
   const [section, setSection] = useState<Section>('accountCards');
+  const [scoreCompareDate, setScoreCompareDate] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState(characters[0].id);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const today = getKstDateKey();
-
-  const selectCoreCharacter = (id: string) => {
-    setSelectedId(id);
-  };
+  const isAccountSpec = section === 'accountCards' || section === 'accountXSwords' || section === 'accountTeamUps';
+  const isWorkspace = ['record', 'userScores', 'board', 'guide', 'calculator', 'analysis'].includes(section);
+  const isAllianceBattle = section === 'allianceBattle';
 
   return (
-    <div className="mff-app-shell min-h-screen bg-slate-50 text-slate-950">
-      <div className="flex">
+    <div className={`mff-app-shell ${styles.shell} ${isAccountSpec ? styles.accountSpecShell : ''} ${isWorkspace ? styles.workspaceShell : ''} ${section === 'analysis' ? styles.analysisShell : ''} ${isAllianceBattle ? styles.allianceShell : ''}`}>
+      <div className={styles.layout}>
         <Sidebar section={section} setSection={setSection} mobileOpen={mobileSidebarOpen} onMobileClose={() => setMobileSidebarOpen(false)} />
-        <main className="min-w-0 flex-1 pb-[calc(7rem+env(safe-area-inset-bottom))] xl:p-6 xl:pb-6">
-          <Header section={section} today={today} onOpenMobileMenu={() => setMobileSidebarOpen(true)} />
-          <div className="mff-main-grid mx-auto mt-4 grid max-w-[1780px] gap-5 px-4 xl:px-0">
+        <main className={`${styles.main} ${section === 'myCharacters' ? styles.ledgerMain : section === 'db' ? styles.catalogMain : ''}`}>
+          <Header section={section} onSelect={setSection} onOpenMobileMenu={() => setMobileSidebarOpen(true)} />
+          <div className={`mff-main-grid ${styles.content} ${isAccountSpec ? styles.accountSpecContent : ''} ${section === 'myCharacters' ? styles.ledgerContent : section === 'db' ? styles.catalogContent : ''}`}>
             <div className="min-w-0 space-y-5">
               {section === 'accountCards' ? <DashboardSection page="cards" /> : null}
               {section === 'accountXSwords' ? <DashboardSection page="xSwords" /> : null}
               {section === 'accountTeamUps' ? <DashboardSection page="teamUps" /> : null}
               {section === 'ctpInventory' ? <DashboardSection page="ctp" /> : null}
+              {section === 'artifactInventory' ? <ArtifactInventorySection /> : null}
               {section === 'worldBoss' ? <WorldBossSection /> : null}
-              {section === 'abx' ? <AllianceBattleSection content="ABX" today={today} /> : null}
-              {section === 'abl' ? <AllianceBattleSection content="ABL" today={today} /> : null}
+              {isAllianceBattle ? <AllianceBattleSection today={today} /> : null}
+              {section === 'tierList' ? <TierListSection /> : null}
               {section === 'seasonUniforms' ? <SeasonUniformSection /> : null}
-              {section === 'pveTier' ? <TierListSection mode="pve" /> : null}
-              {section === 'teamBattleArena' ? <PvpModeSection content="Team Battle Arena" selectedId={selectedId} setSelectedId={selectCoreCharacter} /> : null}
-              {section === 'otherworld' ? <PvpModeSection content="Otherworld" selectedId={selectedId} setSelectedId={selectCoreCharacter} /> : null}
-              {section === 'timeline' ? <PvpModeSection content="Timeline Battle" selectedId={selectedId} setSelectedId={selectCoreCharacter} /> : null}
-              {section === 'pvpTier' ? <TierListSection mode="pvp" /> : null}
+              {section === 'teamBattleArena' ? <PvpModeSection content="Team Battle Arena" onSelectCharacter={setSelectedId} onNavigate={setSection} /> : null}
+              {section === 'otherworld' ? <PvpModeSection content="Otherworld" onSelectCharacter={setSelectedId} onNavigate={setSection} /> : null}
+              {section === 'timeline' ? <PvpModeSection content="Timeline Battle" onSelectCharacter={setSelectedId} onNavigate={setSection} /> : null}
               {section === 'db' ? <EnhancedCharacterDB selectedId={selectedId} onSelect={setSelectedId} /> : null}
               {section === 'myCharacters' ? <EnhancedCharacterDB mode="my" selectedId={selectedId} onSelect={setSelectedId} /> : null}
               {section === 'calculator' ? <DamageCalculator /> : null}
-              {section === 'analysis' ? <AnalysisSection /> : null}
-              {section === 'record' ? <RecordSection /> : null}
-              {section === 'userScores' ? <UserScoreSection /> : null}
+              {section === 'analysis' ? <AnalysisSection onOpenCharacter={(id) => { if (id) setSelectedId(id); setSection('myCharacters'); }} /> : null}
+              {section === 'record' ? <RecordSection onCompare={(date) => { setScoreCompareDate(date ?? today); setSection('userScores'); }} /> : null}
+              {section === 'userScores' ? <UserScoreSection compareDate={scoreCompareDate} onCompareHandled={() => setScoreCompareDate(null)} /> : null}
               {section === 'board' ? <BoardSection /> : null}
               {section === 'admin' ? <AdminSection /> : null}
-              {section === 'guide' ? <PlaceholderSection title="캐릭터 가이드" text="캐릭터별 회전, 추천 C.T.P, 아티팩트 우선도, 유니폼 변화, 보스별 코멘트를 관리하는 화면." /> : null}
+              {section === 'guide' ? <CharacterGuideSection onNavigate={setSection} /> : null}
             </div>
           </div>
         </main>
       </div>
-      {mobileSidebarOpen ? null : <MobileNav setSection={setSection} />}
+      {mobileSidebarOpen ? null : <MobileNav section={section} setSection={setSection} />}
     </div>
   );
 }

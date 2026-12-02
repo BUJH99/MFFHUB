@@ -1,0 +1,82 @@
+'use client';
+
+import {
+  assignCardToSlots,
+  type CardOptionSlot,
+  type CraftColor,
+  type EditableComicCardSlot,
+} from '@/lib/comicCardEditor';
+import { type EditableXSwordOption } from '@/lib/xSwordEditor';
+import { updateTeamUpCollectionLevel, updateTeamUpOption, updateTeamUpOptionLevel } from '@/lib/teamUpEditor';
+import { useCallback } from 'react';
+import { type AccountStatKey, type TeamUpOptionId } from '@mff-data-hub/account';
+import { comicCardStore, teamUpStore, xSwordStore } from './accountEditorStores';
+import { useStoredEditor } from './useStoredEditor';
+
+export function useComicCardSlots() {
+  const [slots, updateSlots] = useStoredEditor(comicCardStore);
+
+  const assignCard = useCallback((slotIndex: number, cardId: string, selectedOptions?: EditableComicCardSlot['selectedOptions']) => {
+    updateSlots((current) => assignCardToSlots(current, slotIndex, cardId, selectedOptions));
+  }, [updateSlots]);
+
+  const updateCardSlot = useCallback((slotIndex: number, patch: Partial<EditableComicCardSlot>) => {
+    updateSlots((current) => current.map((slot, index) => (index === slotIndex ? { ...slot, ...patch } : slot)));
+  }, [updateSlots]);
+
+  const updateCardOption = useCallback((slotIndex: number, optionSlot: CardOptionSlot, value: string) => {
+    updateSlots((current) => current.map((slot, index) => (
+      index === slotIndex ? { ...slot, selectedOptions: { ...slot.selectedOptions, [optionSlot]: value } } : slot
+    )));
+  }, [updateSlots]);
+
+  const updateCraft = useCallback((slotIndex: number, craftIndex: number, patch: Partial<{ color: CraftColor; stat: AccountStatKey }>) => {
+    updateSlots((current) => current.map((slot, index) => {
+      if (index !== slotIndex) return slot;
+      return {
+        ...slot,
+        crafted: slot.crafted.map((craft, currentCraftIndex) => (currentCraftIndex === craftIndex ? { ...craft, ...patch } : craft)),
+      };
+    }));
+  }, [updateSlots]);
+
+  return { slots, assignCard, updateCardSlot, updateCardOption, updateCraft };
+}
+
+export function useXSwordSlots() {
+  const [slots, updateSlots] = useStoredEditor(xSwordStore);
+
+  const updateMasteryLevel = useCallback((slotIndex: number, masteryLevel: number) => {
+    updateSlots((current) => current.map((slot, index) => (index === slotIndex ? { ...slot, masteryLevel } : slot)));
+  }, [updateSlots]);
+
+  const updateOption = useCallback((slotIndex: number, optionIndex: number, patch: Partial<EditableXSwordOption>) => {
+    updateSlots((current) => current.map((slot, index) => {
+      if (index !== slotIndex) return slot;
+      return {
+        ...slot,
+        options: slot.options.map((option, currentOptionIndex) => (currentOptionIndex === optionIndex ? { ...option, ...patch } : option)),
+      };
+    }));
+  }, [updateSlots]);
+
+  return { slots, updateMasteryLevel, updateOption };
+}
+
+export function useTeamUpCollections() {
+  const [collections, updateCollections] = useStoredEditor(teamUpStore);
+
+  const updateLevel = useCallback((collectionIndex: number, collectionLevel: number) => {
+    updateCollections((current) => updateTeamUpCollectionLevel(current, collectionIndex, collectionLevel));
+  }, [updateCollections]);
+
+  const updateOptionLevel = useCallback((collectionIndex: number, optionLevel: number) => {
+    updateCollections((current) => updateTeamUpOptionLevel(current, collectionIndex, optionLevel));
+  }, [updateCollections]);
+
+  const updateOption = useCallback((collectionIndex: number, optionIndex: number, optionId: TeamUpOptionId | null) => {
+    updateCollections((current) => updateTeamUpOption(current, collectionIndex, optionIndex, optionId));
+  }, [updateCollections]);
+
+  return { collections, updateLevel, updateOptionLevel, updateOption };
+}

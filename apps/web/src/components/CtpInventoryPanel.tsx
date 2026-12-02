@@ -1,342 +1,319 @@
 'use client';
 
+import { accountStorage, getAccountScope, getScopedTransportKey, hasScopedAccountValue, isAccountStorageEvent, isAccountValueRemoved, writeAccountFallbackValue } from '@/lib/accountStorage';
+
 import {
-  ctpDefinitions,
   ctpGradeLabels,
+  getCtpIconSrc,
   createDefaultCtpInventory,
-  createEmptyCtpInventory,
   normalizeCtpInventory,
   summarizeCtpInventory,
   updateCtpInventoryCount,
   type CtpGrade,
   type CtpInventoryEntry,
-  type CtpRole,
 } from '@/lib/ctpInventory';
-import { Archive, PackageCheck, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
-import Image from 'next/image';
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { thanosvibsItemIconUrl } from '@mff-data-hub/data';
+import { buildCtpInventoryGroups, ctpInventoryGroups, type CtpInventoryFilter, type CtpInventoryGroupId } from '@/lib/ctpInventoryView';
+import { ShieldCheckIcon } from '@phosphor-icons/react/dist/csr/ShieldCheck';
+import { UsersThreeIcon } from '@phosphor-icons/react/dist/csr/UsersThree';
+import { Crosshair, Ellipsis, Info, Minus, Plus, RotateCcw, Search, ShieldHalf, Sword, Swords, X } from 'lucide-react';
+import Image from '@/components/ui/MffImage';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import styles from './CtpInventoryPanel.module.css';
 
 const ctpInventoryStorageKey = 'mff-data-hub:ctp-inventory:v1';
 const ctpInventoryCookieKey = 'mff_ctp_inventory_v1';
 const grades: CtpGrade[] = ['normal', 'mighty', 'brilliant'];
-const ctpRoleDisplayLabels: Record<CtpRole, string> = {
-  PVE: 'PVE',
-  'SEMI PVE': "S'PVE",
-  Support: 'Support',
-  PVP: 'PVP',
-  'SEMI PVP': "S'PVP",
-  WASTE: 'WASTE',
-};
+const gradeIconSrc = (grade: CtpGrade) => `/mff-assets/items/ctp-selector-${grade}.jpg`;
+const roleIcons = {
+  pve: <Sword strokeWidth={1.8} aria-hidden="true" />,
+  'semi-pve': <Crosshair strokeWidth={1.8} aria-hidden="true" />,
+  pvp: <Swords strokeWidth={1.8} aria-hidden="true" />,
+  'semi-pvp': <ShieldHalf strokeWidth={1.8} aria-hidden="true" />,
+  support: <UsersThreeIcon weight="fill" aria-hidden="true" />,
+  other: <Ellipsis strokeWidth={3} aria-hidden="true" />,
+} satisfies Record<CtpInventoryGroupId, ReactElement>;
 
 function readCtpInventoryCookie() {
   if (typeof document === 'undefined') return undefined;
-  const prefix = `${ctpInventoryCookieKey}=`;
-  const row = document.cookie.split('; ').find((item) => item.startsWith(prefix));
-  return row ? decodeURIComponent(row.slice(prefix.length)) : undefined;
+  try {
+    const scopedPrefix = `${getScopedTransportKey(ctpInventoryCookieKey)}=`;
+    const legacyPrefix = `${ctpInventoryCookieKey}=`;
+    const rows = document.cookie.split('; ');
+    const scopedRow = rows.find((item) => item.startsWith(scopedPrefix));
+    if (scopedRow) return decodeURIComponent(scopedRow.slice(scopedPrefix.length));
+    let hasScoped = false;
+    try { hasScoped = hasScopedAccountValue(ctpInventoryStorageKey); } catch { /* Cookie transport can work independently. */ }
+    const useLegacy = getAccountScope().userId === null && !hasScoped;
+    const row = scopedRow ?? (useLegacy ? rows.find((item) => item.startsWith(legacyPrefix)) : undefined);
+    const prefix = scopedRow ? scopedPrefix : legacyPrefix;
+    return row ? decodeURIComponent(row.slice(prefix.length)) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 function parseStoredCtpInventory(stored?: string | null) {
-  if (!stored) return createDefaultCtpInventory();
+  if (!stored) return undefined;
   try {
-    return normalizeCtpInventory(JSON.parse(stored));
+    const parsed: unknown = JSON.parse(stored);
+    return Array.isArray(parsed) ? normalizeCtpInventory(parsed) : undefined;
   } catch {
-    return createDefaultCtpInventory();
+    return undefined;
   }
 }
 
 function readStoredCtpInventory() {
   if (typeof window === 'undefined') return createDefaultCtpInventory();
   try {
-    return parseStoredCtpInventory(window.localStorage?.getItem(ctpInventoryStorageKey) ?? readCtpInventoryCookie());
+    if (isAccountValueRemoved(ctpInventoryStorageKey)) return createDefaultCtpInventory();
+    const local = parseStoredCtpInventory(accountStorage?.getItem(ctpInventoryStorageKey));
+    if (local) return local;
   } catch {
-    return parseStoredCtpInventory(readCtpInventoryCookie());
+    // Continue to the existing cookie fallback when browser storage is unavailable.
   }
+  return parseStoredCtpInventory(readCtpInventoryCookie()) ?? createDefaultCtpInventory();
 }
 
 function writeStoredCtpInventory(inventory: CtpInventoryEntry[]) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined') return false;
   const stored = JSON.stringify(inventory);
+  let saved = false;
   try {
-    window.localStorage?.setItem(ctpInventoryStorageKey, stored);
+    if (accountStorage) {
+      accountStorage.setItem(ctpInventoryStorageKey, stored);
+      saved = true;
+    }
   } catch {
-    // Cookie fallback keeps CTP counts editable when localStorage is unavailable.
+    // The cookie remains an independent fallback, not a requirement for local saves.
   }
-  if (typeof document !== 'undefined') {
-    document.cookie = `${ctpInventoryCookieKey}=${encodeURIComponent(stored)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  try {
+    if (typeof document !== 'undefined') {
+      document.cookie = `${getScopedTransportKey(ctpInventoryCookieKey)}=${encodeURIComponent(stored)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    }
+  } catch {
+    // Some privacy settings reject cookies even when localStorage is available.
+  }
+  if (saved) return true;
+  try {
+    return writeAccountFallbackValue(ctpInventoryStorageKey, stored);
+  } catch {
+    return false;
   }
 }
 
 function useCtpInventory() {
   const [inventory, setInventory] = useState(() => createDefaultCtpInventory());
+  const currentInventory = useRef(inventory);
+  const readyRef = useRef(false);
+  const [ready, setReady] = useState(false);
+  const [saveError, setSaveError] = useState(false);
 
   useEffect(() => {
-    setInventory(readStoredCtpInventory());
+    const hydrate = () => {
+      const next = readStoredCtpInventory();
+      currentInventory.current = next;
+      readyRef.current = true;
+      setInventory(next);
+      setReady(true);
+      setSaveError(false);
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (isAccountStorageEvent(event, ctpInventoryStorageKey)) hydrate();
+    };
+    hydrate();
+    window.addEventListener('mff-data-hub:personal-data-hydrated', hydrate);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      readyRef.current = false;
+      window.removeEventListener('mff-data-hub:personal-data-hydrated', hydrate);
+      window.removeEventListener('storage', onStorage);
+    };
   }, []);
 
-  const updateCount = useCallback((ctpId: string, grade: CtpGrade, value: number) => {
-    setInventory((current) => {
-      const next = updateCtpInventoryCount(current, ctpId, grade, value);
-      writeStoredCtpInventory(next);
-      return next;
-    });
-  }, []);
-
-  const resetInventory = useCallback(() => {
-    const next = createDefaultCtpInventory();
-    writeStoredCtpInventory(next);
+  const persist = useCallback((next: CtpInventoryEntry[]) => {
+    if (!readyRef.current) return;
+    currentInventory.current = next;
     setInventory(next);
+    setSaveError(!writeStoredCtpInventory(next));
   }, []);
+  const updateCount = useCallback((ctpId: string, grade: CtpGrade, value: number) => {
+    persist(updateCtpInventoryCount(currentInventory.current, ctpId, grade, value));
+  }, [persist]);
+  const resetInventory = useCallback(() => persist(createDefaultCtpInventory()), [persist]);
 
-  return { inventory, updateCount, resetInventory };
+  return { inventory, ready, saveError, updateCount, resetInventory };
 }
 
-function formatCount(value: number) {
-  return String(Math.max(0, value));
-}
-
-function ctpIconSrc(ctpId: string) {
-  return thanosvibsItemIconUrl(`ctp_${ctpId}`);
-}
-
-function roleBadgeClass(role: CtpRole) {
-  switch (role) {
-    case 'PVE':
-      return 'bg-blue-50 text-blue-700';
-    case 'SEMI PVE':
-      return 'bg-cyan-50 text-cyan-700';
-    case 'PVP':
-      return 'bg-rose-50 text-rose-700';
-    case 'SEMI PVP':
-      return 'bg-orange-50 text-orange-700';
-    case 'Support':
-      return 'bg-emerald-50 text-emerald-700';
-    case 'WASTE':
-      return 'bg-slate-100 text-slate-600';
-    default:
-      return 'bg-slate-100 text-slate-600';
-  }
-}
-
-function roleBarClass(role: CtpRole) {
-  switch (role) {
-    case 'PVE':
-      return 'bg-blue-600';
-    case 'SEMI PVE':
-      return 'bg-cyan-500';
-    case 'Support':
-      return 'bg-emerald-500';
-    case 'PVP':
-      return 'bg-rose-600';
-    case 'SEMI PVP':
-      return 'bg-orange-500';
-    case 'WASTE':
-      return 'bg-slate-500';
-    default:
-      return 'bg-slate-950';
-  }
-}
-
-function getRoleDefinitions(role: CtpRole) {
-  return ctpDefinitions.filter((definition) => definition.role === role);
-}
-
-function gradeInputClass(grade: CtpGrade) {
-  switch (grade) {
-    case 'brilliant':
-      return 'focus-within:border-amber-400 focus-within:bg-amber-50/40';
-    case 'mighty':
-      return 'focus-within:border-sky-400 focus-within:bg-sky-50/40';
-    default:
-      return 'focus-within:border-slate-400 focus-within:bg-white';
-  }
-}
-
-function CountStepper({
-  label,
-  value,
-  grade,
-  onChange,
-}: {
+function CountStepper({ label, value, disabled, autoFocus, onChange }: {
   label: string;
   value: number;
-  grade: CtpGrade;
+  disabled: boolean;
+  autoFocus: boolean;
   onChange: (value: number) => void;
 }) {
-  const applyValue = (nextValue: number) => onChange(Math.max(0, Math.round(Number.isFinite(nextValue) ? nextValue : value)));
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (autoFocus) {
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    }
+  }, [autoFocus]);
+  const applyValue = (next: number) => onChange(Math.max(0, Math.round(Number.isFinite(next) ? next : value)));
 
   return (
-    <label className={`grid place-items-center gap-2 rounded-none border border-slate-200 bg-white p-3 text-center [font-family:Pretendard,system-ui,sans-serif] ${gradeInputClass(grade)}`}>
-      <span className="w-full text-center text-sm font-black text-slate-500">{ctpGradeLabels[grade]}</span>
-      <span className="grid min-h-[40px] w-full grid-cols-[minmax(20px,0.75fr)_minmax(24px,1fr)_minmax(20px,0.75fr)] place-items-center overflow-hidden rounded-none border border-slate-200 bg-slate-50">
-        <button
-          type="button"
-          aria-label={`${label} 감소`}
-          onClick={() => applyValue(value - 1)}
-          className="grid h-full w-full place-items-center bg-white text-center text-lg font-black leading-none text-slate-600 hover:bg-slate-100"
-        >
-          -
-        </button>
-        <input
-          aria-label={label}
-          type="number"
-          inputMode="numeric"
-          min={0}
-          step={1}
-          value={value}
-          onChange={(event) => applyValue(Number(event.target.value))}
-          className="h-full w-full min-w-0 bg-transparent px-1 py-2 text-center text-lg font-black leading-none text-slate-950 outline-none"
-        />
-        <button
-          type="button"
-          aria-label={`${label} 증가`}
-          onClick={() => applyValue(value + 1)}
-          className="grid h-full w-full place-items-center bg-white text-center text-lg font-black leading-none text-slate-600 hover:bg-slate-100"
-        >
-          +
-        </button>
-      </span>
-    </label>
-  );
-}
-
-function SummaryTile({ label, value, tone }: { label: string; value: number; tone?: string }) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-3">
-      <p className="text-[11px] font-black uppercase text-slate-400">{label}</p>
-      <p className={`mt-1 text-2xl font-black ${tone ?? 'text-slate-950'}`}>{formatCount(value)}</p>
-    </div>
-  );
-}
-
-function CompactCtpStat({ label, value, icon, tone }: { label: string; value: number; icon: ReactNode; tone?: string }) {
-  return (
-    <div className="inline-flex min-w-[92px] items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
-      <span className={tone ?? 'text-slate-500'}>{icon}</span>
-      <span className={`text-sm font-black ${tone ?? 'text-slate-600'}`}>{label}</span>
-      <span className={`text-lg font-black ${tone ?? 'text-slate-950'}`}>{formatCount(value)}</span>
+    <div className={styles.stepper}>
+      <button type="button" aria-label={`${label} 감소`} disabled={disabled || value === 0} onClick={() => applyValue(value - 1)}>
+        <Minus size={13} aria-hidden="true" />
+      </button>
+      <input ref={inputRef} aria-label={label} type="number" inputMode="numeric" min={0} step={1} value={value} disabled={disabled}
+        onChange={(event) => applyValue(Number(event.target.value))} />
+      <button type="button" aria-label={`${label} 증가`} disabled={disabled} onClick={() => applyValue(value + 1)}>
+        <Plus size={13} aria-hidden="true" />
+      </button>
     </div>
   );
 }
 
 export function CtpInventoryPanel() {
-  const { inventory, updateCount, resetInventory } = useCtpInventory();
-  const equippedInventory = useMemo(() => createEmptyCtpInventory(), []);
-  const equippedById = useMemo(() => new Map(equippedInventory.map((entry) => [entry.ctpId, entry])), [equippedInventory]);
-  const summary = useMemo(() => summarizeCtpInventory(inventory, equippedInventory), [equippedInventory, inventory]);
-  const rows = useMemo(() => ctpDefinitions.map((definition) => {
-    const entry = inventory.find((item) => item.ctpId === definition.id) ?? { ctpId: definition.id, normal: 0, mighty: 0, brilliant: 0 };
-    const equipped = equippedById.get(definition.id) ?? { ctpId: definition.id, normal: 0, mighty: 0, brilliant: 0 };
-    const total = entry.normal + entry.mighty + entry.brilliant;
-    const equippedTotal = equipped.normal + equipped.mighty + equipped.brilliant;
-    return { definition, entry, total, equippedTotal, spare: Math.max(0, total - equippedTotal) };
-  }), [equippedById, inventory]);
-  const maxRoleTotal = Math.max(1, ...summary.byRole.map((row) => row.total));
+  const { inventory, ready, saveError, updateCount, resetInventory } = useCtpInventory();
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<CtpInventoryFilter>('all');
+  const [activeCell, setActiveCell] = useState({ ctpId: 'rage', grade: 'normal' as CtpGrade, autoFocus: false });
+  const [resetOpen, setResetOpen] = useState(false);
+  const [status, setStatus] = useState('');
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const resetButtonRef = useRef<HTMLButtonElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const summary = useMemo(() => summarizeCtpInventory(inventory), [inventory]);
+  const roleSummary = useMemo(() => buildCtpInventoryGroups(inventory), [inventory]);
+  const groups = useMemo(() => buildCtpInventoryGroups(inventory, query, filter), [inventory, query, filter]);
+  const resultCount = groups.reduce((sum, group) => sum + group.rows.length, 0);
+  const isFiltered = Boolean(query.trim()) || filter !== 'all';
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!resetOpen || !dialog) return;
+    dialog.showModal();
+    return () => { if (dialog.open) dialog.close(); };
+  }, [resetOpen]);
+
+  const closeReset = () => {
+    setResetOpen(false);
+    resetButtonRef.current?.focus();
+  };
+  const clearFilters = () => {
+    setActiveCell((current) => ({ ...current, autoFocus: false }));
+    setQuery('');
+    setFilter('all');
+    searchRef.current?.focus();
+  };
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm [font-family:Pretendard,system-ui,sans-serif]">
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <span className="rounded-2xl bg-slate-950 p-3 text-white"><PackageCheck size={20} /></span>
-          <div>
-            <p className="text-sm font-black text-slate-500">보유 장비</p>
-            <h2 className="text-2xl font-black text-slate-950">CTP 인벤토리 현황</h2>
+    <section className={styles.root} aria-labelledby="ctp-inventory-title" data-testid="ctp-inventory">
+      <header className={styles.overview} data-testid="ctp-overview-header">
+        <div className={styles.header}>
+          <div className={styles.identity}>
+            <Image src={gradeIconSrc('brilliant')} alt="" width={56} height={56} unoptimized className={styles.sectionIcon} />
+            <div className={styles.heading}>
+              <div className={styles.titleRow}>
+                <h2 id="ctp-inventory-title">CTP</h2>
+                <span className={styles.unlinked} title="캐릭터 장착 정보는 아직 연동되지 않았습니다. 현재는 직접 입력한 보유 수량을 표시합니다.">
+                  <ShieldCheckIcon size={14} aria-hidden="true" />장착 정보 연동 전<Info size={12} aria-hidden="true" />
+                </span>
+              </div>
+            </div>
+          </div>
+          <dl className={styles.overallTotal}>
+            <dt>Total</dt>
+            <dd><strong data-testid="ctp-overall-total">{summary.total}</strong><span>개</span></dd>
+          </dl>
+          <div className={styles.headerActions}>
+            <button ref={resetButtonRef} type="button" className={styles.resetButton} disabled={!ready} onClick={() => setResetOpen(true)}>
+              <RotateCcw size={18} aria-hidden="true" />수량 일괄 초기화
+            </button>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={resetInventory}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-black text-slate-600 hover:border-purple-200 hover:text-purple-700"
-        >
-          <RotateCcw size={14} />
-          기본값 초기화
-        </button>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-[320px_minmax(0,1fr)]">
-        <aside className="rounded-3xl border border-slate-200 bg-slate-50 p-4">
-          <div className="grid grid-cols-2 gap-2">
-            <SummaryTile label="총 CTP" value={summary.total} />
-            <SummaryTile label="장착 중" value={summary.equipped} tone="text-purple-700" />
-            <SummaryTile label="일반" value={summary.normal} />
-            <SummaryTile label="강력" value={summary.mighty} tone="text-sky-700" />
-            <SummaryTile label="찬란" value={summary.brilliant} tone="text-amber-600" />
-            <SummaryTile label="여유" value={summary.spare} tone="text-emerald-700" />
-          </div>
-
-          <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-3">
-            <div className="flex items-center gap-2">
-              <Archive size={15} className="text-slate-500" />
-              <p className="text-xs font-black text-slate-500">역할별 보유</p>
+        <dl className={styles.roleSummary} aria-label="전체 인벤토리 역할별 보유 수량">
+          {roleSummary.map((group) => (
+            <div key={group.id} className={styles.roleMetric}>
+              <dt>
+                <span className={styles.roleIcon} aria-hidden="true">{roleIcons[group.id]}</span>
+                {group.label}
+              </dt>
+              <dd><strong data-testid={`ctp-role-total-${group.id}`}>{group.totals.total}</strong><span>개</span></dd>
             </div>
-            <div className="mt-3 space-y-2">
-              {summary.byRole.map((row) => (
-                <div key={row.role}>
-                  <div className="flex items-center justify-between text-[11px] font-black text-slate-500">
-                    <span>{ctpRoleDisplayLabels[row.role]}</span>
-                    <span>{row.total}</span>
-                  </div>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {getRoleDefinitions(row.role).map((definition) => (
-                      <span key={`${row.role}-${definition.id}`} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black ${roleBadgeClass(row.role)}`}>
-                        <Image src={ctpIconSrc(definition.id)} alt={definition.koreanName} width={16} height={16} unoptimized className="h-4 w-4 object-contain" />
-                        {definition.koreanName}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="mt-1 h-2 rounded-full bg-slate-100">
-                    <div className={`h-2 rounded-full ${roleBarClass(row.role)}`} style={{ width: `${Math.round((row.total / maxRoleTotal) * 100)}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          ))}
+        </dl>
+      </header>
 
-          <div className="mt-4 grid gap-2 rounded-2xl border border-slate-200 bg-white p-3 text-xs font-bold text-slate-600">
-            <p className="flex items-center gap-2"><ShieldCheck size={14} className="text-purple-600" />강력/찬란은 합산 {summary.reforged}개</p>
-            <p className="flex items-center gap-2"><Sparkles size={14} className="text-amber-500" />기본 장착 수량은 0으로 시작합니다.</p>
-          </div>
-        </aside>
-
-        <div className="grid gap-3 xl:grid-cols-2">
-          {rows.map(({ definition, entry, total, equippedTotal, spare }) => (
-            <article key={definition.id} className="rounded-[28px] border border-slate-200 bg-slate-50/80 p-4 shadow-sm">
-              <div className="flex flex-wrap items-center gap-4">
-                <span className="grid h-20 w-20 shrink-0 place-items-center rounded-[24px] border border-slate-200 bg-white shadow-sm">
-                  <Image src={ctpIconSrc(definition.id)} alt={`${definition.koreanName} CTP`} width={64} height={64} unoptimized className="h-16 w-16 object-contain" />
-                </span>
-                <div className="min-w-0 flex-[1_1_220px]">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <h3 className="min-w-0 truncate text-3xl font-black text-slate-950">{definition.name}</h3>
-                    <span className={`shrink-0 rounded-2xl px-3 py-1 text-base font-black ${roleBadgeClass(definition.role)}`}>{ctpRoleDisplayLabels[definition.role]}</span>
-                  </div>
-                  <p className="mt-2 text-2xl font-black text-slate-500">{definition.koreanName}</p>
-                </div>
-                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-                  <CompactCtpStat label="장착" value={equippedTotal} icon={<ShieldCheck size={22} strokeWidth={2.4} />} />
-                  <CompactCtpStat label="여유" value={spare} icon={<RotateCcw size={22} strokeWidth={2.4} />} tone="text-emerald-700" />
-                </div>
-                <div className="w-[72px] shrink-0 text-right">
-                  <p className="text-5xl font-black leading-none text-slate-950">{total}</p>
-                  <p className="mt-2 text-base font-black text-slate-500">보유</p>
-                </div>
-              </div>
-
-              <div className="mt-4 grid grid-cols-3 gap-3">
-                {grades.map((grade) => (
-                  <CountStepper
-                    key={`${definition.id}-${grade}`}
-                    label={`${definition.name} ${ctpGradeLabels[grade]} 수량`}
-                    grade={grade}
-                    value={entry[grade]}
-                    onChange={(value) => updateCount(definition.id, grade, value)}
-                  />
-                ))}
-              </div>
-            </article>
+      <div className={styles.toolbar}>
+        <div className={styles.search}>
+          <Search size={18} aria-hidden="true" />
+          <input ref={searchRef} aria-label="CTP 이름 검색" type="search" placeholder="CTP 이름으로 검색하세요." value={query} onChange={(event) => { setActiveCell((current) => ({ ...current, autoFocus: false })); setQuery(event.target.value); }} />
+          {query ? <button type="button" aria-label="검색어 지우기" onClick={() => { setActiveCell((current) => ({ ...current, autoFocus: false })); setQuery(''); searchRef.current?.focus(); }}><X size={16} aria-hidden="true" /></button> : null}
+        </div>
+        <div className={styles.filters} role="group" aria-label="CTP 역할 필터">
+          {[{ id: 'all' as const, label: '전체' }, ...ctpInventoryGroups].map((item) => (
+            <button key={item.id} type="button" aria-pressed={filter === item.id} onClick={() => { setActiveCell((current) => ({ ...current, autoFocus: false })); setFilter(item.id); }}>{item.label}</button>
           ))}
         </div>
       </div>
+      {!ready ? <p className={styles.notice} role="status">저장된 수량을 불러오는 중입니다.</p> : null}
+      {saveError ? <p className={styles.error} role="alert">수량을 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요. 새로고침하면 변경 사항이 사라질 수 있습니다.</p> : null}
+      {isFiltered ? <p className={styles.resultStatus} role="status">검색 결과 {resultCount}종</p> : null}
+
+      <div className={styles.columns}>
+        {grades.map((grade) => (
+          <article key={grade} className={styles.column} data-grade={grade} aria-labelledby={`ctp-grade-${grade}`}>
+            <header className={styles.gradeHeader}>
+              <Image src={gradeIconSrc(grade)} alt="" width={42} height={42} unoptimized className={styles.gradeIcon} />
+              <h3 id={`ctp-grade-${grade}`}>{ctpGradeLabels[grade]}</h3>
+              <div className={styles.gradeTotal}><span>보유</span><strong data-testid={`ctp-total-${grade}`}>{summary[grade]}</strong></div>
+            </header>
+            <div className={styles.groups}>
+              {groups.map((group) => (
+                <section key={group.id} className={styles.group} aria-labelledby={`ctp-group-${grade}-${group.id}`}>
+                  <header className={styles.groupHeader}>
+                    <h4 id={`ctp-group-${grade}-${group.id}`}>{roleIcons[group.id]}{group.label}</h4>
+                    <span>소계<strong data-testid={`ctp-subtotal-${grade}-${group.id}`}>{group.totals[grade]}</strong></span>
+                  </header>
+                  <ul className={styles.rows}>
+                    {group.rows.map(({ definition, entry, displayName }) => {
+                      const active = activeCell.ctpId === definition.id && activeCell.grade === grade;
+                      const label = `${definition.name} ${ctpGradeLabels[grade]} 수량`;
+                      const identity = <span className={styles.itemIdentity}>
+                        <Image src={getCtpIconSrc(definition.id)} alt="" width={36} height={32} unoptimized className={styles.itemIcon} />
+                        <span className={styles.itemNames}><strong>{displayName}</strong><span>{definition.name}</span></span>
+                      </span>;
+                      return (
+                        <li key={definition.id} className={styles.row} data-active={active} data-ctp-id={definition.id}>
+                          {active ? <div className={styles.activeRow}>{identity}<CountStepper label={label} value={entry[grade]} disabled={!ready} autoFocus={activeCell.autoFocus}
+                            onChange={(value) => { updateCount(definition.id, grade, value); setStatus(`${displayName} ${ctpGradeLabels[grade]} 수량 ${value}개`); }} /></div> :
+                            <button type="button" className={styles.rowButton} disabled={!ready} aria-label={`${label} ${entry[grade]}개 편집`}
+                              onClick={() => setActiveCell({ ctpId: definition.id, grade, autoFocus: true })}>
+                              {identity}<span className={styles.count}>{entry[grade]}</span>
+                            </button>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))}
+              {groups.length === 0 ? <div className={styles.empty}><Search size={24} aria-hidden="true" /><p>일치하는 CTP가 없습니다.</p><button type="button" onClick={clearFilters}>검색 및 필터 초기화</button></div> : null}
+            </div>
+          </article>
+        ))}
+      </div>
+      <span className={styles.srOnly} role="status" aria-live="polite">{status}</span>
+      <dialog ref={dialogRef} className={styles.dialog} aria-labelledby="ctp-reset-title" aria-describedby="ctp-reset-description"
+        onCancel={(event) => { event.preventDefault(); closeReset(); }} onClose={(event) => { if (!event.currentTarget.open) setResetOpen(false); }}>
+        <h3 id="ctp-reset-title">CTP 수량을 모두 초기화할까요?</h3>
+        <p id="ctp-reset-description">검색·필터와 관계없이 전체 14종의 일반·강력·찬란 수량을 모두 0으로 변경합니다. 초기화한 수량은 되돌릴 수 없습니다.</p>
+        <div className={styles.dialogActions}>
+          <button type="button" autoFocus onClick={closeReset}>취소</button>
+          <button type="button" className={styles.confirmReset} onClick={() => { resetInventory(); setStatus('전체 CTP 수량을 0으로 초기화했습니다.'); closeReset(); }}>전체 수량 초기화</button>
+        </div>
+      </dialog>
     </section>
   );
 }

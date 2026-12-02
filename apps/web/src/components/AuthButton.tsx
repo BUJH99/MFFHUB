@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import Image from 'next/image';
 import type { Session, User } from '@supabase/supabase-js';
-import { AlertTriangle, BadgeCheck, Fingerprint, KeyRound, Loader2, LockKeyhole, LogIn, LogOut, Save, ShieldCheck, UserRound, UserPlus, X } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, Eye, EyeOff, KeyRound, Loader2, LockKeyhole, LogIn, LogOut, Save, ShieldCheck, UserRound, UserPlus, X } from 'lucide-react';
 import {
   createProfileFallback,
   ensureAppProfile,
@@ -17,6 +18,7 @@ import {
   type AppProfile,
 } from '@/lib/auth';
 import { hasSupabaseConfig, supabase } from '@/lib/supabase';
+import styles from './AuthButton.module.css';
 
 type AuthMode = 'login' | 'signup' | 'profile';
 type AuthDraft = {
@@ -36,30 +38,69 @@ const emptyDraft: AuthDraft = {
 };
 
 function ModalShell({ title, subtitle, onClose, children }: { title: string; subtitle: string; onClose: () => void; children: ReactNode }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialog.showModal();
+    dialog.querySelector<HTMLElement>('[data-auth-heading]')?.focus({ preventScroll: true });
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previousBodyOverflow;
+      previousFocus?.focus({ preventScroll: true });
+    };
+  }, []);
+
   return (
-    <div className="fixed inset-0 z-[9999] flex items-start justify-end bg-slate-950/45 p-3 pt-16 backdrop-blur-sm sm:p-6" role="dialog" aria-modal="true">
-      <button type="button" aria-label="배경을 눌러 계정 패널 닫기" onClick={onClose} className="absolute inset-0 cursor-default" />
-      <section className="relative w-full max-w-[480px] overflow-hidden rounded-xl border border-white/80 bg-white shadow-[0_24px_80px_rgba(15,23,42,0.28)]">
-        <div className="border-b border-slate-200 bg-[linear-gradient(135deg,#f8fafc_0%,#eef6ff_58%,#fff7ed_100%)] px-5 py-5">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex min-w-0 items-start gap-3">
-              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-white bg-white/85 text-blue-700 shadow-sm">
-                <UserRound size={22} />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-blue-600">{subtitle}</p>
-                <h3 className="mt-1 truncate text-2xl font-black text-slate-950">{title}</h3>
-                <p className="mt-1 text-xs font-bold text-slate-500">계정, 권한, 개인 데이터 동기화를 한 곳에서 관리합니다.</p>
-              </div>
-            </div>
-            <button type="button" aria-label="계정 패널 닫기" onClick={onClose} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white/80 text-slate-500 transition hover:border-slate-300 hover:bg-white hover:text-slate-900">
-              <X size={20} />
-            </button>
-          </div>
-        </div>
-        <div className="max-h-[calc(100vh-160px)] overflow-y-auto p-5">{children}</div>
-      </section>
-    </div>
+    <dialog
+      ref={dialogRef}
+      className={styles.modal}
+      aria-modal="true"
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
+      data-testid="auth-dialog"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onKeyDown={(event) => {
+        if (event.key !== 'Tab') return;
+        const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]'))
+          .filter((element) => !element.matches(':disabled') && element.tabIndex >= 0 && element.getClientRects().length > 0);
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (!first || !last) return;
+        if (event.shiftKey && (document.activeElement === first || !controls.includes(document.activeElement as HTMLElement))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }}
+      onClick={(event) => {
+        if (event.target !== event.currentTarget) return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) onClose();
+      }}
+    >
+      <button type="button" aria-label="계정 패널 닫기" onClick={onClose} className={styles.closeButton}>
+        <X size={22} strokeWidth={1.7} />
+      </button>
+      <div className={styles.panel}>
+        <header className={styles.intro}>
+          <span className={styles.wordmark}>
+            <Image src="/brand/mff-auth-wordmark.png" alt="MFF DATA HUB" width={2172} height={724} unoptimized className={styles.wordmarkImage} />
+          </span>
+          <h2 id={titleId} data-auth-heading tabIndex={-1}>{title}</h2>
+          <p id={descriptionId}>{subtitle}</p>
+        </header>
+        {children}
+      </div>
+    </dialog>
   );
 }
 
@@ -71,6 +112,7 @@ function Field({
   type = 'text',
   value,
   onChange,
+  allowReveal = true,
 }: {
   autoComplete?: string;
   icon: ReactNode;
@@ -79,22 +121,62 @@ function Field({
   type?: string;
   value: string;
   onChange: (value: string) => void;
+  allowReveal?: boolean;
 }) {
+  const inputId = useId();
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const canReveal = type === 'password' && allowReveal;
+
   return (
-    <label className="block">
-      <span className="text-xs font-black text-slate-500">{label}</span>
-      <span className="mt-2 flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 transition focus-within:border-blue-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-100">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-white text-slate-500 ring-1 ring-slate-200">{icon}</span>
+    <div className={styles.field}>
+      <label className={styles.fieldLabel} htmlFor={inputId}>{label}</label>
+      <div className={styles.inputFrame}>
+        <span className={styles.fieldIcon} aria-hidden="true">{icon}</span>
         <input
+          id={inputId}
           autoComplete={autoComplete}
           placeholder={placeholder}
-          type={type}
+          type={canReveal && passwordVisible ? 'text' : type}
           value={value}
           onChange={(event) => onChange(event.currentTarget.value)}
-          className="min-w-0 flex-1 bg-transparent py-3 text-sm font-bold text-slate-800 outline-none placeholder:text-slate-400"
+          className={styles.input}
         />
-      </span>
-    </label>
+        {canReveal ? (
+          <button type="button" className={styles.revealButton} aria-label={`${label} ${passwordVisible ? '숨기기' : '보기'}`} aria-pressed={passwordVisible} aria-controls={inputId} onClick={() => setPasswordVisible((visible) => !visible)}>
+            {passwordVisible ? <Eye size={21} strokeWidth={1.7} /> : <EyeOff size={21} strokeWidth={1.7} />}
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function AuthTabs({ id, mode, busy, onChange }: { id: string; mode: 'login' | 'signup'; busy: boolean; onChange: (mode: 'login' | 'signup') => void }) {
+  return (
+    <div className={styles.tabs} role="tablist" aria-label="계정 접속 방식">
+      {(['login', 'signup'] as const).map((value) => (
+        <button
+          key={value}
+          id={`${id}-${value}-tab`}
+          role="tab"
+          type="button"
+          aria-selected={mode === value}
+          aria-controls={`${id}-${value}-panel`}
+          tabIndex={mode === value ? 0 : -1}
+          disabled={busy}
+          onClick={() => onChange(value)}
+          onKeyDown={(event) => {
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+            event.preventDefault();
+            const nextMode = event.key === 'Home' ? 'login' : event.key === 'End' ? 'signup' : value === 'login' ? 'signup' : 'login';
+            onChange(nextMode);
+            event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[id="${id}-${nextMode}-tab"]`)?.focus();
+          }}
+        >
+          {value === 'login' ? '로그인' : '회원가입'}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -103,15 +185,23 @@ function AuthSubmitButton({ busy, icon, children }: { busy: boolean; icon: React
     <button
       type="submit"
       disabled={busy}
-      className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[linear-gradient(135deg,#0f172a,#1d4ed8)] px-4 py-3 text-sm font-black text-white shadow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-none disabled:bg-slate-300 disabled:shadow-none"
+      aria-busy={busy}
+      className={styles.submitButton}
     >
-      {busy ? <Loader2 size={18} className="animate-spin" /> : icon}
-      {children}
+      {busy ? <Loader2 size={21} className={styles.spinner} /> : icon}
+      {busy ? '처리 중…' : children}
     </button>
   );
 }
 
-export function AuthButton() {
+type AuthButtonProps = {
+  variant?: 'default' | 'splash';
+  onSignedIn?: () => void;
+};
+
+export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps = {}) {
+  const authTabsId = useId();
+  const currentAuthUser = useRef<string | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<AppProfile | null>(null);
   const [open, setOpen] = useState(false);
@@ -123,12 +213,11 @@ export function AuthButton() {
   const refreshProfile = useCallback(async (user: User) => {
     try {
       const nextProfile = await ensureAppProfile(user);
+      if (currentAuthUser.current !== user.id) return;
       setProfile(nextProfile);
       setDraft((current) => ({ ...current, nickname: nextProfile.nickname }));
-      void import('@/lib/personalization')
-        .then((mod) => mod.syncPersonalData(user.id))
-        .catch(() => undefined);
     } catch {
+      if (currentAuthUser.current !== user.id) return;
       const fallback = createProfileFallback(user);
       setProfile(fallback);
       setDraft((current) => ({ ...current, nickname: fallback.nickname }));
@@ -138,17 +227,22 @@ export function AuthButton() {
   useEffect(() => {
     if (!supabase) return;
     let active = true;
+    let observedAuthEvent = false;
 
     supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
+      if (!active || observedAuthEvent) return;
+      currentAuthUser.current = data.session?.user.id ?? null;
       setSession(data.session);
       if (data.session?.user) void refreshProfile(data.session.user);
-    });
+    }).catch(() => undefined);
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!active) return;
+      observedAuthEvent = true;
+      currentAuthUser.current = nextSession?.user.id ?? null;
       setSession(nextSession);
       if (nextSession?.user) {
-        void refreshProfile(nextSession.user);
+        setTimeout(() => { if (active) void refreshProfile(nextSession.user); }, 0);
       } else {
         setProfile(null);
       }
@@ -156,6 +250,7 @@ export function AuthButton() {
 
     return () => {
       active = false;
+      currentAuthUser.current = null;
       listener.subscription.unsubscribe();
     };
   }, [refreshProfile]);
@@ -189,10 +284,13 @@ export function AuthButton() {
         password: draft.password,
       });
       if (error) throw error;
+      if (currentAuthUser.current && currentAuthUser.current !== data.session?.user.id) return;
+      currentAuthUser.current = data.session?.user.id ?? null;
       if (data.user) await refreshProfile(data.user);
       setDraft((current) => ({ ...current, password: '' }));
       setStatus('로그인 완료');
       setOpen(false);
+      if (data.session) onSignedIn?.();
     } catch (error) {
       setStatus(formatAuthError(error));
     } finally {
@@ -228,9 +326,12 @@ export function AuthButton() {
       });
       if (error) throw error;
       if (data.session?.user) {
+        if (currentAuthUser.current && currentAuthUser.current !== data.session.user.id) return;
+        currentAuthUser.current = data.session.user.id;
         await refreshProfile(data.session.user);
         setStatus('회원가입 완료');
         setOpen(false);
+        onSignedIn?.();
       } else {
         setStatus('회원가입 요청 완료');
       }
@@ -263,13 +364,16 @@ export function AuthButton() {
     setBusy(true);
     try {
       const nextProfile = await updateAppProfile(profile.userId, nickname);
-      await supabase.auth.updateUser({
+      if (currentAuthUser.current !== profile.userId) return;
+      const { error } = await supabase.auth.updateUser({
         data: {
           login_id: nextProfile.loginId,
           nickname: nextProfile.nickname,
         },
         ...(password ? { password } : {}),
       });
+      if (error) throw error;
+      if (currentAuthUser.current !== profile.userId) return;
       setProfile(nextProfile);
       setDraft((current) => ({ ...current, newPassword: '' }));
       setStatus('프로필 저장 완료');
@@ -284,10 +388,13 @@ export function AuthButton() {
     if (!supabase) return;
     setBusy(true);
     try {
-      await supabase.auth.signOut();
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
       setDraft(emptyDraft);
       setStatus('로그아웃 완료');
       setOpen(false);
+    } catch (error) {
+      setStatus(formatAuthError(error));
     } finally {
       setBusy(false);
     }
@@ -295,65 +402,58 @@ export function AuthButton() {
 
   const signedIn = Boolean(session?.user);
   const roleLabel = profile?.role === 'admin' ? '관리자' : '일반';
-  const statusClass = status.includes('완료')
-    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-    : status.includes('실패') || status.includes('필요') || status.includes('확인') || status.includes('입력')
-      ? 'border-amber-200 bg-amber-50 text-amber-800'
-      : 'border-slate-200 bg-slate-50 text-slate-600';
+  const statusKind = status.includes('완료') ? 'success' : 'error';
 
   return (
     <>
       <button
         type="button"
         onClick={() => openAuth(signedIn ? 'profile' : 'login')}
-        className={`flex h-10 max-w-[168px] shrink-0 items-center gap-2 rounded-lg border px-3 text-sm font-black shadow-sm transition ${signedIn ? 'border-blue-100 bg-blue-50 text-blue-700 hover:bg-blue-100' : 'border-slate-200 bg-white text-slate-700 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700'}`}
+        className={`${styles.trigger}${variant === 'splash' ? ` ${styles.splashTrigger}` : ''}`}
+        data-signed-in={signedIn}
+        aria-haspopup="dialog"
+        aria-expanded={open}
       >
         {signedIn ? <UserRound size={18} /> : <LogIn size={18} />}
-        <span className="min-w-0 truncate">{signedIn ? profile?.nickname ?? 'Agent' : '로그인'}</span>
+        <span>{signedIn ? profile?.nickname ?? 'Agent' : '로그인'}</span>
       </button>
 
       {open && typeof document !== 'undefined' ? createPortal((
-        <ModalShell title={signedIn ? '내 계정' : mode === 'signup' ? '회원가입' : '로그인'} subtitle="Account" onClose={() => setOpen(false)}>
+        <ModalShell title={signedIn ? '내 계정' : mode === 'signup' ? '회원가입' : '로그인'} subtitle={signedIn ? '계정 정보와 개인 데이터를 관리하세요.' : mode === 'signup' ? '새 계정을 만들고 나만의 기록을 시작하세요.' : '로그인하고 내 데이터를 이어서 관리하세요.'} onClose={() => setOpen(false)}>
           {!hasSupabaseConfig ? (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm font-bold text-amber-900">
-              <div className="flex items-start gap-3">
-                <AlertTriangle size={20} className="mt-0.5 shrink-0 text-amber-600" />
-                <div>
-                  <p className="font-black">Supabase 환경변수가 필요합니다.</p>
-                  <p className="mt-1 text-xs leading-5 text-amber-800">`.env.local`에 URL과 anon key를 넣으면 로그인, 회원가입, 개인 데이터 저장이 활성화됩니다.</p>
-                </div>
+            <div className={styles.configurationNotice} role="status">
+              <AlertTriangle size={20} aria-hidden="true" />
+              <div>
+                <strong>Supabase 환경변수가 필요합니다.</strong>
+                <p>`.env.local`에 URL과 anon key를 넣으면 로그인, 회원가입, 개인 데이터 저장이 활성화됩니다.</p>
               </div>
             </div>
           ) : null}
 
           {hasSupabaseConfig && signedIn && profile ? (
-            <form onSubmit={submitProfile} className="space-y-4">
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-slate-950 text-sm font-black text-white">
-                      {(profile.nickname || profile.loginId).slice(0, 1).toUpperCase()}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-black text-slate-950">{profile.loginId}</p>
-                      <p className="truncate text-xs font-bold text-slate-500">{profile.userId}</p>
-                    </div>
+            <form onSubmit={submitProfile} className={`${styles.form} ${styles.profileForm}`} aria-busy={busy}>
+              <div className={styles.profileSummary}>
+                <div className={styles.profileIdentity}>
+                  <span className={styles.avatar}>{(profile.nickname || profile.loginId).slice(0, 1).toUpperCase()}</span>
+                  <div>
+                    <strong>{profile.loginId}</strong>
+                    <p>{profile.userId}</p>
                   </div>
-                  <span className={`flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-black ${profile.role === 'admin' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700'}`}>
-                    {profile.role === 'admin' ? <ShieldCheck size={14} /> : <BadgeCheck size={14} />}
-                    {roleLabel}
-                  </span>
                 </div>
+                <span className={styles.roleBadge} data-admin={profile.role === 'admin'}>
+                  {profile.role === 'admin' ? <ShieldCheck size={14} /> : <BadgeCheck size={14} />}
+                  {roleLabel}
+                </span>
               </div>
-              <Field icon={<UserRound size={17} />} label="닉네임" value={draft.nickname} onChange={(value) => updateDraft({ nickname: value })} autoComplete="nickname" placeholder="표시할 닉네임" />
-              <Field icon={<LockKeyhole size={17} />} label="새 비밀번호" type="password" value={draft.newPassword} onChange={(value) => updateDraft({ newPassword: value })} autoComplete="new-password" placeholder="변경할 때만 입력" />
-              <div className="grid grid-cols-2 gap-2">
-                <AuthSubmitButton busy={busy} icon={<Save size={18} />}>저장</AuthSubmitButton>
+              <Field icon={<UserRound size={22} strokeWidth={1.7} />} label="닉네임" value={draft.nickname} onChange={(value) => updateDraft({ nickname: value })} autoComplete="nickname" placeholder="표시할 닉네임" />
+              <Field icon={<LockKeyhole size={22} strokeWidth={1.7} />} label="새 비밀번호" type="password" value={draft.newPassword} onChange={(value) => updateDraft({ newPassword: value })} autoComplete="new-password" placeholder="변경할 때만 입력" />
+              <div className={styles.profileActions}>
+                <AuthSubmitButton busy={busy} icon={<Save size={21} />}>저장</AuthSubmitButton>
                 <button
                   type="button"
                   onClick={signOut}
                   disabled={busy}
-                  className="flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-slate-200 px-4 py-3 text-sm font-black text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:text-slate-300"
+                  className={styles.signOutButton}
                 >
                   <LogOut size={18} /> 로그아웃
                 </button>
@@ -361,42 +461,32 @@ export function AuthButton() {
             </form>
           ) : null}
 
+          {hasSupabaseConfig && !signedIn ? <AuthTabs id={authTabsId} mode={mode === 'signup' ? 'signup' : 'login'} busy={busy} onChange={openAuth} /> : null}
+
           {hasSupabaseConfig && !signedIn && mode === 'login' ? (
-            <form onSubmit={submitLogin} className="space-y-4">
-              <div className="grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1">
-                <button type="button" onClick={() => openAuth('login')} className="rounded-md bg-white px-3 py-2 text-sm font-black text-slate-950 shadow-sm">로그인</button>
-                <button type="button" onClick={() => openAuth('signup')} className="rounded-md px-3 py-2 text-sm font-black text-slate-500 transition hover:text-slate-900">회원가입</button>
-              </div>
-              <Field icon={<Fingerprint size={17} />} label="아이디" value={draft.loginId} onChange={(value) => updateDraft({ loginId: value })} autoComplete="username" placeholder="mff_agent" />
-              <Field icon={<LockKeyhole size={17} />} label="비밀번호" type="password" value={draft.password} onChange={(value) => updateDraft({ password: value })} autoComplete="current-password" placeholder="6자 이상" />
-              <AuthSubmitButton busy={busy} icon={<LogIn size={18} />}>로그인</AuthSubmitButton>
-              <button type="button" onClick={() => openAuth('signup')} className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm font-black text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700">
-                회원가입
-              </button>
+            <form key="login" onSubmit={submitLogin} className={styles.form} role="tabpanel" id={`${authTabsId}-login-panel`} aria-labelledby={`${authTabsId}-login-tab`} aria-busy={busy}>
+              <Field icon={<UserRound size={22} strokeWidth={1.7} />} label="아이디" value={draft.loginId} onChange={(value) => updateDraft({ loginId: value })} autoComplete="username" placeholder="mff_agent" />
+              <Field icon={<LockKeyhole size={22} strokeWidth={1.7} />} label="비밀번호" type="password" value={draft.password} onChange={(value) => updateDraft({ password: value })} autoComplete="current-password" placeholder="비밀번호 입력" />
+              <AuthSubmitButton busy={busy} icon={<LogIn size={22} strokeWidth={1.8} />}>로그인</AuthSubmitButton>
             </form>
           ) : null}
 
           {hasSupabaseConfig && !signedIn && mode === 'signup' ? (
-            <form onSubmit={submitSignup} className="space-y-4">
-              <div className="grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1">
-                <button type="button" onClick={() => openAuth('login')} className="rounded-md px-3 py-2 text-sm font-black text-slate-500 transition hover:text-slate-900">로그인</button>
-                <button type="button" onClick={() => openAuth('signup')} className="rounded-md bg-white px-3 py-2 text-sm font-black text-slate-950 shadow-sm">회원가입</button>
-              </div>
-              <Field icon={<Fingerprint size={17} />} label="아이디" value={draft.loginId} onChange={(value) => updateDraft({ loginId: value })} autoComplete="username" placeholder="영문/숫자 조합" />
-              <Field icon={<KeyRound size={17} />} label="비밀번호" type="password" value={draft.password} onChange={(value) => updateDraft({ password: value })} autoComplete="new-password" placeholder="6자 이상" />
-              <Field icon={<UserPlus size={17} />} label="닉네임" value={draft.nickname} onChange={(value) => updateDraft({ nickname: value })} autoComplete="nickname" placeholder="게시판 표시 이름" />
-              <Field icon={<ShieldCheck size={17} />} label="회원가입 코드" type="password" value={draft.signupCode} onChange={(value) => updateDraft({ signupCode: value })} autoComplete="one-time-code" placeholder="초대코드 입력" />
-              <AuthSubmitButton busy={busy} icon={<KeyRound size={18} />}>가입</AuthSubmitButton>
-              <button type="button" onClick={() => openAuth('login')} className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm font-black text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700">
-                로그인으로 이동
-              </button>
+            <form key="signup" onSubmit={submitSignup} className={`${styles.form} ${styles.signupForm}`} role="tabpanel" id={`${authTabsId}-signup-panel`} aria-labelledby={`${authTabsId}-signup-tab`} aria-busy={busy}>
+              <Field icon={<UserRound size={22} strokeWidth={1.7} />} label="아이디" value={draft.loginId} onChange={(value) => updateDraft({ loginId: value })} autoComplete="username" placeholder="영문/숫자 조합" />
+              <Field icon={<LockKeyhole size={22} strokeWidth={1.7} />} label="비밀번호" type="password" value={draft.password} onChange={(value) => updateDraft({ password: value })} autoComplete="new-password" placeholder="6자 이상" />
+              <Field icon={<UserPlus size={22} strokeWidth={1.7} />} label="닉네임" value={draft.nickname} onChange={(value) => updateDraft({ nickname: value })} autoComplete="nickname" placeholder="게시판 표시 이름" />
+              <Field icon={<ShieldCheck size={22} strokeWidth={1.7} />} label="회원가입 코드" type="password" value={draft.signupCode} onChange={(value) => updateDraft({ signupCode: value })} autoComplete="one-time-code" placeholder="초대코드 입력" allowReveal={false} />
+              <AuthSubmitButton busy={busy} icon={<KeyRound size={22} strokeWidth={1.8} />}>가입</AuthSubmitButton>
             </form>
           ) : null}
 
-          <p className={`mt-4 flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-bold ${statusClass}`}>
-            <BadgeCheck size={16} />
-            {status}
-          </p>
+          {status !== '준비됨' ? (
+            <p className={styles.status} data-kind={statusKind} role="status" aria-live="polite" aria-atomic="true">
+              {statusKind === 'success' ? <BadgeCheck size={17} /> : <AlertTriangle size={17} />}
+              {status}
+            </p>
+          ) : null}
         </ModalShell>
       ), document.body) : null}
     </>

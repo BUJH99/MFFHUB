@@ -1,0 +1,4 @@
+interface:
+  display_name: "MFF Data Hub CLI"
+  short_description: "Run project checks, data sync, and release verification"
+  default_prompt: "Use $mff-data-hub-cli to run the appropriate project command and verify its result."

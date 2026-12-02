@@ -1,0 +1,71 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+import { ContentChangesPreview, describeChangedFields, describeContentEntity, parseReviewUpload } from './CollaborationManager';
+import type { ContentEntity } from '@/lib/collaborationTypes';
+
+vi.mock('@/lib/supabase', () => ({ supabase: null }));
+
+const source = { schemaVersion: 1, source: 'thanosvibs', status: 'succeeded', summary: '새 유니폼 추가', changes: [{ kind: 'added', characterId: 'thor', appearanceId: 'thor2', details: { fields: ['combatType'], collections: ['attributes'] } }] };
+
+describe('collaboration management review input', () => {
+  it('accepts generated manifests and only forwards the reviewed command fields', () => {
+    const upload = parseReviewUpload(JSON.stringify({ ...source, runId: 'example', snapshot: { sourceUrl: 'public-source' }, arbitraryField: 'not forwarded' }));
+    expect(upload).toEqual(source);
+    expect(upload).not.toHaveProperty('snapshot');
+    expect(upload).not.toHaveProperty('arbitraryField');
+  });
+
+  it('accepts failed runs with zero gameplay changes for operational review', () => {
+    expect(parseReviewUpload(JSON.stringify({ ...source, status: 'failed', changes: [], summary: '원천 데이터 요청에 실패했습니다.' }))).toMatchObject({ status: 'failed', changes: [] });
+  });
+
+  it('rejects unsupported sources, versions, statuses and missing summaries', () => {
+    for (const change of [{ schemaVersion: 2 }, { source: 'unknown' }, { status: 'running' }, { summary: '' }, { changes: {} }]) expect(() => parseReviewUpload(JSON.stringify({ ...source, ...change }))).toThrow('수집 검토');
+  });
+
+  it('enforces both upload byte limit and backend change-count limit', () => {
+    expect(() => parseReviewUpload(' '.repeat(2_000_001))).toThrow('2MB');
+    expect(() => parseReviewUpload(JSON.stringify({ ...source, changes: Array.from({ length: 2001 }, () => source.changes[0]) }))).toThrow('수집 검토');
+  });
+
+  it('rejects malformed individual edits instead of silently dropping them', () => {
+    for (const change of [null, { kind: 'execute' }, { kind: 'added', characterId: 123 }, { kind: 'added', details: [] }]) expect(() => parseReviewUpload(JSON.stringify({ ...source, changes: [change] }))).toThrow('변경 항목');
+  });
+
+  it('preserves explicit overflow records so partial listings are visible', () => {
+    expect(parseReviewUpload(JSON.stringify({ ...source, changes: [{ kind: 'overflow', details: { omittedEntities: 45 } }] })).changes[0]).toMatchObject({ kind: 'overflow', details: { omittedEntities: 45 } });
+  });
+});
+
+describe('human-readable collaboration review', () => {
+  it('labels team and round records with their game meaning', () => {
+    expect(describeContentEntity({ type: 'battle-team', roundNo: 28, teamKind: 'tagPlay' })).toBe('28회차 · 태그 플레이 팀');
+    expect(describeContentEntity({ type: 'battle-condition', roundNo: 4 })).toBe('4회차 입장 조건');
+    expect(describeContentEntity({ type: 'tier-group', title: 'S-Tier' })).toBe('S-Tier');
+  });
+
+  it('highlights order-only or equipment changes without exposing raw keys', () => {
+    expect(describeChangedFields({ position: 1024, ctpId: 'rage' }, { position: 2048, ctpId: 'insight' })).toBe('순서 · 추천 장비');
+    expect(describeChangedFields({ condition: { a: 1, b: 2 } }, { condition: { b: 2, a: 1 } })).toBe('변경 없음');
+    expect(describeChangedFields(undefined, { title: 'S' })).toBe('새 항목');
+    expect(describeChangedFields({ title: 'S' }, null)).toBe('항목 삭제');
+  });
+
+  it('renders readable before/after conditions and additions/deletions', () => {
+    const base: ContentEntity[] = [{ id: 'condition1', version: 3, payload: { type: 'battle-condition', roundNo: 1, condition: { restrictions: ['Combat', 'Hero'], cancelEffects: ['silence'] } } }];
+    const html = renderToStaticMarkup(createElement(ContentChangesPreview, { base, changes: [{ id: 'condition1', expectedVersion: 3, payload: { type: 'battle-condition', roundNo: 1, condition: { restrictions: ['Blast', 'Villain'], cancelEffects: ['burn'] } } }, { id: 'new-tier', expectedVersion: 0, payload: { type: 'tier-group', title: 'New tier' } }] }));
+    for (const label of ['이전 내용', '변경된 내용', '컴뱃', '영웅', '블래스트', '빌런', '침묵', '화상', '새로 추가되는 항목']) expect(html).toContain(label);
+    expect(html).not.toContain('&quot;restrictions&quot;');
+    const deletion = renderToStaticMarkup(createElement(ContentChangesPreview, { base, changes: [{ id: 'condition1', expectedVersion: 3, payload: null }] }));
+    expect(deletion).toContain('이 항목을 삭제합니다.');
+  });
+
+  it('escapes user-provided review text and bounds the initial long comparison', () => {
+    const html = renderToStaticMarkup(createElement(ContentChangesPreview, { base: [], changes: Array.from({ length: 15 }, (_, index) => ({ id: `tier-${index}`, expectedVersion: 0, payload: { type: 'tier-group', title: index === 0 ? '<script>bad()</script>' : `Tier ${index}` } })) }));
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('&lt;script&gt;');
+    expect(html).toContain('나머지 3개 변경 보기');
+    expect(html).not.toContain('Tier 14');
+  });
+});
