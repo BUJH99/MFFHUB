@@ -20,3 +20,7 @@ supabase/.temp/
 
 # Local mockups, browser captures, scratch work, and cleanup archives.
 /output/
+
+# Claude Code: .claude/skills is a local junction to .agents/skills (the source of truth).
+/.claude/skills
+/.claude/settings.local.json
