@@ -6,8 +6,7 @@ const nextConfig = {
   images: {
     unoptimized: true,
     remotePatterns: [
-      { protocol: 'https', hostname: 'thanosvibs.money' },
-      { protocol: 'https', hostname: 'ui-avatars.com' }
+      { protocol: 'https', hostname: 'thanosvibs.money' }
     ]
   }
 };

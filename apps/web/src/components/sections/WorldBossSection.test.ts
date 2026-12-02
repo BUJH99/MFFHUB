@@ -139,11 +139,7 @@ describe('WorldBossSection workbench and preserved team behavior', () => {
 
   it('exposes the team picker as a modal dialog with clear selection status', () => {
     expect(pickerSource).toContain('<dialog');
-    expect(pickerSource).toContain('dialog.showModal()');
-    expect(pickerSource).toContain('dialog.close()');
-    expect(pickerSource).toContain('previousFocus.focus()');
-    expect(pickerSource).toContain('role="dialog"');
-    expect(pickerSource).toContain('aria-modal="true"');
+    expect(pickerSource).toContain("useModalDialog({ initialFocus: '[data-initial-focus]' })");
     expect(pickerSource).toContain('aria-labelledby="world-boss-set-picker-title"');
     expect(pickerSource).toContain('data-testid="world-boss-set-selection-count"');
     expect(pickerSource).toContain('role="status"');

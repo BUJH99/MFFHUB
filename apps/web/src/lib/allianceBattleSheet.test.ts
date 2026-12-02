@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryStorage } from '../test/memoryStorage';
 import {
   buildRotationSheetCalendar,
-  buildUsageLookup,
   emptySheetCustomizations,
   evaluateTeamReadiness,
   getBestComboForDay,
@@ -11,7 +10,6 @@ import {
   makeSlotKey,
   migrateDealerSlotOverrides,
   readStoredCustomizations,
-  resolveTeamMembers,
   writeStoredCustomizations,
   type SheetMember,
 } from './allianceBattleSheet';
@@ -35,8 +33,7 @@ describe('ABX/ABL sheet domain rules', () => {
     const key = makeSlotKey('ABX', 12, 'tagPlay', 1);
     expect(getSlotRole('ABX', 12, 'tagPlay', 1, { [key]: 'buffer' }, member('zeus', 'Judgement'))).toBe('buffer');
     const day = buildRotationSheetCalendar('2026-10-17')[0];
-    const members = resolveTeamMembers('ABL', 1, 'tagPlay', getBestComboForDay(day, 'ABL')!.tagPlay, {}, {});
-    expect(members[1]).toMatchObject({ id: 'zeus', ctp: 'Judgement' });
+    expect(getBestComboForDay(day, 'ABL')!.tagPlay[1]).toMatchObject({ id: 'zeus', ctp: 'Judgement' });
   });
 
   it('retains distinct tag-play and solo-deal readiness rules', () => {
@@ -63,14 +60,6 @@ describe('ABX/ABL sheet domain rules', () => {
     expect(evaluateTeamReadiness(content, 1, 'soloDeal', repeated, {}).ready).toBe(false);
   });
 
-  it('resolves member and CTP overrides independently without changing base presets', () => {
-    const base = [member('a', 'Rage')];
-    const key = makeSlotKey('ABX', 1, 'tagPlay', 0);
-    const override = member('replacement', 'Judgement');
-    expect(resolveTeamMembers('ABX', 1, 'tagPlay', base, { [key]: override }, {})).toEqual([override, null, null]);
-    expect(resolveTeamMembers('ABX', 1, 'tagPlay', base, { [key]: override }, { [key]: 'Liberation' })[0]?.ctp).toBe('Liberation');
-    expect(base[0].ctp).toBe('Rage');
-  });
 
   it('migrates legacy dealer positions only when explicit role overrides are absent', () => {
     expect(migrateDealerSlotOverrides({ 'ABX:1:tagPlay:dealer': 2, invalid: 1, 'ABX:2:soloDeal:dealer': 4 })).toEqual({ 'ABX:1:tagPlay:2': 'dealer' });
@@ -82,14 +71,4 @@ describe('ABX/ABL sheet domain rules', () => {
     expect(readStoredCustomizations()).toEqual(emptySheetCustomizations());
   });
 
-  it('counts a selected mode/team kind once per slot and respects role overrides', () => {
-    const day = buildRotationSheetCalendar('2026-10-17')[0];
-    const lookup = buildUsageLookup([day], {}, {}, { contents: ['ABX'], teamKinds: ['soloDeal'] });
-    const total = (rows: Map<string, { total: number }>) => [...rows.values()].reduce((sum, row) => sum + row.total, 0);
-    expect(total(lookup.buffer) + total(lookup.dealer)).toBe(3);
-    expect(total(lookup.dealer)).toBe(1);
-    const changed = buildUsageLookup([day], {}, {}, { contents: ['ABX'], teamKinds: ['soloDeal'], roleOverrides: { 'ABX:1:soloDeal:1': 'dealer' } });
-    expect(total(changed.dealer)).toBe(2);
-    expect(total(changed.buffer)).toBe(1);
-  });
 });

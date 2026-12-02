@@ -260,29 +260,29 @@ export function getKoreanDayName(date: string) {
   return dayNames[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
 }
 
+/** One calendar cell: a date paired with its rotation round and that round's per-content conditions. */
+export function toAllianceBattleCalendarDay(date: string, round: AllianceBattleRound, isToday: boolean): AllianceBattleCalendarDay {
+  return {
+    date,
+    dayName: getKoreanDayName(date),
+    dayOfMonth: Number(date.slice(-2)),
+    round: round.round,
+    isResetDay: round.isResetDay,
+    isToday,
+    conditions: round.conditions,
+    abx: round.conditions.find((item) => item.content === 'ABX'),
+    abl: round.conditions.find((item) => item.content === 'ABL'),
+    infinite: round.conditions.find((item) => item.content === 'Infinity Challenge'),
+  };
+}
+
 export function buildMonthlyAllianceBattleCalendar(monthKey = getAllianceBattleMonth(), today = getKstDateKey()): AllianceBattleCalendarDay[] {
   const [year, month] = monthKey.split('-').map(Number);
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
 
   return Array.from({ length: daysInMonth }, (_, index) => {
-    const dayOfMonth = index + 1;
-    const date = dateKey(year, month, dayOfMonth);
-    const round = getAllianceBattleRoundForDate(date);
-    const abx = round.conditions.find((item) => item.content === 'ABX');
-    const abl = round.conditions.find((item) => item.content === 'ABL');
-    const infinite = round.conditions.find((item) => item.content === 'Infinity Challenge');
-    return {
-      date,
-      dayName: getKoreanDayName(date),
-      dayOfMonth,
-      round: round.round,
-      isResetDay: round.isResetDay,
-      isToday: date === today,
-      conditions: round.conditions,
-      abx,
-      abl,
-      infinite,
-    };
+    const date = dateKey(year, month, index + 1);
+    return toAllianceBattleCalendarDay(date, getAllianceBattleRoundForDate(date), date === today);
   });
 }
 
@@ -347,8 +347,4 @@ export function getAllianceAttributeIcon(value?: string): AllianceBattleIcon | u
 
 export function getCancelEffectIcons(condition?: AllianceBattleCondition): AllianceBattleIcon[] {
   return condition?.cancelEffects.map(cancelIcon) ?? [];
-}
-
-export function formatRestrictionLabel(condition?: AllianceBattleCondition) {
-  return condition?.label ?? '인피니티 챌린지';
 }

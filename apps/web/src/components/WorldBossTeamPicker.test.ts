@@ -5,7 +5,8 @@ import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
 import * as React from 'react';
 import ts from 'typescript';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { openModalDialog } from '../lib/useModalDialog';
 import type { WorldBoss, WorldBossStageRule } from '@mff-data-hub/data';
 import type { WorldBossPickerCharacter, WorldBossTeamPicker } from './WorldBossTeamPicker';
 import * as teamHelpers from '../lib/worldBossTeams';
@@ -13,7 +14,9 @@ import { getWorldBossRestrictionLabel } from '../lib/worldBossView';
 import { normalizeCatalogPickerKey } from '../lib/catalogCharacterPicker';
 import { catalogTeamEffects } from '../lib/characterCatalog';
 import * as attributeIcons from '../lib/mffAttributeIcons';
+import * as imageFallback from '../lib/imageFallback';
 
+afterEach(() => vi.unstubAllGlobals());
 const source = readFileSync(new URL('./WorldBossTeamPicker.tsx', import.meta.url), 'utf8');
 const output = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
@@ -77,7 +80,14 @@ function interactivePicker(characterOptions = options, initiallyCompact = false,
     open: false,
     showModal() { this.open = true; showCalls += 1; },
     close() { this.open = false; dialogCloseCalls += 1; },
+    querySelector: () => search,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
   };
+  const memoryDocument = { activeElement: previousFocus, body: { style: { overflow: '' } }, getElementById: (id: string) => new MemoryElement(id) };
+  // The picker delegates its native-dialog lifecycle to the shared helper; run it against this memory DOM.
+  vi.stubGlobal('document', memoryDocument);
+  vi.stubGlobal('HTMLElement', MemoryElement);
   const exports: Record<string, unknown> = {};
   const memoryReact = {
     ...React,
@@ -111,14 +121,22 @@ function interactivePicker(characterOptions = options, initiallyCompact = false,
     exports,
     HTMLElement: MemoryElement,
     window: { matchMedia: () => media },
-    document: { activeElement: previousFocus, getElementById: (id: string) => new MemoryElement(id) },
+    document: memoryDocument,
     require: (request: string) => {
       if (request === 'react') return memoryReact;
       if (request === '@/components/ui/MffImage') return () => null;
+      if (request === '@/lib/useModalDialog') {
+        return { useModalDialog: (options: Parameters<typeof openModalDialog>[1]) => {
+          const ref = memoryReact.useRef(null) as { current: HTMLDialogElement | null };
+          memoryReact.useEffect(() => (ref.current ? openModalDialog(ref.current, options) : undefined), []);
+          return ref;
+        } };
+      }
       if (request === '@/components/ui/RosterPickerPortrait') return { RosterPickerPortrait: () => null };
       if (request === '@/lib/worldBossTeams') return teamHelpers;
       if (request === '@/lib/worldBossView') return { getWorldBossRestrictionLabel };
       if (request === '@/lib/mffAttributeIcons') return attributeIcons;
+      if (request === '@/lib/imageFallback') return imageFallback;
       if (request === '@/lib/catalogCharacterPicker') return { normalizeCatalogPickerKey };
       if (request === '@/lib/characterCatalog') return { catalogTeamEffects };
       if (request.endsWith('.module.css')) return styleNames;
@@ -349,7 +367,7 @@ describe('WorldBossTeamPicker browsing and accessible dialog contract', () => {
     expect(picker.focused).toEqual(['search']);
     const dialog = picker.testId('world-boss-picker');
     expect(dialog.type).toBe('dialog');
-    expect(dialog.props).toMatchObject({ role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'world-boss-set-picker-title' });
+    expect(dialog.props).toMatchObject({ 'aria-labelledby': 'world-boss-set-picker-title' });
     expect(textContent(picker.find((element) => element.props.id === 'world-boss-set-picker-title'))).toBe(boss.name);
     expect(textContent(dialog)).toContain('난이도');
     expect(textContent(picker.find((element) => element.props.id === 'world-boss-catalog-heading'))).toBe('캐릭터 선택');

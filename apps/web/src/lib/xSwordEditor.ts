@@ -1,5 +1,6 @@
 import {
   equippedXSwords,
+  round1,
   xSwordElements,
   type AccountStatKey,
   type EquippedXSword,
@@ -145,10 +146,6 @@ const masteryAttackTable: Record<number, number> = {
   35: 47.5,
   36: 50,
 };
-
-function round1(value: number) {
-  return Math.round(value * 10) / 10;
-}
 
 function clampMasteryLevel(value: unknown) {
   const number = Number(value);

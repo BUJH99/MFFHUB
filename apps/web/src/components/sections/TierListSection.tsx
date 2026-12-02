@@ -40,7 +40,6 @@ import {
   type CSSProperties,
   type ReactNode,
   type Ref,
-  type SyntheticEvent,
 } from 'react';
 import {
   thanosvibsAttributeIconUrl,
@@ -51,13 +50,15 @@ import {
 } from '@mff-data-hub/data';
 import { normalizeTierSearch } from '../../lib/tierListResolver';
 import { useCollaborativeDocument } from '@/lib/useCollaborativeDocument';
+import { openOverlayFocus } from '@/lib/useModalDialog';
+import { avatarTones, initialsAvatarFallback } from '@/lib/imageFallback';
 import { CollaborationToolbar } from '@/components/CollaborationToolbar';
 import { CardSelect, type CardSelectOption } from '@/components/ui/CardSelect';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { SheetHeader } from '@/components/ui/SheetHeader';
 import { applyTierEditorState, createTierEntry, createTierSeed, resetTierEntry, tierEntitiesToRows, tierEntityChanges, tierStateFromEntities, validateTierEntities } from '@/lib/collabTier';
 import type { ContentEntity } from '@/lib/collaborationTypes';
-import { getAccountScope, isCurrentAccountScope, subscribeAccountData, subscribeAccountScope } from '@/lib/accountStorage';
+import { getAccountScope, isCurrentAccountScope, subscribeScopedAccountData } from '@/lib/accountStorage';
 import styles from './TierListSection.module.css';
 import {
   type TierGearId,
@@ -108,12 +109,6 @@ function tierFilterIcon({ value, label }: CardSelectOption) {
   if (rank) return <span className={styles.filterRank} aria-hidden="true">{rank.toUpperCase()}</span>;
   const Icon = label.trim().toLowerCase() === 'meta' ? Crown : Medal;
   return <Icon size={17} className={styles.filterIcon} aria-hidden="true" />;
-}
-
-function imageFallback(event: SyntheticEvent<HTMLImageElement>, label: string) {
-  const img = event.currentTarget;
-  img.onerror = null;
-  img.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(label)}&background=f8fafc&color=334155&bold=true`;
 }
 
 type TierCardProps = {
@@ -210,7 +205,7 @@ const TierCharacterCardBody = memo(function TierCharacterCardBody({
   return (
     <>
       <span className={styles.portrait}>
-        <Image src={entry.imageUrl} alt="" fill sizes="40px" unoptimized draggable={false} className={styles.portraitImage} onError={(event) => imageFallback(event, entry.displayName)} />
+        <Image src={entry.imageUrl} alt="" fill sizes="40px" unoptimized draggable={false} className={styles.portraitImage} onError={(event) => initialsAvatarFallback(event, entry.displayName, avatarTones.slate)} />
         <span className={styles.gearBadge} title={gearOption.label}>
           <Image src={gearOption.iconSrc} alt={gearOption.label} width={14} height={14} unoptimized draggable={false} />
         </span>
@@ -327,37 +322,15 @@ function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor, readO
   }, [entry, gearByKey, mode, readOnly, tiers]);
 
   useEffect(() => {
-    const previousFocus = document.activeElement as HTMLElement | null;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    dialogRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        if (event.defaultPrevented) return;
-        event.preventDefault();
-        onClose();
-      }
-      if (event.key !== 'Tab') return;
-      const items = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), select:not(:disabled), [tabindex="0"]') ?? []);
-      const first = items[0];
-      const last = items[items.length - 1];
-      const focusOutside = !dialogRef.current?.contains(document.activeElement);
-      if (event.shiftKey && (document.activeElement === first || focusOutside)) {
-        event.preventDefault();
-        last?.focus();
-      } else if (!event.shiftKey && (document.activeElement === last || focusOutside)) {
-        event.preventDefault();
-        first?.focus();
-      }
-    };
-    document.addEventListener('keydown', handleKey);
-    return () => {
-      document.removeEventListener('keydown', handleKey);
-      document.body.style.overflow = originalOverflow;
-      const restoredTrigger = document.querySelector<HTMLButtonElement>(`[data-tier-entry-key="${window.CSS.escape(entry.key)}"] button[aria-haspopup="dialog"]`);
-      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
-      else restoredTrigger?.focus({ preventScroll: true });
-    };
+    const dialog = dialogRef.current;
+    if (!dialog) return undefined;
+    return openOverlayFocus(dialog, {
+      initialFocus: 'button',
+      onEscape: onClose,
+      restoreFocusPreventScroll: true,
+      // A virtualized row can remount while the details are open; fall back to its fresh trigger.
+      fallbackFocus: () => document.querySelector<HTMLButtonElement>(`[data-tier-entry-key="${window.CSS.escape(entry.key)}"] button[aria-haspopup="dialog"]`),
+    });
   }, [entry.key, onClose]);
 
   return createPortal(
@@ -380,7 +353,7 @@ function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor, readO
             )}
             <div className={styles.detailIdentity}>
               <div className={styles.detailPortrait}>
-                <Image src={entry.imageUrl} alt="" fill sizes="60px" unoptimized className={styles.portraitImage} onError={(event) => imageFallback(event, entry.displayName)} />
+                <Image src={entry.imageUrl} alt="" fill sizes="60px" unoptimized className={styles.portraitImage} onError={(event) => initialsAvatarFallback(event, entry.displayName, avatarTones.slate)} />
               </div>
               <div className={styles.detailIdentityCopy}>
                 <h4>{entry.displayName}</h4>
@@ -404,7 +377,7 @@ function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor, readO
                 const selected = portraitId === entry.latestUniform?.portraitId;
                 return <button key={portraitId} type="button" className={styles.detailUniform} aria-label={uniform.name} title={uniform.name} aria-pressed={selected} disabled={readOnly}
                   onClick={() => { if (!selected) onUniform(entry.key, portraitId); }}>
-                  <Image src={uniform.imageUrl || entry.character?.imageUrl || entry.imageUrl} alt="" fill sizes="48px" unoptimized className={styles.portraitImage} onError={(event) => imageFallback(event, uniform.name)} />
+                  <Image src={uniform.imageUrl || entry.character?.imageUrl || entry.imageUrl} alt="" fill sizes="48px" unoptimized className={styles.portraitImage} onError={(event) => initialsAvatarFallback(event, uniform.name, avatarTones.slate)} />
                   {selected ? <span className={styles.detailUniformCheck}><Check size={9} weight="bold" aria-hidden="true" /></span> : null}
                 </button>;
               })}
@@ -492,18 +465,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
       setDragPreviewRows(null);
       setResetOpen(false);
     };
-    let unsubscribeData = () => {};
-    const bindScope = () => {
-      unsubscribeData();
-      hydrate();
-      unsubscribeData = subscribeAccountData([editorStorageKey('pve'), editorStorageKey('pvp')], hydrate);
-    };
-    bindScope();
-    const unsubscribe = subscribeAccountScope(bindScope);
-    return () => {
-      unsubscribe();
-      unsubscribeData();
-    };
+    return subscribeScopedAccountData([editorStorageKey('pve'), editorStorageKey('pvp')], hydrate);
   }, []);
 
   useEffect(() => {

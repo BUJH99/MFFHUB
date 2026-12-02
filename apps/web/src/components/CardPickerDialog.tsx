@@ -3,8 +3,9 @@
 import type { ComicCardDefinition } from '@mff-data-hub/account';
 import { ArrowRight, ChevronDown, ChevronRight, Layers3, Search, SearchX, X } from 'lucide-react';
 import Image from '@/components/ui/MffImage';
-import { type KeyboardEvent, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { type KeyboardEvent, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { premiumComicCards, type CardOptionSlot, type EditableComicCardSlot } from '../lib/comicCardEditor';
+import { useModalDialog } from '../lib/useModalDialog';
 import styles from './CardPickerDialog.module.css';
 
 export type CardPickerFilter = 'all' | 'available' | 'equipped';
@@ -159,7 +160,7 @@ export function CardPickerDialog({ slotIndex, currentCard, currentSlot, equipped
   const [selectedCardId, setSelectedCardId] = useState(() => currentCard?.id ?? premiumComicCards.find((card) => !equippedCardIds.has(card.id))?.id ?? '');
   const [focusedCardId, setFocusedCardId] = useState(selectedCardId);
   const [candidateDrafts, setCandidateDrafts] = useState<Record<string, Partial<CardPickerSelectedOptions>>>({});
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = useModalDialog({ initialFocus: '[data-initial-focus]' });
   const searchRef = useRef<HTMLInputElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const comparisonRef = useRef<HTMLDivElement>(null);
@@ -171,20 +172,6 @@ export function CardPickerDialog({ slotIndex, currentCard, currentSlot, equipped
   const canConfirm = canConfirmCardPickerSelection(selectedCard, currentCard?.id, equippedCardIds);
   const focusableCards = results.cards.filter((card) => card.id === currentCard?.id || !equippedCardIds.has(card.id));
   const tabStopCardId = focusableCards.find((card) => card.id === focusedCardId)?.id ?? focusableCards.find((card) => card.id === selectedCardId)?.id ?? focusableCards[0]?.id;
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousOverflow = document.body.style.overflow;
-    dialog?.showModal();
-    searchRef.current?.focus({ preventScroll: true });
-    document.body.style.overflow = 'hidden';
-    return () => {
-      dialog?.close();
-      document.body.style.overflow = previousOverflow;
-      if (previousFocus?.isConnected) previousFocus.focus();
-    };
-  }, []);
 
   const resetSearch = () => {
     setQuery('');
@@ -251,7 +238,7 @@ export function CardPickerDialog({ slotIndex, currentCard, currentSlot, equipped
         <section className={styles.searchToolbar} aria-label="교체할 카드 검색과 필터">
           <div className={styles.searchField}>
             <Search size={19} aria-hidden="true" />
-            <input ref={searchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="카드 이름 또는 옵션 검색" aria-label="카드 검색" />
+            <input ref={searchRef} data-initial-focus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="카드 이름 또는 옵션 검색" aria-label="카드 검색" />
             {query ? <button type="button" onClick={() => { setQuery(''); searchRef.current?.focus(); }} aria-label="카드 검색어 지우기"><X size={15} /></button> : <span className={styles.searchHint}>이름 · 옵션</span>}
           </div>
           <div className={styles.filters} role="group" aria-label="카드 장착 상태 필터">

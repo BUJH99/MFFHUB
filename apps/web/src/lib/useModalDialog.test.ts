@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { openModalDialog } from './useModalDialog';
+import { isDialogBackdropClick, openModalDialog, openOverlayFocus } from './useModalDialog';
 
 function modalFixture() {
   const doc = { activeElement: null as Control | null, body: { style: { overflow: 'auto' } } };
@@ -89,5 +89,62 @@ describe('shared native dialog lifecycle', () => {
     f.trigger.isConnected = false;
     close();
     expect(f.trigger.focus).not.toHaveBeenCalled();
+  });
+});
+
+describe('shared overlay and backdrop helpers', () => {
+  function overlayFixture() {
+    const f = modalFixture();
+    const outside = new (f.trigger.constructor as new () => typeof f.trigger)();
+    const documentListeners = new Map<string, (event: KeyboardEvent) => void>();
+    Object.assign(f.doc, {
+      addEventListener: (name: string, handler: (event: KeyboardEvent) => void) => documentListeners.set(name, handler),
+      removeEventListener: (name: string) => documentListeners.delete(name),
+    });
+    const container = { ...f.native, contains: (node: unknown) => [f.first, f.last, f.heading].includes(node as typeof f.first) } as unknown as HTMLElement;
+    const key = (key: string, shiftKey = false, defaultPrevented = false) => {
+      const event = { key, shiftKey, defaultPrevented, preventDefault: vi.fn() };
+      documentListeners.get('keydown')?.(event as unknown as KeyboardEvent);
+      return event;
+    };
+    return { ...f, outside, container, documentListeners, key };
+  }
+
+  it('locks scroll, focuses the initial target, handles Escape once, and restores focus', () => {
+    const f = overlayFixture();
+    const onEscape = vi.fn();
+    const close = openOverlayFocus(f.container, { onEscape, initialFocus: '[data-heading]' });
+    expect(f.doc.body.style.overflow).toBe('hidden');
+    expect(f.doc.activeElement).toBe(f.heading);
+    expect(f.key('Escape', false, true).preventDefault).not.toHaveBeenCalled();
+    expect(onEscape).not.toHaveBeenCalled();
+    expect(f.key('Escape').preventDefault).toHaveBeenCalledOnce();
+    expect(onEscape).toHaveBeenCalledOnce();
+    close();
+    expect(f.doc.body.style.overflow).toBe('auto');
+    expect(f.doc.activeElement).toBe(f.trigger);
+    expect(f.documentListeners.size).toBe(0);
+  });
+
+  it('pulls escaped focus back inside and falls back when the opener is gone', () => {
+    const f = overlayFixture();
+    const fallback = f.outside;
+    const close = openOverlayFocus(f.container, { onEscape: vi.fn(), fallbackFocus: () => fallback as unknown as HTMLElement });
+    expect(f.doc.activeElement).toBe(f.first);
+    f.outside.focus();
+    expect(f.key('Tab').preventDefault).toHaveBeenCalledOnce();
+    expect(f.doc.activeElement).toBe(f.first);
+    f.trigger.isConnected = false;
+    close();
+    expect(f.doc.activeElement).toBe(fallback);
+  });
+
+  it('treats only clicks outside the dialog box as backdrop clicks', () => {
+    const box = { getBoundingClientRect: () => ({ left: 100, top: 100, right: 500, bottom: 600 }) };
+    const click = (target: unknown, clientX: number, clientY: number) => isDialogBackdropClick({ target, currentTarget: box, clientX, clientY } as never);
+    expect(click({}, 50, 50)).toBe(false);
+    expect(click(box, 300, 300)).toBe(false);
+    expect(click(box, 99, 300)).toBe(true);
+    expect(click(box, 300, 601)).toBe(true);
   });
 });

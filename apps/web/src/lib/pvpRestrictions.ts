@@ -1,6 +1,8 @@
 'use client';
 
 import { accountStorage, subscribeAccountData } from '@/lib/accountStorage';
+import { readStoredJson } from '@/lib/browserStorage';
+import { isRecord } from '@/lib/valueGuards';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { characters } from '@/lib/data';
@@ -35,15 +37,8 @@ function normalize(value: string) {
 }
 
 function readStore(): RestrictionStore {
-  if (typeof window === 'undefined') return {};
-  try {
-    const raw = accountStorage.getItem(storageKey);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as RestrictionStore;
-    return parsed && typeof parsed === 'object' ? parsed : {};
-  } catch {
-    return {};
-  }
+  const parsed = readStoredJson(storageKey);
+  return isRecord(parsed) ? parsed as RestrictionStore : {};
 }
 
 function writeStore(next: RestrictionStore) {

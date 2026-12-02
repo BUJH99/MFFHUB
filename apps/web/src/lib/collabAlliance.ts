@@ -3,6 +3,7 @@ import { ALLIANCE_BATTLE_ROTATION_START_DATE, allianceBattleRotation, restrictio
 import { allianceCatalogId, appearanceMeetsAllianceCondition, buildRotationSheetCalendar, ctpOptions, getBestComboForDay, getCatalogCharacterForMember, getSlotRole, makeSlotKey, type RoleOverrides, type ScheduleContent, type SheetCustomizations, type SheetMember, type TeamKind, type UsageRoleGroup } from './allianceBattleSheet';
 import type { ContentChange, ContentEntity } from './collaborationTypes';
 import { parseCtpName } from './ctpInventory';
+import { imageFileToken, uniformMatchesImageToken } from './catalogCharacterPicker';
 
 export type BattleMemberPayload = { characterId: string; appearanceId: string; ctpId: string; ctpGrade?: 'normal' | 'mighty' | 'brilliant'; role: UsageRoleGroup; legacyName?: string; legacyPortraitUrl?: string; unresolved?: string };
 export type BattleTeamPayload = { type: 'battle-team'; roundNo: number; teamKind: TeamKind; rotationId: string; members: BattleMemberPayload[] };
@@ -15,7 +16,6 @@ export const allianceRotationId = `rotation-${ALLIANCE_BATTLE_ROTATION_START_DAT
 const infinityRounds = new Set(allianceBattleRotation.filter(({ conditions }) => conditions.some(({ content }) => content === 'Infinity Challenge')).map(({ round }) => round));
 const byCharacterId = new Map(catalogCharacters.map((character) => [character.id, character]));
 const ctpIds = new Set(ctpOptions.map((ctp) => ctp.toLowerCase()));
-const token = (value?: string) => value?.split(/[\\/]/).pop()?.replace(/\.[a-z0-9]+$/i, '').toLowerCase();
 export const allianceTeamKey = (content: ScheduleContent, roundNo: number, teamKind: TeamKind) => `${content}:${roundNo}:${teamKind}`;
 
 export function normalizeAllianceCtp(ctp: string) {
@@ -24,10 +24,10 @@ export function normalizeAllianceCtp(ctp: string) {
 
 export function allianceMemberPayload(member: SheetMember | null, role: UsageRoleGroup): BattleMemberPayload {
   const character = member ? getCatalogCharacterForMember(member) : undefined;
-  const portrait = token(member?.portraitUrl);
+  const portrait = imageFileToken(member?.portraitUrl);
   const appearance = character?.uniforms.find((uniform) => member?.appearanceId && uniform.portraitId === member.appearanceId)
     ?? character?.uniforms.find((uniform) => member?.uniformName && uniform.name === member.uniformName)
-    ?? character?.uniforms.find((uniform) => portrait && [uniform.portraitId, token(uniform.imageUrl), token(uniform.sourceImageUrl)].includes(portrait));
+    ?? character?.uniforms.find((uniform) => uniformMatchesImageToken(uniform, portrait));
   return {
     characterId: character?.id ?? '', appearanceId: appearance?.portraitId ?? '', ctpId: normalizeAllianceCtp(member?.ctp ?? 'Rage'), role,
     ctpGrade: parseCtpName(member?.ctp)?.grade ?? 'normal',

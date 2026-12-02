@@ -9,6 +9,8 @@ import { WORLD_BOSS_TEAM_SIZE, type WorldBossStagePick } from '@/lib/worldBossTe
 import { getMffAttributeIcon, type MffAttributeIcon } from '@/lib/mffAttributeIcons';
 import { normalizeCatalogPickerKey } from '@/lib/catalogCharacterPicker';
 import { catalogTeamEffects } from '@/lib/characterCatalog';
+import { useModalDialog } from '@/lib/useModalDialog';
+import { avatarTones, initialsAvatarUrl } from '@/lib/imageFallback';
 import styles from './WorldBossTeamPicker.module.css';
 import bossStyles from './sections/WorldBossSection.module.css';
 
@@ -37,10 +39,6 @@ type Props = {
 const pageSize = 48;
 const emptySlots = () => Array.from({ length: WORLD_BOSS_TEAM_SIZE }, (): WorldBossStagePick | null => null);
 
-function portraitFallbackUrl(name: string) {
-  return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=e8f2ed&color=08694c&bold=true`;
-}
-
 /** One mounted instance is one draft; the parent keys it to the opened boss/range. */
 export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlocks, onClose, onSubmit, replacement }: Props) {
   const [query, setQuery] = useState('');
@@ -51,7 +49,7 @@ export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlock
   const [activeSlot, setActiveSlot] = useState<number | null>(replacement?.initialSlot ?? null);
   const [compact, setCompact] = useState(false);
   const deferredQuery = useDeferredValue(query);
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = useModalDialog({ initialFocus: '[data-initial-focus]' });
   const searchRef = useRef<HTMLInputElement>(null);
   const uniformHeadingRef = useRef<HTMLHeadingElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -111,18 +109,6 @@ export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlock
     if (selectedCharacterKey) uniformHeadingRef.current?.focus();
     else searchRef.current?.focus();
   }, [compact, selectedCharacterKey]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const previousFocus = document.activeElement;
-    if (!dialog.open) dialog.showModal();
-    searchRef.current?.focus();
-    return () => {
-      if (dialog.open) dialog.close();
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
-    };
-  }, []);
 
   const browseCharacter = (option: WorldBossPickerCharacter) => {
     if (assignedElsewhere.has(option.character.id)) return;
@@ -190,8 +176,6 @@ export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlock
       ref={dialogRef}
       data-testid="world-boss-picker"
       className={styles.dialog}
-      role="dialog"
-      aria-modal="true"
       aria-labelledby="world-boss-set-picker-title"
       onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClose={(event) => { if (!event.currentTarget.open) onClose(); }}
@@ -216,7 +200,7 @@ export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlock
             <h3 id="world-boss-catalog-heading">캐릭터 선택</h3>
             <span className={styles.resultCount} aria-live="polite">{visibleCharacters.length}<span>/{filteredCharacters.length}명</span></span>
           </div>
-          <label className={styles.search}><Search size={16} aria-hidden="true" /><input ref={searchRef} aria-label="월드보스 세트 캐릭터 검색" placeholder="캐릭터, 유니폼 검색" value={query} onChange={(event) => { setQuery(event.target.value); setVisibleLimit(pageSize); resultsRef.current?.scrollTo({ top: 0 }); }} /></label>
+          <label className={styles.search}><Search size={16} aria-hidden="true" /><input ref={searchRef} data-initial-focus aria-label="월드보스 세트 캐릭터 검색" placeholder="캐릭터, 유니폼 검색" value={query} onChange={(event) => { setQuery(event.target.value); setVisibleLimit(pageSize); resultsRef.current?.scrollTo({ top: 0 }); }} /></label>
           <div ref={resultsRef} className={styles.characterScroll} data-testid="world-boss-character-scroll" aria-busy={query !== deferredQuery}>
             <div className={styles.characterGrid}>
               {visibleCharacters.map((option) => {
@@ -237,7 +221,7 @@ export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlock
                     disabled={added || (activeSlot === null && full)}
                     onClick={() => browseCharacter(option)}
                   >
-                    <RosterPickerPortrait src={option.character.imageUrl} fallbackUrl={portraitFallbackUrl(option.character.name)} size={52} selected={active || added} className={styles.characterPortrait} />
+                    <RosterPickerPortrait src={option.character.imageUrl} fallbackUrl={initialsAvatarUrl(option.character.name, avatarTones.green)} size={52} selected={active || added} className={styles.characterPortrait} />
                     <span className={styles.characterName}>{option.character.name}</span>
                   </button>
                 );

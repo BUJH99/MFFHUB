@@ -42,7 +42,7 @@ import { AllianceBattleSheetHeader } from '@/components/AllianceBattleSheetHeade
 import { AllianceBattlePicker } from '@/components/AllianceBattlePicker';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useCollaborativeDocument } from '@/lib/useCollaborativeDocument';
-import { getAccountScope, isCurrentAccountScope, subscribeAccountData, subscribeAccountScope } from '@/lib/accountStorage';
+import { getAccountScope, isCurrentAccountScope, subscribeScopedAccountData } from '@/lib/accountStorage';
 import type { ContentEntity } from '@/lib/collaborationTypes';
 import styles from './AllianceBattleSchedule.module.css';
 
@@ -366,18 +366,7 @@ function AllianceBattleSheet({
       setPicker(null);
       setResetOpen(false);
     };
-    let unsubscribeData = () => {};
-    const bindScope = () => {
-      unsubscribeData();
-      hydrate();
-      unsubscribeData = subscribeAccountData([sheetCustomizationStorageKey], hydrate);
-    };
-    bindScope();
-    const unsubscribe = subscribeAccountScope(bindScope);
-    return () => {
-      unsubscribe();
-      unsubscribeData();
-    };
+    return subscribeScopedAccountData([sheetCustomizationStorageKey], hydrate);
   }, []);
 
   useEffect(() => { setPicker(null); setResetOpen(false); }, [content, workspace.mode]);

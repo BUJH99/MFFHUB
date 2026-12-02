@@ -18,6 +18,7 @@ import {
   type AppProfile,
 } from '@/lib/auth';
 import { hasSupabaseConfig, supabase } from '@/lib/supabase';
+import { isDialogBackdropClick, useModalDialog } from '@/lib/useModalDialog';
 import styles from './AuthButton.module.css';
 
 type AuthMode = 'login' | 'signup' | 'profile';
@@ -38,24 +39,9 @@ const emptyDraft: AuthDraft = {
 };
 
 function ModalShell({ title, subtitle, onClose, children }: { title: string; subtitle: string; onClose: () => void; children: ReactNode }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = useModalDialog({ initialFocus: '[data-auth-heading]', restoreFocusPreventScroll: true });
   const titleId = useId();
   const descriptionId = useId();
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    dialog.showModal();
-    dialog.querySelector<HTMLElement>('[data-auth-heading]')?.focus({ preventScroll: true });
-    return () => {
-      dialog.close();
-      document.body.style.overflow = previousBodyOverflow;
-      previousFocus?.focus({ preventScroll: true });
-    };
-  }, []);
 
   return (
     <dialog
@@ -66,26 +52,7 @@ function ModalShell({ title, subtitle, onClose, children }: { title: string; sub
       aria-describedby={descriptionId}
       data-testid="auth-dialog"
       onCancel={(event) => { event.preventDefault(); onClose(); }}
-      onKeyDown={(event) => {
-        if (event.key !== 'Tab') return;
-        const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]'))
-          .filter((element) => !element.matches(':disabled') && element.tabIndex >= 0 && element.getClientRects().length > 0);
-        const first = controls[0];
-        const last = controls[controls.length - 1];
-        if (!first || !last) return;
-        if (event.shiftKey && (document.activeElement === first || !controls.includes(document.activeElement as HTMLElement))) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }}
-      onClick={(event) => {
-        if (event.target !== event.currentTarget) return;
-        const bounds = event.currentTarget.getBoundingClientRect();
-        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) onClose();
-      }}
+      onClick={(event) => { if (isDialogBackdropClick(event)) onClose(); }}
     >
       <button type="button" aria-label="계정 패널 닫기" onClick={onClose} className={styles.closeButton}>
         <X size={22} strokeWidth={1.7} />

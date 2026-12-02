@@ -3,7 +3,7 @@ import {
   ALLIANCE_BATTLE_ROTATION_START_DATE,
   allianceBattleRotation,
   getAllianceBattleRoundForDate,
-  getKoreanDayName,
+  toAllianceBattleCalendarDay,
   type AllianceBattleCalendarDay,
   type AllianceBattleCondition,
 } from '@/lib/allianceBattle';
@@ -15,6 +15,8 @@ import {
 } from '@mff-data-hub/data';
 import type { Character, CombatType } from '@mff-data-hub/types';
 import { accountStorage } from './accountStorage';
+import { readStoredJson } from './browserStorage';
+import { isRecord } from './valueGuards';
 import { allianceBattlePresets, type PresetTeam } from './allianceBattlePresets';
 import type { ContentEntity } from './collaborationTypes';
 import { ctpDefinitions, getCtpIconSrc, parseCtpName } from './ctpInventory';
@@ -43,52 +45,11 @@ export type PickerState = {
   condition?: AllianceBattleCondition;
 } | null;
 
-export type UsageCountRow = {
-  member: SheetMember;
-  tagPlay: number;
-  soloDeal: number;
-  total: number;
-  ctpMembers: Record<string, CtpUsageMember>;
-};
-
 export type UsageRoleGroup = 'buffer' | 'dealer';
 
 export type UsageCombatType = CombatType | 'Unknown';
 
-type TrackedCtpKey = 'competition' | 'rage' | 'insight' | 'liberation' | 'ascent';
-
-type CtpUsageMember = {
-  member: SheetMember;
-  count: number;
-};
-
-type CtpNeedRow = {
-  key: TrackedCtpKey;
-  label: string;
-  ctp: string;
-  members: CtpUsageMember[];
-};
-
-export type UsageTypeGroup = {
-  type: UsageCombatType;
-  rows: UsageCountRow[];
-};
-
-export type UsageCountSummary = {
-  buffers: UsageTypeGroup[];
-  dealers: UsageTypeGroup[];
-};
-
 export type RoleOverrides = Record<string, UsageRoleGroup>;
-
-type UsageCountOptions = {
-  contents?: ScheduleContent[];
-  teamKinds?: TeamKind[];
-  roleOverrides?: RoleOverrides;
-  teamsByKey?: Record<string, Array<SheetMember | null>>;
-};
-
-type UsageLookup = Record<UsageRoleGroup, Map<string, UsageCountRow>>;
 
 export type BattleRoundChunk = {
   label: string;
@@ -536,25 +497,21 @@ export function migrateDealerSlotOverrides(dealerSlotOverrides: Record<string, n
 }
 
 export function readStoredCustomizations(): SheetCustomizations {
-  if (typeof window === 'undefined') return emptySheetCustomizations();
-
-  try {
-    const parsed = JSON.parse(accountStorage.getItem(sheetCustomizationStorageKey) ?? '{}') as {
-      memberOverrides?: Record<string, SheetMember>;
-      ctpOverrides?: Record<string, string>;
-      roleOverrides?: RoleOverrides;
-      dealerSlotOverrides?: Record<string, number>;
-      documents?: SheetCustomizations['documents'];
-    };
-    return {
-      memberOverrides: parsed.memberOverrides ?? {},
-      ctpOverrides: parsed.ctpOverrides ?? {},
-      roleOverrides: parsed.roleOverrides ?? migrateDealerSlotOverrides(parsed.dealerSlotOverrides),
-      ...(parsed.documents && typeof parsed.documents === 'object' ? { documents: Object.fromEntries(Object.entries(parsed.documents).filter(([content, document]) => ['ABX', 'ABL'].includes(content) && document && Array.isArray(document.entities))) } : {}),
-    };
-  } catch {
-    return emptySheetCustomizations();
-  }
+  const stored = readStoredJson(sheetCustomizationStorageKey);
+  if (!isRecord(stored)) return emptySheetCustomizations();
+  const parsed = stored as {
+    memberOverrides?: Record<string, SheetMember>;
+    ctpOverrides?: Record<string, string>;
+    roleOverrides?: RoleOverrides;
+    dealerSlotOverrides?: Record<string, number>;
+    documents?: SheetCustomizations['documents'];
+  };
+  return {
+    memberOverrides: parsed.memberOverrides ?? {},
+    ctpOverrides: parsed.ctpOverrides ?? {},
+    roleOverrides: parsed.roleOverrides ?? migrateDealerSlotOverrides(parsed.dealerSlotOverrides),
+    ...(parsed.documents && typeof parsed.documents === 'object' ? { documents: Object.fromEntries(Object.entries(parsed.documents).filter(([content, document]) => ['ABX', 'ABL'].includes(content) && document && Array.isArray(document.entities))) } : {}),
+  };
 }
 
 export function writeStoredCustomizations(customizations: SheetCustomizations) {
@@ -565,10 +522,6 @@ export function writeStoredCustomizations(customizations: SheetCustomizations) {
   } catch {
     // Local customizations are optional; the table still works if storage is blocked.
   }
-}
-
-export function areCustomizationsEqual(left: SheetCustomizations, right: SheetCustomizations) {
-  return JSON.stringify(left) === JSON.stringify(right);
 }
 
 export function makeSlotKey(content: ScheduleContent, round: number, teamKind: TeamKind, index: number) {
@@ -627,27 +580,6 @@ export function evaluateTeamReadiness(
   };
 }
 
-function resolveMember(baseMember: SheetMember, slotKey: string, memberOverrides: Record<string, SheetMember>, ctpOverrides: Record<string, string>) {
-  const member = memberOverrides[slotKey] ?? baseMember;
-  return { ...member, ctp: ctpOverrides[slotKey] ?? member.ctp };
-}
-
-export function resolveTeamMembers(
-  content: ScheduleContent,
-  round: number,
-  teamKind: TeamKind,
-  members: SheetMember[],
-  memberOverrides: Record<string, SheetMember>,
-  ctpOverrides: Record<string, string>,
-) {
-  const slots = (members.length ? [...members, null, null, null] : [null, null, null]).slice(0, 3);
-
-  return slots.map((baseMember, index) => {
-    if (!baseMember) return null;
-    return resolveMember(baseMember, makeSlotKey(content, round, teamKind, index), memberOverrides, ctpOverrides);
-  });
-}
-
 function presetMembers(team: PresetTeam, condition?: AllianceBattleCondition): SheetMember[] {
   return team.map(([characterId, ctp, presetRole]) => {
     const character = catalogCharacterByKey.get(normalizeCharacterKey(characterId));
@@ -678,196 +610,12 @@ export function getBestComboForDay(day: AllianceBattleCalendarDay, content: Sche
   };
 }
 
-const usageCombatTypes: UsageCombatType[] = ['Combat', 'Blast', 'Speed', 'Universal'];
-
-export const usageContents: ScheduleContent[] = ['ABX', 'ABL'];
-
 export const usageTeamKinds: TeamKind[] = ['tagPlay', 'soloDeal'];
 
 export const usageTeamLabels: Record<TeamKind, string> = {
   tagPlay: '태그플',
   soloDeal: '솔딜',
 };
-
-export const usageRoleLabels: Record<UsageRoleGroup, string> = {
-  buffer: '버퍼',
-  dealer: '딜러',
-};
-
-export const dealerNeedCtpKeys = ['competition', 'rage'] as const;
-
-export const bufferNeedCtpKeys = ['insight', 'liberation', 'ascent'] as const;
-
-const ctpNeedDefinitions: Record<TrackedCtpKey, { label: string; ctp: string }> = {
-  competition: { label: '경쟁', ctp: 'Competition' },
-  rage: { label: '분노', ctp: 'Rage' },
-  insight: { label: '통찰', ctp: 'Insight' },
-  liberation: { label: '해방', ctp: 'Liberation' },
-  ascent: { label: '도약', ctp: 'Ascent' },
-};
-
-function getMemberCombatType(member: SheetMember): UsageCombatType {
-  const appCharacter = characterById.get(member.id)
-    ?? appCharacterByCatalogKey.get(normalizeCharacterKey(member.id))
-    ?? appCharacterByCatalogKey.get(normalizeCharacterKey(member.name));
-  const catalogCharacter = getCatalogCharacterForMember(member);
-  const type = appCharacter?.type ?? catalogCharacter?.type;
-
-  return type === 'Combat' || type === 'Blast' || type === 'Speed' || type === 'Universal' ? type : 'Unknown';
-}
-
-function buildUsageRows(counts: Map<string, UsageCountRow>) {
-  return Array.from(counts.values()).sort((left, right) => {
-    if (right.total !== left.total) return right.total - left.total;
-    if (right.tagPlay !== left.tagPlay) return right.tagPlay - left.tagPlay;
-    if (right.soloDeal !== left.soloDeal) return right.soloDeal - left.soloDeal;
-    return left.member.name.localeCompare(right.member.name, 'ko');
-  });
-}
-
-function getTrackedCtpKey(ctp: string): TrackedCtpKey | null {
-  const key = normalizeCtpKeyForReadiness(ctp);
-  return key === 'competition' || key === 'rage' || key === 'insight' || key === 'liberation' || key === 'ascent' ? key : null;
-}
-
-function getUsageCtpMemberKey(member: SheetMember) {
-  return normalizeCtpKeyForReadiness(member.ctp);
-}
-
-function addUsageCtpMember(row: UsageCountRow, member: SheetMember) {
-  const key = getUsageCtpMemberKey(member);
-  const current = row.ctpMembers[key];
-
-  if (current) {
-    current.count += 1;
-    current.member = member;
-    return;
-  }
-
-  row.ctpMembers[key] = { member, count: 1 };
-}
-
-function addUsageCount(counts: Map<string, UsageCountRow>, member: SheetMember, teamKind: TeamKind) {
-  const key = normalizeCharacterKey(member.id || member.name);
-  const current = counts.get(key);
-
-  if (current) {
-    current[teamKind] += 1;
-    current.total += 1;
-    addUsageCtpMember(current, member);
-    return;
-  }
-
-  counts.set(key, {
-    member,
-    tagPlay: teamKind === 'tagPlay' ? 1 : 0,
-    soloDeal: teamKind === 'soloDeal' ? 1 : 0,
-    total: 1,
-    ctpMembers: { [getUsageCtpMemberKey(member)]: { member, count: 1 } },
-  });
-}
-
-function createUsageBuckets() {
-  return {
-    buffer: new Map<string, UsageCountRow>(),
-    dealer: new Map<string, UsageCountRow>(),
-  } satisfies UsageLookup;
-}
-
-function groupUsageRowsByType(rows: UsageCountRow[]) {
-  const rowsByType = new Map<UsageCombatType, UsageCountRow[]>();
-
-  for (const row of rows) {
-    const type = getMemberCombatType(row.member);
-    rowsByType.set(type, [...(rowsByType.get(type) ?? []), row]);
-  }
-
-  const types = [...usageCombatTypes, ...Array.from(rowsByType.keys()).filter((type) => !usageCombatTypes.includes(type))];
-  return types
-    .map((type) => ({ type, rows: rowsByType.get(type) ?? [] }))
-    .filter((group) => group.rows.length > 0 || group.type !== 'Unknown');
-}
-
-function getUsageRowCtpMembers(row: UsageCountRow) {
-  const members = Object.values(row.ctpMembers);
-  return members.length ? members : [{ member: row.member, count: row.total }];
-}
-
-export function buildCtpNeedRows(groups: UsageTypeGroup[], keys: readonly TrackedCtpKey[]): CtpNeedRow[] {
-  const buckets = new Map<TrackedCtpKey, Map<string, CtpUsageMember>>(
-    keys.map((key) => [key, new Map<string, CtpUsageMember>()]),
-  );
-
-  groups.flatMap((group) => group.rows).forEach((row) => {
-    getUsageRowCtpMembers(row).forEach((usage) => {
-      const { member } = usage;
-      const key = getTrackedCtpKey(member.ctp);
-      if (!key || !buckets.has(key)) return;
-      const bucket = buckets.get(key);
-      const memberKey = normalizeCharacterKey(member.id || member.name);
-      const current = bucket?.get(memberKey);
-      if (current) {
-        current.count += usage.count;
-        current.member = member;
-      } else {
-        bucket?.set(memberKey, { member, count: usage.count });
-      }
-    });
-  });
-
-  return keys.map((key) => ({
-    key,
-    ...ctpNeedDefinitions[key],
-    members: Array.from(buckets.get(key)?.values() ?? []).sort((left, right) => {
-      if (right.count !== left.count) return right.count - left.count;
-      return left.member.name.localeCompare(right.member.name, 'ko');
-    }),
-  }));
-}
-
-export function buildUsageLookup(
-  calendar: AllianceBattleCalendarDay[],
-  memberOverrides: Record<string, SheetMember>,
-  ctpOverrides: Record<string, string>,
-  options: UsageCountOptions = {},
-): UsageLookup {
-  const buckets = createUsageBuckets();
-  const contents = options.contents ?? usageContents;
-  const teamKinds = options.teamKinds ?? usageTeamKinds;
-  const roleOverrides = options.roleOverrides ?? {};
-
-  for (const day of calendar) {
-    for (const content of contents) {
-      const comboForDay = getBestComboForDay(day, content);
-
-      for (const teamKind of teamKinds) {
-        if (options.teamsByKey) {
-          for (const [index, member] of (options.teamsByKey[`${content}:${day.round}:${teamKind}`] ?? []).entries()) {
-            if (!member) continue;
-            const role = getSlotRole(content, day.round, teamKind, index, roleOverrides, member);
-            addUsageCount(buckets[role], member, teamKind);
-          }
-          continue;
-        }
-        comboForDay?.[teamKind].forEach((baseMember, index) => {
-          const slotKey = makeSlotKey(content, day.round, teamKind, index);
-          const member = resolveMember(baseMember, slotKey, memberOverrides, ctpOverrides);
-          const role = getSlotRole(content, day.round, teamKind, index, roleOverrides, member);
-          addUsageCount(buckets[role], member, teamKind);
-        });
-      }
-    }
-  }
-
-  return buckets;
-}
-
-export function summarizeUsageLookup(lookup: UsageLookup): UsageCountSummary {
-  return {
-    buffers: groupUsageRowsByType(buildUsageRows(lookup.buffer)),
-    dealers: groupUsageRowsByType(buildUsageRows(lookup.dealer)),
-  };
-}
 
 function addDays(date: string, days: number) {
   const [year, month, day] = date.split('-').map(Number);
@@ -878,30 +626,9 @@ function addDays(date: string, days: number) {
 export function buildRotationSheetCalendar(today: string): AllianceBattleCalendarDay[] {
   const todayRound = getAllianceBattleRoundForDate(today).round;
 
-  return allianceBattleRotation.map((round, index) => {
-    const date = addDays(ALLIANCE_BATTLE_ROTATION_START_DATE, index);
-    const abx = round.conditions.find((item) => item.content === 'ABX');
-    const abl = round.conditions.find((item) => item.content === 'ABL');
-    const infinite = round.conditions.find((item) => item.content === 'Infinity Challenge');
-
-    return {
-      date,
-      dayName: getKoreanDayName(date),
-      dayOfMonth: Number(date.slice(-2)),
-      round: round.round,
-      isResetDay: round.isResetDay,
-      isToday: round.round === todayRound,
-      conditions: round.conditions,
-      abx,
-      abl,
-      infinite,
-    };
-  });
-}
-
-export function getUsageCount(row: UsageCountRow | undefined, teamKind: TeamKind) {
-  if (!row) return 0;
-  return teamKind === 'tagPlay' ? row.tagPlay : row.soloDeal;
+  return allianceBattleRotation.map((round, index) => (
+    toAllianceBattleCalendarDay(addDays(ALLIANCE_BATTLE_ROTATION_START_DATE, index), round, round.round === todayRound)
+  ));
 }
 
 export const usageTypeLabels: Record<UsageCombatType, string> = {
@@ -911,22 +638,3 @@ export const usageTypeLabels: Record<UsageCombatType, string> = {
   Universal: '유니버셜',
   Unknown: '기타',
 };
-
-export const usageTypeColors: Record<UsageCombatType, string> = {
-  Combat: 'border-red-200 bg-red-50 text-red-700',
-  Blast: 'border-sky-200 bg-sky-50 text-sky-700',
-  Speed: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-  Universal: 'border-purple-200 bg-purple-50 text-purple-700',
-  Unknown: 'border-slate-200 bg-slate-50 text-slate-700',
-};
-
-export function flattenUsageGroups(groups: UsageTypeGroup[], teamKind: TeamKind) {
-  return groups
-    .flatMap((group) => group.rows)
-    .sort((left, right) => {
-      const rightCount = getUsageCount(right, teamKind);
-      const leftCount = getUsageCount(left, teamKind);
-      if (rightCount !== leftCount) return rightCount - leftCount;
-      return left.member.name.localeCompare(right.member.name, 'ko');
-    });
-}

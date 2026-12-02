@@ -270,6 +270,25 @@ export function subscribeAccountData(keys: string[], refresh: () => void) {
   };
 }
 
+/**
+ * Run `onScope` now and after every account switch, keeping a data subscription for `keys`
+ * bound to the active scope (each `subscribeAccountData` call is pinned to one owner).
+ */
+export function subscribeScopedAccountData(keys: string[], onScope: () => void, onData: () => void = onScope) {
+  let unsubscribeData = () => {};
+  const bindScope = () => {
+    unsubscribeData();
+    onScope();
+    unsubscribeData = subscribeAccountData(keys, onData);
+  };
+  bindScope();
+  const unsubscribeScope = subscribeAccountScope(bindScope);
+  return () => {
+    unsubscribeScope();
+    unsubscribeData();
+  };
+}
+
 /** Explicit import can inspect guest values without switching the active identity. */
 export function readGuestStorage(): Record<string, string> {
   const guest: AccountScope = { userId: null, generation: -1 };

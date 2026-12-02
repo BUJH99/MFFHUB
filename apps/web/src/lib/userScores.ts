@@ -20,18 +20,6 @@ export type ScoreEntry = {
 
 export type ScoreDraft = Record<PveWeeklyContent, { score: string; memo: string; isPublic: boolean; teamSnapshot?: ScoreTeamSnapshot; legacyTeam?: unknown[] }>;
 
-export type ScoreRow = {
-  user_id?: string | null;
-  player_nickname?: string | null;
-  score_date?: string | null;
-  content?: string | null;
-  score?: string | number | null;
-  memo?: string | null;
-  is_public?: boolean | null;
-  updated_at?: string | null;
-  team?: unknown;
-};
-
 type RankingRow = {
   userId: string;
   playerNickname: string;

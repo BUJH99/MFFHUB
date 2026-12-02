@@ -18,12 +18,11 @@ import { CardSelect } from '@/components/ui/CardSelect';
 import { AccountSectionHeader } from '@/components/AccountSectionHeader';
 import Image from '@/components/ui/MffImage';
 import { useMemo, useState } from 'react';
-import { getXSwordElement, type AccountStatKey, type ComicCardDefinition } from '@mff-data-hub/account';
+import { getXSwordElement, round1, type AccountStatKey, type ComicCardDefinition } from '@mff-data-hub/account';
 import { Settings2, Shield, Sparkles, Swords } from 'lucide-react';
 import cardStyles from './AccountInsights.module.css';
 import { useComicCardSlots, useXSwordSlots, useTeamUpCollections } from '@/lib/useAccountEditors';
 import {
-  round1,
   formatNumber,
   parseCardProcOption,
   formatCardOptionLabel,

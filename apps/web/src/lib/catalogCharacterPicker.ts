@@ -19,6 +19,16 @@ type BuildCatalogCharacterOptionsArgs = {
   includeUniformSearch?: boolean;
 };
 
+/** File-name token of an image URL (`/x/Iron-Man.webp` -> `iron-man`), used to match saved legacy portraits. */
+export function imageFileToken(value?: string) {
+  return value?.split(/[\\/]/).pop()?.replace(/\.[a-z0-9]+$/i, '').toLowerCase();
+}
+
+/** True when a saved portrait or image token identifies this appearance. */
+export function uniformMatchesImageToken(uniform: Pick<CatalogUniform, 'portraitId' | 'imageUrl' | 'sourceImageUrl'>, imageToken?: string) {
+  return Boolean(imageToken) && [uniform.portraitId, imageFileToken(uniform.imageUrl), imageFileToken(uniform.sourceImageUrl)].includes(imageToken);
+}
+
 export function normalizeCatalogPickerKey(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9가-힣]+/g, '');
 }

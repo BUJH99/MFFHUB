@@ -1,10 +1,6 @@
 import { summarizeComicCardSlots, type CraftColor } from '@/lib/comicCardEditor';
 import { type XSwordFolioRow } from '@/components/XSwordFolio';
-import { type AccountStatKey, type StatBlock, type XSwordElementId } from '@mff-data-hub/account';
-
-export function round1(value: number) {
-  return Math.round(value * 10) / 10;
-}
+import { round1, type AccountStatKey, type StatBlock, type XSwordElementId } from '@mff-data-hub/account';
 
 export function formatNumber(value: number) {
   return Number.isInteger(value) ? String(value) : value.toFixed(1);

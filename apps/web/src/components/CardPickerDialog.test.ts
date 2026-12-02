@@ -195,11 +195,10 @@ describe('CardPickerDialog presentation safeguards', () => {
   });
 
   it('preserves native modal focus, Escape, close cancellation and explicit accessible state labels', () => {
-    expect(source).toContain('dialog?.showModal()');
+    // Opening, initial search focus, scroll lock and focus restoration live in the shared native-dialog lifecycle.
+    expect(source).toContain("useModalDialog({ initialFocus: '[data-initial-focus]' })");
+    expect(source).toContain('<input ref={searchRef} data-initial-focus');
     expect(source).toContain('searchRef.current?.focus()');
-    expect(source).toContain('searchRef.current?.focus({ preventScroll: true })');
-    expect(source).toContain('previousFocus?.isConnected');
-    expect(source).toContain("document.body.style.overflow = previousOverflow");
     expect(source).toContain('onCancel={(event) => { event.preventDefault(); onClose(); }}');
     expect(source).toContain('event.target === event.currentTarget');
     expect(source).toContain('aria-pressed={selected}');

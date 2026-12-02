@@ -121,12 +121,6 @@ export function withRecordTeamSnapshot(record: ScoreRecord, content: PveWeeklyCo
   };
 }
 
-export function scoreSnapshotLabel(snapshot?: ScoreTeamSnapshot) {
-  if (!snapshot) return '팀 상세·기준 미기록';
-  const version = snapshot.releaseVersion ? `공용 v${snapshot.releaseVersion}` : snapshot.releaseId ? '공용 기준 ID 보존' : snapshot.source === 'baseline' ? '기본 자료' : '공용 기준 없음';
-  return `${snapshot.source === 'manual' ? '직접 기록' : snapshot.source === 'personal' ? '개인 조합' : '조합표'} · ${version}${snapshot.roundNo ? ` · ${snapshot.roundNo}회차` : ''}`;
-}
-
 export function captureAllianceScoreSnapshot(options: {
   recordDate: string; content: PveWeeklyContent; teamKind: TeamKind; entities: ContentEntity[];
   source: ScoreTeamSnapshot['source']; releaseId?: string | null; releaseVersion?: number | null; capturedAt?: string;

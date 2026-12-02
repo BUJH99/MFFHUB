@@ -4,7 +4,7 @@ import Image from '@/components/ui/MffImage';
 import { ChevronLeft, ChevronRight, Gem, Plus, Search, SquarePen, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { CardSelect, type CardSelectOption } from '@/components/ui/CardSelect';
-import { accountStorage, getAccountScope, isCurrentAccountScope, subscribeAccountData, subscribeAccountScope } from '@/lib/accountStorage';
+import { accountStorage, getAccountScope, isCurrentAccountScope, subscribeScopedAccountData } from '@/lib/accountStorage';
 import { artifactCatalog, artifactCategories, artifactStatuses, getArtifactRecord, normalizeArtifactSearch, updateArtifactRecord, type ArtifactCatalogEntry, type ArtifactCategory, type ArtifactRecord, type ArtifactStatus } from '@/lib/artifactInventory';
 import { catalogArtifactEffects, catalogArtifactStars, type CatalogArtifactStar } from '@/lib/characterCatalog';
 import { myCharacterStorageKey, readStoredMyBuilds } from '@/lib/myCharacterBuild';
@@ -140,18 +140,12 @@ export function ArtifactInventorySection() {
 
   useEffect(() => {
     const refresh = () => { setBuilds(readStoredMyBuilds()); setReady(true); };
-    let unsubscribe = () => {};
-    const bindScope = () => {
-      unsubscribe();
+    return subscribeScopedAccountData([myCharacterStorageKey], () => {
       accountScopeRef.current = getAccountScope();
       setEditor(null);
       setInlineSaveError(false);
       refresh();
-      unsubscribe = subscribeAccountData([myCharacterStorageKey], refresh);
-    };
-    bindScope();
-    const unsubscribeScope = subscribeAccountScope(bindScope);
-    return () => { unsubscribe(); unsubscribeScope(); };
+    }, refresh);
   }, []);
 
   const entries = useMemo(() => artifactCatalog.map((entry) => ({ ...entry, ...getArtifactRecord(entry, builds[entry.character.id]) })), [builds]);

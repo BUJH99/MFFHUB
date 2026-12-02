@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { CatalogCharacter, CatalogUniform } from '@mff-data-hub/data';
 import type { AttributeFilterKey } from '@/lib/mffAttributeIcons';
 import type { CharacterTraitGroup, UruSlotCounts } from '@/lib/myCharacterLedger';
+import { isDialogBackdropClick, useModalDialog } from '@/lib/useModalDialog';
 import styles from './MyCharactersLedger.module.css';
 
 export type LedgerRow = {
@@ -47,19 +48,8 @@ type Props = {
 };
 
 export function CharacterEditorDialog({ label, onClose, children, testId }: { label: string; onClose: () => void; children: ReactNode; testId?: string }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    dialog?.showModal();
-    return () => { dialog?.close(); document.body.style.overflow = previousOverflow; };
-  }, []);
-  return <dialog ref={dialogRef} aria-label={label} className={styles.modal} data-testid={testId} onCancel={(event) => { event.stopPropagation(); onClose(); }} onClose={(event) => event.stopPropagation()} onClick={(event) => {
-    if (event.target !== event.currentTarget) return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) onClose();
-  }}><div className={styles.modalHeader}><h3>{label}</h3><button type="button" aria-label={`${label} 닫기`} onClick={onClose}><X size={18} /></button></div>{children}</dialog>;
+  const dialogRef = useModalDialog();
+  return <dialog ref={dialogRef} aria-label={label} className={styles.modal} data-testid={testId} onCancel={(event) => { event.stopPropagation(); onClose(); }} onClose={(event) => event.stopPropagation()} onClick={(event) => { if (isDialogBackdropClick(event)) onClose(); }}><div className={styles.modalHeader}><h3>{label}</h3><button type="button" aria-label={`${label} 닫기`} onClick={onClose}><X size={18} /></button></div>{children}</dialog>;
 }
 
 export function CharacterTraitStrip({ groups, characterName }: { groups: CharacterTraitGroup[]; characterName: string }) {

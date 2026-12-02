@@ -10,7 +10,7 @@ import { allianceMemberPayload, getAllianceMemberIssues } from '@/lib/collabAlli
 import { allianceUsageEquipmentIcon, allianceUsageEquipmentLabel } from '@/lib/allianceUsage';
 import { ctpDefinitions, parseCtpName } from '@/lib/ctpInventory';
 import { alliancePickerSlot, chooseAlliancePickerCharacter, createAllianceCharacterDraft, equipmentChangeLabel, filterAlliancePickerCharacters, getAlliancePickerMember, getAlliancePickerUniform, hasAlliancePickerChange, pickerCharacterKey, pickerUniformKey, type CharacterPickerUniforms } from '@/lib/allianceBattlePicker';
-import { useModalDialog } from '@/lib/useModalDialog';
+import { isDialogBackdropClick, useModalDialog } from '@/lib/useModalDialog';
 import styles from './AllianceBattlePicker.module.css';
 
 type ActivePicker = NonNullable<PickerState>;
@@ -225,11 +225,7 @@ function PickerDialog({ picker, role = 'buffer', characterOptions, onSelectChara
   const dialogRef = useModalDialog({ initialFocus: '[data-picker-initial-focus]', restoreFocusPreventScroll: true, lockScroll });
   return <dialog ref={dialogRef} className={`${styles.dialog} ${character ? styles.characterDialog : styles.ctpDialog}`} aria-labelledby={titleId} aria-describedby={contextId} data-testid="alliance-battle-picker" data-picker-kind={picker.kind}
     onCancel={(event) => { event.preventDefault(); onClose(); }}
-    onClick={(event) => {
-      if (event.target !== event.currentTarget) return;
-      const rect = event.currentTarget.getBoundingClientRect();
-      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose();
-    }}>
+    onClick={(event) => { if (isDialogBackdropClick(event)) onClose(); }}>
     <header className={character ? styles.characterHeader : styles.header}>
       <div className={styles.titleRow}>
         <h2 id={titleId} tabIndex={character ? undefined : -1} data-picker-initial-focus={character ? undefined : true}>{title}</h2>

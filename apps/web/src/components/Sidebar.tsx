@@ -15,6 +15,7 @@ import {
 import { ensureAppProfile } from '@/lib/auth';
 import type { Section } from '@/lib/navigation';
 import { supabase } from '@/lib/supabase';
+import { openOverlayFocus } from '@/lib/useModalDialog';
 import styles from './Sidebar.module.css';
 
 type NavigationItem = { label: string; section: Section; icon: LucideIcon };
@@ -336,33 +337,14 @@ export function Sidebar({ section, setSection, mobileOpen = false, onMobileClose
       onMobileClose?.();
       return undefined;
     }
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    drawerRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onMobileClose?.();
-        return;
-      }
-      if (event.key !== 'Tab') return;
-      const focusable = drawerRef.current?.querySelectorAll<HTMLElement>('button, input, select, [tabindex="0"]');
-      if (!focusable?.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener('keydown', onKeyDown);
+    const drawer = drawerRef.current;
+    if (!drawer) return undefined;
+    let released = false;
+    const releaseFocus = openOverlayFocus(drawer, { initialFocus: 'button', onEscape: () => onMobileClose?.() });
     const releaseDrawer = () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', onKeyDown);
-      if (previousFocus?.getClientRects().length) previousFocus?.focus();
+      if (released) return;
+      released = true;
+      releaseFocus();
     };
     const closeAtDesktop = (event: MediaQueryListEvent) => {
       if (!event.matches) return;

@@ -2,6 +2,7 @@ import { catalogCharacters, normalizeMffImageUrl, tierListRowsByMode, type Catal
 import type { ContentChange, ContentEntity } from './collaborationTypes';
 import { applyEditorRows, ctpOptions, defaultGearForEntry, makeTierEntryKey, type EditableTierEntry, type EditableTierRow, type TierListEditorState } from './tierListEditor';
 import { normalizeTierSearch, resolveTierListEntry } from './tierListResolver';
+import { imageFileToken, uniformMatchesImageToken } from './catalogCharacterPicker';
 
 export type TierGroupPayload = { type: 'tier-group'; title: string; position: number };
 export type TierEntryPayload = {
@@ -14,12 +15,11 @@ export type TierEntryPayload = {
 const charactersById = new Map(catalogCharacters.map((character) => [character.id, character]));
 const gearIds = new Set(ctpOptions.map((option) => option.id));
 const combatTypes = new Set(['Combat', 'Blast', 'Speed', 'Universal']);
-const token = (value?: string) => value?.split(/[\\/]/).pop()?.replace(/\.[a-z0-9]+$/i, '').toLowerCase();
 const numberPosition = (value: unknown) => typeof value === 'number' && Number.isFinite(value) ? value : 0;
 const appearancesByToken = new Map<string, Array<{ character: CatalogCharacter; appearance: CatalogUniform }>>();
 for (const character of catalogCharacters) {
   for (const appearance of character.uniforms) {
-    for (const key of new Set([appearance.portraitId, token(appearance.imageUrl), token(appearance.sourceImageUrl)].filter((value): value is string => Boolean(value)))) {
+    for (const key of new Set([appearance.portraitId, imageFileToken(appearance.imageUrl), imageFileToken(appearance.sourceImageUrl)].filter((value): value is string => Boolean(value)))) {
       appearancesByToken.set(key, [...(appearancesByToken.get(key) ?? []), { character, appearance }]);
     }
   }
@@ -33,8 +33,8 @@ function stableHash(value: string) {
 
 export function findExactTierAppearance(character: CatalogCharacter | undefined, sourceImageUrl: string, sourceName: string): CatalogUniform | undefined {
   if (!character) return undefined;
-  const imageToken = token(sourceImageUrl);
-  const byPortrait = character.uniforms.find((uniform) => imageToken && [uniform.portraitId, token(uniform.imageUrl), token(uniform.sourceImageUrl)].includes(imageToken));
+  const imageToken = imageFileToken(sourceImageUrl);
+  const byPortrait = character.uniforms.find((uniform) => uniformMatchesImageToken(uniform, imageToken));
   if (byPortrait) return byPortrait;
   const normalizedName = normalizeTierSearch(sourceName);
   const byName = character.uniforms.filter((uniform) => normalizedName.endsWith(normalizeTierSearch(uniform.name)));
@@ -52,7 +52,7 @@ export function createTierSeed(mode: TierListMode): ContentEntity[] {
       const resolved = resolveTierListEntry(source);
       // Source portraits disambiguate mantle names (Shuri's Black Panther,
       // Sam Wilson's Captain America) before any fuzzy character-name matching.
-      const portraitMatches = appearancesByToken.get(token(source.sourceImageUrl) ?? '') ?? [];
+      const portraitMatches = appearancesByToken.get(imageFileToken(source.sourceImageUrl) ?? '') ?? [];
       const exact = portraitMatches.length === 1 ? portraitMatches[0] : portraitMatches.find((match) => match.character.id === source.catalogId);
       const character = exact?.character ?? resolved.character;
       const appearance = exact?.appearance ?? findExactTierAppearance(character, source.sourceImageUrl, source.sourceName);

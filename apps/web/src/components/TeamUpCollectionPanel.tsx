@@ -6,9 +6,10 @@ import { getTeamUpLevelEffect, getTeamUpTheme, teamUpLevelEffects, teamUpOptionD
 import { catalogCharacters } from '@mff-data-hub/data';
 import { ArrowLeft, Check, ChevronRight, LockKeyhole, Minus, Plus, X } from 'lucide-react';
 import Image from '@/components/ui/MffImage';
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { AccountSectionHeader } from './AccountSectionHeader';
 import { TeamUpOptionPicker } from './TeamUpOptionPicker';
+import { useModalDialog } from '@/lib/useModalDialog';
 import styles from './TeamUpCollectionPanel.module.css';
 
 type TeamUpCollectionPanelProps = {
@@ -163,14 +164,8 @@ function TeamUpOptionSlot({ collection, themeName, optionIndex, onChange }: {
 }
 
 function TeamUpDialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialogRef = useModalDialog();
   const titleId = useId();
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    dialog?.showModal();
-    return () => { dialog?.close(); previouslyFocused?.focus(); };
-  }, []);
   return (
     <dialog ref={dialogRef} className={styles.dialog} aria-labelledby={titleId} onCancel={onClose} onClose={(event) => { if (!event.currentTarget.open) onClose(); }}>
       <header className={styles.dialogHeader}><h3 id={titleId}>{title}</h3><button type="button" className={styles.closeButton} aria-label="닫기" onClick={onClose}><X aria-hidden="true" /></button></header>

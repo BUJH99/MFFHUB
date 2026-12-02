@@ -184,9 +184,7 @@ describe('TeamUpCollectionPanel runway interaction contract', () => {
 
   it('connects all three help actions to native modal dialogs with safe focus restoration', () => {
     for (const kind of ['guide', 'members', 'effects']) expect(source).toContain(`setDialog('${kind}')`);
-    expect(source).toContain('dialog?.showModal()');
-    expect(source).toContain('dialog?.close()');
-    expect(source).toContain('previouslyFocused?.focus()');
+    expect(source).toContain('const dialogRef = useModalDialog();');
     expect(source).toContain('onCancel={onClose}');
     expect(source).toContain('if (!event.currentTarget.open) onClose()');
     expect(source).toContain('aria-labelledby={titleId}');

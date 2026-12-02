@@ -4,7 +4,8 @@ import { accountStorage, subscribeAccountData } from '@/lib/accountStorage';
 
 import Image from '@/components/ui/MffImage';
 import { ChevronDown, ChevronLeft, ChevronRight, Gem, LockKeyhole, LockKeyholeOpen } from 'lucide-react';
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { initialsAvatarFallback } from '@/lib/imageFallback';
 import {
   filterIconGroups,
   normalizeAttributeKey,
@@ -76,12 +77,6 @@ type Props = {
   mode?: 'catalog' | 'my';
 };
 
-function imageFallback(e: SyntheticEvent<HTMLImageElement>, label: string) {
-  const img = e.currentTarget;
-  img.onerror = null;
-  img.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(label)}&background=ede9fe&color=6d28d9&bold=true`;
-}
-
 function CtpIconFrame({ option, grade, size, active = false }: { option: CtpOption; grade: CtpBuildGrade; size: 'sm' | 'md' | 'lg'; active?: boolean }) {
   const sizeClasses = {
     sm: 'h-8 w-8 p-1',
@@ -96,7 +91,7 @@ function CtpIconFrame({ option, grade, size, active = false }: { option: CtpOpti
 
   return (
     <span className={`grid shrink-0 place-items-center rounded-lg border ${sizeClasses[size]} ${ctpGradeFrameClass(grade)} ${active ? 'outline outline-2 outline-purple-300' : ''}`}>
-      <Image src={option.iconSrc} alt={option.label} width={42} height={42} unoptimized onError={(e) => imageFallback(e, option.label)} className={`${imageClasses[size]} object-contain`} />
+      <Image src={option.iconSrc} alt={option.label} width={42} height={42} unoptimized onError={(e) => initialsAvatarFallback(e, option.label)} className={`${imageClasses[size]} object-contain`} />
     </span>
   );
 }
@@ -224,7 +219,7 @@ function UruOptionButton({
       className={`grid min-h-[48px] min-w-0 justify-items-center gap-0.5 rounded-lg border p-1 text-center transition ${active ? 'border-amber-400 bg-amber-100 text-amber-800 ring-1 ring-amber-200' : 'border-slate-200 bg-white text-slate-600 hover:border-amber-300 hover:bg-amber-50'}`}
     >
       {iconSrc ? (
-        <Image src={iconSrc} alt={name} width={28} height={28} unoptimized onError={(e) => imageFallback(e, name)} className="h-6 w-6 object-contain" />
+        <Image src={iconSrc} alt={name} width={28} height={28} unoptimized onError={(e) => initialsAvatarFallback(e, name)} className="h-6 w-6 object-contain" />
       ) : (
         <span className={`grid h-6 w-6 place-items-center rounded-md border text-[9px] font-black ${tone ?? 'border-slate-200 bg-slate-100 text-slate-500'}`}>{label}</span>
       )}
@@ -259,7 +254,7 @@ function UruSlotButton({
       className={`grid h-8 w-8 shrink-0 place-items-center rounded-md border text-[9px] font-black transition ${active ? 'border-amber-400 bg-amber-100 ring-1 ring-amber-200' : option.value !== 'none' ? 'border-amber-200 bg-amber-50 hover:border-amber-300' : 'border-slate-200 bg-slate-50 text-slate-400 hover:border-amber-300 hover:bg-amber-50'}`}
     >
       {option.iconSrc ? (
-        <Image src={option.iconSrc} alt={option.name} width={24} height={24} unoptimized onError={(e) => imageFallback(e, option.name)} className="h-5 w-5 object-contain" />
+        <Image src={option.iconSrc} alt={option.name} width={24} height={24} unoptimized onError={(e) => initialsAvatarFallback(e, option.name)} className="h-5 w-5 object-contain" />
       ) : option.kind === 'normal' ? (
         <span className={`grid h-6 w-6 place-items-center rounded-sm border text-[8px] ${option.tone}`}>{option.label}</span>
       ) : (
@@ -457,7 +452,7 @@ function UniformOwnershipPanel({
             <div key={`${character.id}-my-uniform-${uniform.name}-${index}`} className={`min-w-0 rounded-lg border p-1 ${index === selectedUniformIndex ? 'border-purple-400 bg-purple-50 ring-1 ring-purple-100' : 'border-slate-200 bg-white'}`}>
               <button type="button" onClick={() => onSelectUniform(index)} className="grid w-full justify-items-center text-center">
                 {uniform.imageUrl ? (
-                  <Image src={uniform.imageUrl} alt={uniform.name} width={56} height={56} unoptimized onError={(e) => imageFallback(e, uniform.name)} className="h-11 w-11 rounded-md border border-slate-200 bg-slate-100 object-cover" />
+                  <Image src={uniform.imageUrl} alt={uniform.name} width={56} height={56} unoptimized onError={(e) => initialsAvatarFallback(e, uniform.name)} className="h-11 w-11 rounded-md border border-slate-200 bg-slate-100 object-cover" />
                 ) : (
                   <div className="grid h-11 w-11 place-items-center rounded-md border border-slate-200 bg-slate-100 text-[10px] font-black text-slate-400">UNI</div>
                 )}
@@ -669,7 +664,7 @@ function MyCharacterLedgerEditor({ character, build, selectedUniformIndex, onBui
 
   return <>
     <div className={ledgerStyles.editorHeader}>
-      {portrait ? <Image src={portrait} alt={character.name} width={68} height={68} unoptimized onError={(event) => imageFallback(event, character.name)} /> : null}
+      {portrait ? <Image src={portrait} alt={character.name} width={68} height={68} unoptimized onError={(event) => initialsAvatarFallback(event, character.name)} /> : null}
       <div><h3>{character.name}</h3><p>{traits[0].icons[0]?.label ?? '타입 미등록'} · {build.tier} · Lv.{build.level}</p><span className={ledgerStyles.muted}>성장과 장비 편집</span></div>
     </div>
     <div className={ledgerStyles.editorBody}>

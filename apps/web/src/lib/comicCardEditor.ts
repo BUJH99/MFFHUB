@@ -1,6 +1,7 @@
 import {
   comicCardDatabase,
   equippedComicCards,
+  round1,
   type AccountStatKey,
   type ComicCardDefinition,
   type StatBlock,
@@ -104,10 +105,6 @@ function clampQuality(value: unknown) {
   const number = Number(value);
   if (!Number.isFinite(number)) return 1;
   return Math.min(7, Math.max(1, Math.round(number)));
-}
-
-function round1(value: number) {
-  return Math.round(value * 10) / 10;
 }
 
 function getComicCardDefinition(cardId?: string) {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { allianceEntitiesToView, allianceEntityChanges, allianceMemberPayload, applyLegacyAllianceCustomizations, battlePayloadMember, changeAllianceSlot, createAllianceSeed, getAllianceMemberIssues, resolveAllianceReadEntities, restrictAlliancePersonalChanges, validateAllianceEntities, type BattleConditionPayload, type BattleTeamPayload } from './collabAlliance';
-import { buildRotationSheetCalendar, buildUsageLookup, emptySheetCustomizations } from './allianceBattleSheet';
+import { buildRotationSheetCalendar, emptySheetCustomizations } from './allianceBattleSheet';
+import { summarizeAllianceUsage } from './allianceUsage';
 
 describe('canonical collaborative alliance documents', () => {
   it.each(['hades', 'hadespluto'])('reads a saved Hades slot with ID %s', (characterId) => {
@@ -81,8 +82,8 @@ describe('canonical collaborative alliance documents', () => {
     const calendar = buildRotationSheetCalendar('2026-10-17').slice(0, 1);
     const view = allianceEntitiesToView('ABX', source, calendar);
     expect(view.teamsByKey['ABX:1:tagPlay']).toBeUndefined();
-    const lookup = buildUsageLookup(view.calendar, {}, {}, { contents: ['ABX'], teamKinds: ['tagPlay'], teamsByKey: view.teamsByKey, roleOverrides: view.roleOverrides });
-    expect(lookup.buffer.size + lookup.dealer.size).toBe(0);
+    const deletedOnly = source.filter((entity) => entity.id === 'team-1-tagPlay');
+    expect(summarizeAllianceUsage([{ content: 'ABX', entities: deletedOnly }], { teamKind: 'tagPlay' }).slots).toBe(0);
   });
 
   it('migrates private CTP and role overrides without changing a public seed', () => {

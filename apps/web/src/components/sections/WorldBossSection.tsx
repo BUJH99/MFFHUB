@@ -4,6 +4,9 @@ import { accountStorage, getAccountScope, isCurrentAccountScope, subscribeAccoun
 
 import Image from '@/components/ui/MffImage';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { initialsAvatarFallback } from '@/lib/imageFallback';
+import { readStoredJson } from '@/lib/browserStorage';
+import { isRecord } from '@/lib/valueGuards';
 import { Minus, MoreVertical, PencilLine, Plus, PlusCircle, Trash2, Users } from 'lucide-react';
 import { catalogCharacters, thanosvibsAttributeIconUrl, type CatalogCharacter, type CatalogUniform, worldBosses, type WorldBoss, type WorldBossStageRule } from '@mff-data-hub/data';
 import {
@@ -162,28 +165,15 @@ function normalizeBossProgress(value: unknown): BossProgress {
 }
 
 function readStoredProgress(): BossProgressStore {
-  if (typeof window === 'undefined') return {};
-
-  try {
-    const parsed = JSON.parse(accountStorage.getItem(worldBossProgressStorageKey) ?? '{}') as unknown;
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
-
-    return Object.fromEntries(
-      Object.entries(parsed)
-        .filter(([bossId]) => worldBosses.some((boss) => boss.id === bossId))
-        .map(([bossId, value]) => [bossId, normalizeBossProgress(value)]),
-    );
-  } catch {
-    return {};
-  }
+  const parsed = readStoredJson(worldBossProgressStorageKey);
+  if (!isRecord(parsed)) return {};
+  return Object.fromEntries(
+    Object.entries(parsed)
+      .filter(([bossId]) => worldBosses.some((boss) => boss.id === bossId))
+      .map(([bossId, value]) => [bossId, normalizeBossProgress(value)]),
+  );
 }
 
-
-function imageFallback(e: React.SyntheticEvent<HTMLImageElement>, label: string) {
-  const img = e.currentTarget;
-  img.onerror = null;
-  img.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(label)}&background=ede9fe&color=6d28d9&bold=true`;
-}
 
 function BossButton({
   boss,
@@ -298,7 +288,7 @@ function StageTeamMember({ pick, slot, onReplace }: {
         fill
         sizes="(max-width: 650px) 30vw, 160px"
         unoptimized
-        onError={(event) => imageFallback(event, pick.characterName)}
+        onError={(event) => initialsAvatarFallback(event, pick.characterName)}
         className={styles.teamPortrait}
       />
         <span className={styles.replaceIcon} aria-hidden="true"><PencilLine size={13} /></span>

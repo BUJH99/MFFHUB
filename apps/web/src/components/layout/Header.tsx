@@ -2,6 +2,7 @@
 
 import { accountStorage, subscribeAccountData } from '@/lib/accountStorage';
 import { notifyPersonalDataHydrated } from '@/lib/personalization';
+import { openOverlayFocus } from '@/lib/useModalDialog';
 import { PersonalSyncIndicator, PersonalSyncPanel } from '@/components/PersonalSyncPanel';
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -141,36 +142,9 @@ function ModalShell({ title, subtitle, onClose, children }: { title: string; sub
   }, [onClose]);
 
   useEffect(() => {
-    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const focusable = () => Array.from(panelRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex="0"]') ?? []);
-    const initialFocus = panelRef.current?.querySelector<HTMLElement>('[data-autofocus]') ?? focusable()[0];
-    initialFocus?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onCloseRef.current();
-      }
-      if (event.key !== 'Tab') return;
-      const elements = focusable();
-      const first = elements[0];
-      const last = elements.at(-1);
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last?.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first?.focus();
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', handleKeyDown);
-      previouslyFocused?.focus();
-    };
+    const panel = panelRef.current;
+    if (!panel) return undefined;
+    return openOverlayFocus(panel, { initialFocus: '[data-autofocus]', onEscape: () => onCloseRef.current() });
   }, []);
 
   if (typeof document === 'undefined') return null;

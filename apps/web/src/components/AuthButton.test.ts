@@ -5,7 +5,8 @@ import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
 import * as React from 'react';
 import ts from 'typescript';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { isDialogBackdropClick, openModalDialog } from '../lib/useModalDialog';
 
 const source = readFileSync(new URL('./AuthButton.tsx', import.meta.url), 'utf8');
 const parsedSource = ts.createSourceFile('AuthButton.tsx', source, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX);
@@ -29,6 +30,7 @@ const styleNames = Object.fromEntries([...source.matchAll(/styles\.(\w+)/g)].map
 const iconNames = source.match(/import\s*\{([^}]+)\}\s*from 'lucide-react'/)?.[1].split(',').map((name) => name.trim()) ?? [];
 const nodeRequire = createRequire(import.meta.url);
 let nextId = 0;
+afterEach(() => vi.unstubAllGlobals());
 
 // Execute the actual UI functions with isolated hooks. No SDK, credentials, network,
 // authentication effect, or form submission is loaded or executed by these tests.
@@ -50,6 +52,7 @@ function mountHelper(name: HelperName, initialProps: Record<string, unknown>, op
   let effectIndex = 0;
   class MemoryElement {
     focus = vi.fn();
+    isConnected = true;
     tabIndex = 0;
     disabled = false;
     getClientRects = () => [{}];
@@ -73,10 +76,16 @@ function mountHelper(name: HelperName, initialProps: Record<string, unknown>, op
     querySelector: vi.fn(() => heading),
     querySelectorAll: vi.fn(() => tabCandidates),
     getBoundingClientRect: () => ({ left: 100, top: 100, right: 500, bottom: 600 }),
+    listeners: new Map<string, (event: unknown) => void>(),
+    addEventListener: (type: string, listener: (event: unknown) => void) => { dialog.listeners.set(type, listener); },
+    removeEventListener: (type: string) => { dialog.listeners.delete(type); },
   };
+  // ModalShell delegates to the shared lifecycle; run the real implementation against this memory DOM.
+  vi.stubGlobal('document', document);
+  vi.stubGlobal('HTMLElement', MemoryElement);
   const forbiddenAuthCall = vi.fn(() => { throw new Error('Authentication calls are forbidden in UI-only tests.'); });
   const exports: Record<string, unknown> = {};
-  runInNewContext(compiledHelpers, {
+  const context: { useRef: (initial: unknown) => { current: unknown }; useEffect: (effect: Effect, dependencies: unknown[]) => void } & Record<string, unknown> = {
     exports,
     require: nodeRequire,
     styles: styleNames,
@@ -85,6 +94,12 @@ function mountHelper(name: HelperName, initialProps: Record<string, unknown>, op
     document,
     HTMLElement: MemoryElement,
     createPortal: (child: React.ReactNode) => child,
+    isDialogBackdropClick,
+    useModalDialog: (modalOptions: Parameters<typeof openModalDialog>[1]) => {
+      const ref = context.useRef(null) as { current: HTMLDialogElement | null };
+      context.useEffect(() => (ref.current ? openModalDialog(ref.current, modalOptions) : undefined), []);
+      return ref;
+    },
     hasSupabaseConfig: options.configured !== false,
     supabase: { auth: Object.fromEntries(['getSession', 'onAuthStateChange', 'signInWithPassword', 'signUp', 'updateUser', 'signOut'].map((method) => [method, forbiddenAuthCall])) },
     useState: (initial: unknown) => {
@@ -104,7 +119,8 @@ function mountHelper(name: HelperName, initialProps: Record<string, unknown>, op
         pendingEffects.push({ index, effect });
       }
     },
-  });
+  };
+  runInNewContext(compiledHelpers, context);
   const helpers = exports as Record<HelperName, (props: Record<string, unknown>) => React.ReactNode>;
   let props = initialProps;
   let tree: React.ReactNode;
@@ -132,6 +148,7 @@ function mountHelper(name: HelperName, initialProps: Record<string, unknown>, op
   render();
   return {
     helpers, elements, find, invoke, render, document, dialog, heading, previousFocus, forbiddenAuthCall, createControl,
+    keydown: (event: { key: string; shiftKey: boolean; preventDefault: () => void }) => { dialog.listeners.get('keydown')?.(event); },
     setTabCandidates: (controls: MemoryElement[]) => { tabCandidates.splice(0, tabCandidates.length, ...controls); },
     unmount: () => cleanups.forEach((cleanup) => cleanup?.()),
   };
@@ -315,7 +332,7 @@ describe('native authentication modal lifecycle', () => {
   });
 
   it('wraps forward Tab from the last eligible control to the first, excluding disabled, hidden, and negative-tabIndex candidates', () => {
-    const modal = mountHelper('ModalShell', { title: '로그인', subtitle: '', onClose: vi.fn(), children: null });
+    const modal = mountHelper('ModalShell', { title: '로그인', subtitle: '', onClose: vi.fn(), children: null }, { effects: true });
     const first = modal.createControl();
     const last = modal.createControl();
     // Explicit [tabindex] also matches disabled buttons; the runtime filter must exclude them.
@@ -323,7 +340,7 @@ describe('native authentication modal lifecycle', () => {
     modal.setTabCandidates([...excluded, first, last, ...excluded]);
     modal.document.activeElement = last;
     const preventDefault = vi.fn();
-    modal.invoke(modal.find((element) => element.type === 'dialog'), 'onKeyDown', { key: 'Tab', shiftKey: false, preventDefault, currentTarget: modal.dialog });
+    modal.keydown({ key: 'Tab', shiftKey: false, preventDefault });
     expect(preventDefault).toHaveBeenCalledOnce();
     expect(first.focus).toHaveBeenCalledOnce();
     expect(last.focus).not.toHaveBeenCalled();
@@ -331,7 +348,7 @@ describe('native authentication modal lifecycle', () => {
   });
 
   it('wraps Shift+Tab from either the first control or the initially focused heading to the last eligible control', () => {
-    const modal = mountHelper('ModalShell', { title: '로그인', subtitle: '', onClose: vi.fn(), children: null });
+    const modal = mountHelper('ModalShell', { title: '로그인', subtitle: '', onClose: vi.fn(), children: null }, { effects: true });
     const first = modal.createControl();
     const last = modal.createControl();
     const disabled = modal.createControl({ disabled: true });
@@ -339,7 +356,7 @@ describe('native authentication modal lifecycle', () => {
     for (const active of [first, modal.heading]) {
       modal.document.activeElement = active;
       const preventDefault = vi.fn();
-      modal.invoke(modal.find((element) => element.type === 'dialog'), 'onKeyDown', { key: 'Tab', shiftKey: true, preventDefault, currentTarget: modal.dialog });
+      modal.keydown({ key: 'Tab', shiftKey: true, preventDefault });
       expect(preventDefault).toHaveBeenCalledOnce();
     }
     expect(last.focus).toHaveBeenCalledTimes(2);
@@ -348,7 +365,7 @@ describe('native authentication modal lifecycle', () => {
   });
 
   it('leaves middle-control Tab, other keys, and an empty eligible control list to the native behavior', () => {
-    const modal = mountHelper('ModalShell', { title: '로그인', subtitle: '', onClose: vi.fn(), children: null });
+    const modal = mountHelper('ModalShell', { title: '로그인', subtitle: '', onClose: vi.fn(), children: null }, { effects: true });
     const first = modal.createControl();
     const middle = modal.createControl();
     const last = modal.createControl();
@@ -361,14 +378,14 @@ describe('native authentication modal lifecycle', () => {
     ]) {
       modal.document.activeElement = active;
       const preventDefault = vi.fn();
-      modal.invoke(modal.find((element) => element.type === 'dialog'), 'onKeyDown', { key, shiftKey, preventDefault, currentTarget: modal.dialog });
+      modal.keydown({ key, shiftKey, preventDefault });
       expect(preventDefault).not.toHaveBeenCalled();
     }
     expect(modal.dialog.querySelectorAll).toHaveBeenCalledTimes(2);
     expect([first, middle, last].every((control) => control.focus.mock.calls.length === 0)).toBe(true);
     modal.setTabCandidates([]);
     const preventDefault = vi.fn();
-    modal.invoke(modal.find((element) => element.type === 'dialog'), 'onKeyDown', { key: 'Tab', shiftKey: true, preventDefault, currentTarget: modal.dialog });
+    modal.keydown({ key: 'Tab', shiftKey: true, preventDefault });
     expect(preventDefault).not.toHaveBeenCalled();
   });
 });

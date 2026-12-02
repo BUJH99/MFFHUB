@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryStorage } from '../test/memoryStorage';
 import {
   accountStorage, accountSessionStorage, applyAccountServerValue, getAccountScope, getAccountStorageKey,
-  getScopedTransportKey, readAccountMetadata, readGuestStorage, restoreAccountFallbacks, setAccountScope, writeAccountMetadata, writeAccountFallbackValue,
+  getScopedTransportKey, readAccountMetadata, readGuestStorage, restoreAccountFallbacks, setAccountScope, subscribeScopedAccountData, writeAccountMetadata, writeAccountFallbackValue,
 } from './accountStorage';
 import { createBrowserStore } from './browserStore';
 import { collectAppStorage, extractBackupData } from './appSettings';
@@ -172,5 +172,35 @@ describe('account-owned browser storage', () => {
     restoreAccountFallbacks();
     expect(accountStorage.getItem(key)).toBe('[2]');
     expect(readAccountMetadata(key)).toMatchObject({ baseVersion: 1, dirty: true });
+  });
+});
+
+describe('scoped account data subscriptions', () => {
+  it('rebinds data listeners to each new account and releases both subscriptions', () => {
+    const listeners = new Map<string, Set<(event: Event) => void>>();
+    Object.assign(window, {
+      addEventListener: (type: string, listener: (event: Event) => void) => { listeners.set(type, (listeners.get(type) ?? new Set()).add(listener)); },
+      removeEventListener: (type: string, listener: (event: Event) => void) => { listeners.get(type)?.delete(listener); },
+    });
+    const storageEvent = (eventKey: string) => listeners.get('storage')?.forEach((listener) => listener({ key: eventKey } as StorageEvent));
+    const onScope = vi.fn();
+    const onData = vi.fn();
+    const unsubscribe = subscribeScopedAccountData([key], onScope, onData);
+    expect(onScope).toHaveBeenCalledTimes(1);
+    storageEvent(getAccountStorageKey(key));
+    expect(onData).toHaveBeenCalledTimes(1);
+
+    setAccountScope('alice');
+    expect(onScope).toHaveBeenCalledTimes(2);
+    expect(listeners.get('storage')?.size).toBe(1);
+    storageEvent(getAccountStorageKey(key, { userId: null, generation: 0 }));
+    expect(onData).toHaveBeenCalledTimes(1);
+    storageEvent(getAccountStorageKey(key));
+    expect(onData).toHaveBeenCalledTimes(2);
+
+    unsubscribe();
+    setAccountScope('bob');
+    expect(onScope).toHaveBeenCalledTimes(2);
+    expect(listeners.get('storage')?.size).toBe(0);
   });
 });
