@@ -207,7 +207,7 @@ export function normalizeAnalysisRow(character: CatalogCharacter, stored: Record
   const selected = uniforms[selectedIndex];
   const gear = parseAnalysisGear(stored.ctp);
   const artifactValue = savedInteger(stored.artifactStars, 0, 6);
-  const artifactStars = artifactValue === 0 || (artifactValue !== null && artifactValue >= 3) ? artifactValue : null;
+  const artifactStars = (artifactValue === 0 && stored.artifactOwned !== true) || (artifactValue !== null && artifactValue >= 3) ? artifactValue : null;
   const iso8 = typeof stored.iso8Set === 'string' ? iso8SetOptions.find(item => item.value === stored.iso8Set || item.label === stored.iso8Set) : undefined;
   const build = {
     tier: normalizeAnalysisTier(stored.tier), level: savedInteger(stored.level, 1, 80),

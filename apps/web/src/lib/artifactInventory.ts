@@ -1,6 +1,6 @@
 import { catalogCharacters, type CatalogArtifact, type CatalogCharacter } from '@mff-data-hub/data';
 import { catalogArtifactStars } from './characterCatalog';
-import { getRosterForCharacter, type StoredMyCharacterBuild } from './myCharacterBuild';
+import { getRosterForCharacter, hasMyArtifact, type StoredMyCharacterBuild } from './myCharacterBuild';
 import { clampInteger } from './valueGuards';
 
 export const artifactCategories = [
@@ -12,8 +12,7 @@ export const artifactCategories = [
 ] as const;
 
 export const artifactStatuses = [
-  { value: 'equipped', label: '장착' },
-  { value: 'unequipped', label: '미장착' },
+  { value: 'owned', label: '보유' },
   { value: 'missing', label: '미보유' },
 ] as const;
 
@@ -56,15 +55,16 @@ export const artifactCatalog: ArtifactCatalogEntry[] = catalogCharacters.flatMap
 
 export function getArtifactRecord(entry: ArtifactCatalogEntry, stored?: StoredMyCharacterBuild): ArtifactRecord {
   const grade = clampInteger(stored?.artifactStars, entry.defaultGrade, 0, 6);
-  return { grade, status: grade === 0 ? 'missing' : stored?.artifactEquipped === false ? 'unequipped' : 'equipped' };
+  return { grade, status: hasMyArtifact({ artifactStars: grade, artifactOwned: stored?.artifactOwned }) ? 'owned' : 'missing' };
 }
 
 export function updateArtifactRecord(stored: StoredMyCharacterBuild | undefined, record: ArtifactRecord): StoredMyCharacterBuild {
   if (record.status === 'missing') {
-    return { ...stored, artifactStars: 0, artifactEquipped: undefined };
+    return { ...stored, artifactStars: 0, artifactOwned: undefined, artifactEquipped: undefined };
   }
+  if (record.grade === 0) return { ...stored, artifactStars: 0, artifactOwned: true };
   const grade = catalogArtifactStars.find((star) => star === record.grade)
     ?? ((record.grade === 1 || record.grade === 2) && record.grade === stored?.artifactStars ? stored.artifactStars : undefined);
   if (!grade) return { ...stored };
-  return { ...stored, artifactStars: grade, artifactEquipped: record.status === 'equipped' };
+  return { ...stored, artifactStars: grade, artifactOwned: undefined };
 }

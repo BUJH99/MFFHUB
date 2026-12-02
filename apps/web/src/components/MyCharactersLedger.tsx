@@ -19,6 +19,7 @@ export type LedgerRow = {
   eliteGearUnlocked: boolean;
   eliteGearLevel: number;
   artifactStars: number;
+  artifactOwned: boolean;
   ctp: { name: string; iconSrc?: string; grade?: 'normal' | 'mighty' | 'brilliant' };
   iso8: string;
   uru: UruSlotCounts;
@@ -156,7 +157,7 @@ export function MyCharactersLedger(props: Props) {
                   </button></th>
                   <td><CharacterTraitStrip groups={row.traits} characterName={row.character.name} /></td>
                   <td><strong>{row.tier}</strong><small>Lv.{row.level}</small></td><td>{row.typeEnhancement}</td><td>{row.eliteGearUnlocked ? <>{row.eliteGearLevel}<span className={styles.muted}> / 20</span></> : <span className={styles.muted}>미개방</span>}</td>
-                  <td><span className={styles.artifact}>{row.artifactStars > 0 && row.character.artifact?.imageUrl ? <Image src={row.character.artifact.imageUrl} alt="" width={21} height={21} unoptimized /> : null}{row.artifactStars > 0 ? `${row.artifactStars}성` : <span className={styles.muted}>미보유</span>}</span></td>
+                  <td><span className={styles.artifact}>{row.artifactOwned && row.character.artifact?.imageUrl ? <Image src={row.character.artifact.imageUrl} alt="" width={21} height={21} unoptimized /> : null}{row.artifactOwned ? row.artifactStars ? `${row.artifactStars}성` : '보유' : <span className={styles.muted}>미보유</span>}</span></td>
                   <td><div className={styles.gear} data-testid={`my-ledger-gear-${row.character.id}`}>{row.ctp.iconSrc ? <Image src={row.ctp.iconSrc} alt="" width={25} height={25} unoptimized /> : null}<span><span className={styles.gearName}>{row.ctp.name}</span>{row.ctp.grade ? <small className={styles.grade} data-grade={row.ctp.grade}>{row.ctp.grade === 'brilliant' ? '찬란' : row.ctp.grade === 'mighty' ? '강력' : '일반'}</small> : null}</span></div></td>
                   <td><span className={styles.iso} title={row.iso8}>{row.iso8}</span></td>
                   <td><div className={styles.uruSummary} data-testid={`my-ledger-uru-${row.character.id}`}><span>{row.uru.equipped}<span className={styles.muted}> / 20</span></span><span className={styles.odinCount}><Image src="/mff-assets/items/uru_strike.png" alt="" width={16} height={16} unoptimized />오딘 {row.uru.odin}개</span></div></td>

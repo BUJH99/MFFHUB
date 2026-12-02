@@ -160,6 +160,7 @@ export type MyCharacterBuild = {
   eliteGearUnlocked: boolean;
   eliteGearLevel: number;
   artifactStars: number;
+  artifactOwned?: true;
   artifactEquipped?: boolean;
   ctp: string;
   iso8Set: Iso8SetValue;
@@ -373,6 +374,7 @@ export function normalizeMyBuild(character: CatalogCharacter, stored?: StoredMyC
     eliteGearUnlocked: Boolean(stored?.eliteGearUnlocked ?? fallback.eliteGearUnlocked),
     eliteGearLevel: clampInteger(stored?.eliteGearLevel, fallback.eliteGearLevel, 0, 20),
     artifactStars: clampInteger(stored?.artifactStars, fallback.artifactStars, 0, 6),
+    ...(stored?.artifactOwned === true ? { artifactOwned: true as const } : {}),
     ...(typeof stored?.artifactEquipped === 'boolean' ? { artifactEquipped: stored.artifactEquipped } : {}),
     ctp: stored?.ctp ?? fallback.ctp,
     iso8Set: iso8SetOptionFor(stored?.iso8Set ?? fallback.iso8Set).value,
@@ -448,6 +450,10 @@ export function countMyRosterFilters(filters: MyRosterFilters) {
   return filters.tiers.length + filters.ctp.length + filters.artifact.length;
 }
 
+export function hasMyArtifact(build: Pick<MyCharacterBuild, 'artifactStars' | 'artifactOwned'>) {
+  return build.artifactStars > 0 || build.artifactOwned === true;
+}
+
 export function myBuildMatchesRosterFilters(build: MyCharacterBuild, filters: MyRosterFilters) {
   const selectedTier = normalizeMyTier(build.tier);
   if (filters.tiers.length > 0 && !filters.tiers.includes(selectedTier)) return false;
@@ -455,7 +461,7 @@ export function myBuildMatchesRosterFilters(build: MyCharacterBuild, filters: My
   const selectedCtpBase = ctpBaseValueFor(build.ctp);
   if (filters.ctp.length > 0 && !filters.ctp.includes(selectedCtpBase)) return false;
 
-  const artifactOwned = build.artifactStars > 0;
+  const artifactOwned = hasMyArtifact(build);
   if (filters.artifact.length > 0) {
     const matchesOwned = artifactOwned && filters.artifact.includes('owned');
     const matchesMissing = !artifactOwned && filters.artifact.includes('missing');

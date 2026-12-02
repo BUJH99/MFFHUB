@@ -67,6 +67,7 @@ import {
   createEmptyFilters,
   createEmptyMyRosterFilters,
   countMyRosterFilters,
+  hasMyArtifact,
   myBuildMatchesRosterFilters,
 } from '@/lib/myCharacterBuild';
 
@@ -682,7 +683,12 @@ function MyCharacterLedgerEditor({ character, build, selectedUniformIndex, onBui
           </div></div>
           <label className={ledgerStyles.field}>장비 레벨<input type="number" min={0} max={20} disabled={!build.eliteGearUnlocked} value={build.eliteGearUnlocked ? build.eliteGearLevel : 0} aria-label={`${character.name} 엘리트장비 레벨`} data-testid={`my-character-elite-gear-level-input-${character.id}`} onChange={(event) => { const eliteGearLevel = clampInteger(event.currentTarget.valueAsNumber, build.eliteGearLevel, 0, 20); onBuildChange({ eliteGearLevel, eliteGearUnlocked: eliteGearLevel > 0 }); }} /></label>
         </div>
-        <label className={ledgerStyles.inlineField}>아티팩트<select aria-label={`${character.name} 아티팩트 등급`} value={build.artifactStars} onChange={(event) => onBuildChange({ artifactStars: Number(event.target.value) })}>{myArtifactStarOptions.map((star) => <option key={star} value={star}>{star === 0 ? '미보유' : `${star}성`}</option>)}</select></label>
+        <label className={ledgerStyles.inlineField}>아티팩트<select aria-label={`${character.name} 아티팩트 등급`}
+          value={build.artifactStars === 0 && build.artifactOwned ? 'ungraded' : String(build.artifactStars)}
+          onChange={(event) => onBuildChange({ artifactStars: Number(event.target.value), artifactOwned: undefined })}>
+          {build.artifactOwned && build.artifactStars === 0 ? <option value="ungraded" disabled>보유 · 등급 미입력</option> : null}
+          {myArtifactStarOptions.map((star) => <option key={star} value={star}>{star === 0 ? '미보유' : `${star}성`}</option>)}
+        </select></label>
       </section>
       <section className={ledgerStyles.editorSection} aria-label="특수장비 편집">
         <h4 className={ledgerStyles.sectionTitle}>특수장비</h4>
@@ -834,7 +840,7 @@ function MyCharactersDatabase({ selectedId, onSelect }: Props) {
     const ctpBase = ctpBaseValueFor(build.ctp);
     const ctp = ctpOptionForValue(ctpBase);
     const ranks = uniform ? build.uniformRanks[uniformOwnershipKey(uniform, uniformIndex)] ?? [] : [];
-    return { character, uniform, traits: getCharacterTraitGroups(character, uniform), tier: build.tier, level: build.level, typeEnhancement: build.typeEnhancement, eliteGearUnlocked: build.eliteGearUnlocked, eliteGearLevel: build.eliteGearLevel, artifactStars: build.artifactStars,
+    return { character, uniform, traits: getCharacterTraitGroups(character, uniform), tier: build.tier, level: build.level, typeEnhancement: build.typeEnhancement, eliteGearUnlocked: build.eliteGearUnlocked, eliteGearLevel: build.eliteGearLevel, artifactStars: build.artifactStars, artifactOwned: hasMyArtifact(build),
       ctp: { name: ctp.label, iconSrc: ctpBase === '미장착' ? undefined : ctp.iconSrc, grade: ctpBase === '미장착' || ctpBase === ultimateObeliskOption.value ? undefined : ctpGradeForValue(build.ctp) }, iso8: iso8SetOptionFor(build.iso8Set).label, uru: countEquippedUru(build.uruSlots), uniformRank: uniformRankOptions.filter((rank) => ranks.includes(rank.value)).at(-1)?.label };
   });
   const editorCharacter = filtered.find((character) => character.id === ledgerSelectedId) ?? currentPageCharacters[0];
