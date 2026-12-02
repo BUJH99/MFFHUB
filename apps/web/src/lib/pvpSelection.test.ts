@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogCharacters, type CatalogUniform } from '@mff-data-hub/data';
 import type { CatalogCharacterPickerOption } from './catalogCharacterPicker';
 import type { PvpDeckMember, PvpDeckSlot } from './pvpDeckState';
-import { findPvpMemberOption, getPvpOptionId, getPvpRestrictionPortrait, getPvpUniformIndex, getPvpUniforms, isPvpMemberRestricted, isPvpOptionRestricted, isPvpSelectionChanged, orderPvpOptions } from './pvpSelection';
+import { findPvpMemberOption, getPvpOptionId, getPvpRestrictionPortrait, getPvpUniformIndex, getPvpMemberType, getPvpUniforms, isPvpMemberRestricted, isPvpOptionRestricted, isPvpSelectionChanged, orderPvpOptions } from './pvpSelection';
 
 const uniform = (name: string): CatalogUniform => ({ name, imageUrl: `/${name}.webp`, leader: [], passive: [], uniformEffect: [] });
 const option = (id: string, name: string, names: string[]): CatalogCharacterPickerOption => {
@@ -85,5 +85,14 @@ describe('Shared PVP selection', () => {
 
   it('does not invent a portrait for an unknown legacy restriction', () => {
     expect(getPvpRestrictionPortrait({ id: 'unknown', name: '알 수 없는 캐릭터', kind: 'custom-restricted', note: '' }, [jean])).toEqual({ imageUrl: undefined, fallbackUrl: undefined });
+  });
+
+  it('reads the saved appearance type and falls back to the catalog character type', () => {
+    const typed = { ...jean, uniforms: [{ ...uniform('Dark Phoenix'), type: 'Universal' as const }, { ...uniform('Marvel Girl'), type: 'Blast' as const }] };
+    expect(getPvpMemberType(member, typed)).toBe('Blast');
+    const unknown = { ...typed, uniforms: [{ ...uniform('Marvel Girl'), type: 'Unknown' as const }], catalogCharacter: { ...typed.catalogCharacter, type: 'Speed' as const } };
+    expect(getPvpMemberType(member, unknown)).toBe('Speed');
+    expect(getPvpMemberType(null, typed)).toBeUndefined();
+    expect(getPvpMemberType(member, undefined)).toBeUndefined();
   });
 });

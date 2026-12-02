@@ -9,7 +9,7 @@ import { usePvpRestrictionOverrides } from '@/lib/pvpRestrictions';
 import type { Section } from '@/lib/navigation';
 import type { PvpScoreContent } from '@/lib/scoreDisplay';
 import { getTeamBattleBestRows, getTeamBattleRows, snapshotTeamBattleBest } from '@/lib/teamBattleDeck';
-import { getTimelineBestSlots, resetTimelineDeckOverrides } from '@/lib/timelineDeck';
+import { copyTimelineLineupToBest, getTimelineBestSlots, resetTimelineDeckOverrides } from '@/lib/timelineDeck';
 import { usePvpDeckOverrides } from '@/lib/usePvpDeckOverrides';
 import { OtherworldArena } from '../pvp/OtherworldArena';
 import { TeamBattleArena } from '../pvp/TeamBattleArena';
@@ -61,6 +61,7 @@ export function PvpModeSection({ content, onSelectCharacter, onNavigate }: Props
         onResetDeck={() => updateOverrides((current) => resetTimelineDeckOverrides(current, 'main'))}
         onSaveBestMember={(slotKey, option, uniform) => setOverride(slotKey, deckMemberFromSelection(option, uniform))}
         onResetBestDeck={() => updateOverrides((current) => resetTimelineDeckOverrides(current, 'best'))}
+        onCopyLineupToBest={() => updateOverrides((current) => copyTimelineLineupToBest(current, deck ? getPvpDeckRows(deck, current)[0]?.members ?? [] : []))}
       /> : <TeamBattleArena
         {...shared}
         rows={rows}

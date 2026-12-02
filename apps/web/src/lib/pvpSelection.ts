@@ -57,6 +57,17 @@ export function getPvpUniformIndex(option: CatalogCharacterPickerOption, member:
   return Math.max(0, uniforms.findIndex((uniform) => normalizeCatalogPickerKey(uniform.name) === name));
 }
 
+export type PvpCombatType = 'Combat' | 'Blast' | 'Speed' | 'Universal';
+
+/** Combat type of the saved appearance, falling back to the character's catalog type. */
+export function getPvpMemberType(member: PvpDeckMember | null, option: CatalogCharacterPickerOption | undefined): PvpCombatType | undefined {
+  if (!member || !option) return undefined;
+  const uniforms = getPvpUniforms(option, member);
+  const uniformType = uniforms[getPvpUniformIndex(option, member, uniforms)]?.type;
+  const type = uniformType && uniformType !== 'Unknown' ? uniformType : option.catalogCharacter.type;
+  return type === 'Combat' || type === 'Blast' || type === 'Speed' || type === 'Universal' ? type : undefined;
+}
+
 export function isPvpSelectionChanged(member: PvpDeckMember | null, option: CatalogCharacterPickerOption | undefined, uniform: CatalogUniform | undefined): boolean {
   return Boolean(option && uniform && (!isPvpMemberOption(member, option)
     || normalizeCatalogPickerKey(member?.uniformName ?? '') !== normalizeCatalogPickerKey(uniform.name)));

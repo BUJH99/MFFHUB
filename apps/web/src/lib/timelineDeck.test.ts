@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PvpDeckMember } from './pvpDeckState';
-import { formatTimelineDate, getTimelineBestSlots, parseTimelineTier, resetTimelineDeckOverrides } from './timelineDeck';
+import { copyTimelineLineupToBest, formatTimelineDate, getTimelineBestSlots, parseTimelineTier, resetTimelineDeckOverrides } from './timelineDeck';
 
 const member: PvpDeckMember = { id: 'catalog-jean-grey', catalogId: 'jean-grey', name: '진 그레이', portraitUrl: '/jean.webp', uniformName: 'Marvel Girl' };
 
@@ -47,5 +47,14 @@ describe('Timeline independent main and BEST decks', () => {
     expect(reset).toEqual({ 'Timeline Battle:0:0': member });
     expect(getTimelineBestSlots(reset).every((value) => value.member === null)).toBe(true);
     expect(stored['Timeline Battle:best:0']).toBe(member);
+  });
+
+  it('copies the main deck into BEST without changing main slots or other entries', () => {
+    const overrides = { 'Timeline Battle:0:0': member, other: null, 'Timeline Battle:best:2': member };
+    const next = copyTimelineLineupToBest(overrides, [{ slotIndex: 0, member }, { slotIndex: 1, member: null }]);
+    expect(getTimelineBestSlots(next).map((slot) => slot.member)).toEqual([member, null, null]);
+    expect(next['Timeline Battle:0:0']).toBe(member);
+    expect(next).toHaveProperty('other', null);
+    expect(overrides['Timeline Battle:best:2']).toBe(member);
   });
 });

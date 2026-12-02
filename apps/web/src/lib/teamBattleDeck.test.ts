@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogCharacters } from '@mff-data-hub/data';
 import { buildCatalogCharacterOptions } from './catalogCharacterPicker';
-import { getTeamBattleRows, isTeamBattleOptionUsed, moveTeamBattleRow, normalizeTeamBattlePreferences, teamBattleRowKeys } from './teamBattleDeck';
+import { getTeamBattleBestDiff, getTeamBattleRows, isTeamBattleOptionUsed, moveTeamBattleRow, normalizeTeamBattlePreferences, teamBattleRowKeys } from './teamBattleDeck';
 import { pvpTiers } from './pvpTiers';
 
 describe('Team Battle folio state', () => {
@@ -77,5 +77,17 @@ describe('Team Battle folio state', () => {
     expect(isTeamBattleOptionUsed(option, [slot], slot.slotKey)).toBe(false);
     expect(isTeamBattleOptionUsed(option, [slot], 'Team Battle Arena:1:0')).toBe(true);
     expect(isTeamBattleOptionUsed(option, [{ ...slot, member: null }], 'Team Battle Arena:1:0')).toBe(false);
+  });
+
+  it('compares BEST with the same Lineup team regardless of slot order', () => {
+    const member = (id: string) => ({ id, catalogId: id, name: id, portraitUrl: '/' + id + '.webp' });
+    const team = (prefix: string, ids: Array<string | null>) => ({ rowKey: teamBattleRowKeys[0], members: ids.map((id, slotIndex) => ({ slotKey: prefix + ':' + slotIndex, slotIndex, member: id ? member(id) : null })) });
+    const lineup = team('lineup', ['a', 'b', 'c']);
+    expect(getTeamBattleBestDiff(lineup, team('best', ['c', 'a', 'b']))).toEqual({ changedSlotKeys: new Set(), changedCount: 0 });
+    const changed = getTeamBattleBestDiff(lineup, team('best', ['a', 'b', 'd']));
+    expect([...changed.changedSlotKeys]).toEqual(['best:2']);
+    expect(changed.changedCount).toBe(1);
+    expect(getTeamBattleBestDiff(lineup, team('best', ['a', null, null])).changedCount).toBe(2);
+    expect(getTeamBattleBestDiff(undefined, team('best', ['a', null, null])).changedCount).toBe(1);
   });
 });

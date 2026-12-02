@@ -6,8 +6,9 @@ import { useState } from 'react';
 import type { CatalogUniform } from '@mff-data-hub/data';
 import type { CatalogCharacterPickerOption } from '@/lib/catalogCharacterPicker';
 import { isOtherworldSlotRestricted, otherworldDeckGroupLabels, otherworldLeagues, type OtherworldDeckRow, type OtherworldDeckSlot, type OtherworldLeagueId } from '@/lib/otherworldDeck';
+import type { PvpDeckSlot } from '@/lib/pvpDeckState';
 import type { PvpRestrictionCharacter } from '@/lib/pvpRestrictions';
-import { findPvpMemberOption, isPvpOptionRestricted } from '@/lib/pvpSelection';
+import { findPvpMemberOption, getPvpMemberType, isPvpOptionRestricted } from '@/lib/pvpSelection';
 import { pvpTierIconUrl } from '@/lib/pvpTiers';
 import { useOtherworldSettings } from '@/lib/useOtherworldSettings';
 import { OtherworldControls } from './OtherworldControls';
@@ -47,6 +48,7 @@ export function OtherworldArena({ rows, options, restrictions, restrictedIds, on
     if (rowIndex !== activeRowIndex) selectLeague(rowIndex === 0 ? 'bronze' : 'vibranium');
     setPicker({ mode: 'deck', rowIndex, slotKey: slot.slotKey });
   };
+  const memberType = (slot: PvpDeckSlot) => getPvpMemberType(slot.member, findPvpMemberOption(options, slot.member));
   const removeRestriction = (restriction: PvpRestrictionCharacter) => {
     try {
       onRemoveRestriction(restriction.id);
@@ -80,7 +82,7 @@ export function OtherworldArena({ rows, options, restrictions, restrictedIds, on
             onClick={() => setConfirmation({ kind: 'row', rowIndex: activeRowIndex, label: activeGroupLabel })} />}
         </header>
         {activeRow ? <div className={`${styles.slotGrid} ${styles.fiveSlots}`} aria-label={activeGroupLabel} data-testid="otherworld-active-deck">
-          {activeRow.members.map((slot) => <PvpSlotCard key={slot.slotKey} slot={slot} label={activeGroupLabel}
+          {activeRow.members.map((slot) => <PvpSlotCard key={slot.slotKey} slot={slot} label={activeGroupLabel} type={memberType(slot)} showSlotNumber
             fallbackUrl={findPvpMemberOption(options, slot.member)?.imageUrl} restricted={isOtherworldSlotRestricted(slot, restrictedIds)} onOpen={() => openSlot(slot)} />)}
         </div> : <p>등록된 덱이 없습니다.</p>}
       </section>
@@ -90,7 +92,8 @@ export function OtherworldArena({ rows, options, restrictions, restrictedIds, on
           {rows.map((row, rowIndex) => {
             const label = otherworldDeckGroupLabels[rowIndex] ?? row.rowLabel ?? `${rowIndex + 1}번 덱`;
             return <section key={row.rowKey} className={styles.leagueRow} data-active={rowIndex === activeRowIndex} aria-label={`BEST ${label}`}>
-              <h3><Image src={pvpTierIconUrl(rowIndex === 0 ? 'bronze' : 'vibranium')} width={22} height={22} alt="" unoptimized />{label}</h3>
+              <h3><Image src={pvpTierIconUrl(rowIndex === 0 ? 'bronze' : 'vibranium')} width={22} height={22} alt="" unoptimized />{label}
+                {rowIndex === activeRowIndex && <span className={styles.currentBadge}>현재 리그</span>}</h3>
               <div className={`${styles.slotGrid} ${styles.fiveSlots}`}>
                 {row.members.map((slot) => <PvpSlotCard key={slot.slotKey} slot={slot} label={`BEST ${label}`} compact
                   fallbackUrl={findPvpMemberOption(options, slot.member)?.imageUrl} restricted={isOtherworldSlotRestricted(slot, restrictedIds)} onOpen={() => openSlot(slot)} />)}

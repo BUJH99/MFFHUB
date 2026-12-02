@@ -83,6 +83,23 @@ export function snapshotTeamBattleBest(rows: readonly TeamBattleRow[], overrides
   return { ...overrides, ...Object.fromEntries(slots.map(({ slotKey, member }) => [slotKey, member])) };
 }
 
+const memberIdentity = (slot: PvpDeckSlot) => slot.member ? slot.member.catalogId ?? slot.member.id : null;
+
+/**
+ * Compare a BEST team with the Lineup team of the same identity, ignoring slot order.
+ * `changedSlotKeys` marks BEST members missing from that Lineup team.
+ */
+export function getTeamBattleBestDiff(lineup: TeamBattleRow | undefined, best: TeamBattleRow) {
+  const lineupIds = (lineup?.members ?? []).map(memberIdentity).filter((id): id is string => id !== null);
+  const bestIds = best.members.map(memberIdentity).filter((id): id is string => id !== null);
+  const changedSlotKeys = new Set(best.members.filter((slot) => {
+    const id = memberIdentity(slot);
+    return id !== null && !lineupIds.includes(id);
+  }).map((slot) => slot.slotKey));
+  const missingFromBest = lineupIds.filter((id) => !bestIds.includes(id)).length;
+  return { changedSlotKeys, changedCount: Math.max(changedSlotKeys.size, missingFromBest) };
+}
+
 export function isTeamBattleOptionUsed(option: CatalogCharacterPickerOption, slots: readonly PvpDeckSlot[], currentSlotKey: string): boolean {
   return slots.some((slot) => slot.slotKey !== currentSlotKey && isPvpMemberOption(slot.member, option));
 }

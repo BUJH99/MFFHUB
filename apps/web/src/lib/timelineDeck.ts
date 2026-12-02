@@ -22,6 +22,15 @@ export function resetTimelineDeckOverrides<T>(overrides: Readonly<Record<string,
   return Object.fromEntries(Object.entries(overrides).filter(([key]) => !keys.has(key)));
 }
 
+/** Fill BEST with the current main-deck members; empty main slots stay empty in BEST. */
+export function copyTimelineLineupToBest<T>(overrides: Readonly<Record<string, T | null>>, mainSlots: readonly { slotIndex: number; member: T | null }[]): Record<string, T | null> {
+  const next: Record<string, T | null> = { ...overrides };
+  for (let slotIndex = 0; slotIndex < 3; slotIndex += 1) {
+    next[`Timeline Battle:best:${slotIndex}`] = mainSlots.find((slot) => slot.slotIndex === slotIndex)?.member ?? null;
+  }
+  return next;
+}
+
 const timelineDateFormatter = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short' });
 
 export function formatTimelineDate(date = new Date()): string {

@@ -66,18 +66,27 @@ describe('PvP formation controls', () => {
 
   it('renders separate Timeline formation and BEST slots with distinct reset actions', () => {
     const deck = pvpDecks.find((entry) => entry.content === 'Timeline Battle')!;
-    const html = renderToStaticMarkup(createElement(TimelineArena, {
-      ...shared, slots: getPvpDeckRows(deck, {})[0].members, bestSlots: getTimelineBestSlots({}),
-      onRemoveMember: vi.fn(), onResetDeck: vi.fn(), onSaveBestMember: vi.fn(), onResetBestDeck: vi.fn(),
-    }));
+    const slots = getPvpDeckRows(deck, {})[0].members;
+    const props = {
+      ...shared, slots, onRemoveMember: vi.fn(), onResetDeck: vi.fn(), onSaveBestMember: vi.fn(), onResetBestDeck: vi.fn(), onCopyLineupToBest: vi.fn(),
+    };
+    const html = renderToStaticMarkup(createElement(TimelineArena, { ...props, bestSlots: getTimelineBestSlots({}) }));
     expect(html.match(/data-slot-key="Timeline Battle:0:[0-2]"/g)).toHaveLength(3);
-    expect(html.match(/data-slot-key="Timeline Battle:best:[0-2]"/g)).toHaveLength(3);
     expect(html).toContain('aria-label="타임라인 덱 초기화"');
     expect(html).toContain('id="timeline-lineup-title">Lineup</h2>');
-    expect(html).toContain('aria-label="타임라인 BEST 덱 초기화"');
-    expect(html).toContain('aria-label="타임라인 BEST 1번 슬롯 · 빈 슬롯 선택"');
+    expect(html).toMatch(/aria-label="타임라인 BEST 덱 초기화"[^>]*disabled=""/);
     expect(html).toContain('aria-label="타임라인 티어 선택: 비브라늄"');
     expect(html).toContain('aria-haspopup="listbox"');
     expect(html).toContain('data-pvp-tier="vibranium"');
+    // An empty BEST offers copying the main deck or picking directly instead of three blank slots.
+    expect(html).toContain('아직 BEST 조합이 없어요');
+    expect(html).toContain('Lineup 복사');
+    expect(html).toContain('id="timeline-best-pick"');
+    expect(html).not.toContain('data-slot-key="Timeline Battle:best:');
+
+    const filled = renderToStaticMarkup(createElement(TimelineArena, { ...props, bestSlots: [{ slotKey: 'Timeline Battle:best:0', slotIndex: 0, member: slots[0].member }, ...getTimelineBestSlots({}).slice(1)] }));
+    expect(filled.match(/data-slot-key="Timeline Battle:best:[0-2]"/g)).toHaveLength(3);
+    expect(filled).toContain('aria-label="타임라인 BEST 2번 슬롯 · 빈 슬롯 선택"');
+    expect(filled).not.toContain('아직 BEST 조합이 없어요');
   });
 });

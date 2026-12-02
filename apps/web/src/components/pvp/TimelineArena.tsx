@@ -1,17 +1,18 @@
 'use client';
 
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { CalendarDays, Copy, Plus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { CatalogUniform } from '@mff-data-hub/data';
 import { accountStorage, subscribeAccountData } from '@/lib/accountStorage';
 import type { CatalogCharacterPickerOption } from '@/lib/catalogCharacterPicker';
 import type { PvpRestrictionCharacter } from '@/lib/pvpRestrictions';
 import { formatTimelineDate, parseTimelineTier, timelineTierStorageKey, type TimelineDeckTarget } from '@/lib/timelineDeck';
-import { findPvpMemberOption, isPvpMemberRestricted, isPvpOptionRestricted } from '@/lib/pvpSelection';
+import { findPvpMemberOption, getPvpMemberType, isPvpMemberRestricted, isPvpOptionRestricted } from '@/lib/pvpSelection';
 import type { PvpDeckSlot } from '@/lib/pvpDeckState';
 import { defaultPvpTier, type PvpTierId } from '@/lib/pvpTiers';
 import { PvpCharacterPicker } from './PvpCharacterPicker';
-import { PvpModeHeading, PvpResetButton, PvpRestrictionBar, PvpSlotCard, PvpTierSelect, pvpConfirmStyles } from './PvpWorkspace';
+import { PvpHeaderMetric, PvpModeHeading, PvpResetButton, PvpRestrictionBar, PvpSlotCard, PvpTierSelect, pvpConfirmStyles } from './PvpWorkspace';
 import styles from './PvpWorkspace.module.css';
 
 type Props = {
@@ -25,6 +26,7 @@ type Props = {
   onResetDeck: () => void;
   onSaveBestMember: (slotKey: string, option: CatalogCharacterPickerOption, uniform: CatalogUniform) => void;
   onResetBestDeck: () => void;
+  onCopyLineupToBest: () => void;
   onAddRestriction: (option: CatalogCharacterPickerOption) => boolean;
   onRemoveRestriction: (id: string) => void;
 };
@@ -41,7 +43,7 @@ function TimelineConfirmDialog({ confirmation, onConfirm, onClose }: { confirmat
     onConfirm={onConfirm} onClose={onClose} />;
 }
 
-export function TimelineArena({ slots, bestSlots, options, restrictions, restrictedIds, onSaveMember, onRemoveMember, onResetDeck, onSaveBestMember, onResetBestDeck, onAddRestriction, onRemoveRestriction }: Props) {
+export function TimelineArena({ slots, bestSlots, options, restrictions, restrictedIds, onSaveMember, onRemoveMember, onResetDeck, onSaveBestMember, onResetBestDeck, onCopyLineupToBest, onAddRestriction, onRemoveRestriction }: Props) {
   const [picker, setPicker] = useState<Picker | null>(null);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [notice, setNotice] = useState('');
@@ -52,6 +54,8 @@ export function TimelineArena({ slots, bestSlots, options, restrictions, restric
   const bestDeckSlots = useMemo(() => Array.from({ length: 3 }, (_, index) => bestSlots[index] ?? { slotKey: `Timeline Battle:best:${index}`, slotIndex: index, member: null }), [bestSlots]);
   const pickerTarget = picker?.mode === 'deck' ? picker.target : 'main';
   const pickerSlots = pickerTarget === 'best' ? bestDeckSlots : deckSlots;
+  const bestEmpty = !bestDeckSlots.some((slot) => slot.member);
+  const memberType = (slot: PvpDeckSlot) => getPvpMemberType(slot.member, findPvpMemberOption(options, slot.member));
 
   useEffect(() => {
     setDateLabel(formatTimelineDate());
@@ -99,22 +103,24 @@ export function TimelineArena({ slots, bestSlots, options, restrictions, restric
 
   return <section aria-label="타임라인 편성 관리" data-testid="timeline-arena" data-pvp-tier={tier}>
     <PvpModeHeading title="Timeline Battle">
-      <div className={styles.settings}>
-        {dateLabel && <time className={styles.date}>{dateLabel}</time>}
+      <PvpHeaderMetric label="티어">
         <PvpTierSelect label="타임라인 티어 선택" value={tier} onChange={changeTier} />
-      </div>
+      </PvpHeaderMetric>
+      <PvpHeaderMetric label="기준일" hideLabel>
+        <span className={styles.date}><CalendarDays size={20} aria-hidden="true" />{dateLabel && <time>{dateLabel}</time>}</span>
+      </PvpHeaderMetric>
     </PvpModeHeading>
     {error && <p className={styles.error} role="alert">{error}</p>}
     <div className={styles.workspace}>
-      <PvpRestrictionBar label="이번 주 제한 캐릭터" addId="timeline-restriction-add" restrictions={restrictions}
+      <PvpRestrictionBar addId="timeline-restriction-add" restrictions={restrictions}
         options={options} onAdd={openRestrictionPicker} onRemove={removeRestriction} />
       <section className={`${styles.panel} ${styles.lineup}`} aria-labelledby="timeline-lineup-title">
         <header className={styles.headingRow}>
           <h2 id="timeline-lineup-title">Lineup</h2>
           <PvpResetButton label="타임라인 덱 초기화" onClick={() => setConfirmation({ kind: 'deck' })} />
         </header>
-        <div className={styles.slotGrid}>
-          {deckSlots.map((slot) => <PvpSlotCard key={slot.slotKey} slot={slot} label="타임라인" id={`timeline-slot-${slot.slotIndex}`}
+        <div className={`${styles.slotGrid} ${styles.timelineSlots}`}>
+          {deckSlots.map((slot) => <PvpSlotCard key={slot.slotKey} slot={slot} label="타임라인" id={`timeline-slot-${slot.slotIndex}`} type={memberType(slot)} showSlotNumber
             fallbackUrl={findPvpMemberOption(options, slot.member)?.imageUrl} restricted={isPvpMemberRestricted(slot.member, restrictedIds)}
             onOpen={() => openDeckPicker(slot.slotKey)} onRemove={() => setConfirmation({ kind: 'slot', slot })} />)}
         </div>
@@ -122,13 +128,24 @@ export function TimelineArena({ slots, bestSlots, options, restrictions, restric
       <aside className={`${styles.panel} ${styles.best}`} aria-labelledby="timeline-best-title">
         <header className={styles.headingRow}>
           <h2 id="timeline-best-title">BEST</h2>
-          <PvpResetButton label="타임라인 BEST 덱 초기화" disabled={!bestDeckSlots.some((slot) => slot.member)} onClick={() => setConfirmation({ kind: 'best' })} />
+          <PvpResetButton label="타임라인 BEST 덱 초기화" disabled={bestEmpty} onClick={() => setConfirmation({ kind: 'best' })} />
         </header>
-        <div className={`${styles.slotGrid} ${styles.timelineBestSlots}`}>
+        {bestEmpty && <div className={styles.bestEmpty}>
+          <h3>아직 BEST 조합이 없어요</h3>
+          <div className={styles.bestEmptyActions}>
+            <button type="button" className={styles.primary} disabled={!deckSlots.some((slot) => slot.member)} onClick={() => {
+              onCopyLineupToBest();
+              setNotice('메인 덱을 BEST 덱으로 복사했습니다.');
+            }}><Copy size={16} aria-hidden="true" />Lineup 복사</button>
+            <button id="timeline-best-pick" type="button" className={styles.action} onClick={() => openDeckPicker(bestDeckSlots[0].slotKey, 'best')}><Plus size={16} aria-hidden="true" />직접 선택</button>
+          </div>
+        </div>}
+        {!bestEmpty && <div className={styles.slotList}>
           {bestDeckSlots.map((slot) => <PvpSlotCard key={slot.slotKey} slot={slot} label="타임라인 BEST" id={`timeline-best-slot-${slot.slotIndex}`}
-            compact fallbackUrl={findPvpMemberOption(options, slot.member)?.imageUrl} restricted={isPvpMemberRestricted(slot.member, restrictedIds)}
+            layout="row" showSlotNumber type={memberType(slot)}
+            fallbackUrl={findPvpMemberOption(options, slot.member)?.imageUrl} restricted={isPvpMemberRestricted(slot.member, restrictedIds)}
             onOpen={() => openDeckPicker(slot.slotKey, 'best')} />)}
-        </div>
+        </div>}
       </aside>
     </div>
     {picker?.mode === 'deck' && <PvpCharacterPicker mode="deck" context={`Timeline Battle · ${pickerTarget === 'best' ? 'BEST' : '편성'}`}
@@ -145,7 +162,7 @@ export function TimelineArena({ slots, bestSlots, options, restrictions, restric
       } else if (confirmation.kind === 'deck') { onResetDeck(); setNotice('타임라인 덱을 기본 구성으로 되돌렸습니다.'); }
       else if (confirmation.kind === 'best') {
         onResetBestDeck();
-        window.requestAnimationFrame(() => document.getElementById('timeline-best-slot-0')?.focus());
+        window.requestAnimationFrame(() => document.getElementById('timeline-best-pick')?.focus());
         setNotice('타임라인 BEST 덱을 비웠습니다.');
       }
       setError('');

@@ -8,11 +8,13 @@ import styles from './PvpWorkspace.module.css';
 type Props = {
   score: number | null;
   label?: string;
+  /** The surrounding header metric shows the label; keep it for the input's accessible name only. */
+  hideLabel?: boolean;
   disabled?: boolean;
   onChange: (score: number | null) => boolean | void;
 };
 
-export function PvpScoreField({ score, label = '현재 점수', disabled, onChange }: Props) {
+export function PvpScoreField({ score, label = '현재 점수', hideLabel = false, disabled, onChange }: Props) {
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
   const [showError, setShowError] = useState(false);
@@ -36,7 +38,7 @@ export function PvpScoreField({ score, label = '현재 점수', disabled, onChan
 
   return <>
     <div className={styles.score}>
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id} className={hideLabel ? 'sr-only' : undefined}>{label}</label>
       <button type="button" aria-label="현재 점수 1 감소" disabled={disabled || invalid || (parsed ?? 0) === 0} onClick={() => step(-1)}><Minus size={16} aria-hidden="true" /></button>
       <input id={id} type="text" inputMode="numeric" autoComplete="off" spellCheck={false}
         value={displayedValue} placeholder="미입력" disabled={disabled} aria-invalid={showError && invalid}
