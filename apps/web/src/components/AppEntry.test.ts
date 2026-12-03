@@ -15,7 +15,7 @@ const hooks = vi.hoisted(() => ({
 const accountScope = vi.hoisted(() => ({ userId: null as string | null, generation: 0, ready: true, error: null as string | null }));
 vi.mock('@/lib/personalDataScope', () => ({ usePersonalDataScope: () => accountScope, retryAccountSession: vi.fn() }));
 const auth = vi.hoisted(() => ({
-  getSession: vi.fn(), onAuthStateChange: vi.fn(), signInWithPassword: vi.fn(), signUp: vi.fn(),
+  getSession: vi.fn(), onAuthStateChange: vi.fn(), signInWithPassword: vi.fn(), signUp: vi.fn(), resetPasswordForEmail: vi.fn(),
   ensureAppProfile: vi.fn(), syncPersonalData: vi.fn(),
   appShell: vi.fn(() => null),
 }));
@@ -70,11 +70,13 @@ beforeEach(() => {
   Object.assign(accountScope, { userId: null, generation: 0, ready: true, error: null });
   vi.clearAllMocks();
   vi.stubGlobal('document', { body: {} });
+  vi.stubGlobal('window', { location: { origin: 'http://localhost:3700' } });
   auth.getSession.mockResolvedValue({ data: { session: null } });
   auth.onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
   auth.ensureAppProfile.mockResolvedValue({ userId: 'entry-user', loginId: 'test_agent', nickname: '테스트 요원', role: 'user' });
   auth.signInWithPassword.mockResolvedValue({ data: { user: session.user, session }, error: null });
-  auth.signUp.mockResolvedValue({ data: { user: session.user, session }, error: null });
+  auth.signUp.mockResolvedValue({ data: { user: session.user, session: null }, error: null });
+  auth.resetPasswordForEmail.mockResolvedValue({ error: null });
   auth.syncPersonalData.mockResolvedValue(undefined);
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -158,7 +160,7 @@ describe('reused splash authentication', () => {
     expect(onSignedIn).not.toHaveBeenCalled();
     expect(view.elements().some((element) => element.type === 'form')).toBe(false);
     await view.open();
-    await view.field('아이디', 'test_agent');
+    await view.field('아이디 또는 이메일', 'test_agent');
     await view.field('비밀번호', 'test-password');
     await view.submit();
     expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: 'test_agent@mffdatahub.com', password: 'test-password' });
@@ -171,27 +173,45 @@ describe('reused splash authentication', () => {
     const onSignedIn = vi.fn();
     const view = authView(onSignedIn);
     await view.open();
-    await view.field('아이디', 'test_agent');
+    await view.field('아이디 또는 이메일', 'test@example.test');
     await view.field('비밀번호', 'test-password');
     await view.submit();
     expect(onSignedIn).not.toHaveBeenCalled();
-    expect(textContent(view.find((element) => element.props.role === 'status'))).toContain('아이디 또는 비밀번호를 확인해주세요.');
+    expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: 'test@example.test', password: 'test-password' });
+    expect(textContent(view.find((element) => element.props.role === 'status'))).toContain('아이디·이메일과 비밀번호를 확인해 주세요.');
     expect(view.elements().some((element) => element.type === 'form')).toBe(true);
   });
 
-  it.each([true, false])('enters after signup only when it returned an authenticated session (session=%s)', async (hasSession) => {
-    auth.signUp.mockResolvedValue({ data: { user: session.user, session: hasSession ? session : null }, error: null });
+  it('requests signup with the contact email and waits for email verification', async () => {
     const onSignedIn = vi.fn();
     const view = authView(onSignedIn);
     await view.open();
     await view.invoke(view.find((element) => element.props.mode === 'login'), 'onChange', 'signup');
-    await view.field('아이디', 'test_agent');
+    await view.field('이메일', 'Test@example.test');
+    await view.field('프로필 아이디', 'test_agent');
     await view.field('비밀번호', 'test-password');
     await view.field('닉네임', '테스트 요원');
-    await view.field('회원가입 코드', process.env.NEXT_PUBLIC_SIGNUP_CODE ?? '3013');
+    const code = 'a'.repeat(32);
+    await view.field('회원가입 코드', code);
     await view.submit();
-    expect(onSignedIn).toHaveBeenCalledTimes(hasSession ? 1 : 0);
-    expect(view.elements().some((element) => element.type === 'form')).toBe(!hasSession);
+    expect(auth.signUp).toHaveBeenCalledWith({
+      email: 'test@example.test', password: 'test-password',
+      options: { emailRedirectTo: 'http://localhost:3700/auth/complete', data: { login_id: 'test_agent', nickname: '테스트 요원', signup_invite: code } },
+    });
+    expect(onSignedIn).not.toHaveBeenCalled();
+    expect(textContent(view.find((element) => element.props.role === 'status'))).toContain('가입 확인 링크');
+  });
+
+  it('requests recovery by email and leaves the login session alone', async () => {
+    const onSignedIn = vi.fn();
+    const view = authView(onSignedIn);
+    await view.open();
+    await view.invoke(view.find((element) => element.type === 'button' && textContent(element) === '비밀번호 찾기'), 'onClick');
+    await view.field('가입 이메일', 'test@example.test');
+    await view.submit();
+    expect(auth.resetPasswordForEmail).toHaveBeenCalledWith('test@example.test', { redirectTo: 'http://localhost:3700/auth/complete' });
+    expect(auth.signInWithPassword).not.toHaveBeenCalled();
+    expect(onSignedIn).not.toHaveBeenCalled();
   });
 
   it('hydrates an existing session without automatic entry and preserves access to the profile', async () => {

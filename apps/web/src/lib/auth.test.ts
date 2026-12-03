@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loginIdToAuthEmail, normalizeLoginId, validateLoginId, validatePassword, validateSignupCode } from './auth';
+import { loginIdToAuthEmail, normalizeLoginId, signInEmail, validateContactEmail, validateLoginId, validatePassword, validateSignupCode } from './auth';
 
 describe('auth helpers', () => {
   it('normalizes login IDs for username-style Supabase auth', () => {
@@ -15,9 +15,17 @@ describe('auth helpers', () => {
     expect(validatePassword('12345')).toContain('6자 이상');
   });
 
-  it('requires the configured signup code before Supabase signup', () => {
-    expect(validateSignupCode('3013')).toBeNull();
-    expect(validateSignupCode(' 3013 ')).toBeNull();
-    expect(validateSignupCode('0000')).toContain('회원가입 코드');
+  it('checks the one-time invitation format before server validation', () => {
+    expect(validateSignupCode('  ' + 'ab'.repeat(16) + ' ')).toBeNull();
+    expect(validateSignupCode('0000')).toContain('초대 코드');
+    expect(validateSignupCode('z'.repeat(32))).toContain('초대 코드');
+  });
+
+  it('supports both login forms and requires a contact address for email delivery', () => {
+    expect(signInEmail(' Agent_99 ')).toBe('agent_99@mffdatahub.com');
+    expect(signInEmail(' Player@example.test ')).toBe('player@example.test');
+    expect(signInEmail('Player@')).toBeNull();
+    expect(validateContactEmail('Player@example.test')).toBeNull();
+    expect(validateContactEmail('agent_99@mffdatahub.com')).toContain('이메일 주소');
   });
 });

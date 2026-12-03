@@ -14,7 +14,7 @@ export const supabase = hasSupabaseConfig
       auth: {
         autoRefreshToken: true,
         detectSessionInUrl: false,
-        storageKey: 'mff-data-hub-auth-token-v1',
+        storageKey: process.env.NEXT_PUBLIC_SUPABASE_AUTH_STORAGE_KEY ?? 'mff-data-hub-auth-token-v1',
       },
     })
   : null;

@@ -127,7 +127,6 @@ export function AnalysisRecords({
   onOpenRecord?: () => void;
 }) {
   const [localState, setLocalState] = useState<ScoreRecordsState>(defaultScoreRecordsState);
-  const [notice, setNotice] = useState('');
   const current = state ?? localState;
   const update = (patch: Partial<ScoreRecordsState>) => {
     const next = { ...current, ...patch };
@@ -147,7 +146,6 @@ export function AnalysisRecords({
         <div className={styles.recordsHeaderRow}>
           <div>
             <h2>점수 기록 분석</h2>
-            <p className={styles.recordsSourceHint}>내 기록에 저장된 날짜별 점수와 3인 조합 추세를 확인합니다.</p>
           </div>
           <div className={styles.recordsHeaderActions}>
             {onOpenRecord ? (
@@ -162,7 +160,6 @@ export function AnalysisRecords({
               disabled={!rows.length}
               onClick={() => {
                 downloadAnalysisText('mff-score-records-' + getKstDateKey() + '.csv', scoreAnalysisCsv(rows));
-                setNotice('현재 기간의 3개 모드 기록을 CSV로 내려받았습니다.');
               }}
             >
               <Download size={14} aria-hidden="true" />
@@ -204,11 +201,6 @@ export function AnalysisRecords({
         </div>
       </div>
 
-      {notice ? (
-        <p className={styles.notice} role="status">
-          {notice}
-        </p>
-      ) : null}
       {unavailable ? (
         <p className={styles.recordWarning} role="alert">
           점수 저장 데이터를 읽지 못했습니다.
@@ -259,13 +251,12 @@ export function AnalysisRecords({
 
       <Panel
         title={`${selectedModeLabel} 날짜별 입력 점수`}
-        badge={`양수 ${selected.count}회`}
-        detail="선형 시간축 위에 확인된 양수 점수만 연결해 표시합니다."
+        badge={`${selected.count}회 · 0점 제외`}
       >
         {selected.count ? (
           <ScoreHistoryPlot plot={plot} mode={current.mode} rowsByDate={rowsByDate} />
         ) : (
-          <EmptyChart text="선택한 기간에 양수로 저장된 점수가 없습니다." />
+          <EmptyChart text="선택 기간에 표시할 점수 없음" />
         )}
       </Panel>
 
@@ -273,8 +264,8 @@ export function AnalysisRecords({
         entries={[
           { label: '기간 내 기록 날짜', value: rows.length, unit: '일' },
           { label: '최근 양수 점수', value: selected.latest, detail: selected.latestDate ?? '기록 없음' },
-          { label: '3인 조합 입력', value: selected.completeTeams, unit: '회', detail: '선택 모드 양수 기록 기준' },
-          { label: '조합 등장 캐릭터', value: selected.uniqueCharacters, unit: '명', detail: '저장 ID 중복 제외' },
+          { label: '3인 조합 입력', value: selected.completeTeams, unit: '회', detail: '0점 제외' },
+          { label: '조합 등장 캐릭터', value: selected.uniqueCharacters, unit: '명' },
         ]}
       />
 
@@ -311,15 +302,9 @@ export function AnalysisRecords({
             </table>
           </div>
         ) : (
-          <EmptyChart text="저장된 점수 기록이 없습니다." />
+          <EmptyChart text="저장된 점수 기록 없음" />
         )}
       </Panel>
-
-      {data.invalidRows > 0 || data.duplicateDates > 0 ? (
-        <p className={styles.sourceNote}>
-          날짜·형식 오류 {data.invalidRows}개 제외 · 중복 날짜 {data.duplicateDates}개는 마지막 저장 항목 사용
-        </p>
-      ) : null}
     </div>
   );
 }

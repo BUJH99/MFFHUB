@@ -9,6 +9,7 @@ import styles from './Analysis.module.css';
 
 export type InspectFocus =
   | 'tier'
+  | 'unowned'
   | 'gear'
   | 'artifact'
   | 'uniform'
@@ -81,7 +82,7 @@ export function Panel({
   );
 }
 
-export function EmptyChart({ text = '집계할 저장값이 없습니다.' }: { text?: string }) {
+export function EmptyChart({ text = '집계 데이터 없음' }: { text?: string }) {
   return (
     <div className={styles.emptyChart}>
       <Info size={18} aria-hidden="true" />

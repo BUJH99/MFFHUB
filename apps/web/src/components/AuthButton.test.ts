@@ -161,7 +161,7 @@ function authScreen(options: { mode?: 'login' | 'signup' | 'profile'; signedIn?:
   return mountHelper('AuthButton', {}, {
     configured: options.configured,
     states: [options.signedIn ? { user: { id: 'test-user' } } : null, profile, options.open ?? true, options.mode ?? 'login',
-      { loginId: '', password: '', nickname: '', newPassword: '', signupCode: '' }, options.busy ?? false, options.status ?? '준비됨'],
+      { loginId: '', email: '', password: '', nickname: '', newPassword: '', signupCode: '' }, options.busy ?? false, options.status ?? '준비됨'],
   });
 }
 
@@ -240,10 +240,10 @@ describe('quiet authentication tabs and form rendering without authentication', 
     expect(focus).toHaveBeenCalledOnce();
   });
 
-  it('renders two login fields, switches to four signup fields, and keeps a hidden invitation code', () => {
+  it('renders two login fields and includes the email and hidden invitation code in signup', () => {
     const screen = authScreen();
     const fields = () => screen.elements().filter((element) => element.type === screen.helpers.Field);
-    expect(fields().map((element) => element.props.label)).toEqual(['아이디', '비밀번호']);
+    expect(fields().map((element) => element.props.label)).toEqual(['아이디 또는 이메일', '비밀번호']);
     expect(fields().map((element) => element.props.autoComplete)).toEqual(['username', 'current-password']);
     const initialForm = screen.find((element) => element.type === 'form');
     const tabs = screen.find((element) => element.type === screen.helpers.AuthTabs);
@@ -251,9 +251,9 @@ describe('quiet authentication tabs and form rendering without authentication', 
     expect(initialForm.key).toBe('login');
     expect(screen.elements().filter((element) => element.props.role === 'status')).toHaveLength(0);
     screen.invoke(tabs, 'onChange', 'signup');
-    expect(fields().map((element) => element.props.label)).toEqual(['아이디', '비밀번호', '닉네임', '회원가입 코드']);
-    expect(fields().map((element) => element.props.autoComplete)).toEqual(['username', 'new-password', 'nickname', 'one-time-code']);
-    expect(fields()[3].props).toMatchObject({ type: 'password', allowReveal: false });
+    expect(fields().map((element) => element.props.label)).toEqual(['이메일', '프로필 아이디', '비밀번호', '닉네임', '회원가입 코드']);
+    expect(fields().map((element) => element.props.autoComplete)).toEqual(['email', 'off', 'new-password', 'nickname', 'one-time-code']);
+    expect(fields()[4].props).toMatchObject({ type: 'password', allowReveal: false });
     expect(screen.find((element) => element.type === 'form').key).toBe('signup');
     expect(screen.find((element) => element.type === 'form').props).toMatchObject({ id: `${tabs.props.id}-signup-panel`, 'aria-labelledby': `${tabs.props.id}-signup-tab` });
     expect(screen.forbiddenAuthCall).not.toHaveBeenCalled();
@@ -266,9 +266,9 @@ describe('quiet authentication tabs and form rendering without authentication', 
     const message = screen.find((element) => element.props.role === 'status');
     expect(message.props).toMatchObject({ 'data-kind': kind, 'aria-live': 'polite', 'aria-atomic': 'true' });
     expect(textContent(message)).toBe(status);
-    screen.invoke(screen.find((element) => element.type === screen.helpers.Field && element.props.label === '아이디'), 'onChange', 'test-agent');
+    screen.invoke(screen.find((element) => element.type === screen.helpers.Field && element.props.label === '아이디 또는 이메일'), 'onChange', 'test-agent');
     expect(screen.elements().filter((element) => element.props.role === 'status')).toHaveLength(0);
-    expect(screen.find((element) => element.type === screen.helpers.Field && element.props.label === '아이디').props.value).toBe('test-agent');
+    expect(screen.find((element) => element.type === screen.helpers.Field && element.props.label === '아이디 또는 이메일').props.value).toBe('test-agent');
     expect(screen.forbiddenAuthCall).not.toHaveBeenCalled();
   });
 
@@ -425,18 +425,18 @@ describe('preserved authentication and synchronization contracts', () => {
   };
 
   it('preserves the existing password sign-in and username-to-email mapping', () => {
-    expect(callArgument('supabase.auth.signInWithPassword')).toBe(compact('{ email: loginIdToAuthEmail(draft.loginId), password: draft.password, }'));
-    expect(source).toContain('validateLoginId(draft.loginId)');
+    expect(callArgument('supabase.auth.signInWithPassword')).toBe(compact('{ email, password: draft.password, }'));
+    expect(source).toContain('signInEmail(draft.loginId)');
     expect(source).toContain('validatePassword(draft.password)');
     expect(source).toContain("setDraft((current) => ({ ...current, password: '' }))");
   });
 
-  it('preserves signup metadata and validation without sending the invitation code to the auth provider', () => {
-    expect(callArgument('supabase.auth.signUp')).toBe(compact('{ email: loginIdToAuthEmail(loginId), password: draft.password, options: { data: { login_id: loginId, nickname, }, }, }'));
+  it('sends the email-bound invitation to Auth for server validation', () => {
+    expect(callArgument('supabase.auth.signUp')).toContain(compact('email: normalizeAuthEmail(draft.email)'));
+    expect(callArgument('supabase.auth.signUp')).toContain(compact('data: { login_id: loginId, nickname, signup_invite: draft.signupCode.trim(), }'));
     expect(source).toContain('const loginId = normalizeLoginId(draft.loginId)');
     expect(source).toContain('validateSignupCode(draft.signupCode)');
     expect(source.indexOf('validateSignupCode(draft.signupCode)')).toBeLessThan(source.indexOf('supabase.auth.signUp('));
-    expect(callArgument('supabase.auth.signUp')).not.toContain('signupCode');
     expect(source).toContain("setDraft((current) => ({ ...current, password: '', signupCode: '' }))");
   });
 

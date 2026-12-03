@@ -539,7 +539,6 @@ npm run ios:note
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 NEXT_PUBLIC_AUTH_EMAIL_DOMAIN=mffdatahub.com
-NEXT_PUBLIC_SIGNUP_CODE=3013
 DATABASE_URL=postgresql://postgres:password@localhost:5432/postgres
 THANOSVIBS_BASE_URL=https://thanosvibs.money
 ```
@@ -547,10 +546,9 @@ THANOSVIBS_BASE_URL=https://thanosvibs.money
 메모:
 
 - 🟢 웹 UI는 로컬 샘플/생성 데이터 중심이라 Supabase 키가 없어도 대부분 열립니다.
-- 🟣 로그인/회원가입은 Supabase Auth를 사용하며, 화면의 아이디는 내부적으로 `아이디@NEXT_PUBLIC_AUTH_EMAIL_DOMAIN` 형태로 변환됩니다.
-- 🔐 회원가입은 `NEXT_PUBLIC_SIGNUP_CODE` 값과 일치하는 초대코드를 입력해야 진행됩니다.
+- 🟣 신규 사용자는 받은 초대 코드로 가입하고 이메일 인증을 마친 뒤 이메일로 로그인합니다. 기존 아이디 계정은 `아이디@NEXT_PUBLIC_AUTH_EMAIL_DOMAIN`으로 연결됩니다.
+- 🔐 초대 코드 발급, 이메일 인증과 비밀번호 재설정 설정은 [계정 운영 가이드](supabase/account-auth.md)를 참고하세요.
 - 🛡️ 관리자 계정은 `app_profiles.role = 'admin'`으로 승격하고, 일반 가입자는 기본 `user` 권한으로 생성됩니다.
-- 🧰 첫 관리자 승격은 앱에서 회원가입을 먼저 한 뒤 `supabase/admin-access.sql`의 `YOUR_LOGIN_ID`를 내 아이디로 바꿔 Supabase SQL Editor에서 실행합니다.
 - 🟡 `db push`, `db studio`는 `DATABASE_URL`이 필요합니다.
 - 🟠 `sync thanosvibs`는 새 이미지/에셋 처리에서 `ffmpeg`가 필요할 수 있습니다.
 - 🔵 `.env.local` 누락 warning은 DB/Supabase 작업이 아닐 때는 보통 막힘이 아닙니다.
@@ -599,7 +597,7 @@ alliance_battle_conditions.csv: 76 rows
 artifacts.csv: 263 rows
 character_effects.csv: 847 rows
 characters.csv: 308 rows
-comic_cards.csv: 112 rows
+comic_cards.csv: 123 rows
 supports.csv: 342 rows
 uniforms.csv: 579 rows
 ```

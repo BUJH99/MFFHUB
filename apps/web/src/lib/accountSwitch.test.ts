@@ -15,7 +15,7 @@ vi.mock('./supabase', () => ({
     signInWithPassword: sdk.signIn, refreshSession: sdk.refresh, signOut: sdk.signOut, stopAutoRefresh: sdk.stopRefresh,
   } }),
 }));
-vi.mock('./auth', () => ({ loginIdToAuthEmail: (id: string) => `${id}@example.com`, readAppProfile: sdk.readProfile }));
+vi.mock('./auth', () => ({ signInEmail: (id: string) => id.includes('@') ? id : `${id}@example.com`, readAppProfile: sdk.readProfile }));
 
 const makeProfile = (userId: string, role: AppProfile['role']) => ({ userId, loginId: userId, nickname: userId, role });
 const admin = makeProfile('admin', 'admin');

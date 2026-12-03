@@ -32,6 +32,10 @@ The local and production versions below identify the same named migrations. Comp
 | `collab_public_history` | `20261203230000` | `20261203180948` |
 | `review_selected_alliance_request_slots` | `20261203230001` | `20261203180950` |
 | `tier_release_request_notices` | `20261204011730` | `20261203180952` |
+| `require_account_invitations` | `20261203043648` | `20261203182041` |
+| `compact_personal_sync_requests` | `20261203043651` | `20261203182043` |
+| `require_account_invitations` | `20261203043648` | `20261203182041` |
+| `compact_personal_sync_requests` | `20261203043651` | `20261203182043` |
 
 ## Publish and verify
 
@@ -44,5 +48,5 @@ The local and production versions below identify the same named migrations. Comp
    ```
 
    Pass the verified export directory if the build was isolated. Check Wrangler help for options supported by the installed version.
-2. Record the new Pages deployment ID, immutable deployment URL, source SHA, and previous production deployment. Verify the production alias, a generated asset, and the feature that triggered the release. A working HTML response alone does not establish that hydration or a Supabase call works. Use read-only checks on the production origin unless a production write is part of the request.
+2. Record the new Pages deployment ID, immutable deployment URL, source SHA, and previous production deployment. Verify the production alias, a generated asset, and the feature that triggered the release. For authentication changes, verify the legacy login in a fresh browser session, reload to check session persistence, and check the production callback allowlist. Keep authentication credentials outside the checkout and deployment output. Use read-only checks on the production origin unless a production write is part of the request.
 3. Pages rollback restores the selected static deployment. Supabase schema and data have an independent recovery path, so assess them separately before any rollback.

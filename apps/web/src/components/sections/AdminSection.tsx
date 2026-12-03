@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { PanelSkeleton } from '@/components/layout/PanelSkeleton';
+import { SignupInviteForm } from '@/components/SignupInviteForm';
 import {
   AlertTriangle,
   BadgeCheck,
@@ -267,6 +268,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
         </div>
       </section>
 
+      <SignupInviteForm />
       <ContentAdminOverview />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <AdminMetric icon={<UsersRound size={22} />} label="전체 계정" value={stats.total} />

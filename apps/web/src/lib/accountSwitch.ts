@@ -1,5 +1,5 @@
 import type { Session } from '@supabase/supabase-js';
-import { loginIdToAuthEmail, readAppProfile, type AppProfile } from './auth';
+import { readAppProfile, signInEmail, type AppProfile } from './auth';
 import { createIsolatedSessionClient, supabase } from './supabase';
 
 type SwitchProfile = Pick<AppProfile, 'userId' | 'loginId' | 'nickname' | 'role'>;
@@ -94,7 +94,7 @@ async function changeConnection(action: () => Promise<void>) {
   try { await action(); } finally { changing = false; }
 }
 
-export function connectAccount(expected: Session, loginId: string, password: string) {
+export function connectAccount(expected: Session, identifier: string, password: string) {
   return changeConnection(async () => {
     const { session, id, client } = await sameSession(expected);
     const admin = await readAppProfile(session.user.id, client);
@@ -102,10 +102,12 @@ export function connectAccount(expected: Session, loginId: string, password: str
     if (connectionFor(session, admin)) throw new Error('연결할 수 있는 일반 계정은 하나입니다.');
 
     const isolated = createIsolatedSessionClient();
+    const email = signInEmail(identifier);
+    if (!email) throw new Error('아이디 또는 이메일을 확인해 주세요.');
     let signedIn = false;
     let stored = false;
     try {
-      const { data, error } = await isolated.auth.signInWithPassword({ email: loginIdToAuthEmail(loginId), password });
+      const { data, error } = await isolated.auth.signInWithPassword({ email, password });
       if (error) throw error;
       const alternate = data.session;
       if (!alternate || !sessionId(alternate)) throw new Error('연결할 계정의 로그인 상태를 확인하지 못했습니다.');

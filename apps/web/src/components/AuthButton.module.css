@@ -92,6 +92,14 @@
 .status { display: flex; align-items: flex-start; gap: 9px; margin: 20px 0 0; padding: 12px 14px; border-radius: 6px; color: #8a581f; background: #fff6e8; font-size: 13px; line-height: 20px; }
 .status > svg { flex-shrink: 0; margin-top: 1px; }
 .status[data-kind='success'] { color: #08694c; background: #edf5f1; }
+.textAction { justify-self: center; min-height: 40px; padding: 6px 12px; color: #0b7259; font-size: 14px; font-weight: 700; }
+.textAction:hover { text-decoration: underline; }
+.textAction:disabled { opacity: .5; }
+.helpText { margin: 0; color: #526274; font-size: 13px; line-height: 1.55; }
+.completion { display: grid; min-height: 100dvh; place-items: center; padding: 24px; background: #f3f7f6; }
+.completionCard { width: min(100%, 440px); padding: clamp(20px, 6vw, 36px); border: 1px solid #dce8e4; border-radius: 16px; background: #fff; }
+.completionCard h1 { margin: 0 0 8px; color: #182720; font-size: 25px; font-weight: 750; }
+.completionCard .textAction { display: inline-flex; align-items: center; margin-top: 10px; padding-left: 0; }
 .configurationNotice { display: flex; gap: 12px; margin-top: 32px; padding: 16px; border: 1px solid #f1ddb7; border-radius: 8px; color: #865821; background: #fff9ed; font-size: 14px; line-height: 22px; }
 .configurationNotice > svg { flex-shrink: 0; margin-top: 2px; }
 .configurationNotice p { margin-top: 6px; font-size: 12px; }

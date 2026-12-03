@@ -3,15 +3,17 @@
 import Image from '@/components/ui/MffImage';
 import { useMemo, useState } from 'react';
 import { ArrowUpRight, ChevronDown, Search, X } from 'lucide-react';
+import { catalogCharacters } from '@mff-data-hub/data';
 import { isDialogBackdropClick, useModalDialog } from '@/lib/useModalDialog';
 import { portraitFallback } from '@/lib/imageFallback';
-import { combatTypeLabels, formatNumber, sideLabels, uniformRankLabels, type AnalysisRow } from '@/lib/characterAnalysis';
+import { combatTypeLabels, formatNumber, normalizeAnalysisRow, sideLabels, uniformRankLabels, type AnalysisRow } from '@/lib/characterAnalysis';
 import { ctpGradeLabels } from '@/lib/ctpInventory';
 import { iso8SetOptions } from '@/lib/myCharacterBuild';
 import type { InspectFocus, InspectSelection } from './AnalysisCharts';
 import styles from './Analysis.module.css';
 
 function focusedBadge(row: AnalysisRow, focus: InspectFocus = 'general'): { label: string; value: string; tone: 'accent' | 'neutral' } {
+  if (focus === 'unowned') return { label: '보유 상태', value: '미보유', tone: 'neutral' };
   if (focus === 'gear') {
     const value =
       row.gear.kind === 'ctp'
@@ -34,7 +36,7 @@ function focusedBadge(row: AnalysisRow, focus: InspectFocus = 'general'): { labe
       : row.appearance.rank
         ? uniformRankLabels[row.appearance.rank]
         : '등급 미입력';
-    return { label: '유니폼', value: `보유 ${owned}벌 · 신화 ${mythic}벌 (${selectedRank})`, tone: owned > 0 ? 'accent' : 'neutral' };
+    return { label: '유니폼', value: `보유 ${owned}개 · 신화 ${mythic}개 (${selectedRank})`, tone: owned > 0 ? 'accent' : 'neutral' };
   }
   if (focus === 'uru') {
     const value =
@@ -59,7 +61,7 @@ function focusedBadge(row: AnalysisRow, focus: InspectFocus = 'general'): { labe
     return { label: '엘리트장비', value, tone: row.build.eliteGearUnlocked ? 'accent' : 'neutral' };
   }
   if (focus === 'level') {
-    return { label: '레벨', value: row.build.level !== null ? `Lv.${row.build.level}` : '레벨 미입력', tone: row.build.level === 80 ? 'accent' : 'neutral' };
+    return { label: '레벨', value: row.build.level !== null ? `Lv.${row.build.level}` : '레벨 미입력', tone: (row.build.level ?? 0) >= 80 ? 'accent' : 'neutral' };
   }
   if (focus === 'enhancement') {
     return {
@@ -90,13 +92,20 @@ export function AnalysisDetails({
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
 
-  const filtered = useMemo(() => {
+  const selectedRows = useMemo(() => {
     const ids = new Set(selection.ids);
+    if (selection.focus === 'unowned') {
+      return catalogCharacters.filter((character) => ids.has(character.id)).map((character) => normalizeAnalysisRow(character, {}));
+    }
+    return rows.filter((row) => ids.has(row.id));
+  }, [rows, selection.focus, selection.ids]);
+
+  const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return rows
-      .filter((row) => ids.has(row.id) && (!q || [row.character.name, row.id, row.appearance.name, row.gear.raw].join(' ').toLowerCase().includes(q)))
+    return selectedRows
+      .filter((row) => !q || [row.character.name, row.id, row.appearance.name, row.gear.raw].join(' ').toLowerCase().includes(q))
       .sort((a, b) => a.character.name.localeCompare(b.character.name, 'ko'));
-  }, [rows, selection.ids, query]);
+  }, [selectedRows, query]);
 
   const pages = Math.max(1, Math.ceil(filtered.length / 20));
   const currentPage = Math.min(page, pages - 1);
@@ -177,7 +186,8 @@ export function AnalysisDetails({
                   <div className={styles.characterNameRow}>
                     <h3>{row.character.name}</h3>
                     <span className={styles.characterSubMeta}>
-                      {combatTypeLabels[row.type]} · {sideLabels[row.side]} · {row.build.tier ?? '티어 미입력'}
+                      {combatTypeLabels[row.type]} · {sideLabels[row.side]}
+                      {selection.focus === 'unowned' ? '' : ` · ${row.build.tier ?? '티어 미입력'}`}
                     </span>
                   </div>
                   <small>{row.appearance.name}</small>
@@ -242,8 +252,8 @@ export function AnalysisDetails({
                   <div>
                     <dt>유니폼 보유 표시</dt>
                     <dd>
-                      {row.uniforms.filter((item) => item.owned).length}벌 · 신화{' '}
-                      {row.uniforms.filter((item) => item.owned && item.rank === 'mythic').length}벌
+                      {row.uniforms.filter((item) => item.owned).length}개 · 신화{' '}
+                      {row.uniforms.filter((item) => item.owned && item.rank === 'mythic').length}개
                     </dd>
                   </div>
                   <div>
@@ -277,7 +287,7 @@ export function AnalysisDetails({
 
         {!filtered.length ? (
           <div className={styles.emptyChart}>
-            <p>조건에 맞는 캐릭터가 없습니다.</p>
+            <p>조건에 맞는 캐릭터 없음</p>
             {query ? (
               <button
                 type="button"

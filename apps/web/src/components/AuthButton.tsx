@@ -4,15 +4,18 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type R
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import type { Session, User } from '@supabase/supabase-js';
-import { AlertTriangle, ArrowLeftRight, BadgeCheck, Eye, EyeOff, KeyRound, Loader2, LockKeyhole, LogIn, LogOut, Save, ShieldCheck, UserRound, UserPlus, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeftRight, BadgeCheck, Eye, EyeOff, KeyRound, Loader2, LockKeyhole, LogIn, LogOut, Mail, Save, ShieldCheck, UserRound, UserPlus, X } from 'lucide-react';
 import { clearAccountConnection, connectAccount, getConnectedAccount, switchConnectedAccount } from '@/lib/accountSwitch';
 import {
+  authCompletionPath,
   createProfileFallback,
   ensureAppProfile,
   formatAuthError,
-  loginIdToAuthEmail,
+  normalizeAuthEmail,
   normalizeLoginId,
+  signInEmail,
   updateAppProfile,
+  validateContactEmail,
   validateLoginId,
   validatePassword,
   validateSignupCode,
@@ -22,9 +25,10 @@ import { hasSupabaseConfig, supabase } from '@/lib/supabase';
 import { isDialogBackdropClick, useModalDialog } from '@/lib/useModalDialog';
 import styles from './AuthButton.module.css';
 
-type AuthMode = 'login' | 'signup' | 'profile';
+type AuthMode = 'login' | 'signup' | 'recover' | 'profile';
 type AuthDraft = {
   loginId: string;
+  email: string;
   password: string;
   nickname: string;
   newPassword: string;
@@ -33,6 +37,7 @@ type AuthDraft = {
 
 const emptyDraft: AuthDraft = {
   loginId: '',
+  email: '',
   password: '',
   nickname: '',
   newPassword: '',
@@ -179,7 +184,7 @@ function AccountSwitchPanel({ session, profile, busy, setBusy, setStatus, onSwit
 
   const addAccount = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const validation = validateLoginId(loginId) ?? validatePassword(password);
+    const validation = signInEmail(loginId) ? validatePassword(password) : '아이디 또는 이메일을 확인해 주세요.';
     if (validation) { setStatus(validation); return; }
     setBusy(true);
     setStatus('준비됨');
@@ -226,7 +231,7 @@ function AccountSwitchPanel({ session, profile, busy, setBusy, setStatus, onSwit
         </button>
       ) : adding ? (
         <form className={styles.switchForm} aria-label="일반 계정 로그인" onSubmit={addAccount}>
-          <Field icon={<UserRound size={19} />} label="연결할 아이디" value={loginId} onChange={setLoginId} autoComplete="username" />
+          <Field icon={<UserRound size={19} />} label="연결할 아이디 또는 이메일" value={loginId} onChange={setLoginId} autoComplete="username" />
           <Field icon={<LockKeyhole size={19} />} label="연결할 비밀번호" value={password} onChange={setPassword} autoComplete="current-password" type="password" />
           <div className={styles.profileActions}>
             <button type="button" className={styles.signOutButton} disabled={busy} onClick={() => { setAdding(false); setLoginId(''); setPassword(''); setStatus('준비됨'); }}>취소</button>
@@ -308,6 +313,7 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
   }, [refreshProfile]);
 
   const openAuth = (nextMode: AuthMode) => {
+    if (mode !== nextMode) setDraft((current) => ({ ...current, password: '', signupCode: '' }));
     setMode(nextMode);
     setStatus('준비됨');
     setOpen(true);
@@ -322,17 +328,17 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
     event.preventDefault();
     if (!supabase) return;
 
-    const loginError = validateLoginId(draft.loginId);
+    const email = signInEmail(draft.loginId);
     const passwordError = validatePassword(draft.password);
-    if (loginError || passwordError) {
-      setStatus(loginError ?? passwordError ?? '입력값을 확인해주세요.');
+    if (!email || passwordError) {
+      setStatus(!email ? '아이디 또는 이메일을 확인해 주세요.' : passwordError ?? '비밀번호를 확인해 주세요.');
       return;
     }
 
     setBusy(true);
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: loginIdToAuthEmail(draft.loginId),
+        email,
         password: draft.password,
       });
       if (error) throw error;
@@ -355,39 +361,76 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
     if (!supabase) return;
 
     const loginError = validateLoginId(draft.loginId);
+    const emailError = validateContactEmail(draft.email);
     const passwordError = validatePassword(draft.password);
     const signupCodeError = validateSignupCode(draft.signupCode);
     const nickname = draft.nickname.trim();
-    if (loginError || passwordError || signupCodeError || !nickname) {
-      setStatus(loginError ?? passwordError ?? signupCodeError ?? '닉네임을 입력해주세요.');
+    const validation = emailError ?? loginError ?? passwordError ?? signupCodeError;
+    if (validation || !nickname || nickname.length > 40) {
+      setStatus(validation ?? '닉네임은 1~40자로 입력해 주세요.');
       return;
     }
 
     const loginId = normalizeLoginId(draft.loginId);
     setBusy(true);
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email: loginIdToAuthEmail(loginId),
+      const { error } = await supabase.auth.signUp({
+        email: normalizeAuthEmail(draft.email),
         password: draft.password,
         options: {
+          emailRedirectTo: new URL(authCompletionPath, window.location.origin).href,
           data: {
             login_id: loginId,
             nickname,
+            signup_invite: draft.signupCode.trim(),
           },
         },
       });
       if (error) throw error;
-      if (data.session?.user) {
-        if (currentAuthUser.current && currentAuthUser.current !== data.session.user.id) return;
-        currentAuthUser.current = data.session.user.id;
-        await refreshProfile(data.session.user);
-        setStatus('회원가입 완료');
-        setOpen(false);
-        onSignedIn?.();
-      } else {
-        setStatus('회원가입 요청 완료');
-      }
+      setStatus('가입 요청 완료. 받은 이메일의 가입 확인 링크를 열어 주세요.');
       setDraft((current) => ({ ...current, password: '', signupCode: '' }));
+    } catch (error) {
+      const code = (error as {code?: string} | null)?.code;
+      setStatus(code === 'unexpected_failure' ? '초대 코드와 이메일, 사용하려는 아이디를 확인해 주세요.' : formatAuthError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitRecovery = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!supabase || busy) return;
+    const validation = validateContactEmail(draft.email);
+    if (validation) { setStatus(validation); return; }
+
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(normalizeAuthEmail(draft.email), {
+        redirectTo: new URL(authCompletionPath, window.location.origin).href,
+      });
+      if (error && error.code !== 'user_not_found') throw error;
+      setStatus('전송 요청 완료. 가입된 주소라면 비밀번호 재설정 이메일을 받을 수 있어요.');
+    } catch (error) {
+      setStatus(formatAuthError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resendConfirmation = async () => {
+    if (!supabase || busy) return;
+    const validation = validateContactEmail(draft.email);
+    if (validation) { setStatus(validation); return; }
+
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: normalizeAuthEmail(draft.email),
+        options: { emailRedirectTo: new URL(authCompletionPath, window.location.origin).href },
+      });
+      if (error && error.code !== 'user_not_found') throw error;
+      setStatus('전송 요청 완료. 가입 확인이 남아 있는 주소라면 이메일을 받을 수 있어요.');
     } catch (error) {
       setStatus(formatAuthError(error));
     } finally {
@@ -456,6 +499,11 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
   const signedIn = Boolean(session?.user);
   const roleLabel = profile?.role === 'admin' ? '관리자' : '일반';
   const statusKind = status.includes('완료') ? 'success' : 'error';
+  const title = signedIn ? '내 계정' : mode === 'signup' ? '회원가입' : mode === 'recover' ? '비밀번호 재설정' : '로그인';
+  const subtitle = signedIn ? '계정 정보와 개인 데이터를 관리하세요.'
+    : mode === 'signup' ? '초대받은 이메일을 인증하면 가입이 완료돼요.'
+    : mode === 'recover' ? '가입할 때 사용한 이메일로 링크를 보내 드려요.'
+    : '로그인하고 내 데이터를 이어서 관리하세요.';
 
   return (
     <>
@@ -472,7 +520,7 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
       </button>
 
       {open && typeof document !== 'undefined' ? createPortal((
-        <ModalShell title={signedIn ? '내 계정' : mode === 'signup' ? '회원가입' : '로그인'} subtitle={signedIn ? '계정 정보와 개인 데이터를 관리하세요.' : mode === 'signup' ? '새 계정을 만들고 나만의 기록을 시작하세요.' : '로그인하고 내 데이터를 이어서 관리하세요.'} onClose={() => setOpen(false)}>
+        <ModalShell title={title} subtitle={subtitle} onClose={() => setOpen(false)}>
           {!hasSupabaseConfig ? (
             <div className={styles.configurationNotice} role="status">
               <AlertTriangle size={20} aria-hidden="true" />
@@ -521,23 +569,35 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
             }} />
           ) : null}
 
-          {hasSupabaseConfig && !signedIn ? <AuthTabs id={authTabsId} mode={mode === 'signup' ? 'signup' : 'login'} busy={busy} onChange={openAuth} /> : null}
+          {hasSupabaseConfig && !signedIn && mode !== 'recover' ? <AuthTabs id={authTabsId} mode={mode === 'signup' ? 'signup' : 'login'} busy={busy} onChange={openAuth} /> : null}
 
           {hasSupabaseConfig && !signedIn && mode === 'login' ? (
             <form key="login" onSubmit={submitLogin} className={styles.form} role="tabpanel" id={`${authTabsId}-login-panel`} aria-labelledby={`${authTabsId}-login-tab`} aria-busy={busy}>
-              <Field icon={<UserRound size={22} strokeWidth={1.7} />} label="아이디" value={draft.loginId} onChange={(value) => updateDraft({ loginId: value })} autoComplete="username" placeholder="mff_agent" />
+              <Field icon={<UserRound size={22} strokeWidth={1.7} />} label="아이디 또는 이메일" value={draft.loginId} onChange={(value) => updateDraft({ loginId: value })} autoComplete="username" />
               <Field icon={<LockKeyhole size={22} strokeWidth={1.7} />} label="비밀번호" type="password" value={draft.password} onChange={(value) => updateDraft({ password: value })} autoComplete="current-password" placeholder="비밀번호 입력" />
               <AuthSubmitButton busy={busy} icon={<LogIn size={22} strokeWidth={1.8} />}>로그인</AuthSubmitButton>
+              <button className={styles.textAction} type="button" onClick={() => openAuth('recover')} disabled={busy}>비밀번호 찾기</button>
             </form>
           ) : null}
 
           {hasSupabaseConfig && !signedIn && mode === 'signup' ? (
             <form key="signup" onSubmit={submitSignup} className={`${styles.form} ${styles.signupForm}`} role="tabpanel" id={`${authTabsId}-signup-panel`} aria-labelledby={`${authTabsId}-signup-tab`} aria-busy={busy}>
-              <Field icon={<UserRound size={22} strokeWidth={1.7} />} label="아이디" value={draft.loginId} onChange={(value) => updateDraft({ loginId: value })} autoComplete="username" placeholder="영문/숫자 조합" />
+              <Field icon={<Mail size={22} strokeWidth={1.7} />} label="이메일" type="email" value={draft.email} onChange={(value) => updateDraft({ email: value })} autoComplete="email" />
+              <Field icon={<UserRound size={22} strokeWidth={1.7} />} label="프로필 아이디" value={draft.loginId} onChange={(value) => updateDraft({ loginId: value })} autoComplete="off" placeholder="영문/숫자 조합" />
               <Field icon={<LockKeyhole size={22} strokeWidth={1.7} />} label="비밀번호" type="password" value={draft.password} onChange={(value) => updateDraft({ password: value })} autoComplete="new-password" placeholder="6자 이상" />
               <Field icon={<UserPlus size={22} strokeWidth={1.7} />} label="닉네임" value={draft.nickname} onChange={(value) => updateDraft({ nickname: value })} autoComplete="nickname" placeholder="게시판 표시 이름" />
               <Field icon={<ShieldCheck size={22} strokeWidth={1.7} />} label="회원가입 코드" type="password" value={draft.signupCode} onChange={(value) => updateDraft({ signupCode: value })} autoComplete="one-time-code" placeholder="초대코드 입력" allowReveal={false} />
               <AuthSubmitButton busy={busy} icon={<KeyRound size={22} strokeWidth={1.8} />}>가입</AuthSubmitButton>
+              <button className={styles.textAction} type="button" onClick={resendConfirmation} disabled={busy}>가입 확인 메일 다시 받기</button>
+            </form>
+          ) : null}
+
+          {hasSupabaseConfig && !signedIn && mode === 'recover' ? (
+            <form onSubmit={submitRecovery} className={styles.form} aria-busy={busy}>
+              <Field icon={<Mail size={22} strokeWidth={1.7} />} label="가입 이메일" type="email" value={draft.email} onChange={(value) => updateDraft({ email: value })} autoComplete="email" />
+              <AuthSubmitButton busy={busy} icon={<Mail size={21} />}>재설정 링크 받기</AuthSubmitButton>
+              <p className={styles.helpText}>이메일 없이 만든 기존 계정은 관리자에게 복구를 요청해 주세요.</p>
+              <button className={styles.textAction} type="button" onClick={() => openAuth('login')} disabled={busy}>로그인으로 돌아가기</button>
             </form>
           ) : null}
 

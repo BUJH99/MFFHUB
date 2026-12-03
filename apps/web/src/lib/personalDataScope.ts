@@ -17,6 +17,7 @@ let stop: (() => void) | undefined;
 let pendingGeneration: number | null = null;
 let initializedGeneration: number | null = null;
 let authEventCounter = 0;
+let supportsCompactSave = true;
 const listeners = new Set<() => void>();
 export function getPersonalDataScope() { return state; }
 export function subscribePersonalDataScope(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; }
@@ -56,10 +57,20 @@ function transportFor(owner: AccountScope): PersonalSyncTransport {
     async save(request) {
       const token = await getScopedAccessToken(owner);
       if (!isCurrentAccountScope(owner) || !supabase) throw new Error('Account changed');
-      const { data, error } = await supabase.rpc('user_settings_save', {
+      const client = supabase;
+      const payload = {
         p_content_key: request.contentKey, p_settings: request.settings,
         p_expected_version: request.expectedVersion, p_request_id: request.requestId,
-      }).setHeader('Authorization', `Bearer ${token}`).abortSignal(AbortSignal.timeout(12_000));
+      };
+      const save = (name: string) => client.rpc(name, payload)
+        .setHeader('Authorization', `Bearer ${token}`).abortSignal(AbortSignal.timeout(12_000));
+      const useCompact = supportsCompactSave;
+      let { data, error } = await save(useCompact ? 'user_settings_save_compact' : 'user_settings_save');
+      if (useCompact && (error?.code === 'PGRST202' || error?.code === '42883')) {
+        supportsCompactSave = false;
+        if (!isCurrentAccountScope(owner)) throw new Error('Account changed');
+        ({ data, error } = await save('user_settings_save'));
+      }
       if (error) throw error;
       return (Array.isArray(data) ? data[0] : data) as PersonalSaveResult;
     },
@@ -136,7 +147,11 @@ export function startAccountSession() {
       acceptSession(session, run);
       if (event === 'TOKEN_REFRESHED') setTimeout(() => { if (run === lifecycle) void retryPersonalSync(); }, 0);
     });
-    const retry = () => { void retryPersonalSync(); };
+    let retryTimer: number | undefined;
+    const retry = () => {
+      if (retryTimer !== undefined) return;
+      retryTimer = window.setTimeout(() => { retryTimer = undefined; void retryPersonalSync(); }, 120);
+    };
     const visible = () => { if (document.visibilityState === 'visible') retry(); };
     window.addEventListener('online', retry);
     window.addEventListener('focus', retry);
@@ -149,6 +164,7 @@ export function startAccountSession() {
       window.removeEventListener('online', retry);
       window.removeEventListener('focus', retry);
       document.removeEventListener('visibilitychange', visible);
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer);
     };
   }
   return () => { subscribers--; if (!subscribers) { stop?.(); stop = undefined; } };
