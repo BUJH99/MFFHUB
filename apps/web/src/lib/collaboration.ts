@@ -5,21 +5,27 @@ import type { ContentChange, ContentCommandResult, ContentEntity, ContentManagem
 
 const unconfiguredServerMessage = '공동 편집 서버가 설정되지 않았습니다.';
 const publishedCacheKey = (documentId: string) => `mff-data-hub:collab-cache:v1:${documentId}`;
+let supportsConditionalRead = true;
 
 export function readCachedPublishedContent(documentId: string): ContentSnapshot | null {
   try {
     const cached = JSON.parse(accountStorage.getItem(publishedCacheKey(documentId)) ?? 'null') as ContentSnapshot | null;
     // A cached release can be viewed but cannot authorize a server write.
-    if (cached?.document?.id === documentId && cached.release && Array.isArray(cached.entities)) {
+    if (cached?.document?.id === documentId && cached.document.visibility === 'public'
+      && cached.release && Array.isArray(cached.entities)) {
       return { ...cached, role: 'viewer' };
     }
   } catch { /* Use basic content if the optional cache cannot be read. */ }
   return null;
 }
 
-export function cachePublishedContent(snapshot: ContentSnapshot) {
+function cachePublishedContent(snapshot: ContentSnapshot) {
   try {
-    if (snapshot.release) accountStorage.setItem(publishedCacheKey(snapshot.document.id), JSON.stringify(snapshot));
+    if (snapshot.release && snapshot.document.visibility === 'public') {
+      accountStorage.setItem(publishedCacheKey(snapshot.document.id), JSON.stringify(snapshot));
+    } else {
+      accountStorage.removeItem(publishedCacheKey(snapshot.document.id));
+    }
   } catch { /* Optional cache failures do not invalidate a server read. */ }
 }
 
@@ -111,13 +117,50 @@ async function rpc<T>(name: string, params: Record<string, unknown>, authenticat
 }
 
 export async function readContent(documentId: string, mode: 'published' | 'draft') {
-  const result = await rpc<ContentSnapshot>('collab_read', { p_document_id: documentId, p_mode: mode }, mode === 'draft');
-  if (!result?.document || result.document.id !== documentId || !Array.isArray(result.entities)) throw new Error('서버 자료 형식이 올바르지 않습니다.');
-  return result;
+  const owner = getAccountScope();
+  const cached = mode === 'published' ? readCachedPublishedContent(documentId) : null;
+  type SnapshotResponse = Omit<ContentSnapshot, 'entities'> & { entities: ContentEntity[] | null };
+  let response: SnapshotResponse | undefined;
+  try {
+    if (cached?.release && supportsConditionalRead) {
+      try {
+        response = await rpc<SnapshotResponse>('collab_read_if_changed', {
+          p_document_id: documentId, p_known_release_id: cached.release.id,
+        }, false);
+      } catch (error) {
+        const code = (error as {code?: string} | null)?.code;
+        if (code !== 'PGRST202' && code !== '42883') throw error;
+        supportsConditionalRead = false;
+        if (!isCurrentAccountScope(owner)) throw new Error('계정이 변경되었습니다. 다시 시도해 주세요.');
+      }
+    }
+    response ??= await rpc<ContentSnapshot>('collab_read', { p_document_id: documentId, p_mode: mode }, mode === 'draft');
+  } catch (error) {
+    if (cached && isCurrentAccountScope(owner) && (error as {code?: string} | null)?.code === '42501') {
+      try { accountStorage.removeItem(publishedCacheKey(documentId)); } catch { /* Optional cache. */ }
+    }
+    throw error;
+  }
+  if (!isCurrentAccountScope(owner)) throw new Error('계정이 변경되었습니다. 다시 시도해 주세요.');
+  if (!response?.document || response.document.id !== documentId) throw new Error('서버 자료 형식이 올바르지 않습니다.');
+  if (response.entities === null && cached?.release && response.release?.id === cached.release.id) {
+    const snapshot = { ...response, entities: cached.entities };
+    if (snapshot.document.visibility !== 'public') cachePublishedContent(snapshot);
+    return snapshot;
+  }
+  if (!Array.isArray(response.entities)) throw new Error('서버 자료 형식이 올바르지 않습니다.');
+  const snapshot = response as ContentSnapshot;
+  if (mode === 'published' && (snapshot.release || cached)) cachePublishedContent(snapshot);
+  return snapshot;
 }
 
 export function commandContent(documentId: string, operation: string, payload: Record<string, unknown>, requestId = crypto.randomUUID()) {
   return rpc<ContentCommandResult>('collab_command', { p_document_id: documentId, p_operation: operation, p_payload: payload, p_request_id: requestId }, true);
+}
+
+/** Release history and the caller's own proposals (anyone who can read the document). */
+export function historyContent(documentId: string) {
+  return rpc<Pick<ContentManagement, 'releases' | 'proposals'>>('collab_history', { p_document_id: documentId }, false);
 }
 
 export function manageContent(documentId: string) {

@@ -1,8 +1,9 @@
 import { generatedComicCards } from './generatedComicCards';
+import { officialComicCards } from './officialComicCards';
 import { type ComicCardDefinition, type EquippedComicCard } from './types';
 import { THANOSVIBS } from './source';
 
-export const comicCardDatabase: ComicCardDefinition[] = generatedComicCards.map((card) => ({
+export const comicCardDatabase: ComicCardDefinition[] = [...generatedComicCards, ...officialComicCards].map((card) => ({
   ...card,
   sourceImageUrl: card.sourceImageUrl.replace(`${THANOSVIBS}/static/cards/`, `${THANOSVIBS}/images/cards/`),
 }));

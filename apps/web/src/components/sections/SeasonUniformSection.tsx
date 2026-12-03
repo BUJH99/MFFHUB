@@ -4,6 +4,7 @@ import { accountStorage, subscribeAccountData } from '@/lib/accountStorage';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Image from '@/components/ui/MffImage';
+import { Check, Search, Shirt } from 'lucide-react';
 import styles from './SeasonUniformSection.module.css';
 
 const years = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030] as const;
@@ -192,164 +193,114 @@ type OwnershipControls = {
   onToggleOwned: (key: string) => void;
 };
 
-type UniformOwnership = {
-  key: string;
-  owned: boolean;
-  onToggleOwned: (key: string) => void;
-};
-
 const lastPopulatedYear = [...years].reverse().find((year) =>
   seasonUniforms.some((season) => season.rows.some((row) => row.heroes[year])),
 );
 
-function HeroTile({ hero: character, ownership }: { hero: SeasonHero; ownership?: UniformOwnership }) {
-  return (
-    <div className={styles.heroTile}>
-      <Image src={character.imageUrl} alt="" width={36} height={36} unoptimized className={styles.portrait} />
-      <span className={styles.heroName}>{character.name}</span>
-      {ownership ? (
-        <label className={styles.ownedControl} data-owned={ownership.owned || undefined}>
-          <input
-            type="checkbox"
-            checked={ownership.owned}
-            onChange={() => ownership.onToggleOwned(ownership.key)}
-            data-testid={`season-owned-${ownership.key}`}
-            aria-label={`${character.name} 시즌 유니폼 보유`}
-          />
-          <span>{ownership.owned ? '보유' : '미보유'}</span>
-        </label>
-      ) : null}
-    </div>
-  );
-}
+const shownYears = years.filter((year) => !lastPopulatedYear || year <= lastPopulatedYear);
+const seasonMonths: Record<SeasonName, number> = { 봄: 3, 여름: 7, 할로윈: 10, 홀리데이: 12 };
 
-function OwnedUniformTile({ season, row, year, ownedUniformKeys, onToggleOwned }: {
-  season: SeasonName;
-  row: SeasonRow;
-  year: Year;
-} & OwnershipControls) {
+type Cell = { key: string; season: SeasonName; gender: Gender; year: Year; hero: SeasonHero };
+const cells: Cell[] = seasonUniforms.flatMap((season) => season.rows.flatMap((row) => shownYears.flatMap((year) => {
   const character = row.heroes[year];
-  if (!character) return null;
-  const key = getSeasonUniformKey(season, row.gender, year, character);
-  return <HeroTile hero={character} ownership={{ key, owned: ownedUniformKeys.has(key), onToggleOwned }} />;
+  return character ? [{ key: getSeasonUniformKey(season.name, row.gender, year, character), season: season.name, gender: row.gender, year, hero: character }] : [];
+})));
+const recommendedCells = (rows: RecommendationRow[]) => rows.flatMap((row) => row.heroes.flatMap((character) => {
+  const found = [...cells].reverse().find((cell) => cell.season === row.season && cell.gender === row.gender && cell.hero.name === character.name);
+  return found ? [found] : [];
+}));
+const pvpCells = recommendedCells(pvpRecommendations);
+const pveCells = recommendedCells(pveRecommendations);
+const pvpKeys = new Set(pvpCells.map((cell) => cell.key));
+const pveKeys = new Set(pveCells.map((cell) => cell.key));
+
+function nextSeason(now = new Date()) {
+  const month = now.getMonth() + 1;
+  const found = (Object.entries(seasonMonths) as [SeasonName, number][]).find(([, value]) => value >= month);
+  return found ? `${found[0]} ${found[1]}월` : '봄 3월';
 }
 
-function SeasonMatrix(ownership: OwnershipControls) {
-  return (
-    <div className={`${styles.tablePanel} ${styles.matrixPanel}`} data-testid="season-uniform-matrix">
-      <table className={`${styles.table} ${styles.matrixTable}`} aria-label="연도별 시즌 유니폼">
-        <colgroup>
-          <col className={styles.seasonColumn} />
-          <col className={styles.genderColumn} />
-          {years.map((year) => <col key={year} className={lastPopulatedYear && year > lastPopulatedYear ? styles.futureColumn : undefined} />)}
-        </colgroup>
-        <thead>
-          <tr>
-            <th scope="col">시즌</th>
-            <th scope="col">성별</th>
-            {years.map((year) => <th scope="col" key={year}>{year}</th>)}
-          </tr>
-        </thead>
-        {seasonUniforms.map((season) => (
-          <tbody key={season.name}>
-            {season.rows.map((row, rowIndex) => (
-              <tr key={row.gender}>
-                {rowIndex === 0 ? (
-                  <th scope="rowgroup" rowSpan={season.rows.length} className={styles.seasonLabel} data-season={season.name}>{season.name}</th>
-                ) : null}
-                <th scope="row" className={styles.genderLabel}>{row.gender}</th>
-                {years.map((year) => (
-                  <td key={year}>
-                    <OwnedUniformTile season={season.name} row={row} year={year} {...ownership} />
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        ))}
-      </table>
-    </div>
-  );
+type Filter = { owned: 'all' | 'owned' | 'missing'; pvp: boolean; pve: boolean; query: string };
+const cellVisible = (cell: Cell, owned: boolean, filter: Filter) => (filter.owned === 'all' || (filter.owned === 'owned') === owned)
+  && (!filter.pvp || pvpKeys.has(cell.key)) && (!filter.pve || pveKeys.has(cell.key))
+  && (!filter.query || cell.hero.name.includes(filter.query.trim()));
+
+function UniformTile({ cell, owned, dim, onToggleOwned }: { cell: Cell; owned: boolean; dim: boolean; onToggleOwned: (key: string) => void }) {
+  return <button type="button" className={styles.heroTile} data-owned={owned || undefined} data-dim={dim || undefined}
+    aria-pressed={owned} onClick={() => onToggleOwned(cell.key)} data-testid={`season-owned-${cell.key}`}
+    aria-label={`${cell.year} ${cell.season} ${cell.hero.name} · ${owned ? '보유' : '미보유'}`}>
+    <Image src={cell.hero.imageUrl} alt="" width={36} height={36} unoptimized className={styles.portrait} />
+    <span className={styles.tileCopy}>
+    <span className={styles.heroName}>{cell.hero.name}</span>
+    <span className={styles.tags}>{pvpKeys.has(cell.key) ? <i data-tag="pvp">PVP</i> : null}{pveKeys.has(cell.key) ? <i data-tag="pve">PVE</i> : null}</span>
+    </span>
+    <span className={styles.ownedControl} data-owned={owned || undefined} aria-hidden="true"><Check size={12} strokeWidth={3} /></span>
+  </button>;
 }
 
-function CompactSeasonList(ownership: OwnershipControls) {
-  return (
-    <div className={styles.compactSeasons} data-testid="season-uniform-mobile">
+function SeasonMatrix({ ownedUniformKeys, onToggleOwned, filter }: OwnershipControls & { filter: Filter }) {
+  return <div className={`${styles.tablePanel} ${styles.matrixPanel}`} data-testid="season-uniform-matrix">
+    <table className={`${styles.table} ${styles.matrixTable}`} aria-label="연도별 시즌 유니폼">
+      <colgroup><col className={styles.seasonColumn} /><col className={styles.genderColumn} />{shownYears.map((year) => <col key={year} />)}</colgroup>
+      <thead><tr><th scope="col">시즌</th><th scope="col" aria-label="성별" />{shownYears.map((year) => <th scope="col" key={year}>{year}</th>)}</tr></thead>
       {seasonUniforms.map((season) => {
-        const seasonYears = years.filter((year) => season.rows.some((row) => row.heroes[year])).reverse();
-        return (
-          <div key={season.name} className={styles.tablePanel}>
-            <table className={`${styles.table} ${styles.compactTable}`} aria-label={`${season.name} 시즌 유니폼`}>
-              <colgroup>
-                <col className={styles.yearColumn} />
-                {season.rows.map((row) => <col key={row.gender} />)}
-              </colgroup>
-              <thead>
-                <tr><th colSpan={season.rows.length + 1} className={styles.compactSeasonTitle} data-season={season.name}>{season.name}</th></tr>
-                <tr>
-                  <th scope="col">연도</th>
-                  {season.rows.map((row) => <th scope="col" key={row.gender}>{row.gender}</th>)}
-                </tr>
-              </thead>
-              <tbody>
-                {seasonYears.map((year) => (
-                  <tr key={year}>
-                    <th scope="row">{year}</th>
-                    {season.rows.map((row) => (
-                      <td key={row.gender}>
-                        {row.heroes[year] ? <OwnedUniformTile season={season.name} row={row} year={year} {...ownership} /> : '—'}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        );
+        const seasonCells = cells.filter((cell) => cell.season === season.name);
+        return <tbody key={season.name}>{season.rows.map(({ gender }, index) => <tr key={gender}>
+          {index === 0 ? <th scope="rowgroup" rowSpan={season.rows.length} className={styles.seasonLabel} data-season={season.name}><strong>{season.name}</strong><small>{seasonCells.filter((cell) => ownedUniformKeys.has(cell.key)).length}/{seasonCells.length}</small></th> : null}
+          <th scope="row" className={styles.genderLabel}>{gender}</th>
+          {shownYears.map((year) => <td key={year}><div className={styles.cellStack}>
+            {seasonCells.filter((cell) => cell.year === year && cell.gender === gender).map((cell) => <UniformTile key={cell.key} cell={cell} owned={ownedUniformKeys.has(cell.key)} dim={!cellVisible(cell, ownedUniformKeys.has(cell.key), filter)} onToggleOwned={onToggleOwned} />)}
+          </div></td>)}
+        </tr>)}</tbody>;
       })}
-    </div>
-  );
+    </table>
+  </div>;
 }
 
-function RecommendationTable({ title, rows }: { title: string; rows: RecommendationRow[] }) {
-  return (
-    <div className={`${styles.tablePanel} ${styles.recommendationPanel}`} style={{ flexGrow: rows.length }}>
-      <table className={`${styles.table} ${styles.recommendationTable}`} aria-label={title}>
-        <colgroup>
-          <col className={styles.seasonColumn} />
-          <col className={styles.genderColumn} />
-          <col />
-        </colgroup>
-        <thead>
-          <tr><th colSpan={3} className={styles.recommendationTitle}>{title}</th></tr>
-          <tr><th scope="col">시즌</th><th scope="col">성별</th><th scope="col">캐릭터</th></tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={`${row.season}-${row.gender}`}>
-              <th scope="row" className={styles.seasonLabel} data-season={row.season}>{row.season}</th>
-              <td className={styles.genderLabel}>{row.gender}</td>
-              <td>
-                <div className={styles.recommendationHeroes}>
-                  {row.heroes.map((character) => <HeroTile key={character.name} hero={character} />)}
-                </div>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+function CompactSeasonList({ ownedUniformKeys, onToggleOwned, filter, season }: OwnershipControls & { filter: Filter; season: SeasonName }) {
+  const seasonCells = cells.filter((cell) => cell.season === season);
+  const years = [...new Set(seasonCells.map((cell) => cell.year))].sort((a, b) => b - a);
+  const latest = new Date().getFullYear();
+  return <div className={styles.compactSeasons} data-testid="season-uniform-mobile">
+    <section className={styles.tablePanel} aria-label={`${season} 시즌 유니폼`}>
+      <div className={styles.compactYearHeader}><span>연도</span><span>여성</span><span>남성</span></div>
+      {shownYears.some((year) => year === latest) && !years.some((year) => year === latest) && new Date().getMonth() + 1 <= seasonMonths[season]
+        ? <div className={styles.compactYear}><span>{latest}</span><p className={styles.upcomingSeason}>{seasonMonths[season]}월 시즌 유니폼 미등록</p></div> : null}
+      {years.map((year) => {
+        const visible = seasonCells.filter((cell) => cell.year === year && cellVisible(cell, ownedUniformKeys.has(cell.key), filter));
+        if (!visible.length) return null;
+        return <div key={year} className={styles.compactYear}><span>{year}</span>{(['여성', '남성'] as const).map((gender) => <div key={gender}>
+          {visible.filter((cell) => cell.gender === gender).map((cell) => <UniformTile key={cell.key} cell={cell} owned={ownedUniformKeys.has(cell.key)} dim={false} onToggleOwned={onToggleOwned} />)}
+        </div>)}</div>;
+      })}
+    </section>
+  </div>;
+}
+
+function RecommendationList({ title, list, ownedUniformKeys, onToggleOwned }: { title: string; list: Cell[] } & OwnershipControls) {
+  const missing = list.filter((cell) => !ownedUniformKeys.has(cell.key));
+  const owned = list.filter((cell) => ownedUniformKeys.has(cell.key));
+  return <section className={styles.recommendationPanel} aria-label={`${title} 추천`}>
+    <h3><span>{title}</span><small>{owned.length}/{list.length}</small></h3>
+    <ul>{missing.map((cell) => <li key={cell.key}>
+      <Image src={cell.hero.imageUrl} alt="" width={36} height={36} unoptimized className={styles.portrait} />
+      <span><strong>{cell.hero.name}</strong><small>{cell.year} {cell.season}</small></span>
+      <button type="button" className={styles.ownedControl} aria-pressed={false} aria-label={`${cell.hero.name} 보유로 표시`} onClick={() => onToggleOwned(cell.key)}><Check size={13} strokeWidth={3} /></button>
+    </li>)}</ul>
+    {owned.length ? <div className={styles.ownedStrip} aria-label={`${title} 보유`}>{owned.map((cell) => <Image key={cell.key} src={cell.hero.imageUrl} alt={cell.hero.name} title={`${cell.hero.name} · 보유`} width={26} height={26} unoptimized />)}</div> : null}
+  </section>;
 }
 
 export function SeasonUniformSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const [compact, setCompact] = useState(false);
+  const [season, setSeason] = useState<SeasonName>(() => seasonUniforms.find(({ name }) => seasonMonths[name] >= new Date().getMonth() + 1)?.name ?? '봄');
   const [ownedUniformKeys, setOwnedUniformKeys] = useState<Set<string>>(() => new Set());
   const [ownershipReady, setOwnershipReady] = useState(false);
   const lastPersistedOwnership = useRef<string | null>(null);
   const ownedUniformCount = ownedUniformKeys.size;
-  const missingUniformCount = Math.max(totalUniforms - ownedUniformCount, 0);
+  const [filter, setFilter] = useState<Filter>({ owned: 'all', pvp: false, pve: false, query: '' });
+  const recommendedMissing = new Set([...pvpCells, ...pveCells].filter((cell) => !ownedUniformKeys.has(cell.key)).map((cell) => cell.key)).size;
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
@@ -405,28 +356,37 @@ export function SeasonUniformSection() {
   };
 
   return (
-    <section ref={sectionRef} className={styles.workspace} aria-labelledby="season-uniform-title" data-testid="season-uniform-page">
+    <section ref={sectionRef} className={styles.workspace} data-compact={compact || undefined} aria-labelledby="season-uniform-title" data-testid="season-uniform-page">
       <header className={styles.summary}>
-        <div className={styles.summaryTitle}>
-          <h2 id="season-uniform-title">시즌 유니폼</h2>
-          <span>{years[0]}–{years[years.length - 1]}</span>
-        </div>
+        <div className={styles.summaryTitle}><span><Shirt size={23} aria-hidden="true" /></span><h2 id="season-uniform-title">시즌 유니폼</h2></div>
         <div className={styles.summaryStats}>
-          <span>총 <strong>{totalUniforms}</strong>종</span>
-          <span className={styles.ownedStat}>보유 <strong>{ownedUniformCount}</strong>종</span>
-          <span>미보유 <strong>{missingUniformCount}</strong>종</span>
-          <span>PVP 추천 <strong>{pvpRecommendations.reduce((sum, row) => sum + row.heroes.length, 0)}</strong>명</span>
-          <span>PVE 추천 <strong>{pveRecommendations.reduce((sum, row) => sum + row.heroes.length, 0)}</strong>명</span>
+          <span className={styles.ownedStat}>보유 <strong>{ownedUniformCount}</strong> / {totalUniforms}</span>
+          <span>추천 미보유 <strong>{recommendedMissing}</strong></span>
+          <span>다음 시즌 <strong>{nextSeason()}</strong></span>
         </div>
       </header>
+      {compact ? <nav className={styles.seasonTabs} aria-label="시즌">{seasonUniforms.map(({ name }) => {
+        const entries = cells.filter((cell) => cell.season === name);
+        return <button key={name} type="button" aria-pressed={season === name} onClick={() => setSeason(name)}>
+          {name}<small>{entries.filter((cell) => ownedUniformKeys.has(cell.key)).length}/{entries.length}</small>
+        </button>;
+      })}</nav> : null}
+      <div className={styles.filters} role="group" aria-label="시즌 유니폼 필터">
+        <div className={styles.segment}>{([['all', `전체 ${totalUniforms}`], ['owned', `보유 ${ownedUniformCount}`], ['missing', `미보유 ${totalUniforms - ownedUniformCount}`]] as const).map(([value, label]) =>
+          <button type="button" key={value} aria-pressed={filter.owned === value} onClick={() => setFilter((current) => ({ ...current, owned: value }))}>{label}</button>)}</div>
+        <button type="button" className={styles.chipToggle} data-tag="pvp" aria-pressed={filter.pvp} onClick={() => setFilter((current) => ({ ...current, pvp: !current.pvp }))}>PVP 추천</button>
+        <button type="button" className={styles.chipToggle} data-tag="pve" aria-pressed={filter.pve} onClick={() => setFilter((current) => ({ ...current, pve: !current.pve }))}>PVE 추천</button>
+        <label className={styles.search}><Search size={15} aria-hidden="true" /><input value={filter.query} placeholder="캐릭터" aria-label="시즌 유니폼 캐릭터 검색" onChange={(event) => { const query = event.currentTarget.value; setFilter((current) => ({ ...current, query })); }} /></label>
+      </div>
 
       <div className={styles.layout}>
-        {compact ? <CompactSeasonList ownedUniformKeys={ownedUniformKeys} onToggleOwned={toggleOwnedUniform} />
-          : <SeasonMatrix ownedUniformKeys={ownedUniformKeys} onToggleOwned={toggleOwnedUniform} />}
-        <div className={styles.recommendations} data-testid="season-recommendations">
-          <RecommendationTable title="PVP 추천" rows={pvpRecommendations} />
-          <RecommendationTable title="PVE 추천" rows={pveRecommendations} />
-        </div>
+        {compact ? <CompactSeasonList ownedUniformKeys={ownedUniformKeys} onToggleOwned={toggleOwnedUniform} filter={filter} season={season} />
+          : <SeasonMatrix ownedUniformKeys={ownedUniformKeys} onToggleOwned={toggleOwnedUniform} filter={filter} />}
+        <aside className={styles.recommendations} data-testid="season-recommendations" aria-labelledby="season-recommend-title">
+          <h2 id="season-recommend-title">추천 유니폼<small>미보유 {recommendedMissing}</small></h2>
+          <RecommendationList title="PVP" list={pvpCells} ownedUniformKeys={ownedUniformKeys} onToggleOwned={toggleOwnedUniform} />
+          <RecommendationList title="PVE" list={pveCells} ownedUniformKeys={ownedUniformKeys} onToggleOwned={toggleOwnedUniform} />
+        </aside>
       </div>
     </section>
   );

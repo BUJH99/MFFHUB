@@ -15,6 +15,7 @@ import type { UserCharacter } from '@mff-data-hub/types';
 export const myArtifactStarOptions = [0, 3, 4, 5, 6] as const;
 
 export const myCharacterStorageKey = 'mff-data-hub:my-character-builds:v1';
+export const maxMyCharacterLevel = 90;
 
 export const uniformOwnershipPageSize = 6;
 
@@ -43,15 +44,15 @@ export const tierIconOptions = [
 ] as const;
 
 export const normalUruOptions = [
-  { value: 'physical-attack', name: '일반 우루: 물리 공격력', label: '물공', stats: ['Physical Attack'], tone: 'bg-red-50 text-red-700 border-red-200' },
-  { value: 'energy-attack', name: '일반 우루: 에너지 공격력', label: '에공', stats: ['Energy Attack'], tone: 'bg-blue-50 text-blue-700 border-blue-200' },
-  { value: 'hp', name: '일반 우루: HP', label: 'HP', stats: ['HP'], tone: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  { value: 'critical-rate', name: '일반 우루: 치명타율', label: '치확', stats: ['Critical Rate'], tone: 'bg-amber-50 text-amber-700 border-amber-200' },
-  { value: 'critical-damage', name: '일반 우루: 치명타 피해', label: '치피', stats: ['Critical Damage'], tone: 'bg-orange-50 text-orange-700 border-orange-200' },
-  { value: 'ignore-defense', name: '일반 우루: 방어 무시', label: '무방', stats: ['Ignore Defense'], tone: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
-  { value: 'skill-cooldown', name: '일반 우루: 스킬 쿨타임', label: '쿨감', stats: ['Skill Cooldown'], tone: 'bg-violet-50 text-violet-700 border-violet-200' },
-  { value: 'attack-speed', name: '일반 우루: 공격 속도', label: '공속', stats: ['Attack Speed'], tone: 'bg-slate-50 text-slate-700 border-slate-200' },
-  { value: 'dodge', name: '일반 우루: 회피율', label: '회피', stats: ['Dodge'], tone: 'bg-lime-50 text-lime-700 border-lime-200' },
+  { value: 'physical-attack', iconSrc: '/mff-assets/items/uru_physical_attack.png', name: '일반 우루: 물리 공격력', label: '물공', stats: ['Physical Attack'], tone: 'bg-red-50 text-red-700 border-red-200' },
+  { value: 'energy-attack', iconSrc: '/mff-assets/items/uru_energy_attack.png', name: '일반 우루: 에너지 공격력', label: '에공', stats: ['Energy Attack'], tone: 'bg-blue-50 text-blue-700 border-blue-200' },
+  { value: 'hp', iconSrc: '/mff-assets/items/uru_hp.png', name: '일반 우루: HP', label: 'HP', stats: ['HP'], tone: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  { value: 'critical-rate', iconSrc: '/mff-assets/items/uru_critical_rate.png', name: '일반 우루: 치명타율', label: '치확', stats: ['Critical Rate'], tone: 'bg-amber-50 text-amber-700 border-amber-200' },
+  { value: 'critical-damage', iconSrc: '/mff-assets/items/uru_critical_damage.png', name: '일반 우루: 치명타 피해', label: '치피', stats: ['Critical Damage'], tone: 'bg-orange-50 text-orange-700 border-orange-200' },
+  { value: 'ignore-defense', iconSrc: '/mff-assets/items/uru_ignore_defense.png', name: '일반 우루: 방어 무시', label: '무방', stats: ['Ignore Defense'], tone: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
+  { value: 'skill-cooldown', iconSrc: '/mff-assets/items/uru_skill_cooldown.png', name: '일반 우루: 스킬 쿨타임', label: '쿨감', stats: ['Skill Cooldown'], tone: 'bg-violet-50 text-violet-700 border-violet-200' },
+  { value: 'attack-speed', iconSrc: '/mff-assets/items/uru_attack_speed.png', name: '일반 우루: 공격 속도', label: '공속', stats: ['Attack Speed'], tone: 'bg-slate-50 text-slate-700 border-slate-200' },
+  { value: 'dodge', iconSrc: '/mff-assets/items/uru_dodge.png', name: '일반 우루: 회피율', label: '회피', stats: ['Dodge'], tone: 'bg-lime-50 text-lime-700 border-lime-200' },
 ] as const;
 
 export type NormalUruOption = (typeof normalUruOptions)[number];
@@ -225,10 +226,15 @@ export function normalizeMyTier(value?: string) {
   return 'T1';
 }
 
-export function myTierPatch(tier: string): Partial<MyCharacterBuild> {
-  if (tier === 'T4') return { tier, level: 80 };
+export function getMyCharacterLevelCap(tier?: string | null) {
+  return tier === 'T4' ? maxMyCharacterLevel : 80;
+}
+
+export function myTierPatch(tier: string, currentLevel = 80): Partial<MyCharacterBuild> {
+  if (tier === 'T4') return { tier, level: clampInteger(currentLevel, 80, 80, maxMyCharacterLevel) };
   if (tier === 'T3') return { tier, level: 70 };
-  return { tier };
+  const cap = getMyCharacterLevelCap(tier);
+  return currentLevel > cap ? { tier, level: cap } : { tier };
 }
 
 export function uniformOwnershipKey(uniform: CatalogUniform, index: number) {
@@ -267,7 +273,7 @@ export function uruOptionFor(value?: string) {
   if (!value || value === 'none') return { value: 'none' as UruSlotValue, kind: 'none' as const, name: '미장착', label: '없음', stats: [] as string[], iconSrc: undefined, tone: 'border-slate-200 bg-slate-50 text-slate-400' };
   if (value.startsWith('normal:')) {
     const option = normalUruOptionFor(value.slice('normal:'.length));
-    return { ...option, value: `normal:${option.value}` as UruSlotValue, kind: 'normal' as const, iconSrc: undefined };
+    return { ...option, value: `normal:${option.value}` as UruSlotValue, kind: 'normal' as const };
   }
   const odinValue = value.startsWith('odin:') ? value.slice('odin:'.length) : value;
   const option = odinBlessingOptionFor(odinValue);
@@ -350,10 +356,11 @@ export function iso8SetOptionFor(value?: string) {
 
 export function createDefaultMyBuild(character: CatalogCharacter): MyCharacterBuild {
   const roster = getRosterForCharacter(character);
+  const tier = normalizeMyTier(roster?.tier);
 
   return {
-    tier: normalizeMyTier(roster?.tier),
-    level: clampInteger(roster?.level, roster?.owned === false ? 60 : 70, 60, 80),
+    tier,
+    level: clampInteger(roster?.level, roster?.owned === false ? 60 : 70, 60, getMyCharacterLevelCap(tier)),
     typeEnhancement: 0,
     eliteGearUnlocked: false,
     eliteGearLevel: 0,
@@ -368,10 +375,12 @@ export function createDefaultMyBuild(character: CatalogCharacter): MyCharacterBu
 
 export function normalizeMyBuild(character: CatalogCharacter, stored?: StoredMyCharacterBuild): MyCharacterBuild {
   const fallback = createDefaultMyBuild(character);
+  const tier = normalizeMyTier(stored?.tier ?? fallback.tier);
+  const levelCap = getMyCharacterLevelCap(tier);
 
   return {
-    tier: normalizeMyTier(stored?.tier ?? fallback.tier),
-    level: clampInteger(stored?.level, fallback.level, 60, 80),
+    tier,
+    level: clampInteger(stored?.level, Math.min(fallback.level, levelCap), 60, levelCap),
     typeEnhancement: clampInteger(stored?.typeEnhancement, fallback.typeEnhancement, 0, 6),
     eliteGearUnlocked: Boolean(stored?.eliteGearUnlocked ?? fallback.eliteGearUnlocked),
     eliteGearLevel: clampInteger(stored?.eliteGearLevel, fallback.eliteGearLevel, 0, 20),

@@ -2,7 +2,7 @@
 
 import Image from '@/components/ui/MffImage';
 import { defaultRangeExtractor, useVirtualizer, type Range } from '@tanstack/react-virtual';
-import { Grid2X2, RotateCcw, RotateCw, Search } from 'lucide-react';
+import { BarChart3, ChevronDown, Columns3, History, RotateCcw, Rows3, Search, Settings2 } from 'lucide-react';
 import {
   closestCenter,
   pointerWithin,
@@ -32,23 +32,29 @@ import {
 import {
   thanosvibsAttributeIconUrl,
   catalogCharacters,
+  supportTierLayout,
   type TierListCombatType,
   type TierListMode,
 } from '@mff-data-hub/data';
 import { normalizeTierSearch } from '../../lib/tierListResolver';
 import { useCollaborativeDocument } from '@/lib/useCollaborativeDocument';
 import { CollaborationToolbar } from '@/components/CollaborationToolbar';
-import { CardSelect, type CardSelectOption } from '@/components/ui/CardSelect';
+import { CollaborationManager } from '@/components/CollaborationManager';
+import { diffContentEntities, readContent, releaseEntities } from '@/lib/collaboration';
+import { appliedTierRequests, tierReleaseChanges } from '@/lib/tierReleaseChanges';
+import { getRosterForCharacter, readStoredMyBuilds } from '@/lib/myCharacterBuild';
+import { type CardSelectOption } from '@/components/ui/CardSelect';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { SheetHeader } from '@/components/ui/SheetHeader';
-import { applyTierEditorState, createTierEntry, createTierSeed, resetTierEntry, tierEntitiesToRows, tierEntityChanges, tierStateFromEntities, validateTierEntities } from '@/lib/collabTier';
-import type { ContentEntity } from '@/lib/collaborationTypes';
+import { applyTierEditorState, createTierEntry, createTierSeed, hideLegacySupportTier, resetTierEntry, tierEntitiesToRows, tierEntityChanges, tierStateFromEntities, validateTierEntities, withSupportTierGroups } from '@/lib/collabTier';
+import type { ContentEntity, ContentMode } from '@/lib/collaborationTypes';
 import { getAccountScope, isCurrentAccountScope, subscribeScopedAccountData } from '@/lib/accountStorage';
 import { TierCharacterCard, TierDragOverlayCard, TierSortableGrid } from './TierListCards';
-import { detailWidth, TierEntryDetails, tierFilterIcon, type TierCharacterChoice } from './TierEntryDetails';
+import { detailWidth, TierEntryDetails, type TierCharacterChoice } from './TierEntryDetails';
+import { makeTierNote, TierChangeCounts, TierNextDetails, TierNextSummary, TierRequestDialog, TierUpdatesPanel, useTierHistory } from './TierVersionPanels';
 import styles from './TierListSection.module.css';
 import {
   type TierGearId,
+  type TierBoardColumn,
   type TierListEditorState,
   type EditableTierEntry,
   type EditableTierRow,
@@ -66,27 +72,33 @@ import {
   createEmptyTypeEntryBuckets,
   buildTierLookup,
   resolveTierDropTarget,
+  moveTierEntryBefore,
   moveTierEntryToTypeIndex,
   reorderVisibleTierEntries,
 } from '@/lib/tierListEditor';
 
 type TypeFilter = 'ALL' | TierListCombatType;
+type TierView = 'type' | 'all';
 
 type FilteredTierRow = EditableTierRow & {
   entriesByType: Record<TierListCombatType, EditableTierEntry[]>;
 };
+type BoardSegment = { column: TierBoardColumn; entries: EditableTierEntry[] };
+type BoardCell = { tier: string; context?: 'PVE' | 'PVP' | 'shared'; segments: BoardSegment[] };
+type BoardRow = { id: string; title: string; cells: BoardCell[] };
 
-const tierModeOptions = [{ value: 'pve', label: 'PVE' }, { value: 'pvp', label: 'PVP' }] as const;
+const tierModeOptions = [{ value: 'pve', label: 'PVE' }, { value: 'pvp', label: 'PVP' }, { value: 'support', label: 'Support' }] as const;
+const tierViewOptions = [{ value: 'all', label: '통합' }, { value: 'type', label: '타입별' }] as const;
+const tierTone = (title?: string) => ({ META: 'meta', 'NICHE META': 'niche', NICHE: 'niche', S: 's', A: 'a', B: 'b', C: 'c', POOP: 'poop' } as Record<string, string>)[(title ?? '').toUpperCase()] ?? 'other';
+const columnEntries = (row: FilteredTierRow, column: TierBoardColumn) => column === 'all' ? row.entries : row.entriesByType[column];
 
 const comparisonBoardMinWidth = 940;
 const comparisonHeaderHeight = 40;
-const typeFilterOptions: CardSelectOption[] = [
-  { value: 'ALL', label: 'ALL TYPE' },
-  ...typeOrder.map((type) => ({ value: type, label: typeLabels[type], iconSrc: thanosvibsAttributeIconUrl(type.toLowerCase()) })),
-];
+const supportHeaderHeight = 60;
 
 export function TierListSection({ mode: initialMode = 'pve' }: { mode?: TierListMode }) {
   const [mode, setMode] = useState(initialMode);
+  const [view, setView] = useState<TierView>('all');
   const previousMode = useRef(mode);
   const activeModeButton = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
@@ -94,42 +106,83 @@ export function TierListSection({ mode: initialMode = 'pve' }: { mode?: TierList
     previousMode.current = mode;
   }, [mode]);
 
-  return <TierListWorkspace key={mode} mode={mode} onModeChange={setMode} activeModeButton={activeModeButton} />;
+  return <TierListWorkspace key={mode} mode={mode} onModeChange={setMode} activeModeButton={activeModeButton} view={view} onViewChange={setView} />;
 }
 
-function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
+function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userView, onViewChange }: {
   mode: TierListMode;
   onModeChange: (mode: TierListMode) => void;
   activeModeButton: Ref<HTMLButtonElement>;
+  view: TierView;
+  onViewChange: (view: TierView) => void;
 }) {
   const seedFactory = useCallback(() => createTierSeed(mode), [mode]);
-  const workspace = useCollaborativeDocument(mode === 'pve' ? 'tier-pve' : 'tier-pvp', seedFactory, validateTierEntities);
+  const workspace = useCollaborativeDocument(`tier-${mode}`, seedFactory, validateTierEntities);
+  const support = mode === 'support';
+  const [screen, setScreen] = useState<'board' | 'updates' | 'admin'>('board');
+  const modeBeforeAdmin = useRef<ContentMode | null>(null);
+  const [adminTab, setAdminTab] = useState<'proposals' | 'next' | 'members' | 'sources'>('next');
+  const [changedOnly, setChangedOnly] = useState(false);
+  const [requestEntry, setRequestEntry] = useState<EditableTierEntry | null>(null);
+  const [publishNote, setPublishNote] = useState<string | null>(null);
+  const [notifyRequesters, setNotifyRequesters] = useState(true);
+  const [otherRanks, setOtherRanks] = useState<Map<string, string>>();
+  const history = useTierHistory(workspace, screen === 'admin' ? adminTab : screen);
+  const currentRelease = history?.releases.find((release) => release.id === workspace.document.publishedReleaseId) ?? history?.releases[0];
+  const previousRelease = history?.releases.find((release) => release.version === (currentRelease?.version ?? 0) - 1);
+  const published = useMemo(() => currentRelease ? releaseEntities(currentRelease.payload) : [], [currentRelease]);
+  const releaseChanges = useMemo(() => currentRelease && (previousRelease || currentRelease.version === 1)
+    ? tierReleaseChanges(releaseEntities(previousRelease?.payload), published) : new Map(), [currentRelease, previousRelease, published]);
+  const recentNotices = currentRelease?.payload && !Array.isArray(currentRelease.payload) && currentRelease.payload.notifyRequesters
+    ? appliedTierRequests(history?.proposals ?? [], releaseChanges, published, previousRelease?.createdAt, currentRelease.createdAt).length : 0;
+  const pendingRequests = history?.management?.proposals.filter(({ status }) => status === 'pending').length ?? 0;
+  const drafting = screen === 'admin' && workspace.canEdit && adminTab === 'next';
+  const view = drafting ? 'all' : userView;
+  const showBoard = screen === 'board' || (screen === 'admin' && !workspace.canEdit) || drafting;
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('ALL');
   const [selectedTierFilter, setTierFilter] = useState('ALL');
+  const [ownedOnly, setOwnedOnly] = useState(false);
+  const [toggledTiers, setToggledTiers] = useState<ReadonlySet<string>>(() => new Set());
+  const ownedIds = useMemo(() => ownedOnly ? new Set([
+    ...catalogCharacters.filter((character) => getRosterForCharacter(character)?.owned).map((character) => character.id),
+    ...Object.keys(readStoredMyBuilds()),
+  ]) : null, [ownedOnly]);
   const [selectedEntryKey, setSelectedEntryKey] = useState<string | null>(null);
   const [detailAnchor, setDetailAnchor] = useState({ left: 16, top: 160 });
   const openedEntryRef = useRef<ContentEntity | undefined>(undefined);
   const [activeEntryKey, setActiveEntryKey] = useState<string | null>(null);
   // Live dnd-kit container previews are separate from the persisted editor.
   const [dragPreviewRows, setDragPreviewRows] = useState<TierListEditorState['rows'] | null>(null);
-  const [editorStates, setEditorStates] = useState<Record<TierListMode, TierListEditorState>>({
-    pve: createEmptyTierListEditorState(),
-    pvp: createEmptyTierListEditorState(),
-  });
+  const [editorState, setEditorState] = useState(createEmptyTierListEditorState);
   const [editorHydrated, setEditorHydrated] = useState(false);
-  const editorState = editorStates[mode] ?? createEmptyTierListEditorState();
   const accountScopeRef = useRef(getAccountScope());
   const personal = workspace.mode === 'personal';
   const readOnly = workspace.isReadOnly || (personal && !editorHydrated);
-  const personalEntities = useMemo(() => editorState.entities ?? applyTierEditorState(workspace.entities, editorState), [editorState, workspace.entities]);
+  const personalEntities = useMemo(() => {
+    const saved = editorState.entities ?? applyTierEditorState(workspace.entities, editorState);
+    return support ? withSupportTierGroups(saved) : saved;
+  }, [editorState, support, workspace.entities]);
   const sourceEntities = personal ? personalEntities : workspace.entities;
-  const canonicalView = useMemo(() => tierEntitiesToRows(sourceEntities), [sourceEntities]);
+  const draftChanges = useMemo(() => drafting && workspace.mode === 'draft' ? tierReleaseChanges(published, sourceEntities) : new Map(), [drafting, published, sourceEntities, workspace.mode]);
+  const hasDraftDelta = useMemo(() => drafting && workspace.mode === 'draft' && diffContentEntities(published, sourceEntities).length > 0, [drafting, published, sourceEntities, workspace.mode]);
+  const appliedRequests = useMemo(() => draftChanges.size
+    ? appliedTierRequests(history?.management?.proposals ?? [], draftChanges, sourceEntities, currentRelease?.createdAt) : [],
+  [currentRelease, draftChanges, history, sourceEntities]);
+  const automaticNote = useMemo(() => draftChanges.size ? makeTierNote(draftChanges, [...published, ...sourceEntities]) : '', [draftChanges, published, sourceEntities]);
+  const draftNote = publishNote ?? automaticNote;
+  const shownChanges = drafting ? draftChanges : releaseChanges;
+  const inlineDetails = view === 'type' && !support && !drafting;
+  const canonicalView = useMemo(() => {
+    if (!support) return tierEntitiesToRows(hideLegacySupportTier(sourceEntities));
+    return tierEntitiesToRows(workspace.mode === 'draft' ? sourceEntities : withSupportTierGroups(sourceEntities));
+  }, [sourceEntities, support, workspace.mode]);
   const rows = canonicalView.rows;
   const tierOptions = useMemo<CardSelectOption[]>(() => [
     { value: 'ALL', label: 'ALL TIER' },
-    ...rows.map((row) => ({ value: row.tier, label: row.title ?? row.tier })),
-  ], [rows]);
+    ...(support ? supportTierLayout.map((row) => ({ value: row.id, label: row.label }))
+      : rows.map((row) => ({ value: row.tier, label: row.title ?? row.tier }))),
+  ], [rows, support]);
   const tierFilter = tierOptions.some(({ value }) => value === selectedTierFilter) ? selectedTierFilter : 'ALL';
   const [newTierTitle, setNewTierTitle] = useState('');
   const [newCharacterId, setNewCharacterId] = useState('');
@@ -140,14 +193,14 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
   useEffect(() => {
     const hydrate = () => {
       accountScopeRef.current = getAccountScope();
-      setEditorStates({ pve: readTierListEditorState('pve'), pvp: readTierListEditorState('pvp') });
+      setEditorState(readTierListEditorState(mode));
       setEditorHydrated(true);
       setSelectedEntryKey(null);
       setDragPreviewRows(null);
       setResetOpen(false);
     };
-    return subscribeScopedAccountData([editorStorageKey('pve'), editorStorageKey('pvp')], hydrate);
-  }, []);
+    return subscribeScopedAccountData([editorStorageKey(mode)], hydrate);
+  }, [mode]);
 
   useEffect(() => {
     setSelectedEntryKey(null);
@@ -156,17 +209,35 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
     setNewEntryTier('');
   }, [mode, workspace.mode]);
 
+  useEffect(() => {
+    if (!inlineDetails || mode !== 'pve' || !selectedEntryKey || otherRanks) return;
+    let current = true;
+    void readContent('tier-pvp', 'published').then((snapshot) => snapshot.release ? snapshot.entities : createTierSeed('pvp'), () => createTierSeed('pvp'))
+      .then((entries) => {
+        if (!current) return;
+        const lookup = new Map<string, string>();
+        for (const row of tierEntitiesToRows(entries).rows) for (const entry of row.entries) {
+          if (entry.catalogId && !lookup.has(entry.catalogId)) lookup.set(entry.catalogId, row.title ?? row.tier);
+        }
+        setOtherRanks(lookup);
+      });
+    return () => { current = false; };
+  }, [inlineDetails, mode, otherRanks, selectedEntryKey]);
+
   const resolvedRows = useMemo(() => dragPreviewRows ? applyEditorRows(rows, dragPreviewRows) : rows, [rows, dragPreviewRows]);
   const tierLookup = useMemo(() => buildTierLookup(resolvedRows), [resolvedRows]);
   const normalizedQuery = normalizeTierSearch(query);
+  const selectedSupportRank = support ? supportTierLayout.find((row) => row.id === tierFilter) : undefined;
   const filteredRows = useMemo<FilteredTierRow[]>(() => resolvedRows
-    .filter((row) => tierFilter === 'ALL' || row.tier === tierFilter)
+    .filter((row) => tierFilter === 'ALL' || (selectedSupportRank
+      ? selectedSupportRank.cells.some((cell) => cell.id === row.tier) : row.tier === tierFilter))
     .map((row) => {
       const entriesByType = createEmptyTypeEntryBuckets();
       const entries = row.entries.filter((entry) => {
         const typeMatches = typeFilter === 'ALL' || entry.type === typeFilter;
         const queryMatches = !normalizedQuery || entry.searchText.includes(normalizedQuery);
-        return typeMatches && queryMatches;
+        return typeMatches && queryMatches && (!ownedIds || ownedIds.has(entry.catalogId ?? entry.character?.id ?? ''))
+          && (!changedOnly || drafting || releaseChanges.has(entry.key));
       });
 
       for (const entry of entries) {
@@ -174,10 +245,30 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
       }
 
       return { ...row, entries, entriesByType };
-    }), [normalizedQuery, resolvedRows, tierFilter, typeFilter]);
-  const visibleTypes = typeFilter === 'ALL' ? typeOrder : [typeFilter];
+    }), [changedOnly, drafting, normalizedQuery, releaseChanges, resolvedRows, selectedSupportRank, tierFilter, typeFilter, ownedIds]);
+  const visibleTypes = useMemo(() => typeFilter === 'ALL' ? typeOrder : [typeFilter], [typeFilter]);
+  const visibleColumns = useMemo<TierBoardColumn[]>(() => view === 'all' ? ['all'] : visibleTypes, [view, visibleTypes]);
   const visibleCount = filteredRows.reduce((sum, row) => sum + row.entries.length, 0);
+  const foldByDefault = !query && !support && typeFilter === 'ALL';
+  const isCollapsed = (row: { id: string; title?: string }) => (foldByDefault && /^(B|C|POOP)$/i.test(row.title ?? '')) !== toggledTiers.has(row.id);
+  const toggleTier = (id: string) => setToggledTiers((current) => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
+  const rowCount = (row: { cells: { segments: { entries: unknown[] }[] }[] }) => row.cells.reduce((sum, cell) => sum + cell.segments.reduce((count, segment) => count + segment.entries.length, 0), 0);
   const activeEntry = activeEntryKey ? tierLookup.entryByKey.get(activeEntryKey) : undefined;
+  const boardRows = useMemo<BoardRow[]>(() => support ? (selectedSupportRank ? [selectedSupportRank] : supportTierLayout).map((rank) => ({
+    id: rank.id,
+    title: rank.label,
+    cells: rank.cells.map((cell) => {
+      const tier = filteredRows.find((row) => row.tier === cell.id);
+      const segments: BoardSegment[] = view === 'type' && tier ? visibleTypes
+        .filter((type) => tier.entriesByType[type].length || activeEntry?.type === type)
+        .map((column) => ({ column, entries: tier.entriesByType[column] })) : [];
+      return { tier: cell.id, context: cell.context, segments: segments.length ? segments : [{ column: 'all', entries: tier?.entries ?? [] }] };
+    }),
+  })) : filteredRows.map((row) => ({
+    id: row.tier,
+    title: row.title ?? row.tier,
+    cells: visibleColumns.map((column) => ({ tier: row.tier, segments: [{ column, entries: columnEntries(row, column) }] })),
+  })), [activeEntry?.type, filteredRows, selectedSupportRank, support, view, visibleColumns, visibleTypes]);
   const selectedEntry = selectedEntryKey ? tierLookup.entryByKey.get(selectedEntryKey) : undefined;
   const currentDetailEntity = selectedEntry && sourceEntities.find((entity) => entity.id === selectedEntry.key);
   const baselineDetailEntity = selectedEntry && ((personal ? workspace.entities : workspace.serverEntities)
@@ -187,8 +278,9 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
     : undefined;
   const boardScrollRef = useRef<HTMLElement>(null);
   const [boardWidth, setBoardWidth] = useState(1200);
-  const compactBoard = boardWidth < comparisonBoardMinWidth;
-  const singleType = visibleTypes.length === 1;
+  const compactBoard = !support && boardWidth < (inlineDetails ? 690 : comparisonBoardMinWidth);
+  const singleColumn = visibleColumns.length === 1;
+  const headerHeight = support ? supportHeaderHeight : comparisonHeaderHeight;
   useLayoutEffect(() => {
     const scrollport = boardScrollRef.current;
     if (!scrollport) return;
@@ -197,11 +289,10 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
     const observer = new ResizeObserver(updateWidth);
     observer.observe(scrollport);
     return () => observer.disconnect();
-  }, []);
-  const visibleTierNames = useMemo(() => rows.filter((row) => tierFilter === 'ALL' || row.tier === tierFilter).map((row) => row.tier), [rows, tierFilter]);
-  const activeTierIndex = activeEntry ? visibleTierNames.indexOf(activeEntry.tier) : -1;
-  const selectedTierIndex = selectedEntry ? visibleTierNames.indexOf(selectedEntry.tier) : -1;
-  const getVirtualTierKey = useCallback((index: number) => visibleTierNames[index], [visibleTierNames]);
+  }, [showBoard]);
+  const activeTierIndex = activeEntry ? boardRows.findIndex((row) => row.cells.some((cell) => cell.tier === activeEntry.tier)) : -1;
+  const selectedTierIndex = selectedEntry ? boardRows.findIndex((row) => row.cells.some((cell) => cell.tier === selectedEntry.tier)) : -1;
+  const getVirtualTierKey = useCallback((index: number) => boardRows[index].id, [boardRows]);
   const extractTierRange = useCallback((range: Range) => {
     const indexes = new Set(defaultRangeExtractor(range));
     // Keep the dragged container and its neighbors mounted for keyboard moves.
@@ -214,20 +305,23 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
   // Virtualize entire tier containers, never individual items inside a
   // SortableContext: rectSortingStrategy always receives a complete mounted grid.
   const tierVirtualizer = useVirtualizer({
-    count: filteredRows.length,
+    count: boardRows.length,
     getScrollElement: () => boardScrollRef.current,
     estimateSize: (index) => {
       // The CSS grid uses 48px cards and 4px gaps in both board layouts.
-      const cellWidth = compactBoard ? boardWidth - 12 : (boardWidth - 84) / visibleTypes.length - 11;
+      const cells = boardRows[index].cells;
+      const cellWidth = compactBoard ? boardWidth - 12 : (boardWidth - 84) / cells.length - 11;
       const cardColumns = Math.max(1, Math.floor((cellWidth + 4) / 52));
-      const counts = visibleTypes.map((type) => filteredRows[index].entriesByType[type].length);
       const cardGridHeight = (count: number) => Math.ceil(count / cardColumns) * 83 - 4;
+      const counts = cells.map((cell) => cell.segments.reduce((count, segment) => count + segment.entries.length, 0));
       if (compactBoard) {
         return 32 + counts.reduce((height, count) => {
           if (!count && readOnly) return height;
-          return height + 11 + (singleType ? 0 : 21) + (count ? cardGridHeight(count) : 30);
+          return height + 11 + (singleColumn ? 0 : 21) + (count ? cardGridHeight(count) : 30);
         }, 0);
       }
+      if (support && view === 'type') return 12 + Math.max(64, ...cells.map((cell) => cell.segments.reduce((height, segment) =>
+        height + (segment.column === 'all' ? 0 : 24) + (segment.entries.length ? cardGridHeight(segment.entries.length) : 30), 0)));
       return 12 + Math.max(64, cardGridHeight(Math.max(...counts)));
     },
     // Preserve fractional row heights so each separator meets the next row.
@@ -235,16 +329,16 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
     getItemKey: getVirtualTierKey,
     rangeExtractor: extractTierRange,
     overscan: 1,
-    scrollMargin: compactBoard ? 0 : comparisonHeaderHeight,
-    scrollPaddingStart: compactBoard ? 30 : comparisonHeaderHeight,
+    scrollMargin: compactBoard ? 0 : headerHeight,
+    scrollPaddingStart: compactBoard ? 30 : headerHeight,
     directDomUpdates: true,
   });
   useLayoutEffect(() => {
     tierVirtualizer.measure();
-  }, [boardWidth, normalizedQuery, readOnly, typeFilter, tierVirtualizer]);
+  }, [boardWidth, normalizedQuery, readOnly, typeFilter, view, tierVirtualizer]);
   useEffect(() => {
     tierVirtualizer.scrollToOffset(0, { behavior: 'instant' });
-  }, [mode, query, tierFilter, typeFilter, tierVirtualizer]);
+  }, [mode, query, tierFilter, typeFilter, view, tierVirtualizer]);
   const latestResolvedRowsRef = useRef(resolvedRows);
   const latestTierLookupRef = useRef(tierLookup);
   const lastContainerTransferRef = useRef<{ key: string; overId: string; tier: string } | null>(null);
@@ -270,7 +364,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
         ...tierStateFromEntities(next), entities: next,
         baseReleaseId: resetBase ? workspace.document?.publishedReleaseId ?? null : editorState.baseReleaseId !== undefined ? editorState.baseReleaseId : workspace.document?.publishedReleaseId ?? null,
       };
-      setEditorStates((previous) => ({ ...previous, [mode]: nextState }));
+      setEditorState(nextState);
       // Only a user mutation writes: loading a release or switching account never dirties personal data.
       writeTierListEditorState(mode, nextState);
     } else workspace.stageChanges(tierEntityChanges(sourceEntities, next));
@@ -281,13 +375,14 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
   }, [sourceEntities, commitEntities]);
 
   const tierCollisionDetection = useCallback<CollisionDetection>((args) => {
+    if (view === 'all') return args.pointerCoordinates ? pointerWithin(args) : closestCenter(args);
     const activeLocation = latestTierLookupRef.current.entryLocationByKey.get(uniqueIdentifierToString(args.active.id));
     if (!activeLocation) return closestCenter(args);
 
     const filteredDroppableContainers = args.droppableContainers.filter((container) => {
       const id = uniqueIdentifierToString(container.id);
       const parsedContainer = parseTierContainerId(id);
-      if (parsedContainer) return parsedContainer.type === activeLocation.type;
+      if (parsedContainer) return parsedContainer.type === activeLocation.type || (support && parsedContainer.type === 'all');
       return latestTierLookupRef.current.entryLocationByKey.get(id)?.type === activeLocation.type;
     });
 
@@ -298,7 +393,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
     // Pointer drops must actually be inside the matching type. Keyboard sorting
     // keeps closest-center navigation, including empty target cells.
     return args.pointerCoordinates ? pointerWithin(collisionArgs) : closestCenter(collisionArgs);
-  }, []);
+  }, [support, view]);
 
   const handleCloseDetails = useCallback(() => setSelectedEntryKey(null), []);
 
@@ -333,9 +428,10 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
     const endIndex = lookup.typeEntriesByContainerId.get(makeTierContainerId(tier, entry.type))?.length ?? 0;
     updateEditorState((state) => ({
       ...state,
-      rows: moveTierEntryToTypeIndex(latestResolvedRowsRef.current, lookup.entryByKey, entryKey, tier, entry.type, endIndex),
+      rows: view === 'all' ? moveTierEntryBefore(latestResolvedRowsRef.current, entryKey, tier)
+        : moveTierEntryToTypeIndex(latestResolvedRowsRef.current, lookup.entryByKey, entryKey, tier, entry.type, endIndex),
     }));
-  }, [updateEditorState]);
+  }, [updateEditorState, view]);
 
   const handleDragStart = useCallback((event: DragStartEvent) => {
     if (readOnly) return;
@@ -362,10 +458,9 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
       return;
     }
     lastContainerTransferRef.current = { key, overId, tier: target.tier };
-    setDragPreviewRows(moveTierEntryToTypeIndex(
-      latestResolvedRowsRef.current, lookup.entryByKey, key, target.tier, target.type, target.index,
-    ));
-  }, []);
+    setDragPreviewRows(view === 'all' ? moveTierEntryBefore(latestResolvedRowsRef.current, key, target.tier, overId)
+      : moveTierEntryToTypeIndex(latestResolvedRowsRef.current, lookup.entryByKey, key, target.tier, target.type, target.index));
+  }, [view]);
 
   // Persist a completed sort once, without removing the live boundary preview.
   const handleDragEnd = useCallback((event: DragEndEvent) => {
@@ -382,13 +477,28 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
     const activeLocation = lookup.entryLocationByKey.get(activeKey);
     if (!activeLocation) return;
 
-    const target = resolveTierDropTarget(lookup, uniqueIdentifierToString(over.id), activeLocation.type);
+    const overId = uniqueIdentifierToString(over.id);
+    const target = resolveTierDropTarget(lookup, overId, activeLocation.type);
     if (!target) return;
 
     // A quick release can still name the pre-transfer target. Commit the
     // displayed preview instead of shifting the card a second time on drop.
-    if (lastTransfer?.key === activeKey && lastTransfer.overId === uniqueIdentifierToString(over.id) && lastTransfer.tier === activeLocation.tier) {
+    if (lastTransfer?.key === activeKey && lastTransfer.overId === overId && lastTransfer.tier === activeLocation.tier) {
       updateEditorState((state) => ({ ...state, rows: Object.fromEntries(rows.map((row) => [row.tier, row.entries.map((entry) => entry.key)])) }));
+      return;
+    }
+
+    if (view === 'all') {
+      if (activeLocation.tier !== target.tier) {
+        updateEditorState((state) => ({ ...state, rows: moveTierEntryBefore(rows, activeKey, target.tier, overId) }));
+        return;
+      }
+      const visibleEntries = filteredRows.find((row) => row.tier === target.tier)?.entries ?? [];
+      const from = visibleEntries.findIndex((entry) => entry.key === activeKey);
+      const overIndex = visibleEntries.findIndex((entry) => entry.key === overId);
+      if (from < 0) return;
+      const nextEntries = arrayMove(visibleEntries, from, overIndex < 0 ? visibleEntries.length - 1 : overIndex);
+      updateEditorState((state) => ({ ...state, rows: reorderVisibleTierEntries(rows, target.tier, visibleEntries.map((entry) => entry.key), nextEntries) }));
       return;
     }
 
@@ -406,7 +516,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
       ...state,
       rows: moveTierEntryToTypeIndex(rows, lookup.entryByKey, activeKey, target.tier, target.type, target.index),
     }));
-  }, [updateEditorState]);
+  }, [filteredRows, updateEditorState, view]);
 
   const handleDragCancel = useCallback(() => {
     lastContainerTransferRef.current = null;
@@ -447,28 +557,95 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
   };
   const newCharacter = catalogCharacters.find((character) => character.id === newCharacterId);
   const hasNewPublishedVersion = personal && editorState.entities && editorState.baseReleaseId !== workspace.document?.publishedReleaseId;
-  const release = workspace.release;
-  const versionLabel = workspace.mode === 'draft' ? `초안 ${workspace.document.draftRevision}` : release ? `버전 ${release.version}` : workspace.loading ? '—' : '기본 자료';
+  const modeLabel = mode === 'support' ? 'Support' : mode.toUpperCase();
+  const nextVersion = (currentRelease?.version ?? workspace.release?.version ?? 0) + 1;
+  const undoDraftChange = (id: string) => {
+    const previous = published.find((entity) => entity.id === id && !entity.deleted);
+    const current = sourceEntities.find((entity) => entity.id === id);
+    if (!previous) {
+      commitEntities(sourceEntities.map((entity) => entity.id === id ? { ...entity, deleted: true } : entity));
+      return;
+    }
+    const groupId = String(previous.payload.tierId);
+    const restored = { ...previous, version: current?.version ?? previous.version };
+    const withEntry = current ? sourceEntities.map((entity) => entity.id === id ? restored : entity) : [...sourceEntities, restored];
+    const group = published.find((entity) => entity.id === groupId && !entity.deleted);
+    if (!group || sourceEntities.some((entity) => entity.id === groupId && !entity.deleted)) { commitEntities(withEntry); return; }
+    const removedGroup = sourceEntities.find((entity) => entity.id === groupId);
+    commitEntities([...withEntry.filter((entity) => entity.id !== groupId), { ...group, version: removedGroup?.version ?? group.version }]);
+  };
+  const showScreen = (next: typeof screen) => {
+    if (next === screen || (screen === 'admin' && workspace.saving)) return;
+    if (next === 'admin') {
+      modeBeforeAdmin.current = workspace.mode;
+      if (adminTab === 'next') workspace.setMode('draft');
+    } else if (screen === 'admin' && modeBeforeAdmin.current) {
+      workspace.setMode(modeBeforeAdmin.current);
+      modeBeforeAdmin.current = null;
+    }
+    setSelectedEntryKey(null);
+    setScreen(next);
+  };
+  const detail = selectedEntry && <TierEntryDetails entry={selectedEntry} mode={mode} gearId={canonicalView.ctpByKey[selectedEntry.key] ?? defaultGearForEntry(selectedEntry, mode)}
+    tiers={rows} gearByKey={canonicalView.ctpByKey} anchor={detailAnchor} readOnly={readOnly} inline={inlineDetails}
+    comparison={selectedEntry.catalogId ? otherRanks?.get(selectedEntry.catalogId) : undefined}
+    onRequest={inlineDetails && workspace.mode === 'published' && workspace.hasPublished && getAccountScope().userId && !workspace.offline ? () => setRequestEntry(selectedEntry) : undefined}
+    onClose={handleCloseDetails} onGear={handleSelectGear} onUniform={handleSelectUniform} onTier={handleSelectTier} onCharacter={replaceCharacter}
+    onReset={resetDetailEntity ? () => commitEntities(sourceEntities.map((entity) => entity.id === resetDetailEntity.id ? resetDetailEntity : entity)) : undefined} />;
 
   return (
-    <section className={styles.workspace} aria-label={`${mode.toUpperCase()} 티어리스트`} data-testid={`tier-workspace-${mode}`}>
-      <div className={styles.workspaceHeader}>
-        <CollaborationToolbar workspace={workspace} personalEntities={personalEntities} personalBaseReleaseId={editorState.baseReleaseId} compact
-          afterModeTabs={personal ? <button className={styles.resetVersion} type="button" disabled={readOnly} onClick={() => setResetOpen(true)}>현재 공용 기준으로 초기화</button> : undefined} />
-        <SheetHeader title="Tier List" metadata={<span className={styles.versionInfo}>
-          {versionLabel}
-          <button type="button" aria-label="티어리스트 새로고침" title="티어리스트 새로고침" disabled={workspace.loading || workspace.saving} onClick={() => void workspace.reload()}><RotateCw size={14} aria-hidden="true" /></button>
-        </span>}
-          switcher={{ label: '티어리스트 모드', options: tierModeOptions, value: mode, onChange: onModeChange, activeButtonRef: activeModeButton, disabled: workspace.saving, inlineOnSmallScreens: true }} />
+    <section className={styles.workspace} aria-label={`${modeLabel} 티어리스트`} data-testid={`tier-workspace-${mode}`}>
+      <nav className={styles.modeTabs} aria-label="티어리스트 모드">{tierModeOptions.map((option) => <button type="button" key={option.value} ref={option.value === mode ? activeModeButton : undefined}
+        aria-current={option.value === mode ? 'page' : undefined} disabled={workspace.saving || Boolean(activeEntryKey)} onClick={() => onModeChange(option.value)}>{option.label}</button>)}</nav>
+      <section className={styles.headerCard} aria-labelledby={`tier-title-${mode}`}>
+        <div className={styles.headerTitle}><span aria-hidden="true"><BarChart3 size={26} /></span><h2 id={`tier-title-${mode}`}>{modeLabel} 티어리스트</h2></div>
+        <dl className={styles.metrics}>
+          <div><dt>캐릭터</dt><dd><strong>{rows.reduce((sum, row) => sum + row.entries.length, 0)}</strong></dd></div>
+          {support ? null : <div><dt>Meta</dt><dd><strong data-tone="meta">{rows.find((row) => row.title?.toUpperCase() === 'META')?.entries.length ?? 0}</strong></dd></div>}
+          <div><dt>최신 버전</dt><dd><strong>{workspace.release ? `v${workspace.release.version}` : '—'}</strong></dd></div>
+          {drafting ? <div><dt>대기 요청</dt><dd><strong>{pendingRequests}</strong></dd></div>
+            : <div><dt>{currentRelease ? `v${currentRelease.version} 변경` : '버전 변경'}</dt><dd><TierChangeCounts changes={releaseChanges} symbol /></dd></div>}
+        </dl>
+      </section>
+      <div className={styles.controls}>
+        <div className={styles.screenTabs} role="group" aria-label="티어리스트 화면">
+          <button type="button" aria-pressed={screen === 'board'} disabled={screen === 'admin' && workspace.saving} onClick={() => showScreen('board')}><Rows3 size={15} aria-hidden="true" />티어표</button>
+          <button type="button" aria-pressed={screen === 'updates'} disabled={screen === 'admin' && workspace.saving} onClick={() => showScreen('updates')}><History size={15} aria-hidden="true" />업데이트{recentNotices ? <span className={styles.pendingBadge} aria-label={`반영 알림 ${recentNotices}건`}>{recentNotices}</span> : null}</button>
+          {workspace.canEdit ? <button type="button" aria-pressed={screen === 'admin'} disabled={workspace.saving} onClick={() => showScreen('admin')}><Settings2 size={15} aria-hidden="true" />관리{pendingRequests ? <span className={styles.pendingBadge}>{pendingRequests}</span> : null}</button> : null}
+        </div>
+        {!showBoard || drafting || support ? null : <div className={styles.segment} role="group" aria-label="보기 방식">{tierViewOptions.map((option) => <button type="button" key={option.value} aria-pressed={view === option.value} disabled={Boolean(activeEntryKey)}
+          onClick={() => { setSelectedEntryKey(null); onViewChange(option.value); }}>{option.value === 'all' ? <Rows3 size={15} aria-hidden="true" /> : <Columns3 size={15} aria-hidden="true" />}{option.label}</button>)}</div>}
+        {showBoard && !drafting ? <div className={styles.collabControls}>
+          <CollaborationToolbar workspace={workspace} personalEntities={personalEntities} personalBaseReleaseId={editorState.baseReleaseId} compact inlineVersion inlineNavigation
+            afterModeTabs={personal ? <button className={styles.resetVersion} type="button" disabled={readOnly} onClick={() => setResetOpen(true)}>현재 공용 기준으로 초기화</button> : undefined} />
+        </div> : null}
       </div>
+      {screen === 'updates' ? <TierUpdatesPanel releases={history?.releases} proposals={history?.proposals} error={history?.error} /> : null}
+      {screen === 'admin' && workspace.canEdit ? <div className={styles.adminTabs} role="group" aria-label="티어리스트 관리">
+        {([['proposals', `요청함${pendingRequests ? ` ${pendingRequests}` : ''}`], ['next', `다음 버전 v${nextVersion}`],
+          ['members', '편집 권한'], ['sources', '원천 데이터']] as const).map(([tab, label]) => (
+          <button key={tab} type="button" aria-pressed={adminTab === tab} disabled={workspace.saving} onClick={() => {
+            setAdminTab(tab); setSelectedEntryKey(null); if (tab === 'next') workspace.setMode('draft');
+          }}>{label}</button>
+        ))}
+      </div> : null}
+      {screen === 'admin' && workspace.canEdit && adminTab !== 'next'
+        ? <CollaborationManager key={adminTab} workspace={workspace} inline hideTabs initialTab={adminTab} onClose={() => showScreen('board')} /> : null}
+      {drafting ? <>
+        <TierNextSummary workspace={workspace} changes={draftChanges} nextVersion={nextVersion} note={draftNote} notifyRequesters={notifyRequesters && appliedRequests.length > 0}
+          onPublished={() => { setPublishNote(null); setNotifyRequesters(true); }}
+          blocked={!history || Boolean(history.error) || !hasDraftDelta || workspace.mode !== 'draft' || workspace.loading || workspace.saving || workspace.offline || workspace.dirty || workspace.requiresCommandRetry || workspace.requiresSaveRetry || Boolean(workspace.validationIssues.length)} />
+        <CollaborationToolbar workspace={workspace} compact statusOnly inlineValidation />
+      </> : null}
+      {showBoard ? <>
       {hasNewPublishedVersion ? <p role="status" className="border-l-2 border-emerald-700 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">새 공용 버전이 있습니다. 내 편집은 기존 기준을 유지합니다. 공용 보기에서 변경 내용을 확인할 수 있습니다.</p> : null}
 
       {workspace.mode === 'draft' && !readOnly ? <details className="rounded border border-slate-200 bg-white p-3 text-sm">
-        <summary className="cursor-pointer font-semibold text-emerald-800">티어·캐릭터 추가</summary>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <summary className="cursor-pointer font-semibold text-emerald-800">{support ? '캐릭터 추가' : '티어·캐릭터 추가'}</summary>
+        {!support ? <div className="mt-3 flex flex-wrap items-center gap-2">
           <input aria-label="새 티어 이름" value={newTierTitle} onChange={(event) => setNewTierTitle(event.target.value)} placeholder="새 티어 이름" className="min-h-10 rounded border border-slate-300 px-3" />
           <button type="button" onClick={addTier} disabled={!newTierTitle.trim() || rows.some((row) => (row.title ?? row.tier) === newTierTitle.trim())} className="min-h-10 rounded border border-emerald-700 px-3 text-emerald-800 disabled:opacity-40">티어 추가</button>
-        </div>
+        </div> : null}
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <select aria-label="추가할 캐릭터" value={newCharacterId} onChange={(event) => { setNewCharacterId(event.target.value); setNewAppearanceId(''); }} className="min-h-10 max-w-full rounded border border-slate-300 px-2"><option value="">캐릭터 선택</option>{catalogCharacters.map((character) => <option key={character.id} value={character.id}>{character.name}</option>)}</select>
           <select aria-label="추가할 유니폼" value={newAppearanceId} onChange={(event) => setNewAppearanceId(event.target.value)} disabled={!newCharacter} className="min-h-10 max-w-full rounded border border-slate-300 px-2"><option value="">유니폼 선택</option>{newCharacter?.uniforms.filter((uniform) => uniform.portraitId).map((uniform) => <option key={uniform.portraitId} value={uniform.portraitId}>{uniform.name}</option>)}</select>
@@ -480,25 +657,23 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
 
         <div className={styles.toolbar}>
           <label className={styles.search}>
-          <span className="sr-only">캐릭터 / 유니폼 검색</span>
-          <Search size={19} aria-hidden="true" />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="캐릭터 / 유니폼 검색"
-          />
+            <span className="sr-only">캐릭터·유니폼 검색</span>
+            <Search size={17} aria-hidden="true" />
+            <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="캐릭터·유니폼 검색" />
           </label>
-          <div className={styles.toolbarFilter}>
-            <CardSelect label="타입 필터" value={typeFilter} options={typeFilterOptions} variant="quality"
-              onChange={(value) => setTypeFilter(value as TypeFilter)} renderOptionIcon={() => <Grid2X2 size={17} className={styles.filterIcon} aria-hidden="true" />} />
+          <div className={styles.typeSegment} role="group" aria-label="타입 필터">
+            <button type="button" aria-pressed={typeFilter === 'ALL'} onClick={() => setTypeFilter('ALL')}>전체</button>
+            {typeOrder.map((type) => <button type="button" key={type} aria-pressed={typeFilter === type} aria-label={typeLabels[type]} title={typeLabels[type]} onClick={() => setTypeFilter(type)}>
+              <Image src={thanosvibsAttributeIconUrl(type.toLowerCase())} alt="" width={22} height={22} unoptimized /></button>)}
           </div>
-          <div className={styles.toolbarFilter}>
-            <CardSelect label="티어 필터" value={tierFilter} options={tierOptions} variant="quality" onChange={setTierFilter} renderOptionIcon={tierFilterIcon} />
-          </div>
-          <button type="button" className={styles.resetButton} aria-label="검색·필터 초기화" title="검색·필터만 초기화" onClick={() => { setQuery(''); setTypeFilter('ALL'); setTierFilter('ALL'); }}><RotateCcw size={17} aria-hidden="true" /><span className={styles.resetLabel}>초기화</span></button>
+          <button type="button" role="switch" aria-checked={ownedOnly} className={styles.switch} onClick={() => setOwnedOnly((value) => !value)}><span aria-hidden="true" />보유만</button>
+          {currentRelease && releaseChanges.size > 0 && !drafting ? <button type="button" role="switch" aria-checked={changedOnly} className={styles.switch} onClick={() => { setChangedOnly((value) => !value); setSelectedEntryKey(null); }}><span aria-hidden="true" />v{currentRelease.version} 변경만</button> : null}
+          {tierFilter !== 'ALL' || query || typeFilter !== 'ALL' || ownedOnly || changedOnly ? <button type="button" className={styles.resetButton} aria-label="검색·필터 초기화" title="검색·필터 초기화" onClick={() => { setQuery(''); setTypeFilter('ALL'); setTierFilter('ALL'); setOwnedOnly(false); setChangedOnly(false); }}><RotateCcw size={16} aria-hidden="true" /></button> : null}
+          <span className={styles.tierStats}><b>{visibleCount}</b>명</span>
         </div>
       <span className="sr-only" role="status">{visibleCount}명 표시</span>
 
+      <div className={styles.tierBoardLayout} data-sidebar={drafting || (selectedEntry && inlineDetails) || undefined} data-drafting={drafting || undefined}>
       <DndContext
         collisionDetection={tierCollisionDetection}
         onDragCancel={handleDragCancel}
@@ -507,63 +682,58 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
         onDragStart={handleDragStart}
         sensors={sensors}
       >
-        <section ref={boardScrollRef} className={styles.boardScroll} aria-label="타입별 티어 보드" tabIndex={0}>
-          <div className={styles.board} style={{ '--type-count': visibleTypes.length } as CSSProperties}
-            data-compact={compactBoard ? 'true' : undefined} data-read-only={readOnly ? 'true' : undefined}>
+        <section ref={boardScrollRef} className={styles.boardScroll} aria-label={support ? 'Support 티어 보드' : view === 'all' ? '통합 티어 보드' : '타입별 티어 보드'}
+          data-single-tier={boardRows.length < 2 ? 'true' : undefined} tabIndex={0}>
+          <div className={styles.board} style={{ '--type-count': support ? 2 : visibleColumns.length } as CSSProperties}
+            data-support={support ? 'true' : undefined} data-compact={compactBoard ? 'true' : undefined} data-read-only={readOnly ? 'true' : undefined}>
           <div className={styles.boardHeader}>
             <div className={styles.rankHeader}>티어</div>
-            {visibleTypes.map((type) => <div className={styles.typeHeader} data-type={type} key={type}>
-              <Image src={thanosvibsAttributeIconUrl(type.toLowerCase())} alt="" width={20} height={20} unoptimized />{typeLabels[type]}
+            {support ? <>
+              <div className={styles.supportHeaderTitle}>전체 캐릭터</div>
+              <div className={styles.supportColumnHeader}>PVE</div>
+              <div className={styles.supportColumnHeader}>PVP</div>
+            </> : visibleColumns.map((column) => <div className={styles.typeHeader} data-type={column} key={column}>
+              {column === 'all' ? '전체 캐릭터' : <><Image src={thanosvibsAttributeIconUrl(column.toLowerCase())} alt="" width={20} height={20} unoptimized />{typeLabels[column]}</>}
             </div>)}
           </div>
           <div ref={tierVirtualizer.containerRef} className={styles.virtualRows}>
           {tierVirtualizer.getVirtualItems().map((virtualRow) => {
-            const row = filteredRows[virtualRow.index];
+            const row = boardRows[virtualRow.index];
             return (
             <div key={virtualRow.key} data-index={virtualRow.index} ref={tierVirtualizer.measureElement} className={styles.virtualRow}>
-            <section className={styles.tierRow} aria-label={`${row.title ?? row.tier} 티어`}>
-              <header className={styles.tierHeader} data-meta={(row.title ?? row.tier) === 'Meta' ? 'true' : undefined}>
+            <section className={styles.tierRow} aria-label={`${row.title} 티어`} data-tone={tierTone(row.title)} data-collapsed={isCollapsed(row) || undefined}>
+              <header className={styles.tierHeader} data-meta={row.title.toUpperCase() === 'META' ? 'true' : undefined}>
                 <div className={styles.tierHeading}>
-                  <h3>{row.title ?? row.tier}</h3>
-                  {!readOnly && !rows.find((item) => item.tier === row.tier)?.entries.length && rows.length > 1 ? <button type="button" className={styles.deleteTier} aria-label={`${row.title ?? row.tier} 빈 티어 삭제`} onClick={() => commitEntities(sourceEntities.map((entity) => entity.id === row.tier ? { ...entity, deleted: true } : entity))}>빈 티어 삭제</button> : null}
+                  <h3 className={styles.tierBadge}>{row.title}</h3>
+                  <span className={styles.tierCount}>{rowCount(row)}명</span>
+                  <button type="button" className={styles.collapseTier} aria-expanded={!isCollapsed(row)} onClick={() => toggleTier(row.id)}>{isCollapsed(row) ? '펼치기' : '접기'}</button>
+                  {!support && !readOnly && !rows.find((item) => item.tier === row.id)?.entries.length && rows.length > 1 ? <button type="button" className={styles.deleteTier} aria-label={`${row.title} 빈 티어 삭제`} onClick={() => commitEntities(sourceEntities.map((entity) => entity.id === row.id ? { ...entity, deleted: true } : entity))}>빈 티어 삭제</button> : null}
                 </div>
               </header>
 
-                {visibleTypes.map((type) => {
-                  const entries = row.entriesByType[type];
-                  const containerId = makeTierContainerId(row.tier, type);
-
-                  return (
-                    <div key={`${row.tier}-${type}`} className={styles.typeCell} data-type={type} data-empty={entries.length === 0 ? 'true' : undefined}>
-                      {compactBoard && !singleType ? <div className={styles.compactTypeHeading}>
-                        <Image src={thanosvibsAttributeIconUrl(type.toLowerCase())} alt="" width={15} height={15} unoptimized />
-                        {typeLabels[type]}
+              {isCollapsed(row) ? <button type="button" className={styles.foldedRow} aria-expanded="false" aria-label={`${row.title} ${rowCount(row)}명 펼치기`} onClick={() => toggleTier(row.id)}>
+                <span className={styles.foldedFaces}>{row.cells.flatMap((cell) => cell.segments.flatMap((segment) => segment.entries)).slice(0, 10).map((entry) => <Image key={entry.key} src={entry.imageUrl} alt="" title={entry.displayName} width={34} height={34} unoptimized />)}</span>
+                <strong>{rowCount(row)}명</strong><span className={styles.foldedAction}>펼치기<ChevronDown size={15} aria-hidden="true" /></span>
+              </button> : row.cells.map((cell) => (
+                <div key={cell.context ?? cell.segments[0].column} className={styles.typeCell}
+                  data-support-context={cell.context} data-type={cell.segments[0].column}
+                  data-empty={cell.segments.every((segment) => !segment.entries.length) ? 'true' : undefined}>
+                  {cell.segments.map(({ column, entries }) => (
+                    <div key={column} className={support ? styles.supportSegment : styles.boardSegment}>
+                      {column !== 'all' && (support || (compactBoard && !singleColumn)) ? <div className={styles.compactTypeHeading}>
+                        <Image src={thanosvibsAttributeIconUrl(column.toLowerCase())} alt="" width={15} height={15} unoptimized />
+                        {typeLabels[column]}
                       </div> : null}
-                      <TierSortableGrid
-                        entries={entries}
-                        id={containerId}
-                        mode={mode}
-                        tier={row.tier}
-                        type={type}
-                      >
-                        {entries.map((entry) => (
-                          <TierCharacterCard
-                            key={entry.key}
-                            entry={entry}
-                            mode={mode}
-                            gearId={canonicalView.ctpByKey[entry.key] ?? defaultGearForEntry(entry, mode)}
-                            selected={selectedEntryKey === entry.key}
-                            onSelect={handleSelectEntry}
-                            readOnly={readOnly}
-                          />
-                        ))}
-                        {entries.length === 0 ? (
-                          <div className={styles.emptyCell}><span>{activeEntry ? '이곳으로 이동' : '—'}</span></div>
-                        ) : null}
+                      <TierSortableGrid entries={entries} id={makeTierContainerId(cell.tier, column)} mode={mode} tier={cell.tier} type={column}>
+                        {entries.map((entry) => <TierCharacterCard key={entry.key} entry={entry} mode={mode}
+                          gearId={canonicalView.ctpByKey[entry.key] ?? defaultGearForEntry(entry, mode)}
+                          selected={selectedEntryKey === entry.key} onSelect={handleSelectEntry} readOnly={readOnly} inlineDetails={inlineDetails} change={shownChanges.get(entry.key)?.kind} />)}
+                        {!entries.length ? <div className={styles.emptyCell}><span>{activeEntry ? '이곳으로 이동' : '—'}</span></div> : null}
                       </TierSortableGrid>
                     </div>
-                  );
-                })}
+                  ))}
+                </div>
+              ))}
             </section>
             </div>
           ); })}
@@ -579,17 +749,20 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton }: {
           ) : null}
         </DragOverlay>
       </DndContext>
+      {drafting ? <TierNextDetails changes={draftChanges} before={published} after={sourceEntities} management={history?.management} accepted={appliedRequests}
+        note={draftNote} onNote={setPublishNote} onAutofill={() => setPublishNote(null)} onUndo={!readOnly ? undoDraftChange : undefined}
+        notifyRequesters={notifyRequesters} onNotifyRequesters={setNotifyRequesters} issues={workspace.validationIssues} /> : inlineDetails ? detail : null}
+      </div>
 
-      {visibleCount === 0 ? (
+      {visibleCount === 0 && (!support || normalizedQuery || typeFilter !== 'ALL') ? (
         <section className={styles.emptyState}>
           <Search size={24} aria-hidden="true" /><h3>검색 결과 없음</h3><p>다른 이름이나 필터로 다시 검색해 보세요.</p>
         </section>
       ) : null}
-      {selectedEntry ? <TierEntryDetails entry={selectedEntry} mode={mode} gearId={canonicalView.ctpByKey[selectedEntry.key] ?? defaultGearForEntry(selectedEntry, mode)}
-        tiers={rows} gearByKey={canonicalView.ctpByKey} anchor={detailAnchor} readOnly={readOnly} onClose={handleCloseDetails} onGear={handleSelectGear}
-        onUniform={handleSelectUniform} onTier={handleSelectTier} onCharacter={replaceCharacter}
-        onReset={resetDetailEntity ? () => commitEntities(sourceEntities.map((entity) => entity.id === resetDetailEntity.id ? resetDetailEntity : entity)) : undefined} /> : null}
-      {resetOpen ? <ConfirmDialog titleId={`tier-reset-${mode}`} title={`${mode.toUpperCase()} 개인 티어 초기화`} description="이 모드의 개인 편집을 현재 공용 기준표로 바꿉니다. 다른 모드의 개인 편집은 유지됩니다." confirmLabel="공용 기준으로 초기화" onClose={() => setResetOpen(false)} onConfirm={() => commitEntities(workspace.entities, true)} classNames={{ dialog: 'w-[min(420px,calc(100%-32px))] rounded-xl border border-slate-200 bg-white p-6 backdrop:bg-black/40', actions: 'mt-5 flex justify-end gap-2', cancel: 'rounded border px-4 py-2', confirm: 'rounded bg-emerald-800 px-4 py-2 text-white', error: 'mt-3 text-sm text-red-700' }} /> : null}
+      {!inlineDetails ? detail : null}
+      {resetOpen ? <ConfirmDialog titleId={`tier-reset-${mode}`} title={`${modeLabel} 개인 티어 초기화`} description="이 모드의 개인 편집을 현재 공용 기준표로 바꿉니다. 다른 모드의 개인 편집은 유지됩니다." confirmLabel="공용 기준으로 초기화" onClose={() => setResetOpen(false)} onConfirm={() => commitEntities(workspace.entities, true)} classNames={{ dialog: 'w-[min(420px,calc(100%-32px))] rounded-xl border border-slate-200 bg-white p-6 backdrop:bg-black/40', actions: 'mt-5 flex justify-end gap-2', cancel: 'rounded border px-4 py-2', confirm: 'rounded bg-emerald-800 px-4 py-2 text-white', error: 'mt-3 text-sm text-red-700' }} /> : null}
+      </> : null}
+      {requestEntry ? <TierRequestDialog workspace={workspace} entry={requestEntry} rows={rows} entities={workspace.entities} onClose={() => setRequestEntry(null)} /> : null}
     </section>
   );
 }

@@ -29,13 +29,23 @@ describe('CardPickerDialog collection data', () => {
     expect(getCardPickerResults(entries, '스킬쿨타임', 'all', equippedCardIds).counts.all).toBe(3);
   });
 
-  it('derives all filter counts from the same search result set and excludes equipped cards from available', () => {
-    const all = getCardPickerResults(entries, '', 'all', equippedCardIds);
-    expect(all.counts).toEqual({ all: 3, available: 1, equipped: 2 });
-    expect(getCardPickerResults(entries, '', 'available', equippedCardIds).cards.map((card) => card.id)).toEqual(['available']);
-    expect(getCardPickerResults(entries, '', 'equipped', equippedCardIds).cards.map((card) => card.id)).toEqual(['current', 'other-slot']);
-    expect(getCardPickerResults(entries, 'luna', 'available', equippedCardIds)).toEqual({ counts: { all: 1, available: 0, equipped: 1 }, cards: [] });
-    expect(getCardPickerResults(entries, 'no matching card', 'all', equippedCardIds).counts).toEqual({ all: 0, available: 0, equipped: 0 });
+  it('derives the premium and equipment filters and their counts from the same search results', () => {
+    const normalCard = { ...makeCard('normal', 'Black Panther Variant'), type: 'Normal' } satisfies ComicCardDefinition;
+    const mixedEntries = createCardPickerSearchEntries([...cards, normalCard], formatOptionLabel);
+    const all = getCardPickerResults(mixedEntries, '', 'all', equippedCardIds);
+    expect(all.counts).toEqual({ all: 4, premium: 3, equipped: 2, available: 2 });
+    expect(getCardPickerResults(mixedEntries, '', 'available', equippedCardIds).cards.map((card) => card.id)).toEqual(['available', 'normal']);
+    expect(getCardPickerResults(mixedEntries, '', 'equipped', equippedCardIds).cards.map((card) => card.id)).toEqual(['current', 'other-slot']);
+    expect(getCardPickerResults(mixedEntries, '', 'premium', equippedCardIds).cards.map((card) => card.id)).toEqual(['current', 'other-slot', 'available']);
+    expect(getCardPickerResults(mixedEntries, 'black panther', 'premium', equippedCardIds)).toEqual({
+      counts: { all: 2, premium: 1, equipped: 0, available: 2 }, cards: [cards[2]],
+    });
+    expect(getCardPickerResults(mixedEntries, 'luna', 'available', equippedCardIds)).toEqual({
+      counts: { all: 1, premium: 1, equipped: 1, available: 0 }, cards: [],
+    });
+    expect(getCardPickerResults(mixedEntries, 'no matching card', 'all', equippedCardIds).counts).toEqual({
+      all: 0, premium: 0, equipped: 0, available: 0,
+    });
   });
 
   it('previews a selection without committing and requires the explicit confirmation path', () => {
@@ -173,7 +183,7 @@ describe('CardPickerDialog presentation safeguards', () => {
 
   it('renders real fixed options and every additional option group without fabricated comparison values', () => {
     expect(source).toContain('card.fixedStats.map');
-    expect(source).toContain('card.optionalStats[group].map');
+    expect(source).toContain('card.optionalStats[group]?.map');
     expect(source).toContain('formatOptionLabel(option)');
     expect(source).toContain('card?.localImageUrl ?? card?.sourceImageUrl');
     expect(source).not.toContain('선택한 추가 옵션이 적용되며, 품질·세공은 기본값으로 설정됩니다.');
@@ -183,7 +193,7 @@ describe('CardPickerDialog presentation safeguards', () => {
   });
 
   it('provides independently grouped option buttons with selected state and dialog-local per-card drafts', () => {
-    expect(source).toContain('role="group" aria-label={`교체할 카드 옵션 ${index + 4} 선택`}');
+    expect(source).toContain('role="group" aria-label={`교체할 카드 옵션 ${group.slice(-1)} 선택`}');
     expect(source).toContain('aria-pressed={options[index] === option}');
     expect(source).toContain('aria-controls={`card-picker-candidate-${group}`}');
     expect(source).toContain('onClick={() => onOptionSelect?.(group, option)}');

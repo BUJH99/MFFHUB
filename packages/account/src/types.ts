@@ -11,6 +11,20 @@ export type AccountStatKey =
   | 'criticalRate'
   | 'criticalDamage'
   | 'attackSpeed'
+  | 'allBasicDefense'
+  | 'physicalDefense'
+  | 'energyDefense'
+  | 'dodge'
+  | 'recoveryRate'
+  | 'movementSpeed'
+  | 'debuffDuration'
+  | 'fireResist'
+  | 'coldResist'
+  | 'lightningResist'
+  | 'poisonResist'
+  | 'mindResist'
+  | 'allResistances'
+  | 'concentration'
   | 'elementalDamage'
   | 'instinctAttack'
   | 'pierce'
@@ -20,14 +34,14 @@ export type AccountStatKey =
 
 export type StatBlock = Partial<Record<AccountStatKey, number>>;
 
-export type ComicCardType = 'Premium' | 'Semi-Premium' | 'Chest Semi-Premium' | 'Rare' | 'Rare?' | 'Support' | 'Event';
+export type ComicCardType = 'Premium' | 'Normal' | 'Semi-Premium' | 'Chest Semi-Premium' | 'Rare' | 'Rare?' | 'Support' | 'Event';
 
 export type ComicCardDefinition = {
   id: string;
   name: string;
   type: ComicCardType;
   fixedStats: string[];
-  optionalStats: Record<'stat4' | 'stat5' | 'stat6', string[]>;
+  optionalStats: Record<'stat4' | 'stat5' | 'stat6', string[]> & { stat3?: string[] };
   sourceImageUrl: string;
   localImageUrl?: string;
   sourceUrl: string;

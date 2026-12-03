@@ -24364,14 +24364,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Critical Damage",
-        "Cold Resist",
-        "All Basic Attacks",
-        "Physical Defense",
-        "Lightning Resist",
-        "Mind Resist",
-        "Ignore Defense"
+        "Cold Resist"
       ],
       "optionStats": {
+        "stat3": [
+          "All Basic Attacks",
+          "Physical Defense",
+          "Lightning Resist",
+          "Mind Resist",
+          "Ignore Defense"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -24405,14 +24407,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Attack Speed",
-        "Movement Speed",
-        "Critical Damage",
-        "Dodge",
-        "Max HP",
-        "Fire Resist",
-        "Mind Resist"
+        "Movement Speed"
       ],
       "optionStats": {
+        "stat3": [
+          "Critical Damage",
+          "Dodge",
+          "Max HP",
+          "Fire Resist",
+          "Mind Resist"
+        ],
         "stat4": [
           "Cooldown Duration",
           "Debuff Duration",
@@ -24446,14 +24450,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Physical Attack",
-        "Critical Rate",
-        "Cooldown Duration",
-        "Dodge",
-        "Max HP",
-        "Fire Resist",
-        "Mind Resist"
+        "Critical Rate"
       ],
       "optionStats": {
+        "stat3": [
+          "Cooldown Duration",
+          "Dodge",
+          "Max HP",
+          "Fire Resist",
+          "Mind Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -24487,14 +24493,16 @@
       "cardType": "Event",
       "fixedStats": [
         "Cooldown Duration",
-        "Recovery Rate",
-        "Energy Attack",
-        "Max HP",
-        "Debuff Duration",
-        "Physical Attack",
-        "Cold Resist"
+        "Recovery Rate"
       ],
       "optionStats": {
+        "stat3": [
+          "Energy Attack",
+          "Max HP",
+          "Debuff Duration",
+          "Physical Attack",
+          "Cold Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Critical Rate",
@@ -24565,14 +24573,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Attack Speed",
-        "Dodge",
-        "Energy Attack",
-        "Ignore Defense",
-        "Max HP",
-        "Critical Damage",
-        "Fire Resist"
+        "Dodge"
       ],
       "optionStats": {
+        "stat3": [
+          "Energy Attack",
+          "Ignore Defense",
+          "Max HP",
+          "Critical Damage",
+          "Fire Resist"
+        ],
         "stat4": [
           "Poison Resist",
           "Movement Speed",
@@ -24606,14 +24616,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Max HP",
-        "Attack Speed",
-        "Physical Attack",
-        "Dodge",
-        "Critical Damage",
-        "Cold Resist",
-        "Fire Resist"
+        "Attack Speed"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Attack",
+          "Dodge",
+          "Critical Damage",
+          "Cold Resist",
+          "Fire Resist"
+        ],
         "stat4": [
           "Lightning Resist",
           "Movement Speed",
@@ -24684,14 +24696,16 @@
       "cardType": "Semi-Premium",
       "fixedStats": [
         "Dodge",
-        "All Basic Attacks",
-        "Energy Attack",
-        "Mind Resist",
-        "Attack Speed",
-        "Cooldown Duration",
-        "All Basic Defenses"
+        "All Basic Attacks"
       ],
       "optionStats": {
+        "stat3": [
+          "Energy Attack",
+          "Mind Resist",
+          "Attack Speed",
+          "Cooldown Duration",
+          "All Basic Defenses"
+        ],
         "stat4": [
           "Physical Attack",
           "Debuff Duration",
@@ -24725,14 +24739,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Cooldown Duration",
-        "Cold Resist",
-        "Energy Attack",
-        "Poison Resist",
-        "Physical Attack",
-        "Critical Damage",
-        "All Basic Defenses"
+        "Cold Resist"
       ],
       "optionStats": {
+        "stat3": [
+          "Energy Attack",
+          "Poison Resist",
+          "Physical Attack",
+          "Critical Damage",
+          "All Basic Defenses"
+        ],
         "stat4": [
           "Physical Defense",
           "Fire Resist",
@@ -24803,14 +24819,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Energy Attack",
-        "Fire Resist",
-        "Physical Attack",
-        "Dodge",
-        "Max HP",
-        "Cold Resist",
-        "Debuff Duration"
+        "Fire Resist"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Attack",
+          "Dodge",
+          "Max HP",
+          "Cold Resist",
+          "Debuff Duration"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -24844,14 +24862,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Critical Damage",
-        "Max HP",
-        "Dodge",
-        "Ignore Defense",
-        "Energy Defense",
-        "Debuff Duration",
-        "Fire Resist"
+        "Max HP"
       ],
       "optionStats": {
+        "stat3": [
+          "Dodge",
+          "Ignore Defense",
+          "Energy Defense",
+          "Debuff Duration",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -24885,14 +24905,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "All Basic Defenses",
-        "Lightning Resist",
-        "Cold Resist",
-        "Fire Resist",
-        "Recovery Rate",
-        "Max HP",
-        "Energy Defense"
+        "Lightning Resist"
       ],
       "optionStats": {
+        "stat3": [
+          "Cold Resist",
+          "Fire Resist",
+          "Recovery Rate",
+          "Max HP",
+          "Energy Defense"
+        ],
         "stat4": [
           "Physical Defense",
           "Dodge",
@@ -24926,14 +24948,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Movement Speed",
-        "Poison Resist",
-        "Max HP",
-        "Lightning Resist",
-        "All Basic Defenses",
-        "All Basic Attacks",
-        "Energy Defense"
+        "Poison Resist"
       ],
       "optionStats": {
+        "stat3": [
+          "Max HP",
+          "Lightning Resist",
+          "All Basic Defenses",
+          "All Basic Attacks",
+          "Energy Defense"
+        ],
         "stat4": [
           "Cold Resist",
           "Fire Resist",
@@ -24967,14 +24991,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Movement Speed",
-        "Mind Resist",
-        "Critical Damage",
-        "Dodge",
-        "Max HP",
-        "Fire Resist",
-        "Cold Resist"
+        "Mind Resist"
       ],
       "optionStats": {
+        "stat3": [
+          "Critical Damage",
+          "Dodge",
+          "Max HP",
+          "Fire Resist",
+          "Cold Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Cooldown Duration",
@@ -25045,14 +25071,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Max HP",
-        "Ignore Defense",
-        "Physical Attack",
-        "Dodge",
-        "All Basic Attacks",
-        "Cold Resist",
-        "Fire Resist"
+        "Ignore Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Attack",
+          "Dodge",
+          "All Basic Attacks",
+          "Cold Resist",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -25086,14 +25114,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Critical Damage",
-        "Mind Resist",
-        "Physical Attack",
-        "Recovery Rate",
-        "All Basic Defenses",
-        "Max HP",
-        "Critical Rate"
+        "Mind Resist"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Attack",
+          "Recovery Rate",
+          "All Basic Defenses",
+          "Max HP",
+          "Critical Rate"
+        ],
         "stat4": [
           "Debuff Duration",
           "Lightning Resist",
@@ -25127,14 +25157,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Mind Resist",
-        "Ignore Defense",
-        "Dodge",
-        "Energy Defense",
-        "Max HP",
-        "Critical Damage",
-        "Fire Resist"
+        "Ignore Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Dodge",
+          "Energy Defense",
+          "Max HP",
+          "Critical Damage",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -25168,14 +25200,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Physical Attack",
-        "Physical Defense",
-        "Ignore Defense",
-        "Mind Resist",
-        "Movement Speed",
-        "Attack Speed",
-        "Energy Defense"
+        "Physical Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Ignore Defense",
+          "Mind Resist",
+          "Movement Speed",
+          "Attack Speed",
+          "Energy Defense"
+        ],
         "stat4": [
           "Dodge",
           "Energy Attack",
@@ -25246,14 +25280,16 @@
       "cardType": "Semi-Premium",
       "fixedStats": [
         "Energy Attack",
-        "Ignore Defense",
-        "Physical Attack",
-        "Poison Resist",
-        "All Basic Defenses",
-        "Cooldown Duration",
-        "Debuff Duration"
+        "Ignore Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Attack",
+          "Poison Resist",
+          "All Basic Defenses",
+          "Cooldown Duration",
+          "Debuff Duration"
+        ],
         "stat4": [
           "Critical Rate",
           "Dodge",
@@ -25287,14 +25323,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Fire Resist",
-        "Recovery Rate",
-        "Max HP",
-        "Dodge",
-        "All Basic Defenses",
-        "Ignore Defense",
-        "Mind Resist"
+        "Recovery Rate"
       ],
       "optionStats": {
+        "stat3": [
+          "Max HP",
+          "Dodge",
+          "All Basic Defenses",
+          "Ignore Defense",
+          "Mind Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Physical Defense",
@@ -25328,14 +25366,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Attack Speed",
-        "All Basic Defenses",
-        "Physical Attack",
-        "Dodge",
-        "Max HP",
-        "Cold Resist",
-        "Debuff Duration"
+        "All Basic Defenses"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Attack",
+          "Dodge",
+          "Max HP",
+          "Cold Resist",
+          "Debuff Duration"
+        ],
         "stat4": [
           "Energy Attack",
           "Movement Speed",
@@ -25443,14 +25483,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Movement Speed",
-        "Debuff Duration",
-        "Energy Attack",
-        "Poison Resist",
-        "All Basic Defenses",
-        "Critical Damage",
-        "Dodge"
+        "Debuff Duration"
       ],
       "optionStats": {
+        "stat3": [
+          "Energy Attack",
+          "Poison Resist",
+          "All Basic Defenses",
+          "Critical Damage",
+          "Dodge"
+        ],
         "stat4": [
           "Recovery Rate",
           "Fire Resist",
@@ -25521,14 +25563,16 @@
       "cardType": "Support",
       "fixedStats": [
         "All Basic Defenses",
-        "Max HP",
-        "Critical Damage",
-        "Dodge",
-        "Fire Resist",
-        "Cold Resist",
-        "Mind Resist"
+        "Max HP"
       ],
       "optionStats": {
+        "stat3": [
+          "Critical Damage",
+          "Dodge",
+          "Fire Resist",
+          "Cold Resist",
+          "Mind Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Cooldown Duration",
@@ -25599,14 +25643,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Physical Defense",
-        "Ignore Defense",
-        "Energy Attack",
-        "Dodge",
-        "Max HP",
-        "Critical Damage",
-        "Fire Resist"
+        "Ignore Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Energy Attack",
+          "Dodge",
+          "Max HP",
+          "Critical Damage",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -25640,14 +25686,16 @@
       "cardType": "Semi-Premium",
       "fixedStats": [
         "Physical Attack",
-        "Cooldown Duration",
-        "Dodge",
-        "Lightning Resist",
-        "Physical Defense",
-        "Attack Speed",
-        "Movement Speed"
+        "Cooldown Duration"
       ],
       "optionStats": {
+        "stat3": [
+          "Dodge",
+          "Lightning Resist",
+          "Physical Defense",
+          "Attack Speed",
+          "Movement Speed"
+        ],
         "stat4": [
           "Max HP",
           "Energy Attack",
@@ -25681,14 +25729,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Critical Rate",
-        "Poison Resist",
-        "Critical Damage",
-        "Dodge",
-        "Max HP",
-        "Fire Resist",
-        "Mind Resist"
+        "Poison Resist"
       ],
       "optionStats": {
+        "stat3": [
+          "Critical Damage",
+          "Dodge",
+          "Max HP",
+          "Fire Resist",
+          "Mind Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "All Basic Defenses",
@@ -25722,14 +25772,16 @@
       "cardType": "Rare",
       "fixedStats": [
         "Cooldown Duration",
-        "Debuff Duration",
-        "Physical Attack",
-        "Dodge",
-        "Max HP",
-        "Cold Resist",
-        "Fire Resist"
+        "Debuff Duration"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Attack",
+          "Dodge",
+          "Max HP",
+          "Cold Resist",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -25763,14 +25815,16 @@
       "cardType": "Rare",
       "fixedStats": [
         "All Basic Attacks",
-        "Physical Defense",
-        "Physical Attack",
-        "Dodge",
-        "Max HP",
-        "Cold Resist",
-        "Fire Resist"
+        "Physical Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Attack",
+          "Dodge",
+          "Max HP",
+          "Cold Resist",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -25804,14 +25858,16 @@
       "cardType": "Semi-Premium",
       "fixedStats": [
         "Physical Attack",
-        "Ignore Defense",
-        "Physical Defense",
-        "Poison Resist",
-        "Critical Rate",
-        "Critical Damage",
-        "Movement Speed"
+        "Ignore Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Defense",
+          "Poison Resist",
+          "Critical Rate",
+          "Critical Damage",
+          "Movement Speed"
+        ],
         "stat4": [
           "Dodge",
           "Mind Resist",
@@ -25845,14 +25901,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Recovery Rate",
-        "Critical Rate",
-        "Energy Attack",
-        "Ignore Defense",
-        "Max HP",
-        "Critical Damage",
-        "Fire Resist"
+        "Critical Rate"
       ],
       "optionStats": {
+        "stat3": [
+          "Energy Attack",
+          "Ignore Defense",
+          "Max HP",
+          "Critical Damage",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -25886,14 +25944,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Dodge",
-        "Physical Defense",
-        "Physical Attack",
-        "Lightning Resist",
-        "Attack Speed",
-        "Ignore Defense",
-        "Debuff Duration"
+        "Physical Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Attack",
+          "Lightning Resist",
+          "Attack Speed",
+          "Ignore Defense",
+          "Debuff Duration"
+        ],
         "stat4": [
           "Critical Rate",
           "Poison Resist",
@@ -25927,14 +25987,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Energy Defense",
-        "Critical Damage",
-        "Physical Attack",
-        "Dodge",
-        "Max HP",
-        "Cold Resist",
-        "Fire Resist"
+        "Critical Damage"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Attack",
+          "Dodge",
+          "Max HP",
+          "Cold Resist",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -25963,19 +26025,63 @@
       "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\cards\\cwinitiative.webp"
     },
     {
+      "id": "deathofdoctorstrangewhitefox20211",
+      "name": "DEATH OF DOCTOR STRANGE: WHITE FOX (2021) #1",
+      "cardType": "Event",
+      "fixedStats": [
+        "Physical Attack",
+        "Dodge"
+      ],
+      "optionStats": {
+        "stat3": [
+          "All Basic Attacks",
+          "Max HP",
+          "Critical Rate",
+          "Recovery Rate",
+          "Cold Resist"
+        ],
+        "stat4": [
+          "Energy Attack",
+          "Ignore Defense",
+          "Critical Damage",
+          "Movement Speed",
+          "Recovery Rate Proc (When Attacking)"
+        ],
+        "stat5": [
+          "All Basic Defenses",
+          "Attack Speed",
+          "Physical Defense",
+          "Energy Defense",
+          "Debuff Duration"
+        ],
+        "stat6": [
+          "All Resistances",
+          "Mind Resist",
+          "Poison Resist",
+          "Lightning Resist",
+          "Fire Resist"
+        ]
+      },
+      "imageUrl": "https://hedwig-cf.netmarble.com/forum-common/mherosgb/futurefight_en/thumbnail/d649dfec1aa04503be814bb937304a18_1745833391829_d.jpg",
+      "sourceUrl": "https://forum.netmarble.com/futurefight_en/view/2196/1837237",
+      "localImageUrl": "/mff-assets/cards/deathofdoctorstrangewhitefox20211.webp"
+    },
+    {
       "id": "doctorstrange201810",
       "name": "DOCTOR STRANGE (2018) #10",
       "cardType": "Chest Semi-Premium",
       "fixedStats": [
         "Additional Pierce Damage Increase",
-        "Cooldown Duration",
-        "Attack Speed",
-        "Max HP",
-        "Recovery Rate",
-        "Ignore Defense",
-        "Fire Resist"
+        "Cooldown Duration"
       ],
       "optionStats": {
+        "stat3": [
+          "Attack Speed",
+          "Max HP",
+          "Recovery Rate",
+          "Ignore Defense",
+          "Fire Resist"
+        ],
         "stat4": [
           "Critical Rate",
           "Critical Damage",
@@ -26009,14 +26115,16 @@
       "cardType": "Chest Semi-Premium",
       "fixedStats": [
         "Max HP",
-        "Additional Pierce Damage Increase",
-        "Ignore Defense",
-        "Dodge",
-        "Debuff Duration",
-        "Critical Rate",
-        "Fire Resist"
+        "Additional Pierce Damage Increase"
       ],
       "optionStats": {
+        "stat3": [
+          "Ignore Defense",
+          "Dodge",
+          "Debuff Duration",
+          "Critical Rate",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Cooldown Duration",
@@ -26050,14 +26158,16 @@
       "cardType": "Chest Semi-Premium",
       "fixedStats": [
         "Additional Pierce Damage Increase",
-        "Physical Attack",
-        "Critical Rate",
-        "Critical Damage",
-        "Physical Defense",
-        "Movement Speed",
-        "Cold Resist"
+        "Physical Attack"
       ],
       "optionStats": {
+        "stat3": [
+          "Critical Rate",
+          "Critical Damage",
+          "Physical Defense",
+          "Movement Speed",
+          "Cold Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Cooldown Duration",
@@ -26091,14 +26201,16 @@
       "cardType": "Chest Semi-Premium",
       "fixedStats": [
         "Ignore Defense",
-        "Additional Pierce Damage Increase",
-        "All Basic Attacks",
-        "Dodge",
-        "Debuff Duration",
-        "Critical Rate",
-        "Mind Resist"
+        "Additional Pierce Damage Increase"
       ],
       "optionStats": {
+        "stat3": [
+          "All Basic Attacks",
+          "Dodge",
+          "Debuff Duration",
+          "Critical Rate",
+          "Mind Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Cooldown Duration",
@@ -26132,14 +26244,16 @@
       "cardType": "Chest Semi-Premium",
       "fixedStats": [
         "Energy Attack",
-        "Additional Pierce Damage Increase",
-        "Attack Speed",
-        "Cooldown Duration",
-        "Max HP",
-        "Ignore Defense",
-        "Fire Resist"
+        "Additional Pierce Damage Increase"
       ],
       "optionStats": {
+        "stat3": [
+          "Attack Speed",
+          "Cooldown Duration",
+          "Max HP",
+          "Ignore Defense",
+          "Fire Resist"
+        ],
         "stat4": [
           "Movement Speed",
           "Dodge",
@@ -26173,14 +26287,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Recovery Rate",
-        "Physical Attack",
-        "Energy Attack",
-        "Ignore Defense",
-        "Max HP",
-        "Critical Damage",
-        "Fire Resist"
+        "Physical Attack"
       ],
       "optionStats": {
+        "stat3": [
+          "Energy Attack",
+          "Ignore Defense",
+          "Max HP",
+          "Critical Damage",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -26207,6 +26323,210 @@
       "sourceUrl": "https://thanosvibs.money/api/cards",
       "localImageUrl": "/mff-assets/cards/drax.webp",
       "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\cards\\drax.webp"
+    },
+    {
+      "id": "fantasticfour19614",
+      "name": "FANTASTIC FOUR (1961) #4",
+      "cardType": "Normal",
+      "fixedStats": [
+        "Max HP",
+        "Energy Attack"
+      ],
+      "optionStats": {
+        "stat3": [
+          "Cooldown Duration",
+          "All Basic Defenses",
+          "Energy Defense",
+          "All Basic Attacks",
+          "Lightning Resist"
+        ],
+        "stat4": [
+          "Ignore Defense",
+          "Physical Defense",
+          "Movement Speed",
+          "Mind Resist",
+          "Energy Attack Proc (When Attacking)"
+        ],
+        "stat5": [
+          "Attack Speed",
+          "Dodge",
+          "Recovery Rate",
+          "Poison Resist",
+          "Fire Resist"
+        ],
+        "stat6": [
+          "Critical Damage",
+          "Critical Rate",
+          "Debuff Duration",
+          "Physical Attack",
+          "Cold Resist"
+        ]
+      },
+      "imageUrl": "https://hedwig-cf.netmarble.com/forum-common/mherosgb/futurefight_jp/thumbnail/769c13442ab646199b6121123ec505c6_1762237297701_d.jpg",
+      "sourceUrl": "https://forum.netmarble.com/futurefight_jp/view/1236/1512822",
+      "localImageUrl": "/mff-assets/cards/fantasticfour19614.webp"
+    },
+    {
+      "id": "fantasticfour196146",
+      "name": "FANTASTIC FOUR (1961) #46",
+      "cardType": "Normal",
+      "fixedStats": [
+        "Physical Attack",
+        "Debuff Duration"
+      ],
+      "optionStats": {
+        "stat3": [
+          "Movement Speed",
+          "Cooldown Duration",
+          "Physical Defense",
+          "Attack Speed",
+          "Ignore Dodge"
+        ],
+        "stat4": [
+          "Ignore Defense",
+          "Fire Resist",
+          "Energy Defense",
+          "Energy Attack",
+          "Physical Attack Proc (When Attacking)"
+        ],
+        "stat5": [
+          "Dodge",
+          "Max HP",
+          "All Basic Attacks",
+          "All Basic Defenses",
+          "Recovery Rate"
+        ],
+        "stat6": [
+          "Critical Damage",
+          "Cold Resist",
+          "Critical Rate",
+          "Mind Resist",
+          "Poison Resist"
+        ]
+      },
+      "imageUrl": "https://hedwig-cf.netmarble.com/forum-common/mherosgb/futurefight_jp/thumbnail/cae13aa75e5b4b6a82eab18b257d6a79_1762237291112_d.jpg",
+      "sourceUrl": "https://forum.netmarble.com/futurefight_jp/view/1236/1512822",
+      "localImageUrl": "/mff-assets/cards/fantasticfour196146.webp"
+    },
+    {
+      "id": "fantasticfour196149",
+      "name": "FANTASTIC FOUR (1961) #49",
+      "cardType": "Premium",
+      "fixedStats": [
+        "All Basic Attacks",
+        "All Basic Defenses",
+        "Cooldown Duration"
+      ],
+      "optionStats": {
+        "stat4": [
+          "Energy Defense",
+          "Attack Speed",
+          "Max HP",
+          "Cold Resist",
+          "Instinct Attack Proc (When Attacking)"
+        ],
+        "stat5": [
+          "Debuff Duration",
+          "Critical Rate",
+          "Movement Speed",
+          "Ignore Defense",
+          "Fire Resist"
+        ],
+        "stat6": [
+          "Recovery Rate",
+          "Physical Defense",
+          "Critical Damage",
+          "Dodge",
+          "All Resistances"
+        ]
+      },
+      "imageUrl": "https://hedwig-cf.netmarble.com/forum-common/mherosgb/futurefight_jp/thumbnail/7cd5ffa91816488da6019a55c052e148_1762237275561_d.jpg",
+      "sourceUrl": "https://forum.netmarble.com/futurefight_jp/view/1236/1512822",
+      "localImageUrl": "/mff-assets/cards/fantasticfour196149.webp"
+    },
+    {
+      "id": "fantasticfour19615",
+      "name": "FANTASTIC FOUR (1961) #5",
+      "cardType": "Normal",
+      "fixedStats": [
+        "Energy Attack",
+        "Ignore Defense"
+      ],
+      "optionStats": {
+        "stat3": [
+          "Debuff Duration",
+          "Critical Damage",
+          "Max HP",
+          "Cold Resist",
+          "Poison Resist"
+        ],
+        "stat4": [
+          "Attack Speed",
+          "Movement Speed",
+          "Energy Defense",
+          "Fire Resist",
+          "Critical Damage Proc (When Attacking)"
+        ],
+        "stat5": [
+          "Physical Defense",
+          "Critical Rate",
+          "All Basic Defenses",
+          "Dodge",
+          "Mind Resist"
+        ],
+        "stat6": [
+          "Cooldown Duration",
+          "Recovery Rate",
+          "All Basic Attacks",
+          "Physical Attack",
+          "Lightning Resist"
+        ]
+      },
+      "imageUrl": "https://hedwig-cf.netmarble.com/forum-common/mherosgb/futurefight_jp/thumbnail/39daeb63da84411685b82fdc797a3aa9_1762237282550_d.jpg",
+      "sourceUrl": "https://forum.netmarble.com/futurefight_jp/view/1236/1512822",
+      "localImageUrl": "/mff-assets/cards/fantasticfour19615.webp"
+    },
+    {
+      "id": "fantasticfour196152",
+      "name": "FANTASTIC FOUR (1961) #52",
+      "cardType": "Normal",
+      "fixedStats": [
+        "Mind Resist",
+        "Dodge"
+      ],
+      "optionStats": {
+        "stat3": [
+          "Energy Attack",
+          "All Basic Defenses",
+          "Debuff Duration",
+          "Critical Damage",
+          "Critical Rate"
+        ],
+        "stat4": [
+          "Energy Defense",
+          "Ignore Defense",
+          "All Basic Attacks",
+          "Movement Speed",
+          "All Basic Defenses Proc (When Attacking)"
+        ],
+        "stat5": [
+          "Lightning Resist",
+          "Physical Defense",
+          "Poison Resist",
+          "Attack Speed",
+          "Cooldown Duration"
+        ],
+        "stat6": [
+          "Max HP",
+          "Cold Resist",
+          "Fire Resist",
+          "Recovery Rate",
+          "Physical Attack"
+        ]
+      },
+      "imageUrl": "https://hedwig-cf.netmarble.com/forum-common/mherosgb/futurefight_jp/thumbnail/2866768db266482c8270d7be23fd7649_1762237303792_d.jpg",
+      "sourceUrl": "https://forum.netmarble.com/futurefight_jp/view/1236/1512822",
+      "localImageUrl": "/mff-assets/cards/fantasticfour196152.webp"
     },
     {
       "id": "futurefightfirstscrescentandio",
@@ -26288,14 +26608,16 @@
       "cardType": "Event",
       "fixedStats": [
         "All Basic Attacks",
-        "Recovery Rate",
-        "Energy Attack",
-        "Max HP",
-        "Dodge",
-        "Physical Attack",
-        "Lightning Resist"
+        "Recovery Rate"
       ],
       "optionStats": {
+        "stat3": [
+          "Energy Attack",
+          "Max HP",
+          "Dodge",
+          "Physical Attack",
+          "Lightning Resist"
+        ],
         "stat4": [
           "Critical Damage",
           "Critical Rate",
@@ -26366,14 +26688,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Critical Damage",
-        "Ignore Defense",
-        "Energy Attack",
-        "Critical Rate",
-        "Max HP",
-        "Recovery Rate",
-        "Fire Resist"
+        "Ignore Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Energy Attack",
+          "Critical Rate",
+          "Max HP",
+          "Recovery Rate",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -26443,15 +26767,17 @@
       "name": "GUARDIANS OF THE GALAXY (2013) #1",
       "cardType": "Support",
       "fixedStats": [
-        "Attack Speed,",
-        "Poison Resist,",
-        "Energy Attack",
-        "Dodge",
-        "Max HP",
-        "Critical Damage",
-        "Fire Resist"
+        "Attack Speed",
+        "Poison Resist"
       ],
       "optionStats": {
+        "stat3": [
+          "Energy Attack",
+          "Dodge",
+          "Max HP",
+          "Critical Damage",
+          "Fire Resist"
+        ],
         "stat4": [
           "Physical Defense",
           "Movement Speed",
@@ -26522,14 +26848,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Debuff Duration",
-        "Recovery Rate",
-        "Dodge",
-        "Ignore Defense",
-        "Max HP",
-        "Critical Damage",
-        "Fire Resist"
+        "Recovery Rate"
       ],
       "optionStats": {
+        "stat3": [
+          "Dodge",
+          "Ignore Defense",
+          "Max HP",
+          "Critical Damage",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -26563,14 +26891,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Energy Attack",
-        "Energy Defense",
-        "Dodge",
-        "Ignore Defense",
-        "Max HP",
-        "Critical Damage",
-        "Fire Resist"
+        "Energy Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Dodge",
+          "Ignore Defense",
+          "Max HP",
+          "Critical Damage",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -26604,14 +26934,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Recovery Rate",
-        "All Basic Defenses",
-        "Energy Attack",
-        "Ignore Defense",
-        "Max HP",
-        "Critical Damage",
-        "Fire Resist"
+        "All Basic Defenses"
       ],
       "optionStats": {
+        "stat3": [
+          "Energy Attack",
+          "Ignore Defense",
+          "Max HP",
+          "Critical Damage",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -26719,14 +27051,16 @@
       "cardType": "Support",
       "fixedStats": [
         "All Basic Attacks",
-        "Cooldown Duration",
-        "Critical Damage",
-        "Dodge",
-        "Max HP",
-        "Mind Resist",
-        "Ignore Defense"
+        "Cooldown Duration"
       ],
       "optionStats": {
+        "stat3": [
+          "Critical Damage",
+          "Dodge",
+          "Max HP",
+          "Mind Resist",
+          "Ignore Defense"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -26760,14 +27094,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Debuff Duration",
-        "Mind Resist",
-        "Max HP",
-        "Dodge",
-        "Critical Damage",
-        "Fire Resist",
-        "Ignore Defense"
+        "Mind Resist"
       ],
       "optionStats": {
+        "stat3": [
+          "Max HP",
+          "Dodge",
+          "Critical Damage",
+          "Fire Resist",
+          "Ignore Defense"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -26801,14 +27137,16 @@
       "cardType": "Event",
       "fixedStats": [
         "Ignore Defense",
-        "Max HP",
-        "All Basic Attacks",
-        "Dodge",
-        "Mind Resist",
-        "Critical Damage",
-        "Fire Resist"
+        "Max HP"
       ],
       "optionStats": {
+        "stat3": [
+          "All Basic Attacks",
+          "Dodge",
+          "Mind Resist",
+          "Critical Damage",
+          "Fire Resist"
+        ],
         "stat4": [
           "Cooldown Duration",
           "Movement Speed",
@@ -26842,14 +27180,16 @@
       "cardType": "Event",
       "fixedStats": [
         "Recovery Rate",
-        "Energy Attack",
-        "Critical Rate",
-        "Fire Resist",
-        "Debuff Duration",
-        "Max HP",
-        "Ignore Defense"
+        "Energy Attack"
       ],
       "optionStats": {
+        "stat3": [
+          "Critical Rate",
+          "Fire Resist",
+          "Debuff Duration",
+          "Max HP",
+          "Ignore Defense"
+        ],
         "stat4": [
           "Dodge",
           "Movement Speed",
@@ -26883,14 +27223,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Dodge",
-        "Cooldown Duration",
-        "Critical Damage",
-        "Physical Defense",
-        "Fire Resist",
-        "Poison Resist",
-        "Mind Resist"
+        "Cooldown Duration"
       ],
       "optionStats": {
+        "stat3": [
+          "Critical Damage",
+          "Physical Defense",
+          "Fire Resist",
+          "Poison Resist",
+          "Mind Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "All Basic Defenses",
@@ -26924,14 +27266,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Energy Defense",
-        "Dodge",
-        "Movement Speed",
-        "Cold Resist",
-        "Max HP",
-        "Critical Damage",
-        "Mind Resist"
+        "Dodge"
       ],
       "optionStats": {
+        "stat3": [
+          "Movement Speed",
+          "Cold Resist",
+          "Max HP",
+          "Critical Damage",
+          "Mind Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Fire Resist",
@@ -27002,14 +27346,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Physical Attack",
-        "Ignore Defense",
-        "Critical Damage",
-        "All Basic Attacks",
-        "Cooldown Duration",
-        "Max HP",
-        "Movement Speed"
+        "Ignore Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Critical Damage",
+          "All Basic Attacks",
+          "Cooldown Duration",
+          "Max HP",
+          "Movement Speed"
+        ],
         "stat4": [
           "All Basic Defenses",
           "Cold Resist",
@@ -27043,14 +27389,16 @@
       "cardType": "Support",
       "fixedStats": [
         "All Basic Defenses",
-        "Debuff Duration",
-        "Fire Resist",
-        "Attack Speed",
-        "Energy Attack",
-        "Physical Attack",
-        "Dodge"
+        "Debuff Duration"
       ],
       "optionStats": {
+        "stat3": [
+          "Fire Resist",
+          "Attack Speed",
+          "Energy Attack",
+          "Physical Attack",
+          "Dodge"
+        ],
         "stat4": [
           "Critical Rate",
           "Poison Resist",
@@ -27084,14 +27432,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Cooldown Duration",
-        "All Basic Attacks",
-        "Ignore Defense",
-        "Attack Speed",
-        "Poison Resist",
-        "Dodge",
-        "Lightning Resist"
+        "All Basic Attacks"
       ],
       "optionStats": {
+        "stat3": [
+          "Ignore Defense",
+          "Attack Speed",
+          "Poison Resist",
+          "Dodge",
+          "Lightning Resist"
+        ],
         "stat4": [
           "Fire Resist",
           "Physical Defense",
@@ -27125,14 +27475,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Energy Attack",
-        "Max HP",
-        "All Basic Attacks",
-        "Movement Speed",
-        "Mind Resist",
-        "Dodge",
-        "Fire Resist"
+        "Max HP"
       ],
       "optionStats": {
+        "stat3": [
+          "All Basic Attacks",
+          "Movement Speed",
+          "Mind Resist",
+          "Dodge",
+          "Fire Resist"
+        ],
         "stat4": [
           "Lightning Resist",
           "Recovery Rate",
@@ -27166,14 +27518,16 @@
       "cardType": "Event",
       "fixedStats": [
         "Physical Attack",
-        "Energy Attack",
-        "Recovery Rate",
-        "Max HP",
-        "Dodge",
-        "All Basic Attacks",
-        "Lightning Resist"
+        "Energy Attack"
       ],
       "optionStats": {
+        "stat3": [
+          "Recovery Rate",
+          "Max HP",
+          "Dodge",
+          "All Basic Attacks",
+          "Lightning Resist"
+        ],
         "stat4": [
           "Critical Damage",
           "Critical Rate",
@@ -27207,14 +27561,16 @@
       "cardType": "Chest Semi-Premium",
       "fixedStats": [
         "Physical Attack",
-        "Dodge",
-        "Debuff Duration",
-        "Fire Resist",
-        "Critical Damage",
-        "Movement Speed",
-        "Poison Resist"
+        "Dodge"
       ],
       "optionStats": {
+        "stat3": [
+          "Debuff Duration",
+          "Fire Resist",
+          "Critical Damage",
+          "Movement Speed",
+          "Poison Resist"
+        ],
         "stat4": [
           "Max HP",
           "Attack Speed",
@@ -27248,14 +27604,16 @@
       "cardType": "Chest Semi-Premium",
       "fixedStats": [
         "All Basic Attacks",
-        "Debuff Duration",
-        "Ignore Defense",
-        "Fire Resist",
-        "All Basic Defenses",
-        "Dodge",
-        "Movement Speed"
+        "Debuff Duration"
       ],
       "optionStats": {
+        "stat3": [
+          "Ignore Defense",
+          "Fire Resist",
+          "All Basic Defenses",
+          "Dodge",
+          "Movement Speed"
+        ],
         "stat4": [
           "Max HP",
           "Poison Resist",
@@ -27289,14 +27647,16 @@
       "cardType": "Chest Semi-Premium",
       "fixedStats": [
         "Max HP",
-        "Physical Attack",
-        "Poison Resist",
-        "Fire Resist",
-        "Energy Attack",
-        "Energy Defense",
-        "Dodge"
+        "Physical Attack"
       ],
       "optionStats": {
+        "stat3": [
+          "Poison Resist",
+          "Fire Resist",
+          "Energy Attack",
+          "Energy Defense",
+          "Dodge"
+        ],
         "stat4": [
           "Recovery Rate",
           "Ignore Defense",
@@ -27330,14 +27690,16 @@
       "cardType": "Chest Semi-Premium",
       "fixedStats": [
         "Max HP",
-        "Energy Attack",
-        "Critical Rate",
-        "Fire Resist",
-        "Debuff Duration",
-        "Ignore Defense",
-        "Dodge"
+        "Energy Attack"
       ],
       "optionStats": {
+        "stat3": [
+          "Critical Rate",
+          "Fire Resist",
+          "Debuff Duration",
+          "Ignore Defense",
+          "Dodge"
+        ],
         "stat4": [
           "Recovery Rate",
           "Movement Speed",
@@ -27371,14 +27733,16 @@
       "cardType": "Chest Semi-Premium",
       "fixedStats": [
         "Cooldown Duration",
-        "Physical Attack",
-        "Poison Resist",
-        "Fire Resist",
-        "Debuff Duration",
-        "Energy Attack",
-        "Dodge"
+        "Physical Attack"
       ],
       "optionStats": {
+        "stat3": [
+          "Poison Resist",
+          "Fire Resist",
+          "Debuff Duration",
+          "Energy Attack",
+          "Dodge"
+        ],
         "stat4": [
           "Recovery Rate",
           "Max HP",
@@ -27449,14 +27813,16 @@
       "cardType": "Rare",
       "fixedStats": [
         "Physical Attack",
-        "Max HP",
-        "Recovery Rate",
-        "Poison Resist",
-        "Physical Defense",
-        "Cooldown Duration",
-        "Energy Defense"
+        "Max HP"
       ],
       "optionStats": {
+        "stat3": [
+          "Recovery Rate",
+          "Poison Resist",
+          "Physical Defense",
+          "Cooldown Duration",
+          "Energy Defense"
+        ],
         "stat4": [
           "All Basic Defenses",
           "Fire Resist",
@@ -27490,14 +27856,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Ignore Defense",
-        "Movement Speed",
-        "Physical Attack",
-        "Dodge",
-        "Max HP",
-        "Cold Resist",
-        "Fire Resist"
+        "Movement Speed"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Attack",
+          "Dodge",
+          "Max HP",
+          "Cold Resist",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Lightning Resist",
@@ -27531,14 +27899,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Fire Resist",
-        "Ignore Defense",
-        "Physical Defense",
-        "Dodge",
-        "Critical Damage",
-        "Max HP",
-        "Mind Resist"
+        "Ignore Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Defense",
+          "Dodge",
+          "Critical Damage",
+          "Max HP",
+          "Mind Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -27572,14 +27942,16 @@
       "cardType": "Semi-Premium",
       "fixedStats": [
         "Critical Damage",
-        "All Basic Attacks",
-        "Energy Attack",
-        "Max HP",
-        "All Basic Defenses",
-        "Ignore Defense",
-        "Recovery Rate"
+        "All Basic Attacks"
       ],
       "optionStats": {
+        "stat3": [
+          "Energy Attack",
+          "Max HP",
+          "All Basic Defenses",
+          "Ignore Defense",
+          "Recovery Rate"
+        ],
         "stat4": [
           "Lightning Resist",
           "Cold Resist",
@@ -27613,14 +27985,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Cold Resist",
-        "Critical Rate",
-        "Energy Defense",
-        "Dodge",
-        "Max HP",
-        "Critical Damage",
-        "Fire Resist"
+        "Critical Rate"
       ],
       "optionStats": {
+        "stat3": [
+          "Energy Defense",
+          "Dodge",
+          "Max HP",
+          "Critical Damage",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -27654,14 +28028,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Lightning Resist",
-        "Critical Damage",
-        "Physical Attack",
-        "Dodge",
-        "Max HP",
-        "Cold Resist",
-        "Fire Resist"
+        "Critical Damage"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Attack",
+          "Dodge",
+          "Max HP",
+          "Cold Resist",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -27695,14 +28071,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Poison Resist",
-        "Dodge",
-        "Energy Attack",
-        "Ignore Defense",
-        "Max HP",
-        "Critical Damage",
-        "Fire Resist"
+        "Dodge"
       ],
       "optionStats": {
+        "stat3": [
+          "Energy Attack",
+          "Ignore Defense",
+          "Max HP",
+          "Critical Damage",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -27736,14 +28114,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Mind Resist",
-        "Recovery Rate",
-        "Cold Resist",
-        "Physical Defense",
-        "Energy Defense",
-        "Attack Speed",
-        "Energy Attack"
+        "Recovery Rate"
       ],
       "optionStats": {
+        "stat3": [
+          "Cold Resist",
+          "Physical Defense",
+          "Energy Defense",
+          "Attack Speed",
+          "Energy Attack"
+        ],
         "stat4": [
           "Dodge",
           "Poison Resist",
@@ -27777,14 +28157,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Recovery Rate",
-        "Lightning Resist",
-        "Critical Damage",
-        "Dodge",
-        "Max HP",
-        "Fire Resist",
-        "Mind Resist"
+        "Lightning Resist"
       ],
       "optionStats": {
+        "stat3": [
+          "Critical Damage",
+          "Dodge",
+          "Max HP",
+          "Fire Resist",
+          "Mind Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -27818,14 +28200,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Attack Speed",
-        "Ignore Defense",
-        "Physical Defense",
-        "Max HP",
-        "Critical Damage",
-        "Fire Resist",
-        "Mind Resist"
+        "Ignore Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Defense",
+          "Max HP",
+          "Critical Damage",
+          "Fire Resist",
+          "Mind Resist"
+        ],
         "stat4": [
           "Dodge",
           "Movement Speed",
@@ -27859,14 +28243,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "All Basic Defenses",
-        "Physical Defense",
-        "Attack Speed",
-        "Poison Resist",
-        "Critical Rate",
-        "Cooldown Duration",
-        "Debuff Duration"
+        "Physical Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Attack Speed",
+          "Poison Resist",
+          "Critical Rate",
+          "Cooldown Duration",
+          "Debuff Duration"
+        ],
         "stat4": [
           "Dodge",
           "Lightning Resist",
@@ -27900,14 +28286,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Max HP",
-        "Fire Resist",
-        "Critical Damage",
-        "Dodge",
-        "Cold Resist",
-        "Mind Resist",
-        "Ignore Defense"
+        "Fire Resist"
       ],
       "optionStats": {
+        "stat3": [
+          "Critical Damage",
+          "Dodge",
+          "Cold Resist",
+          "Mind Resist",
+          "Ignore Defense"
+        ],
         "stat4": [
           "Attack Speed",
           "Critical Rate",
@@ -27941,14 +28329,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Physical Attack",
-        "Poison Resist",
-        "Recovery Rate",
-        "Fire Resist",
-        "Attack Speed",
-        "Max HP",
-        "Movement Speed"
+        "Poison Resist"
       ],
       "optionStats": {
+        "stat3": [
+          "Recovery Rate",
+          "Fire Resist",
+          "Attack Speed",
+          "Max HP",
+          "Movement Speed"
+        ],
         "stat4": [
           "Debuff Duration",
           "Critical Rate",
@@ -27982,14 +28372,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Ignore Defense",
-        "Critical Rate",
-        "Physical Attack",
-        "Dodge",
-        "Max HP",
-        "Cold Resist",
-        "Fire Resist"
+        "Critical Rate"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Attack",
+          "Dodge",
+          "Max HP",
+          "Cold Resist",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Lightning Resist",
@@ -28023,14 +28415,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Ignore Defense",
-        "Attack Speed",
-        "Mind Resist",
-        "Dodge",
-        "Max HP",
-        "Critical Damage",
-        "Fire Resist"
+        "Attack Speed"
       ],
       "optionStats": {
+        "stat3": [
+          "Mind Resist",
+          "Dodge",
+          "Max HP",
+          "Critical Damage",
+          "Fire Resist"
+        ],
         "stat4": [
           "Cold Resist",
           "Movement Speed",
@@ -28064,14 +28458,16 @@
       "cardType": "Semi-Premium",
       "fixedStats": [
         "All Basic Attacks",
-        "Max HP",
-        "Recovery Rate",
-        "Critical Damage",
-        "Dodge",
-        "Lightning Resist",
-        "Fire Resist"
+        "Max HP"
       ],
       "optionStats": {
+        "stat3": [
+          "Recovery Rate",
+          "Critical Damage",
+          "Dodge",
+          "Lightning Resist",
+          "Fire Resist"
+        ],
         "stat4": [
           "Critical Rate",
           "Cooldown Duration",
@@ -28142,14 +28538,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Debuff Duration",
-        "Lightning Resist",
-        "Cold Resist",
-        "Poison Resist",
-        "All Basic Defenses",
-        "Max HP",
-        "Energy Defense"
+        "Lightning Resist"
       ],
       "optionStats": {
+        "stat3": [
+          "Cold Resist",
+          "Poison Resist",
+          "All Basic Defenses",
+          "Max HP",
+          "Energy Defense"
+        ],
         "stat4": [
           "Recovery Rate",
           "Fire Resist",
@@ -28183,14 +28581,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Cold Resist",
-        "Debuff Duration",
-        "Recovery Rate",
-        "Poison Resist",
-        "All Basic Defenses",
-        "Ignore Defense",
-        "All Basic Attacks"
+        "Debuff Duration"
       ],
       "optionStats": {
+        "stat3": [
+          "Recovery Rate",
+          "Poison Resist",
+          "All Basic Defenses",
+          "Ignore Defense",
+          "All Basic Attacks"
+        ],
         "stat4": [
           "Critical Rate",
           "Mind Resist",
@@ -28224,14 +28624,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Energy Attack",
-        "Debuff Duration",
-        "Critical Damage",
-        "Dodge",
-        "Max HP",
-        "Ignore Defense",
-        "Fire Resist"
+        "Debuff Duration"
       ],
       "optionStats": {
+        "stat3": [
+          "Critical Damage",
+          "Dodge",
+          "Max HP",
+          "Ignore Defense",
+          "Fire Resist"
+        ],
         "stat4": [
           "Attack Speed",
           "Movement Speed",
@@ -28265,14 +28667,16 @@
       "cardType": "Event",
       "fixedStats": [
         "Cooldown Duration",
-        "Ignore Defense",
-        "Energy Attack",
-        "Max HP",
-        "Debuff Duration",
-        "Physical Attack",
-        "Cold Resist"
+        "Ignore Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Energy Attack",
+          "Max HP",
+          "Debuff Duration",
+          "Physical Attack",
+          "Cold Resist"
+        ],
         "stat4": [
           "Critical Rate",
           "Attack Speed",
@@ -28306,14 +28710,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Cooldown Duration",
-        "Recovery Rate",
-        "Physical Defense",
-        "Lightning Resist",
-        "Dodge",
-        "Max HP",
-        "Critical Rate"
+        "Recovery Rate"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Defense",
+          "Lightning Resist",
+          "Dodge",
+          "Max HP",
+          "Critical Rate"
+        ],
         "stat4": [
           "Debuff Duration",
           "Movement Speed",
@@ -28347,14 +28753,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Attack Speed",
-        "Critical Damage",
-        "Physical Attack",
-        "Dodge",
-        "Max HP",
-        "Cold Resist",
-        "Debuff Duration"
+        "Critical Damage"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Attack",
+          "Dodge",
+          "Max HP",
+          "Cold Resist",
+          "Debuff Duration"
+        ],
         "stat4": [
           "Energy Attack",
           "Movement Speed",
@@ -28388,14 +28796,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Critical Rate",
-        "Physical Defense",
-        "Recovery Rate",
-        "Fire Resist",
-        "All Basic Defenses",
-        "Ignore Defense",
-        "Max HP"
+        "Physical Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Recovery Rate",
+          "Fire Resist",
+          "All Basic Defenses",
+          "Ignore Defense",
+          "Max HP"
+        ],
         "stat4": [
           "Energy Defense",
           "Cold Resist",
@@ -28466,14 +28876,16 @@
       "cardType": "Rare?",
       "fixedStats": [
         "Critical Rate",
-        "Energy Defense",
-        "Cold Resist",
-        "Lightning Resist",
-        "Ignore Defense",
-        "Cooldown Duration",
-        "Dodge"
+        "Energy Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Cold Resist",
+          "Lightning Resist",
+          "Ignore Defense",
+          "Cooldown Duration",
+          "Dodge"
+        ],
         "stat4": [
           "Critical Damage",
           "Mind Resist",
@@ -28507,14 +28919,16 @@
       "cardType": "Support",
       "fixedStats": [
         "All Basic Attacks",
-        "Dodge",
-        "Critical Rate",
-        "Fire Resist",
-        "Debuff Duration",
-        "Max HP",
-        "Energy Attack"
+        "Dodge"
       ],
       "optionStats": {
+        "stat3": [
+          "Critical Rate",
+          "Fire Resist",
+          "Debuff Duration",
+          "Max HP",
+          "Energy Attack"
+        ],
         "stat4": [
           "Recovery Rate",
           "Attack Speed",
@@ -28543,19 +28957,225 @@
       "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\cards\\uncannyx.webp"
     },
     {
+      "id": "warofkings20091",
+      "name": "WAR OF KINGS (2009) #1",
+      "cardType": "Premium",
+      "fixedStats": [
+        "Energy Attack",
+        "Critical Rate",
+        "Max HP"
+      ],
+      "optionStats": {
+        "stat4": [
+          "Physical Defense",
+          "Critical Damage",
+          "Cold Resist",
+          "Debuff Duration",
+          "Energy Attack Proc (When Attacking)"
+        ],
+        "stat5": [
+          "Physical Attack",
+          "All Basic Defenses",
+          "Movement Speed",
+          "Cooldown Duration",
+          "Poison Resist"
+        ],
+        "stat6": [
+          "Ignore Defense",
+          "Energy Defense",
+          "Attack Speed",
+          "Dodge",
+          "All Basic Attacks"
+        ]
+      },
+      "imageUrl": "https://hedwig-cf.netmarble.com/forum-common/mherosgb/futurefight_en/thumbnail/e610651174c94225b9e30cdc4e0b0c36_1794890677636_d.jpg",
+      "sourceUrl": "https://forum.netmarble.com/futurefight_en/view/2196/1897819",
+      "localImageUrl": "/mff-assets/cards/warofkings20091.webp"
+    },
+    {
+      "id": "warofkings20093",
+      "name": "WAR OF KINGS (2009) #3",
+      "cardType": "Normal",
+      "fixedStats": [
+        "Dodge",
+        "Cooldown Duration"
+      ],
+      "optionStats": {
+        "stat3": [
+          "Physical Attack",
+          "All Basic Defenses",
+          "Lightning Resist",
+          "Critical Rate",
+          "Recovery Rate"
+        ],
+        "stat4": [
+          "Attack Speed",
+          "Energy Attack",
+          "All Basic Attacks",
+          "Fire Resist",
+          "All Basic Attacks Proc (When Attacking)"
+        ],
+        "stat5": [
+          "Mind Resist",
+          "Critical Damage",
+          "Max HP",
+          "Movement Speed",
+          "Cold Resist"
+        ],
+        "stat6": [
+          "Poison Resist",
+          "Physical Defense",
+          "Energy Defense",
+          "Ignore Defense",
+          "Debuff Duration"
+        ]
+      },
+      "imageUrl": "https://hedwig-cf.netmarble.com/forum-common/mherosgb/futurefight_en/thumbnail/c4f6fefe48894c5a8d4785b24f2c8ead_1794890690841_d.jpg",
+      "sourceUrl": "https://forum.netmarble.com/futurefight_en/view/2196/1897819",
+      "localImageUrl": "/mff-assets/cards/warofkings20093.webp"
+    },
+    {
+      "id": "warofkings20094",
+      "name": "WAR OF KINGS (2009) #4",
+      "cardType": "Normal",
+      "fixedStats": [
+        "Physical Attack",
+        "Energy Attack"
+      ],
+      "optionStats": {
+        "stat3": [
+          "Critical Damage",
+          "All Basic Defenses",
+          "Dodge",
+          "Fire Resist",
+          "Recovery Rate"
+        ],
+        "stat4": [
+          "Critical Rate",
+          "Energy Defense",
+          "All Basic Attacks",
+          "Lightning Resist",
+          "Attack Speed Proc (When Hit)"
+        ],
+        "stat5": [
+          "Ignore Defense",
+          "Poison Resist",
+          "Attack Speed",
+          "Debuff Duration",
+          "Physical Defense"
+        ],
+        "stat6": [
+          "Mind Resist",
+          "Movement Speed",
+          "Cold Resist",
+          "Max HP",
+          "Cooldown Duration"
+        ]
+      },
+      "imageUrl": "https://hedwig-cf.netmarble.com/forum-common/mherosgb/futurefight_en/thumbnail/f12b153d88974853a3da447cdf4b3680_1794890710728_d.jpg",
+      "sourceUrl": "https://forum.netmarble.com/futurefight_en/view/2196/1897819",
+      "localImageUrl": "/mff-assets/cards/warofkings20094.webp"
+    },
+    {
+      "id": "warofkings20095",
+      "name": "WAR OF KINGS (2009) #5",
+      "cardType": "Normal",
+      "fixedStats": [
+        "Ignore Defense",
+        "All Basic Attacks"
+      ],
+      "optionStats": {
+        "stat3": [
+          "Poison Resist",
+          "Energy Attack",
+          "Physical Attack",
+          "Debuff Duration",
+          "Physical Defense"
+        ],
+        "stat4": [
+          "Cold Resist",
+          "Attack Speed",
+          "Recovery Rate",
+          "Energy Defense",
+          "All Basic Defenses Proc (When Attacking)"
+        ],
+        "stat5": [
+          "Critical Rate",
+          "Cooldown Duration",
+          "Critical Damage",
+          "Dodge",
+          "All Basic Defenses"
+        ],
+        "stat6": [
+          "Fire Resist",
+          "Mind Resist",
+          "Movement Speed",
+          "Lightning Resist",
+          "Max HP"
+        ]
+      },
+      "imageUrl": "https://hedwig-cf.netmarble.com/forum-common/mherosgb/futurefight_en/thumbnail/797d561dd7d544438828bf1842f2596f_1794890717474_d.jpg",
+      "sourceUrl": "https://forum.netmarble.com/futurefight_en/view/2196/1897819",
+      "localImageUrl": "/mff-assets/cards/warofkings20095.webp"
+    },
+    {
+      "id": "warofkings20096",
+      "name": "WAR OF KINGS (2009) #6",
+      "cardType": "Normal",
+      "fixedStats": [
+        "Recovery Rate",
+        "Cooldown Duration"
+      ],
+      "optionStats": {
+        "stat3": [
+          "Energy Defense",
+          "Ignore Defense",
+          "Physical Defense",
+          "Poison Resist",
+          "Cold Resist"
+        ],
+        "stat4": [
+          "Attack Speed",
+          "Fire Resist",
+          "All Basic Defenses",
+          "Debuff Duration",
+          "Max HP Proc (When Attacking)"
+        ],
+        "stat5": [
+          "All Basic Attacks",
+          "Movement Speed",
+          "Lightning Resist",
+          "Dodge",
+          "Critical Damage"
+        ],
+        "stat6": [
+          "Critical Rate",
+          "Physical Attack",
+          "Mind Resist",
+          "Max HP",
+          "Energy Attack"
+        ]
+      },
+      "imageUrl": "https://hedwig-cf.netmarble.com/forum-common/mherosgb/futurefight_en/thumbnail/5f34a733c6c94d3385b0ffb062ae599a_1794890723261_d.jpg",
+      "sourceUrl": "https://forum.netmarble.com/futurefight_en/view/2196/1897819",
+      "localImageUrl": "/mff-assets/cards/warofkings20096.webp"
+    },
+    {
       "id": "waroftherealmsnewagentsofatlas",
       "name": "WAR OF THE REALMS: NEW AGENTS OF ATLAS",
       "cardType": "Event",
       "fixedStats": [
         "Cooldown Duration",
-        "Dodge",
-        "Physical Attack",
-        "Fire Resist",
-        "Debuff Duration",
-        "Energy Attack",
-        "Max HP"
+        "Dodge"
       ],
       "optionStats": {
+        "stat3": [
+          "Physical Attack",
+          "Fire Resist",
+          "Debuff Duration",
+          "Energy Attack",
+          "Max HP"
+        ],
         "stat4": [
           "All Basic Attacks",
           "Movement Speed",
@@ -28626,14 +29246,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Energy Attack",
-        "Ignore Defense",
-        "Attack Speed",
-        "Max HP",
-        "Physical Attack",
-        "All Basic Attacks",
-        "Poison Resist"
+        "Ignore Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Attack Speed",
+          "Max HP",
+          "Physical Attack",
+          "All Basic Attacks",
+          "Poison Resist"
+        ],
         "stat4": [
           "Critical Rate",
           "Critical Damage",
@@ -28667,14 +29289,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Physical Attack",
-        "Critical Damage",
-        "Attack Speed",
-        "All Basic Attacks",
-        "Debuff Duration",
-        "Dodge",
-        "Poison Resist"
+        "Critical Damage"
       ],
       "optionStats": {
+        "stat3": [
+          "Attack Speed",
+          "All Basic Attacks",
+          "Debuff Duration",
+          "Dodge",
+          "Poison Resist"
+        ],
         "stat4": [
           "Critical Rate",
           "Max HP",
@@ -28708,14 +29332,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Cooldown Duration",
-        "Physical Defense",
-        "Critical Rate",
-        "Ignore Defense",
-        "Physical Attack",
-        "All Basic Attacks",
-        "Poison Resist"
+        "Physical Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Critical Rate",
+          "Ignore Defense",
+          "Physical Attack",
+          "All Basic Attacks",
+          "Poison Resist"
+        ],
         "stat4": [
           "Movement Speed",
           "Attack Speed",
@@ -28749,14 +29375,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Debuff Duration",
-        "Energy Defense",
-        "Dodge",
-        "Energy Attack",
-        "Physical Attack",
-        "Recovery Rate",
-        "Poison Resist"
+        "Energy Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Dodge",
+          "Energy Attack",
+          "Physical Attack",
+          "Recovery Rate",
+          "Poison Resist"
+        ],
         "stat4": [
           "Critical Rate",
           "Cooldown Duration",
@@ -28790,14 +29418,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Dodge",
-        "Ignore Defense",
-        "Critical Rate",
-        "Fire Resist",
-        "Debuff Duration",
-        "Max HP",
-        "Energy Attack"
+        "Ignore Defense"
       ],
       "optionStats": {
+        "stat3": [
+          "Critical Rate",
+          "Fire Resist",
+          "Debuff Duration",
+          "Max HP",
+          "Energy Attack"
+        ],
         "stat4": [
           "Recovery Rate",
           "Attack Speed",
@@ -28831,14 +29461,16 @@
       "cardType": "Support",
       "fixedStats": [
         "Physical Attack",
-        "Movement Speed",
-        "Recovery Rate",
-        "Fire Resist",
-        "Attack Speed",
-        "Max HP",
-        "Poison Resist"
+        "Movement Speed"
       ],
       "optionStats": {
+        "stat3": [
+          "Recovery Rate",
+          "Fire Resist",
+          "Attack Speed",
+          "Max HP",
+          "Poison Resist"
+        ],
         "stat4": [
           "Debuff Duration",
           "Critical Rate",

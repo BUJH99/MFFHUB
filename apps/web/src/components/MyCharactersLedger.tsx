@@ -1,12 +1,13 @@
 'use client';
 
 import Image from '@/components/ui/MffImage';
-import { ArrowDownAZ, Check, ChevronDown, ChevronLeft, ChevronRight, Gem, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowDownAZ, Check, ChevronDown, ChevronLeft, ChevronRight, Gem, Search, SlidersHorizontal, UsersRound, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { CatalogCharacter, CatalogUniform } from '@mff-data-hub/data';
 import type { AttributeFilterKey } from '@/lib/mffAttributeIcons';
 import type { CharacterTraitGroup, UruSlotCounts } from '@/lib/myCharacterLedger';
 import { isDialogBackdropClick, openModalDialog, useModalDialog } from '@/lib/useModalDialog';
+import { uruOptionFor } from '@/lib/myCharacterBuild';
 import styles from './MyCharactersLedger.module.css';
 
 export type LedgerRow = {
@@ -15,14 +16,12 @@ export type LedgerRow = {
   traits: CharacterTraitGroup[];
   tier: string;
   level: number;
-  typeEnhancement: number;
-  eliteGearUnlocked: boolean;
-  eliteGearLevel: number;
   artifactStars: number;
   artifactOwned: boolean;
   ctp: { name: string; iconSrc?: string; grade?: 'normal' | 'mighty' | 'brilliant' };
   iso8: string;
   uru: UruSlotCounts;
+  uruSlots?: readonly string[];
   uniformRank?: string;
 };
 
@@ -35,6 +34,8 @@ type Props = {
   onQueryChange: (query: string) => void;
   filterGroups: { key: AttributeFilterKey; label: string; count: number; content: ReactNode }[];
   buildFilters: ReactNode;
+  isoFilters: ReactNode;
+  summary: { owned: number; tier4: number; uniforms: number; uruReady: number };
   activeFilterCount: number;
   onResetFilters: () => void;
   page: number;
@@ -50,9 +51,9 @@ type Props = {
   onEditorRequestHandled?: () => void;
 };
 
-export function CharacterEditorDialog({ label, onClose, children, testId }: { label: string; onClose: () => void; children: ReactNode; testId?: string }) {
+export function CharacterEditorDialog({ label, onClose, children, testId, className }: { label: string; onClose: () => void; children: ReactNode; testId?: string; className?: string }) {
   const dialogRef = useModalDialog();
-  return <dialog ref={dialogRef} aria-label={label} className={styles.modal} data-testid={testId} onCancel={(event) => { event.stopPropagation(); onClose(); }} onClose={(event) => event.stopPropagation()} onClick={(event) => { if (isDialogBackdropClick(event)) onClose(); }}><div className={styles.modalHeader}><h3>{label}</h3><button type="button" aria-label={`${label} 닫기`} onClick={onClose}><X size={18} /></button></div>{children}</dialog>;
+  return <dialog ref={dialogRef} aria-label={label} className={`${styles.modal} ${className ?? ''}`} data-testid={testId} onCancel={(event) => { event.stopPropagation(); onClose(); }} onClose={(event) => event.stopPropagation()} onClick={(event) => { if (isDialogBackdropClick(event)) onClose(); }}><div className={styles.modalHeader}><h3>{label}</h3><button type="button" aria-label={`${label} 닫기`} onClick={onClose}><X size={18} /></button></div>{children}</dialog>;
 }
 
 export function CharacterTraitStrip({ groups, characterName }: { groups: CharacterTraitGroup[]; characterName: string }) {
@@ -132,15 +133,21 @@ export function MyCharactersLedger(props: Props) {
 
   return (
     <section className={styles.ledger} aria-label="나의 캐릭터" data-testid="my-character-ledger">
+      <header className={styles.heading}>
+        <h2><span><UsersRound size={23} aria-hidden="true" /></span>나의 캐릭터</h2>
+        <dl className={styles.summary}>
+          <div><dt>보유</dt><dd>{props.summary.owned}</dd></div>
+          <div><dt>T4</dt><dd>{props.summary.tier4}</dd></div>
+          <div><dt>유니폼</dt><dd>{props.summary.uniforms}</dd></div>
+          <div><dt>우루 완성</dt><dd>{props.summary.uruReady}</dd></div>
+        </dl>
+        <span className={`${styles.saveState} ${props.saveState === 'error' ? styles.saveError : ''}`} role="status">
+          {props.saveState === 'saved' ? <Check size={14} /> : null}
+          {props.saveState === 'loading' ? '불러오는 중' : props.saveState === 'error' ? '저장 실패 · 다시 시도해 주세요' : '자동 저장'}
+        </span>
+      </header>
       <div className={styles.workspace}>
         <div className={styles.roster}>
-          <header className={styles.heading}>
-            <div><h2>나의 캐릭터</h2></div>
-            <span className={`${styles.saveState} ${props.saveState === 'error' ? styles.saveError : ''}`} role="status">
-              {props.saveState === 'saved' ? <Check size={14} /> : null}
-              {props.saveState === 'loading' ? '불러오는 중' : props.saveState === 'error' ? '저장 실패 · 다시 시도해 주세요' : '자동 저장'}
-            </span>
-          </header>
           <div className={styles.toolbar} ref={filterRef} onKeyDown={(event) => { if (event.key === 'Escape') setOpenFilter(null); }}>
             <div className={styles.searchLine}>
               <label className={styles.search}>
@@ -150,6 +157,7 @@ export function MyCharactersLedger(props: Props) {
               </label>
               <button type="button" className={styles.moreFilters} aria-label="성장·장비 필터" aria-expanded={openFilter === 'build'} aria-controls="my-ledger-build-filter-panel" onClick={() => setOpenFilter(openFilter === 'build' ? null : 'build')}><SlidersHorizontal size={16} /><span>성장·장비</span></button>
             </div>
+            {props.isoFilters}
             <div className={styles.filters} data-testid="my-character-trait-filters">
               {props.filterGroups.map((group) => (
                 <div key={group.key} className={styles.filter}>
@@ -165,25 +173,24 @@ export function MyCharactersLedger(props: Props) {
           </div>
           <div className={styles.tableScroll} tabIndex={0} aria-label="캐릭터 목록 · 좁은 화면에서는 좌우로 스크롤" data-testid="my-character-table-scroll">
             <table className={styles.table} data-testid="my-character-ledger-table">
-              <colgroup><col className={styles.characterCol} /><col className={styles.traitsCol} /><col className={styles.growthCol} /><col className={styles.typeCol} /><col className={styles.eliteCol} /><col className={styles.artifactCol} /><col className={styles.gearCol} /><col className={styles.isoCol} /><col className={styles.uruCol} /><col className={styles.uniformCol} /></colgroup>
+              <colgroup><col className={styles.characterCol} /><col className={styles.growthCol} /><col className={styles.artifactCol} /><col className={styles.gearCol} /><col className={styles.isoCol} /><col className={styles.uruCol} /><col className={styles.uniformCol} /></colgroup>
               <thead><tr>
                 <th scope="col"><button type="button" onClick={props.onToggleSort} aria-label="캐릭터 이름순 정렬" aria-pressed={props.sortByName}>캐릭터<ArrowDownAZ size={13} /></button></th>
-                <th scope="col">특성</th><th scope="col">티어<br />레벨</th><th scope="col">타입<br />강화</th><th scope="col">엘리트<br />장비</th><th scope="col">아티팩트</th><th scope="col">특수장비</th><th scope="col">ISO-8</th><th scope="col">우루</th><th scope="col">선택한 유니폼</th>
+                <th scope="col">티어 · 레벨</th><th scope="col">아티팩트</th><th scope="col">CTP</th><th scope="col">ISO-8</th><th scope="col">우루</th><th scope="col">유니폼</th>
               </tr></thead>
               <tbody>{props.rows.map((row) => (
                 <tr key={row.character.id} data-character-id={row.character.id} data-selected={row.character.id === props.selectedId} onClick={() => selectRow(row.character.id)}>
                   <th scope="row"><button type="button" className={styles.characterButton} aria-label={`${row.character.name} 빌드 편집`} aria-pressed={row.character.id === props.selectedId} onClick={(event) => { event.stopPropagation(); selectRow(row.character.id); }}>
                     {row.uniform?.imageUrl ?? row.character.imageUrl ? <Image src={(row.uniform?.imageUrl ?? row.character.imageUrl)!} alt="" width={34} height={34} unoptimized /> : null}<span>{row.character.name}</span>
-                  </button></th>
-                  <td><CharacterTraitStrip groups={row.traits} characterName={row.character.name} /></td>
-                  <td><strong>{row.tier}</strong><small>Lv.{row.level}</small></td><td>{row.typeEnhancement}</td><td>{row.eliteGearUnlocked ? <>{row.eliteGearLevel}<span className={styles.muted}> / 20</span></> : <span className={styles.muted}>미개방</span>}</td>
+                  </button><CharacterTraitStrip groups={row.traits.filter((group) => group.key !== 'ability')} characterName={row.character.name} /></th>
+                  <td><strong>{row.tier}</strong><small>Lv.{row.level}</small></td>
                   <td><span className={styles.artifact}>{row.artifactOwned && row.character.artifact?.imageUrl ? <Image src={row.character.artifact.imageUrl} alt="" width={21} height={21} unoptimized /> : null}{row.artifactOwned ? row.artifactStars ? `${row.artifactStars}성` : '보유' : <span className={styles.muted}>미보유</span>}</span></td>
                   <td><div className={styles.gear} data-testid={`my-ledger-gear-${row.character.id}`}>{row.ctp.iconSrc ? <Image src={row.ctp.iconSrc} alt="" width={25} height={25} unoptimized /> : null}<span><span className={styles.gearName}>{row.ctp.name}</span>{row.ctp.grade ? <small className={styles.grade} data-grade={row.ctp.grade}>{row.ctp.grade === 'brilliant' ? '찬란' : row.ctp.grade === 'mighty' ? '강력' : '일반'}</small> : null}</span></div></td>
                   <td><span className={styles.iso} title={row.iso8}>{row.iso8}</span></td>
-                  <td><div className={styles.uruSummary} data-testid={`my-ledger-uru-${row.character.id}`}><span>{row.uru.equipped}<span className={styles.muted}> / 20</span></span><span className={styles.odinCount}><Image src="/mff-assets/items/uru_strike.png" alt="" width={16} height={16} unoptimized />오딘 {row.uru.odin}개</span></div></td>
+                  <td><div className={styles.uruPips} data-testid={`my-ledger-uru-${row.character.id}`} aria-label={`우루 ${row.uru.equipped} / 20 · 오딘 ${row.uru.odin}개`}>{(row.uruSlots ?? []).map((slot, index) => { const option = uruOptionFor(slot); return option.iconSrc ? <Image key={index} src={option.iconSrc} alt="" title={option.name} width={17} height={17} unoptimized data-kind={option.kind} /> : <span key={index} aria-hidden="true" />; })}</div></td>
                   <td><div className={styles.uniform}>{row.uniform?.imageUrl ? <Image src={row.uniform.imageUrl} alt="" width={28} height={28} unoptimized /> : null}<span><span>{row.uniform?.baseCharacter ? '기본 외형' : row.uniform?.name ?? '기본 외형'}</span>{row.uniformRank ? <small>{row.uniformRank}</small> : null}</span></div></td>
                 </tr>
-              ))}{props.rows.length === 0 ? <tr><td colSpan={10} className={styles.empty}>검색 결과가 없습니다.<button type="button" onClick={() => { props.onQueryChange(''); props.onResetFilters(); }}>검색·필터 초기화</button></td></tr> : null}</tbody>
+              ))}{props.rows.length === 0 ? <tr><td colSpan={7} className={styles.empty}>검색 결과가 없습니다.<button type="button" onClick={() => { props.onQueryChange(''); props.onResetFilters(); }}>검색·필터 초기화</button></td></tr> : null}</tbody>
             </table>
           </div>
           <footer className={styles.pagination} data-testid="my-character-ledger-pagination">

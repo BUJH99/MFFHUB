@@ -19,7 +19,7 @@ describe('personal character ledger', () => {
       if (option.iconSrc) expect(existsSync(new URL('../../public' + option.iconSrc, import.meta.url))).toBe(true);
     }
     const css = readFileSync(new URL('./MyCharactersLedger.module.css', import.meta.url), 'utf8');
-    expect(css).toContain('grid-template-columns: repeat(5, minmax(0,1fr))');
+    expect(css).toContain('grid-template-columns: repeat(10, minmax(0,1fr))');
     expect(css).toContain('@media (max-width: 1279px)');
     expect(css).toContain(':focus-visible');
   });

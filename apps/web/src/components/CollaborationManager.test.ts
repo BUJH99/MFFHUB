@@ -39,6 +39,40 @@ describe('collaboration management review input', () => {
 });
 
 describe('human-readable collaboration review', () => {
+  it('compares alliance slots with real portraits and highlights a CTP-only change', () => {
+    const members = [
+      { characterId: 'lunasnow', appearanceId: 'lunasnow5', ctpId: 'rage', ctpGrade: 'mighty', role: 'dealer' },
+      { characterId: 'storm', appearanceId: 'storm', ctpId: 'insight', role: 'buffer' },
+    ];
+    const payload = { type: 'battle-team', roundNo: 1, teamKind: 'tagPlay', members };
+    const html = renderToStaticMarkup(createElement(ContentChangesPreview, {
+      base: [{ id: 'team', version: 3, payload }],
+      changes: [{ id: 'team', expectedVersion: 3, payload: { ...payload, members: [{ ...members[0], ctpId: 'none' }, members[1]] } }],
+      beforeLabel: '공용 추천',
+      afterLabel: '내 건의안',
+    }));
+    for (const label of ['공용 추천', '내 건의안', '루나 스노우', 'Mirae 2099', '강력 분노', 'CTP 없음', '빈 슬롯', '1슬롯 변경']) {
+      expect(html).toContain(label);
+    }
+    expect(html).toContain('data-testid="alliance-team-comparison"');
+    expect(html.match(/<img[^>]+/g)?.length).toBeGreaterThanOrEqual(4);
+    expect(html.match(/data-slot="1" data-changed="true"/g)).toHaveLength(2);
+    expect(html).not.toMatch(/data-slot="[23]" data-changed="true"/);
+  });
+
+  it('shows a cleared character slot directly opposite the previous portrait', () => {
+    const payload = { type: 'battle-team', roundNo: 4, teamKind: 'soloDeal', members: [
+      { characterId: 'lunasnow', appearanceId: 'lunasnow5', ctpId: 'competition', role: 'dealer' },
+    ] };
+    const html = renderToStaticMarkup(createElement(ContentChangesPreview, {
+      base: [{ id: 'team', version: 1, payload }],
+      changes: [{ id: 'team', expectedVersion: 1, payload: { ...payload, members: [] } }],
+    }));
+    expect(html).toContain('루나 스노우');
+    expect(html).toContain('1슬롯 변경');
+    expect(html.match(/빈 슬롯/g)).toHaveLength(5);
+  });
+
   it('labels team and round records with their game meaning', () => {
     expect(describeContentEntity({ type: 'battle-team', roundNo: 28, teamKind: 'tagPlay' })).toBe('28회차 · 태그 플레이 팀');
     expect(describeContentEntity({ type: 'battle-condition', roundNo: 4 })).toBe('4회차 입장 조건');

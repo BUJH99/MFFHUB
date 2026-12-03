@@ -2,6 +2,29 @@ import { describe, expect, it } from 'vitest';
 import { allianceEntitiesToView, allianceEntityChanges, allianceMemberPayload, allianceNoCtpId, applyAllianceCharacterCtps, applyLegacyAllianceCustomizations, battlePayloadMember, changeAllianceSlot, createAllianceSeed, getAllianceMemberIssues, resolveAllianceReadEntities, restrictAlliancePersonalChanges, setPersonalAllianceCharacterCtp, validateAllianceEntities, type BattleConditionPayload, type BattleTeamPayload } from './collabAlliance';
 import { buildRotationSheetCalendar, emptySheetCustomizations } from './allianceBattleSheet';
 import { summarizeAllianceUsage } from './allianceUsage';
+import { adoptAllianceChanges, allianceChangeItems, allianceProposalMatches, allianceReviewSelection, applyAllianceItems } from './allianceChanges';
+
+describe('alliance slot review and personal updates', () => {
+  const base = createAllianceSeed('ABX');
+  const teamId = 'team-1-tagPlay';
+  const published = changeAllianceSlot(changeAllianceSlot(base, 'ABX', 'ABX:1:tagPlay:0', { ctpId: 'none' }), 'ABX', 'ABX:1:tagPlay:1', { ctpGrade: 'mighty' });
+  const personal = changeAllianceSlot(base, 'ABX', 'ABX:1:tagPlay:0', { ctpGrade: 'brilliant' });
+
+  it('adopts an unrelated slot in the same team without overwriting the personal edit', () => {
+    const adopted = adoptAllianceChanges(base, published, personal);
+    expect(adopted).toMatchObject({ total: 2, adoptable: 1, kept: 1 });
+    expect(adopted.next).toEqual(changeAllianceSlot(personal, 'ABX', 'ABX:1:tagPlay:1', { ctpGrade: 'mighty' }));
+  });
+
+  it('projects and credits only the selected slot in a multi-slot request', () => {
+    const items = allianceChangeItems(base, published);
+    const selection = allianceReviewSelection([items[1]]);
+    const proposal = { id: 'proposal', status: 'accepted' as const, createdAt: '', message: '', changes: allianceEntityChanges(base, published), reviewSelection: selection };
+    expect(selection).toEqual({ [teamId]: [1] });
+    expect(applyAllianceItems(base, published, [items[1]])).toEqual(changeAllianceSlot(base, 'ABX', 'ABX:1:tagPlay:1', { ctpGrade: 'mighty' }));
+    expect(items.map((item) => allianceProposalMatches(item, proposal))).toEqual([false, true]);
+  });
+});
 
 describe('canonical collaborative alliance documents', () => {
   it('applies one character CTP across personal ABX and ABL including pinned documents and both team kinds', () => {

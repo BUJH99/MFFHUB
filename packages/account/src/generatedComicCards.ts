@@ -7,14 +7,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Critical Damage",
-      "Cold Resist",
-      "All Basic Attacks",
-      "Physical Defense",
-      "Lightning Resist",
-      "Mind Resist",
-      "Ignore Defense"
+      "Cold Resist"
     ],
     "optionalStats": {
+      "stat3": [
+        "All Basic Attacks",
+        "Physical Defense",
+        "Lightning Resist",
+        "Mind Resist",
+        "Ignore Defense"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -48,14 +50,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Attack Speed",
-      "Movement Speed",
-      "Critical Damage",
-      "Dodge",
-      "Max HP",
-      "Fire Resist",
-      "Mind Resist"
+      "Movement Speed"
     ],
     "optionalStats": {
+      "stat3": [
+        "Critical Damage",
+        "Dodge",
+        "Max HP",
+        "Fire Resist",
+        "Mind Resist"
+      ],
       "stat4": [
         "Cooldown Duration",
         "Debuff Duration",
@@ -89,14 +93,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Physical Attack",
-      "Critical Rate",
-      "Cooldown Duration",
-      "Dodge",
-      "Max HP",
-      "Fire Resist",
-      "Mind Resist"
+      "Critical Rate"
     ],
     "optionalStats": {
+      "stat3": [
+        "Cooldown Duration",
+        "Dodge",
+        "Max HP",
+        "Fire Resist",
+        "Mind Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -130,14 +136,16 @@ export const generatedComicCards = [
     "type": "Event",
     "fixedStats": [
       "Cooldown Duration",
-      "Recovery Rate",
-      "Energy Attack",
-      "Max HP",
-      "Debuff Duration",
-      "Physical Attack",
-      "Cold Resist"
+      "Recovery Rate"
     ],
     "optionalStats": {
+      "stat3": [
+        "Energy Attack",
+        "Max HP",
+        "Debuff Duration",
+        "Physical Attack",
+        "Cold Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Critical Rate",
@@ -208,14 +216,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Attack Speed",
-      "Dodge",
-      "Energy Attack",
-      "Ignore Defense",
-      "Max HP",
-      "Critical Damage",
-      "Fire Resist"
+      "Dodge"
     ],
     "optionalStats": {
+      "stat3": [
+        "Energy Attack",
+        "Ignore Defense",
+        "Max HP",
+        "Critical Damage",
+        "Fire Resist"
+      ],
       "stat4": [
         "Poison Resist",
         "Movement Speed",
@@ -249,14 +259,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Max HP",
-      "Attack Speed",
-      "Physical Attack",
-      "Dodge",
-      "Critical Damage",
-      "Cold Resist",
-      "Fire Resist"
+      "Attack Speed"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Attack",
+        "Dodge",
+        "Critical Damage",
+        "Cold Resist",
+        "Fire Resist"
+      ],
       "stat4": [
         "Lightning Resist",
         "Movement Speed",
@@ -327,14 +339,16 @@ export const generatedComicCards = [
     "type": "Semi-Premium",
     "fixedStats": [
       "Dodge",
-      "All Basic Attacks",
-      "Energy Attack",
-      "Mind Resist",
-      "Attack Speed",
-      "Cooldown Duration",
-      "All Basic Defenses"
+      "All Basic Attacks"
     ],
     "optionalStats": {
+      "stat3": [
+        "Energy Attack",
+        "Mind Resist",
+        "Attack Speed",
+        "Cooldown Duration",
+        "All Basic Defenses"
+      ],
       "stat4": [
         "Physical Attack",
         "Debuff Duration",
@@ -368,14 +382,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Cooldown Duration",
-      "Cold Resist",
-      "Energy Attack",
-      "Poison Resist",
-      "Physical Attack",
-      "Critical Damage",
-      "All Basic Defenses"
+      "Cold Resist"
     ],
     "optionalStats": {
+      "stat3": [
+        "Energy Attack",
+        "Poison Resist",
+        "Physical Attack",
+        "Critical Damage",
+        "All Basic Defenses"
+      ],
       "stat4": [
         "Physical Defense",
         "Fire Resist",
@@ -446,14 +462,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Energy Attack",
-      "Fire Resist",
-      "Physical Attack",
-      "Dodge",
-      "Max HP",
-      "Cold Resist",
-      "Debuff Duration"
+      "Fire Resist"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Attack",
+        "Dodge",
+        "Max HP",
+        "Cold Resist",
+        "Debuff Duration"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -487,14 +505,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Critical Damage",
-      "Max HP",
-      "Dodge",
-      "Ignore Defense",
-      "Energy Defense",
-      "Debuff Duration",
-      "Fire Resist"
+      "Max HP"
     ],
     "optionalStats": {
+      "stat3": [
+        "Dodge",
+        "Ignore Defense",
+        "Energy Defense",
+        "Debuff Duration",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -528,14 +548,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "All Basic Defenses",
-      "Lightning Resist",
-      "Cold Resist",
-      "Fire Resist",
-      "Recovery Rate",
-      "Max HP",
-      "Energy Defense"
+      "Lightning Resist"
     ],
     "optionalStats": {
+      "stat3": [
+        "Cold Resist",
+        "Fire Resist",
+        "Recovery Rate",
+        "Max HP",
+        "Energy Defense"
+      ],
       "stat4": [
         "Physical Defense",
         "Dodge",
@@ -569,14 +591,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Movement Speed",
-      "Poison Resist",
-      "Max HP",
-      "Lightning Resist",
-      "All Basic Defenses",
-      "All Basic Attacks",
-      "Energy Defense"
+      "Poison Resist"
     ],
     "optionalStats": {
+      "stat3": [
+        "Max HP",
+        "Lightning Resist",
+        "All Basic Defenses",
+        "All Basic Attacks",
+        "Energy Defense"
+      ],
       "stat4": [
         "Cold Resist",
         "Fire Resist",
@@ -610,14 +634,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Movement Speed",
-      "Mind Resist",
-      "Critical Damage",
-      "Dodge",
-      "Max HP",
-      "Fire Resist",
-      "Cold Resist"
+      "Mind Resist"
     ],
     "optionalStats": {
+      "stat3": [
+        "Critical Damage",
+        "Dodge",
+        "Max HP",
+        "Fire Resist",
+        "Cold Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Cooldown Duration",
@@ -688,14 +714,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Max HP",
-      "Ignore Defense",
-      "Physical Attack",
-      "Dodge",
-      "All Basic Attacks",
-      "Cold Resist",
-      "Fire Resist"
+      "Ignore Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Attack",
+        "Dodge",
+        "All Basic Attacks",
+        "Cold Resist",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -729,14 +757,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Critical Damage",
-      "Mind Resist",
-      "Physical Attack",
-      "Recovery Rate",
-      "All Basic Defenses",
-      "Max HP",
-      "Critical Rate"
+      "Mind Resist"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Attack",
+        "Recovery Rate",
+        "All Basic Defenses",
+        "Max HP",
+        "Critical Rate"
+      ],
       "stat4": [
         "Debuff Duration",
         "Lightning Resist",
@@ -770,14 +800,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Mind Resist",
-      "Ignore Defense",
-      "Dodge",
-      "Energy Defense",
-      "Max HP",
-      "Critical Damage",
-      "Fire Resist"
+      "Ignore Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Dodge",
+        "Energy Defense",
+        "Max HP",
+        "Critical Damage",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -811,14 +843,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Physical Attack",
-      "Physical Defense",
-      "Ignore Defense",
-      "Mind Resist",
-      "Movement Speed",
-      "Attack Speed",
-      "Energy Defense"
+      "Physical Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Ignore Defense",
+        "Mind Resist",
+        "Movement Speed",
+        "Attack Speed",
+        "Energy Defense"
+      ],
       "stat4": [
         "Dodge",
         "Energy Attack",
@@ -889,14 +923,16 @@ export const generatedComicCards = [
     "type": "Semi-Premium",
     "fixedStats": [
       "Energy Attack",
-      "Ignore Defense",
-      "Physical Attack",
-      "Poison Resist",
-      "All Basic Defenses",
-      "Cooldown Duration",
-      "Debuff Duration"
+      "Ignore Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Attack",
+        "Poison Resist",
+        "All Basic Defenses",
+        "Cooldown Duration",
+        "Debuff Duration"
+      ],
       "stat4": [
         "Critical Rate",
         "Dodge",
@@ -930,14 +966,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Fire Resist",
-      "Recovery Rate",
-      "Max HP",
-      "Dodge",
-      "All Basic Defenses",
-      "Ignore Defense",
-      "Mind Resist"
+      "Recovery Rate"
     ],
     "optionalStats": {
+      "stat3": [
+        "Max HP",
+        "Dodge",
+        "All Basic Defenses",
+        "Ignore Defense",
+        "Mind Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Physical Defense",
@@ -971,14 +1009,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Attack Speed",
-      "All Basic Defenses",
-      "Physical Attack",
-      "Dodge",
-      "Max HP",
-      "Cold Resist",
-      "Debuff Duration"
+      "All Basic Defenses"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Attack",
+        "Dodge",
+        "Max HP",
+        "Cold Resist",
+        "Debuff Duration"
+      ],
       "stat4": [
         "Energy Attack",
         "Movement Speed",
@@ -1086,14 +1126,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Movement Speed",
-      "Debuff Duration",
-      "Energy Attack",
-      "Poison Resist",
-      "All Basic Defenses",
-      "Critical Damage",
-      "Dodge"
+      "Debuff Duration"
     ],
     "optionalStats": {
+      "stat3": [
+        "Energy Attack",
+        "Poison Resist",
+        "All Basic Defenses",
+        "Critical Damage",
+        "Dodge"
+      ],
       "stat4": [
         "Recovery Rate",
         "Fire Resist",
@@ -1164,14 +1206,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "All Basic Defenses",
-      "Max HP",
-      "Critical Damage",
-      "Dodge",
-      "Fire Resist",
-      "Cold Resist",
-      "Mind Resist"
+      "Max HP"
     ],
     "optionalStats": {
+      "stat3": [
+        "Critical Damage",
+        "Dodge",
+        "Fire Resist",
+        "Cold Resist",
+        "Mind Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Cooldown Duration",
@@ -1242,14 +1286,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Physical Defense",
-      "Ignore Defense",
-      "Energy Attack",
-      "Dodge",
-      "Max HP",
-      "Critical Damage",
-      "Fire Resist"
+      "Ignore Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Energy Attack",
+        "Dodge",
+        "Max HP",
+        "Critical Damage",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -1283,14 +1329,16 @@ export const generatedComicCards = [
     "type": "Semi-Premium",
     "fixedStats": [
       "Physical Attack",
-      "Cooldown Duration",
-      "Dodge",
-      "Lightning Resist",
-      "Physical Defense",
-      "Attack Speed",
-      "Movement Speed"
+      "Cooldown Duration"
     ],
     "optionalStats": {
+      "stat3": [
+        "Dodge",
+        "Lightning Resist",
+        "Physical Defense",
+        "Attack Speed",
+        "Movement Speed"
+      ],
       "stat4": [
         "Max HP",
         "Energy Attack",
@@ -1324,14 +1372,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Critical Rate",
-      "Poison Resist",
-      "Critical Damage",
-      "Dodge",
-      "Max HP",
-      "Fire Resist",
-      "Mind Resist"
+      "Poison Resist"
     ],
     "optionalStats": {
+      "stat3": [
+        "Critical Damage",
+        "Dodge",
+        "Max HP",
+        "Fire Resist",
+        "Mind Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "All Basic Defenses",
@@ -1365,14 +1415,16 @@ export const generatedComicCards = [
     "type": "Rare",
     "fixedStats": [
       "Cooldown Duration",
-      "Debuff Duration",
-      "Physical Attack",
-      "Dodge",
-      "Max HP",
-      "Cold Resist",
-      "Fire Resist"
+      "Debuff Duration"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Attack",
+        "Dodge",
+        "Max HP",
+        "Cold Resist",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -1406,14 +1458,16 @@ export const generatedComicCards = [
     "type": "Rare",
     "fixedStats": [
       "All Basic Attacks",
-      "Physical Defense",
-      "Physical Attack",
-      "Dodge",
-      "Max HP",
-      "Cold Resist",
-      "Fire Resist"
+      "Physical Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Attack",
+        "Dodge",
+        "Max HP",
+        "Cold Resist",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -1447,14 +1501,16 @@ export const generatedComicCards = [
     "type": "Semi-Premium",
     "fixedStats": [
       "Physical Attack",
-      "Ignore Defense",
-      "Physical Defense",
-      "Poison Resist",
-      "Critical Rate",
-      "Critical Damage",
-      "Movement Speed"
+      "Ignore Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Defense",
+        "Poison Resist",
+        "Critical Rate",
+        "Critical Damage",
+        "Movement Speed"
+      ],
       "stat4": [
         "Dodge",
         "Mind Resist",
@@ -1488,14 +1544,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Recovery Rate",
-      "Critical Rate",
-      "Energy Attack",
-      "Ignore Defense",
-      "Max HP",
-      "Critical Damage",
-      "Fire Resist"
+      "Critical Rate"
     ],
     "optionalStats": {
+      "stat3": [
+        "Energy Attack",
+        "Ignore Defense",
+        "Max HP",
+        "Critical Damage",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -1529,14 +1587,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Dodge",
-      "Physical Defense",
-      "Physical Attack",
-      "Lightning Resist",
-      "Attack Speed",
-      "Ignore Defense",
-      "Debuff Duration"
+      "Physical Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Attack",
+        "Lightning Resist",
+        "Attack Speed",
+        "Ignore Defense",
+        "Debuff Duration"
+      ],
       "stat4": [
         "Critical Rate",
         "Poison Resist",
@@ -1570,14 +1630,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Energy Defense",
-      "Critical Damage",
-      "Physical Attack",
-      "Dodge",
-      "Max HP",
-      "Cold Resist",
-      "Fire Resist"
+      "Critical Damage"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Attack",
+        "Dodge",
+        "Max HP",
+        "Cold Resist",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -1611,14 +1673,16 @@ export const generatedComicCards = [
     "type": "Chest Semi-Premium",
     "fixedStats": [
       "Additional Pierce Damage Increase",
-      "Cooldown Duration",
-      "Attack Speed",
-      "Max HP",
-      "Recovery Rate",
-      "Ignore Defense",
-      "Fire Resist"
+      "Cooldown Duration"
     ],
     "optionalStats": {
+      "stat3": [
+        "Attack Speed",
+        "Max HP",
+        "Recovery Rate",
+        "Ignore Defense",
+        "Fire Resist"
+      ],
       "stat4": [
         "Critical Rate",
         "Critical Damage",
@@ -1652,14 +1716,16 @@ export const generatedComicCards = [
     "type": "Chest Semi-Premium",
     "fixedStats": [
       "Max HP",
-      "Additional Pierce Damage Increase",
-      "Ignore Defense",
-      "Dodge",
-      "Debuff Duration",
-      "Critical Rate",
-      "Fire Resist"
+      "Additional Pierce Damage Increase"
     ],
     "optionalStats": {
+      "stat3": [
+        "Ignore Defense",
+        "Dodge",
+        "Debuff Duration",
+        "Critical Rate",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Cooldown Duration",
@@ -1693,14 +1759,16 @@ export const generatedComicCards = [
     "type": "Chest Semi-Premium",
     "fixedStats": [
       "Additional Pierce Damage Increase",
-      "Physical Attack",
-      "Critical Rate",
-      "Critical Damage",
-      "Physical Defense",
-      "Movement Speed",
-      "Cold Resist"
+      "Physical Attack"
     ],
     "optionalStats": {
+      "stat3": [
+        "Critical Rate",
+        "Critical Damage",
+        "Physical Defense",
+        "Movement Speed",
+        "Cold Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Cooldown Duration",
@@ -1734,14 +1802,16 @@ export const generatedComicCards = [
     "type": "Chest Semi-Premium",
     "fixedStats": [
       "Ignore Defense",
-      "Additional Pierce Damage Increase",
-      "All Basic Attacks",
-      "Dodge",
-      "Debuff Duration",
-      "Critical Rate",
-      "Mind Resist"
+      "Additional Pierce Damage Increase"
     ],
     "optionalStats": {
+      "stat3": [
+        "All Basic Attacks",
+        "Dodge",
+        "Debuff Duration",
+        "Critical Rate",
+        "Mind Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Cooldown Duration",
@@ -1775,14 +1845,16 @@ export const generatedComicCards = [
     "type": "Chest Semi-Premium",
     "fixedStats": [
       "Energy Attack",
-      "Additional Pierce Damage Increase",
-      "Attack Speed",
-      "Cooldown Duration",
-      "Max HP",
-      "Ignore Defense",
-      "Fire Resist"
+      "Additional Pierce Damage Increase"
     ],
     "optionalStats": {
+      "stat3": [
+        "Attack Speed",
+        "Cooldown Duration",
+        "Max HP",
+        "Ignore Defense",
+        "Fire Resist"
+      ],
       "stat4": [
         "Movement Speed",
         "Dodge",
@@ -1816,14 +1888,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Recovery Rate",
-      "Physical Attack",
-      "Energy Attack",
-      "Ignore Defense",
-      "Max HP",
-      "Critical Damage",
-      "Fire Resist"
+      "Physical Attack"
     ],
     "optionalStats": {
+      "stat3": [
+        "Energy Attack",
+        "Ignore Defense",
+        "Max HP",
+        "Critical Damage",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -1931,14 +2005,16 @@ export const generatedComicCards = [
     "type": "Event",
     "fixedStats": [
       "All Basic Attacks",
-      "Recovery Rate",
-      "Energy Attack",
-      "Max HP",
-      "Dodge",
-      "Physical Attack",
-      "Lightning Resist"
+      "Recovery Rate"
     ],
     "optionalStats": {
+      "stat3": [
+        "Energy Attack",
+        "Max HP",
+        "Dodge",
+        "Physical Attack",
+        "Lightning Resist"
+      ],
       "stat4": [
         "Critical Damage",
         "Critical Rate",
@@ -2009,14 +2085,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Critical Damage",
-      "Ignore Defense",
-      "Energy Attack",
-      "Critical Rate",
-      "Max HP",
-      "Recovery Rate",
-      "Fire Resist"
+      "Ignore Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Energy Attack",
+        "Critical Rate",
+        "Max HP",
+        "Recovery Rate",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -2086,15 +2164,17 @@ export const generatedComicCards = [
     "name": "GUARDIANS OF THE GALAXY (2013) #1",
     "type": "Support",
     "fixedStats": [
-      "Attack Speed,",
-      "Poison Resist,",
-      "Energy Attack",
-      "Dodge",
-      "Max HP",
-      "Critical Damage",
-      "Fire Resist"
+      "Attack Speed",
+      "Poison Resist"
     ],
     "optionalStats": {
+      "stat3": [
+        "Energy Attack",
+        "Dodge",
+        "Max HP",
+        "Critical Damage",
+        "Fire Resist"
+      ],
       "stat4": [
         "Physical Defense",
         "Movement Speed",
@@ -2165,14 +2245,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Debuff Duration",
-      "Recovery Rate",
-      "Dodge",
-      "Ignore Defense",
-      "Max HP",
-      "Critical Damage",
-      "Fire Resist"
+      "Recovery Rate"
     ],
     "optionalStats": {
+      "stat3": [
+        "Dodge",
+        "Ignore Defense",
+        "Max HP",
+        "Critical Damage",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -2206,14 +2288,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Energy Attack",
-      "Energy Defense",
-      "Dodge",
-      "Ignore Defense",
-      "Max HP",
-      "Critical Damage",
-      "Fire Resist"
+      "Energy Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Dodge",
+        "Ignore Defense",
+        "Max HP",
+        "Critical Damage",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -2247,14 +2331,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Recovery Rate",
-      "All Basic Defenses",
-      "Energy Attack",
-      "Ignore Defense",
-      "Max HP",
-      "Critical Damage",
-      "Fire Resist"
+      "All Basic Defenses"
     ],
     "optionalStats": {
+      "stat3": [
+        "Energy Attack",
+        "Ignore Defense",
+        "Max HP",
+        "Critical Damage",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -2362,14 +2448,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "All Basic Attacks",
-      "Cooldown Duration",
-      "Critical Damage",
-      "Dodge",
-      "Max HP",
-      "Mind Resist",
-      "Ignore Defense"
+      "Cooldown Duration"
     ],
     "optionalStats": {
+      "stat3": [
+        "Critical Damage",
+        "Dodge",
+        "Max HP",
+        "Mind Resist",
+        "Ignore Defense"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -2403,14 +2491,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Debuff Duration",
-      "Mind Resist",
-      "Max HP",
-      "Dodge",
-      "Critical Damage",
-      "Fire Resist",
-      "Ignore Defense"
+      "Mind Resist"
     ],
     "optionalStats": {
+      "stat3": [
+        "Max HP",
+        "Dodge",
+        "Critical Damage",
+        "Fire Resist",
+        "Ignore Defense"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -2444,14 +2534,16 @@ export const generatedComicCards = [
     "type": "Event",
     "fixedStats": [
       "Ignore Defense",
-      "Max HP",
-      "All Basic Attacks",
-      "Dodge",
-      "Mind Resist",
-      "Critical Damage",
-      "Fire Resist"
+      "Max HP"
     ],
     "optionalStats": {
+      "stat3": [
+        "All Basic Attacks",
+        "Dodge",
+        "Mind Resist",
+        "Critical Damage",
+        "Fire Resist"
+      ],
       "stat4": [
         "Cooldown Duration",
         "Movement Speed",
@@ -2485,14 +2577,16 @@ export const generatedComicCards = [
     "type": "Event",
     "fixedStats": [
       "Recovery Rate",
-      "Energy Attack",
-      "Critical Rate",
-      "Fire Resist",
-      "Debuff Duration",
-      "Max HP",
-      "Ignore Defense"
+      "Energy Attack"
     ],
     "optionalStats": {
+      "stat3": [
+        "Critical Rate",
+        "Fire Resist",
+        "Debuff Duration",
+        "Max HP",
+        "Ignore Defense"
+      ],
       "stat4": [
         "Dodge",
         "Movement Speed",
@@ -2526,14 +2620,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Dodge",
-      "Cooldown Duration",
-      "Critical Damage",
-      "Physical Defense",
-      "Fire Resist",
-      "Poison Resist",
-      "Mind Resist"
+      "Cooldown Duration"
     ],
     "optionalStats": {
+      "stat3": [
+        "Critical Damage",
+        "Physical Defense",
+        "Fire Resist",
+        "Poison Resist",
+        "Mind Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "All Basic Defenses",
@@ -2567,14 +2663,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Energy Defense",
-      "Dodge",
-      "Movement Speed",
-      "Cold Resist",
-      "Max HP",
-      "Critical Damage",
-      "Mind Resist"
+      "Dodge"
     ],
     "optionalStats": {
+      "stat3": [
+        "Movement Speed",
+        "Cold Resist",
+        "Max HP",
+        "Critical Damage",
+        "Mind Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Fire Resist",
@@ -2645,14 +2743,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Physical Attack",
-      "Ignore Defense",
-      "Critical Damage",
-      "All Basic Attacks",
-      "Cooldown Duration",
-      "Max HP",
-      "Movement Speed"
+      "Ignore Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Critical Damage",
+        "All Basic Attacks",
+        "Cooldown Duration",
+        "Max HP",
+        "Movement Speed"
+      ],
       "stat4": [
         "All Basic Defenses",
         "Cold Resist",
@@ -2686,14 +2786,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "All Basic Defenses",
-      "Debuff Duration",
-      "Fire Resist",
-      "Attack Speed",
-      "Energy Attack",
-      "Physical Attack",
-      "Dodge"
+      "Debuff Duration"
     ],
     "optionalStats": {
+      "stat3": [
+        "Fire Resist",
+        "Attack Speed",
+        "Energy Attack",
+        "Physical Attack",
+        "Dodge"
+      ],
       "stat4": [
         "Critical Rate",
         "Poison Resist",
@@ -2727,14 +2829,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Cooldown Duration",
-      "All Basic Attacks",
-      "Ignore Defense",
-      "Attack Speed",
-      "Poison Resist",
-      "Dodge",
-      "Lightning Resist"
+      "All Basic Attacks"
     ],
     "optionalStats": {
+      "stat3": [
+        "Ignore Defense",
+        "Attack Speed",
+        "Poison Resist",
+        "Dodge",
+        "Lightning Resist"
+      ],
       "stat4": [
         "Fire Resist",
         "Physical Defense",
@@ -2768,14 +2872,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Energy Attack",
-      "Max HP",
-      "All Basic Attacks",
-      "Movement Speed",
-      "Mind Resist",
-      "Dodge",
-      "Fire Resist"
+      "Max HP"
     ],
     "optionalStats": {
+      "stat3": [
+        "All Basic Attacks",
+        "Movement Speed",
+        "Mind Resist",
+        "Dodge",
+        "Fire Resist"
+      ],
       "stat4": [
         "Lightning Resist",
         "Recovery Rate",
@@ -2809,14 +2915,16 @@ export const generatedComicCards = [
     "type": "Event",
     "fixedStats": [
       "Physical Attack",
-      "Energy Attack",
-      "Recovery Rate",
-      "Max HP",
-      "Dodge",
-      "All Basic Attacks",
-      "Lightning Resist"
+      "Energy Attack"
     ],
     "optionalStats": {
+      "stat3": [
+        "Recovery Rate",
+        "Max HP",
+        "Dodge",
+        "All Basic Attacks",
+        "Lightning Resist"
+      ],
       "stat4": [
         "Critical Damage",
         "Critical Rate",
@@ -2850,14 +2958,16 @@ export const generatedComicCards = [
     "type": "Chest Semi-Premium",
     "fixedStats": [
       "Physical Attack",
-      "Dodge",
-      "Debuff Duration",
-      "Fire Resist",
-      "Critical Damage",
-      "Movement Speed",
-      "Poison Resist"
+      "Dodge"
     ],
     "optionalStats": {
+      "stat3": [
+        "Debuff Duration",
+        "Fire Resist",
+        "Critical Damage",
+        "Movement Speed",
+        "Poison Resist"
+      ],
       "stat4": [
         "Max HP",
         "Attack Speed",
@@ -2891,14 +3001,16 @@ export const generatedComicCards = [
     "type": "Chest Semi-Premium",
     "fixedStats": [
       "All Basic Attacks",
-      "Debuff Duration",
-      "Ignore Defense",
-      "Fire Resist",
-      "All Basic Defenses",
-      "Dodge",
-      "Movement Speed"
+      "Debuff Duration"
     ],
     "optionalStats": {
+      "stat3": [
+        "Ignore Defense",
+        "Fire Resist",
+        "All Basic Defenses",
+        "Dodge",
+        "Movement Speed"
+      ],
       "stat4": [
         "Max HP",
         "Poison Resist",
@@ -2932,14 +3044,16 @@ export const generatedComicCards = [
     "type": "Chest Semi-Premium",
     "fixedStats": [
       "Max HP",
-      "Physical Attack",
-      "Poison Resist",
-      "Fire Resist",
-      "Energy Attack",
-      "Energy Defense",
-      "Dodge"
+      "Physical Attack"
     ],
     "optionalStats": {
+      "stat3": [
+        "Poison Resist",
+        "Fire Resist",
+        "Energy Attack",
+        "Energy Defense",
+        "Dodge"
+      ],
       "stat4": [
         "Recovery Rate",
         "Ignore Defense",
@@ -2973,14 +3087,16 @@ export const generatedComicCards = [
     "type": "Chest Semi-Premium",
     "fixedStats": [
       "Max HP",
-      "Energy Attack",
-      "Critical Rate",
-      "Fire Resist",
-      "Debuff Duration",
-      "Ignore Defense",
-      "Dodge"
+      "Energy Attack"
     ],
     "optionalStats": {
+      "stat3": [
+        "Critical Rate",
+        "Fire Resist",
+        "Debuff Duration",
+        "Ignore Defense",
+        "Dodge"
+      ],
       "stat4": [
         "Recovery Rate",
         "Movement Speed",
@@ -3014,14 +3130,16 @@ export const generatedComicCards = [
     "type": "Chest Semi-Premium",
     "fixedStats": [
       "Cooldown Duration",
-      "Physical Attack",
-      "Poison Resist",
-      "Fire Resist",
-      "Debuff Duration",
-      "Energy Attack",
-      "Dodge"
+      "Physical Attack"
     ],
     "optionalStats": {
+      "stat3": [
+        "Poison Resist",
+        "Fire Resist",
+        "Debuff Duration",
+        "Energy Attack",
+        "Dodge"
+      ],
       "stat4": [
         "Recovery Rate",
         "Max HP",
@@ -3092,14 +3210,16 @@ export const generatedComicCards = [
     "type": "Rare",
     "fixedStats": [
       "Physical Attack",
-      "Max HP",
-      "Recovery Rate",
-      "Poison Resist",
-      "Physical Defense",
-      "Cooldown Duration",
-      "Energy Defense"
+      "Max HP"
     ],
     "optionalStats": {
+      "stat3": [
+        "Recovery Rate",
+        "Poison Resist",
+        "Physical Defense",
+        "Cooldown Duration",
+        "Energy Defense"
+      ],
       "stat4": [
         "All Basic Defenses",
         "Fire Resist",
@@ -3133,14 +3253,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Ignore Defense",
-      "Movement Speed",
-      "Physical Attack",
-      "Dodge",
-      "Max HP",
-      "Cold Resist",
-      "Fire Resist"
+      "Movement Speed"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Attack",
+        "Dodge",
+        "Max HP",
+        "Cold Resist",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Lightning Resist",
@@ -3174,14 +3296,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Fire Resist",
-      "Ignore Defense",
-      "Physical Defense",
-      "Dodge",
-      "Critical Damage",
-      "Max HP",
-      "Mind Resist"
+      "Ignore Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Defense",
+        "Dodge",
+        "Critical Damage",
+        "Max HP",
+        "Mind Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -3215,14 +3339,16 @@ export const generatedComicCards = [
     "type": "Semi-Premium",
     "fixedStats": [
       "Critical Damage",
-      "All Basic Attacks",
-      "Energy Attack",
-      "Max HP",
-      "All Basic Defenses",
-      "Ignore Defense",
-      "Recovery Rate"
+      "All Basic Attacks"
     ],
     "optionalStats": {
+      "stat3": [
+        "Energy Attack",
+        "Max HP",
+        "All Basic Defenses",
+        "Ignore Defense",
+        "Recovery Rate"
+      ],
       "stat4": [
         "Lightning Resist",
         "Cold Resist",
@@ -3256,14 +3382,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Cold Resist",
-      "Critical Rate",
-      "Energy Defense",
-      "Dodge",
-      "Max HP",
-      "Critical Damage",
-      "Fire Resist"
+      "Critical Rate"
     ],
     "optionalStats": {
+      "stat3": [
+        "Energy Defense",
+        "Dodge",
+        "Max HP",
+        "Critical Damage",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -3297,14 +3425,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Lightning Resist",
-      "Critical Damage",
-      "Physical Attack",
-      "Dodge",
-      "Max HP",
-      "Cold Resist",
-      "Fire Resist"
+      "Critical Damage"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Attack",
+        "Dodge",
+        "Max HP",
+        "Cold Resist",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -3338,14 +3468,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Poison Resist",
-      "Dodge",
-      "Energy Attack",
-      "Ignore Defense",
-      "Max HP",
-      "Critical Damage",
-      "Fire Resist"
+      "Dodge"
     ],
     "optionalStats": {
+      "stat3": [
+        "Energy Attack",
+        "Ignore Defense",
+        "Max HP",
+        "Critical Damage",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -3379,14 +3511,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Mind Resist",
-      "Recovery Rate",
-      "Cold Resist",
-      "Physical Defense",
-      "Energy Defense",
-      "Attack Speed",
-      "Energy Attack"
+      "Recovery Rate"
     ],
     "optionalStats": {
+      "stat3": [
+        "Cold Resist",
+        "Physical Defense",
+        "Energy Defense",
+        "Attack Speed",
+        "Energy Attack"
+      ],
       "stat4": [
         "Dodge",
         "Poison Resist",
@@ -3420,14 +3554,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Recovery Rate",
-      "Lightning Resist",
-      "Critical Damage",
-      "Dodge",
-      "Max HP",
-      "Fire Resist",
-      "Mind Resist"
+      "Lightning Resist"
     ],
     "optionalStats": {
+      "stat3": [
+        "Critical Damage",
+        "Dodge",
+        "Max HP",
+        "Fire Resist",
+        "Mind Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -3461,14 +3597,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Attack Speed",
-      "Ignore Defense",
-      "Physical Defense",
-      "Max HP",
-      "Critical Damage",
-      "Fire Resist",
-      "Mind Resist"
+      "Ignore Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Defense",
+        "Max HP",
+        "Critical Damage",
+        "Fire Resist",
+        "Mind Resist"
+      ],
       "stat4": [
         "Dodge",
         "Movement Speed",
@@ -3502,14 +3640,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "All Basic Defenses",
-      "Physical Defense",
-      "Attack Speed",
-      "Poison Resist",
-      "Critical Rate",
-      "Cooldown Duration",
-      "Debuff Duration"
+      "Physical Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Attack Speed",
+        "Poison Resist",
+        "Critical Rate",
+        "Cooldown Duration",
+        "Debuff Duration"
+      ],
       "stat4": [
         "Dodge",
         "Lightning Resist",
@@ -3543,14 +3683,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Max HP",
-      "Fire Resist",
-      "Critical Damage",
-      "Dodge",
-      "Cold Resist",
-      "Mind Resist",
-      "Ignore Defense"
+      "Fire Resist"
     ],
     "optionalStats": {
+      "stat3": [
+        "Critical Damage",
+        "Dodge",
+        "Cold Resist",
+        "Mind Resist",
+        "Ignore Defense"
+      ],
       "stat4": [
         "Attack Speed",
         "Critical Rate",
@@ -3584,14 +3726,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Physical Attack",
-      "Poison Resist",
-      "Recovery Rate",
-      "Fire Resist",
-      "Attack Speed",
-      "Max HP",
-      "Movement Speed"
+      "Poison Resist"
     ],
     "optionalStats": {
+      "stat3": [
+        "Recovery Rate",
+        "Fire Resist",
+        "Attack Speed",
+        "Max HP",
+        "Movement Speed"
+      ],
       "stat4": [
         "Debuff Duration",
         "Critical Rate",
@@ -3625,14 +3769,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Ignore Defense",
-      "Critical Rate",
-      "Physical Attack",
-      "Dodge",
-      "Max HP",
-      "Cold Resist",
-      "Fire Resist"
+      "Critical Rate"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Attack",
+        "Dodge",
+        "Max HP",
+        "Cold Resist",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Lightning Resist",
@@ -3666,14 +3812,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Ignore Defense",
-      "Attack Speed",
-      "Mind Resist",
-      "Dodge",
-      "Max HP",
-      "Critical Damage",
-      "Fire Resist"
+      "Attack Speed"
     ],
     "optionalStats": {
+      "stat3": [
+        "Mind Resist",
+        "Dodge",
+        "Max HP",
+        "Critical Damage",
+        "Fire Resist"
+      ],
       "stat4": [
         "Cold Resist",
         "Movement Speed",
@@ -3707,14 +3855,16 @@ export const generatedComicCards = [
     "type": "Semi-Premium",
     "fixedStats": [
       "All Basic Attacks",
-      "Max HP",
-      "Recovery Rate",
-      "Critical Damage",
-      "Dodge",
-      "Lightning Resist",
-      "Fire Resist"
+      "Max HP"
     ],
     "optionalStats": {
+      "stat3": [
+        "Recovery Rate",
+        "Critical Damage",
+        "Dodge",
+        "Lightning Resist",
+        "Fire Resist"
+      ],
       "stat4": [
         "Critical Rate",
         "Cooldown Duration",
@@ -3785,14 +3935,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Debuff Duration",
-      "Lightning Resist",
-      "Cold Resist",
-      "Poison Resist",
-      "All Basic Defenses",
-      "Max HP",
-      "Energy Defense"
+      "Lightning Resist"
     ],
     "optionalStats": {
+      "stat3": [
+        "Cold Resist",
+        "Poison Resist",
+        "All Basic Defenses",
+        "Max HP",
+        "Energy Defense"
+      ],
       "stat4": [
         "Recovery Rate",
         "Fire Resist",
@@ -3826,14 +3978,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Cold Resist",
-      "Debuff Duration",
-      "Recovery Rate",
-      "Poison Resist",
-      "All Basic Defenses",
-      "Ignore Defense",
-      "All Basic Attacks"
+      "Debuff Duration"
     ],
     "optionalStats": {
+      "stat3": [
+        "Recovery Rate",
+        "Poison Resist",
+        "All Basic Defenses",
+        "Ignore Defense",
+        "All Basic Attacks"
+      ],
       "stat4": [
         "Critical Rate",
         "Mind Resist",
@@ -3867,14 +4021,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Energy Attack",
-      "Debuff Duration",
-      "Critical Damage",
-      "Dodge",
-      "Max HP",
-      "Ignore Defense",
-      "Fire Resist"
+      "Debuff Duration"
     ],
     "optionalStats": {
+      "stat3": [
+        "Critical Damage",
+        "Dodge",
+        "Max HP",
+        "Ignore Defense",
+        "Fire Resist"
+      ],
       "stat4": [
         "Attack Speed",
         "Movement Speed",
@@ -3908,14 +4064,16 @@ export const generatedComicCards = [
     "type": "Event",
     "fixedStats": [
       "Cooldown Duration",
-      "Ignore Defense",
-      "Energy Attack",
-      "Max HP",
-      "Debuff Duration",
-      "Physical Attack",
-      "Cold Resist"
+      "Ignore Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Energy Attack",
+        "Max HP",
+        "Debuff Duration",
+        "Physical Attack",
+        "Cold Resist"
+      ],
       "stat4": [
         "Critical Rate",
         "Attack Speed",
@@ -3949,14 +4107,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Cooldown Duration",
-      "Recovery Rate",
-      "Physical Defense",
-      "Lightning Resist",
-      "Dodge",
-      "Max HP",
-      "Critical Rate"
+      "Recovery Rate"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Defense",
+        "Lightning Resist",
+        "Dodge",
+        "Max HP",
+        "Critical Rate"
+      ],
       "stat4": [
         "Debuff Duration",
         "Movement Speed",
@@ -3990,14 +4150,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Attack Speed",
-      "Critical Damage",
-      "Physical Attack",
-      "Dodge",
-      "Max HP",
-      "Cold Resist",
-      "Debuff Duration"
+      "Critical Damage"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Attack",
+        "Dodge",
+        "Max HP",
+        "Cold Resist",
+        "Debuff Duration"
+      ],
       "stat4": [
         "Energy Attack",
         "Movement Speed",
@@ -4031,14 +4193,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Critical Rate",
-      "Physical Defense",
-      "Recovery Rate",
-      "Fire Resist",
-      "All Basic Defenses",
-      "Ignore Defense",
-      "Max HP"
+      "Physical Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Recovery Rate",
+        "Fire Resist",
+        "All Basic Defenses",
+        "Ignore Defense",
+        "Max HP"
+      ],
       "stat4": [
         "Energy Defense",
         "Cold Resist",
@@ -4109,14 +4273,16 @@ export const generatedComicCards = [
     "type": "Rare?",
     "fixedStats": [
       "Critical Rate",
-      "Energy Defense",
-      "Cold Resist",
-      "Lightning Resist",
-      "Ignore Defense",
-      "Cooldown Duration",
-      "Dodge"
+      "Energy Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Cold Resist",
+        "Lightning Resist",
+        "Ignore Defense",
+        "Cooldown Duration",
+        "Dodge"
+      ],
       "stat4": [
         "Critical Damage",
         "Mind Resist",
@@ -4150,14 +4316,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "All Basic Attacks",
-      "Dodge",
-      "Critical Rate",
-      "Fire Resist",
-      "Debuff Duration",
-      "Max HP",
-      "Energy Attack"
+      "Dodge"
     ],
     "optionalStats": {
+      "stat3": [
+        "Critical Rate",
+        "Fire Resist",
+        "Debuff Duration",
+        "Max HP",
+        "Energy Attack"
+      ],
       "stat4": [
         "Recovery Rate",
         "Attack Speed",
@@ -4191,14 +4359,16 @@ export const generatedComicCards = [
     "type": "Event",
     "fixedStats": [
       "Cooldown Duration",
-      "Dodge",
-      "Physical Attack",
-      "Fire Resist",
-      "Debuff Duration",
-      "Energy Attack",
-      "Max HP"
+      "Dodge"
     ],
     "optionalStats": {
+      "stat3": [
+        "Physical Attack",
+        "Fire Resist",
+        "Debuff Duration",
+        "Energy Attack",
+        "Max HP"
+      ],
       "stat4": [
         "All Basic Attacks",
         "Movement Speed",
@@ -4269,14 +4439,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Energy Attack",
-      "Ignore Defense",
-      "Attack Speed",
-      "Max HP",
-      "Physical Attack",
-      "All Basic Attacks",
-      "Poison Resist"
+      "Ignore Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Attack Speed",
+        "Max HP",
+        "Physical Attack",
+        "All Basic Attacks",
+        "Poison Resist"
+      ],
       "stat4": [
         "Critical Rate",
         "Critical Damage",
@@ -4310,14 +4482,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Physical Attack",
-      "Critical Damage",
-      "Attack Speed",
-      "All Basic Attacks",
-      "Debuff Duration",
-      "Dodge",
-      "Poison Resist"
+      "Critical Damage"
     ],
     "optionalStats": {
+      "stat3": [
+        "Attack Speed",
+        "All Basic Attacks",
+        "Debuff Duration",
+        "Dodge",
+        "Poison Resist"
+      ],
       "stat4": [
         "Critical Rate",
         "Max HP",
@@ -4351,14 +4525,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Cooldown Duration",
-      "Physical Defense",
-      "Critical Rate",
-      "Ignore Defense",
-      "Physical Attack",
-      "All Basic Attacks",
-      "Poison Resist"
+      "Physical Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Critical Rate",
+        "Ignore Defense",
+        "Physical Attack",
+        "All Basic Attacks",
+        "Poison Resist"
+      ],
       "stat4": [
         "Movement Speed",
         "Attack Speed",
@@ -4392,14 +4568,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Debuff Duration",
-      "Energy Defense",
-      "Dodge",
-      "Energy Attack",
-      "Physical Attack",
-      "Recovery Rate",
-      "Poison Resist"
+      "Energy Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Dodge",
+        "Energy Attack",
+        "Physical Attack",
+        "Recovery Rate",
+        "Poison Resist"
+      ],
       "stat4": [
         "Critical Rate",
         "Cooldown Duration",
@@ -4433,14 +4611,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Dodge",
-      "Ignore Defense",
-      "Critical Rate",
-      "Fire Resist",
-      "Debuff Duration",
-      "Max HP",
-      "Energy Attack"
+      "Ignore Defense"
     ],
     "optionalStats": {
+      "stat3": [
+        "Critical Rate",
+        "Fire Resist",
+        "Debuff Duration",
+        "Max HP",
+        "Energy Attack"
+      ],
       "stat4": [
         "Recovery Rate",
         "Attack Speed",
@@ -4474,14 +4654,16 @@ export const generatedComicCards = [
     "type": "Support",
     "fixedStats": [
       "Physical Attack",
-      "Movement Speed",
-      "Recovery Rate",
-      "Fire Resist",
-      "Attack Speed",
-      "Max HP",
-      "Poison Resist"
+      "Movement Speed"
     ],
     "optionalStats": {
+      "stat3": [
+        "Recovery Rate",
+        "Fire Resist",
+        "Attack Speed",
+        "Max HP",
+        "Poison Resist"
+      ],
       "stat4": [
         "Debuff Duration",
         "Critical Rate",

@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { elementTree, textContent } from '../../test/reactTree';
-import { CharacterGuideSection, GuideAttributeIcon, GuideEffectGroup } from './CharacterGuideSection';
+import { CharacterGuideSection, GuideAttributeIcon, GuideSkillCard } from './CharacterGuideSection';
 
 const hooks = vi.hoisted(() => ({ values: [] as unknown[], index: 0 }));
 vi.mock('react', async (importOriginal) => ({
@@ -36,9 +36,12 @@ function guide() {
   return {
     text: () => textContent(tree),
     navigate: onNavigate,
-    effects: () => elementTree(tree).filter((element) => element.type === GuideEffectGroup).map((element) => element.props.rows),
-    firstCharacterSelected: () => elementTree(find((element) => element.props['aria-label'] === '가이드 캐릭터 목록')).find((element) => element.type === 'button' && 'aria-pressed' in element.props)?.props['aria-pressed'],
+    effects: () => elementTree(tree).filter((element) => element.type === GuideSkillCard).map((element) => `${element.props.kind}:${element.props.line}`),
+    uniform: (index: number) => { (elementTree(find((element) => element.props['aria-label'] === '루나 스노우 가이드 유니폼')).filter((element) => element.type === 'button')[index].props.onClick as () => void)(); render(); },
+    firstCharacterSelected: () => elementTree(find((element) => element.props['aria-label'] === '가이드 캐릭터 목록')).find((element) =>
+      element.type === 'button' && 'aria-pressed' in element.props && !element.props['aria-label'])?.props['aria-pressed'],
     change: (label: string, value: string) => { (find((element) => element.props['aria-label'] === label).props.onChange as (event: { currentTarget: { value: string } }) => void)({ currentTarget: { value } }); render(); },
+    selectType: (label: string) => { (find((element) => element.type === 'button' && element.props['aria-label'] === label).props.onClick as () => void)(); render(); },
     click: (label: string) => { (find((element) => element.type === 'button' && textContent(element).includes(label)).props.onClick as () => void)(); render(); },
   };
 }
@@ -51,9 +54,9 @@ describe('character guide catalogue interactions', () => {
     expect(view.text()).toContain('루나 스노우');
     expect(view.text()).not.toContain('예시 캐릭터');
     expect(view.firstCharacterSelected()).toBe(true);
-    expect(view.effects()[0]).toEqual(['기본 리더 | All Basic Attacks +10%']);
-    view.change('루나 스노우 가이드 유니폼', '1');
-    expect(view.effects()).toEqual([['무대 리더 | All Basic Attacks +40%'], ['무대 패시브'], ['무대 효과']]);
+    expect(view.effects()).toEqual(['leader:기본 리더 | All Basic Attacks +10%']);
+    view.uniform(1);
+    expect(view.effects()).toEqual(['leader:무대 리더 | All Basic Attacks +40%', 'passive:무대 패시브', 'uniform:무대 효과']);
     view.click('아티팩트');
     expect(view.text()).toContain('여섯 성급 효과');
     expect(view.text()).not.toContain('세 성급 효과');
@@ -67,12 +70,12 @@ describe('character guide catalogue interactions', () => {
     view.change('가이드 캐릭터 검색', '빛나는 무대');
     expect(view.text()).toContain('검색 결과 1');
     view.change('가이드 캐릭터 검색', '');
-    view.change('가이드 전투 타입', 'Blast');
+    view.selectType('블래스트');
     expect(view.text()).toContain('검색 결과 1');
-    view.change('가이드 전투 타입', 'all');
-    view.change('루나 스노우 가이드 유니폼', '1');
+    view.selectType('전체');
+    view.uniform(1);
     view.click('캡틴');
-    expect(view.effects()).toEqual([[], [], []]);
+    expect(view.effects()).toEqual([]);
     view.click('아티팩트');
     expect(view.text()).toContain('등록된 전용 아티팩트가 없어요');
     view.click('내 캐릭터 관리');

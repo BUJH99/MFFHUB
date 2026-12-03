@@ -1,6 +1,7 @@
 import { slugify } from '../src/identity';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { officialComicCards } from '../../account/src/officialComicCards';
 import {
   parseApiArtifacts,
   parseApiAttributes,
@@ -18,7 +19,7 @@ import {
 import { parseApiAllianceBattleConditions } from './thanosvibs/allianceBattle';
 import { BASE_URL, OUT_DEBUG, OUT_JSON_PACKAGE, pages, ROOT } from './thanosvibs/config';
 import { runSourceSyncWithReview } from './sourceReview';
-import { cacheAssets, fetchCompleteAppearanceSkillData, fetchPage, writeOutputs } from './thanosvibs/output';
+import { cacheAssets, dedupeBy, fetchCompleteAppearanceSkillData, fetchPage, writeOutputs } from './thanosvibs/output';
 import type { SyncPayload } from './thanosvibs/types';
 import { buildCharacters, parseArrayPayload, parseRecordPayload } from './thanosvibs/catalogJoin';
 
@@ -74,7 +75,18 @@ async function main() {
   console.log(`Fetching skills for ${apiCharacters.length} character appearances...`);
   const uniforms = parseApiUniforms(apiUniforms, apiCharacters, apiUpdates, previous.uniforms);
   const artifacts = parseApiArtifacts(apiArtifacts);
-  const comicCards = parseApiComicCards(apiCards);
+  const officialCards = officialComicCards.map((card) => ({
+    id: card.id,
+    name: card.name,
+    cardType: card.type,
+    fixedStats: card.fixedStats,
+    optionStats: card.optionalStats,
+    imageUrl: card.sourceImageUrl,
+    localImageUrl: card.localImageUrl,
+    sourceUrl: card.sourceUrl,
+  }));
+  const comicCards = dedupeBy([...parseApiComicCards(apiCards), ...officialCards], (card) => card.id)
+    .sort((left, right) => left.name.localeCompare(right.name));
   const allianceBattleConditions = abxlPage
     ? parseApiAllianceBattleConditions(JSON.parse(abxlPage.html), abxlPage.url)
     : previous.allianceBattleConditions ?? [];

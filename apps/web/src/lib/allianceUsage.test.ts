@@ -5,6 +5,7 @@ import { emptySheetCustomizations } from './allianceBattleSheet';
 import { allianceNoCtpId, createAllianceSeed, type BattleMemberPayload } from './collabAlliance';
 import type { ContentEntity, ContentSnapshot } from './collaborationTypes';
 import { createMemoryStorage } from '../test/memoryStorage';
+import { accountStorage } from './accountStorage';
 
 const { readContent } = vi.hoisted(() => ({ readContent: vi.fn() }));
 vi.mock('./collaboration', async (importOriginal) => ({
@@ -65,6 +66,7 @@ describe('alliance usage source with an unavailable server', () => {
       role: 'viewer', entities, release: { id: 'release', version: 1, summary: '', createdAt: '2026-12-01T00:00:00Z' },
     };
     readContent.mockResolvedValueOnce(snapshot);
+    accountStorage.setItem('mff-data-hub:collab-cache:v1:alliance-abx', JSON.stringify(snapshot));
     const stored = emptySheetCustomizations();
     expect((await readAllianceUsageSource('ABX', 'published', stored)).entities).toEqual(entities);
     expect((await readAllianceUsageSource('ABX', 'personal', stored)).entities).toEqual(entities);

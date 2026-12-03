@@ -2,7 +2,7 @@
 
 import Image from '@/components/ui/MffImage';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
-import { AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, BarChart3, CheckCircle2, History, LayoutList, LockKeyhole, Pencil, Settings2, Swords } from 'lucide-react';
 import {
   getCancelEffectIcons,
   getKstDateKey,
@@ -35,11 +35,12 @@ import {
 } from '@/lib/allianceBattleSheet';
 import { allianceEntitiesToView, allianceEntityChanges, allianceMemberPayload, allianceRotationId, allianceTeamKey, applyAllianceCharacterCtps, changeAllianceSlot, createAllianceSeed, makeAllianceCondition, resolveAllianceReadEntities, restrictAlliancePersonalChanges, setPersonalAllianceCharacterCtp, validateAllianceEntities, type AllianceTeams, type AllianceSlotIssues, type BattleConditionPayload } from '@/lib/collabAlliance';
 import { CollaborationToolbar } from '@/components/CollaborationToolbar';
+import { AllianceBattleBoard } from '@/components/AllianceBattleBoard';
+import { AllianceAdminView, AllianceRequestWorkspace, AllianceUpdatesView, usePendingRequests } from '@/components/AllianceCollab';
 import { AllianceBattleUsage } from '@/components/AllianceBattleUsage';
 import { AllianceBattleEditor } from '@/components/AllianceBattleEditor';
 import { AllianceBattleMember } from '@/components/AllianceBattleMember';
 import { AllianceBattleImageExport } from '@/components/AllianceBattleImageExport';
-import { AllianceBattleSheetHeader } from '@/components/AllianceBattleSheetHeader';
 import { AllianceBattlePicker } from '@/components/AllianceBattlePicker';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useCollaborativeDocument, type CollaborativeWorkspace } from '@/lib/useCollaborativeDocument';
@@ -320,7 +321,11 @@ function AllianceBattleTableChunk({ chunk, ...rowProps }: { chunk: BattleRoundCh
   );
 }
 
-type AllianceBattleView = 'schedule' | 'usage';
+type AllianceBattleView = 'schedule' | 'usage' | 'updates' | 'admin';
+const viewTabs: Array<{ id: AllianceBattleView; label: string; Icon: typeof History }> = [
+  { id: 'schedule', label: '조합표', Icon: LayoutList }, { id: 'usage', label: '사용 순위', Icon: BarChart3 }, { id: 'updates', label: '업데이트', Icon: History }, { id: 'admin', label: '관리', Icon: Settings2 },
+];
+const seenKey = (documentId: string) => `mff-collab-seen:${documentId}`;
 const abxSeed = () => createAllianceSeed('ABX');
 const ablSeed = () => createAllianceSeed('ABL');
 
@@ -455,32 +460,104 @@ function AllianceBattleSheet({
   const clearSlot = (slotKey: string) => { if (canManageRound && canEditSlot(slotKey)) commitEntities(changeAllianceSlot(sourceEntities, content, slotKey, allianceMemberPayload(null, roleOverrides[slotKey] ?? 'buffer'))); };
   const hasNewPublishedVersion = personal && !workspace.loading && !workspace.offline && stored.documents?.[content] && stored.documents[content]?.baseReleaseId !== workspace.document?.publishedReleaseId;
 
+  const signedIn = Boolean(getAccountScope().userId);
+  const [requesting, setRequesting] = useState(false);
+  const [requestRevision, setRequestRevision] = useState(0);
+  const requestButton = useRef<HTMLButtonElement>(null);
+  const pendingRequests = usePendingRequests(workspace, requestRevision);
+  const [seenVersion, setSeenVersion] = useState<number | null>(null);
+  const latestVersion = workspace.release?.version ?? null;
+  useEffect(() => { try { setSeenVersion(Number(window.localStorage.getItem(seenKey(workspace.documentId))) || 0); } catch { setSeenVersion(0); } }, [workspace.documentId]);
+  useEffect(() => {
+    if (latestVersion == null || (activeView !== 'updates' && seenVersion !== 0)) return;
+    try { window.localStorage.setItem(seenKey(workspace.documentId), String(latestVersion)); } catch { /* storage unavailable */ }
+    setSeenVersion(latestVersion);
+  }, [activeView, latestVersion, seenVersion, workspace.documentId]);
+  const hasUnseenVersion = Boolean(hasNewPublishedVersion) || (latestVersion != null && seenVersion != null && seenVersion > 0 && latestVersion > seenVersion);
+  const tabs = viewTabs.filter((tab) => tab.id !== 'admin' || workspace.canEdit);
+  const dayOf = (round: number) => calendar.find((day) => day.round === round);
+  const personalBase = stored.documents?.[content]?.baseReleaseId;
+  const requestBlocked = !signedIn ? '로그인 후 요청' : workspace.offline ? '오프라인 · 연결 후 요청'
+    : workspace.loading ? '공용 조합을 불러오는 중입니다.' : !workspace.hasPublished ? '첫 공용 발행 전 · 요청 불가'
+    : hasNewPublishedVersion ? '내 조합이 이전 버전 기준 → 업데이트에서 가져온 뒤 요청'
+    : workspace.requiresCommandRetry ? '이전 요청의 결과를 먼저 확인해 주세요.' : undefined;
+  const adoptLatest = (entities: ContentEntity[], releaseId: string) => {
+    if (!isCurrentAccountScope(accountScopeRef.current)) return;
+    const nextStored: SheetCustomizations = { ...stored, documents: { ...stored.documents, [content]: { entities, baseReleaseId: releaseId } } };
+    setStored(nextStored); writeStoredCustomizations(nextStored);
+  };
+  const editDraft = (round?: number, kind?: TeamKind) => {
+    if (round) setEditingRound(round);
+    if (kind) setActiveTeamKind(kind);
+    setRequesting(false); workspace.setMode('draft'); setActiveView('schedule');
+  };
+  const requestUpdated = () => setRequestRevision((value) => value + 1);
+  const closeRequest = () => { setRequesting(false); requestButton.current?.focus(); };
+  const modes = (['published', 'personal', 'draft'] as const).filter((mode) => mode !== 'draft' || workspace.canEdit);
+  const exportButton = <AllianceBattleImageExport current={{ content, entities: sourceEntities }} today={today} mode={workspace.mode} stored={stored} teamKind={activeTeamKind} offline={workspace.offline} disabled={imageExportDisabled}
+    renderTable={(source, teamKind, secondaryTeamKind) => {
+      const table = source.content === content ? view : allianceEntitiesToView(source.content, source.entities, baseCalendar);
+      return <AllianceBattleTables calendar={table.calendar} content={source.content} teamKind={teamKind} secondaryTeamKind={secondaryTeamKind} roleOverrides={table.roleOverrides} teamsByKey={table.teamsByKey} readOnly image />;
+    }} />;
+
   return (
-    <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-      <div className="border-b border-slate-200 lg:flex lg:items-center lg:justify-between lg:[&>section]:min-w-0 lg:[&>section]:flex-1">
-      <CollaborationToolbar workspace={workspace} personalEntities={personalEntities} personalBaseReleaseId={stored.documents?.[content]?.baseReleaseId} compact inlineValidation hasUnappliedChanges={workspace.mode === 'draft' && conditionDirty}
-        afterModeTabs={activeView === 'usage' ? <span ref={setUsageExportTarget} /> : <AllianceBattleImageExport current={{ content, entities: sourceEntities }} today={today} mode={workspace.mode} stored={stored} teamKind={activeTeamKind} offline={workspace.offline} disabled={imageExportDisabled}
-          renderTable={(source, teamKind, secondaryTeamKind) => {
-            const table = source.content === content ? view : allianceEntitiesToView(source.content, source.entities, baseCalendar);
-            return <AllianceBattleTables calendar={table.calendar} content={source.content} teamKind={teamKind} secondaryTeamKind={secondaryTeamKind} roleOverrides={table.roleOverrides} teamsByKey={table.teamsByKey} readOnly image />;
-          }} /> } />
-      <div className="flex min-h-11 items-center gap-3 px-4">
-        <div role="tablist" aria-label={`${content} 자료 화면`} className="flex gap-5">
-          {(['schedule', 'usage'] as const).map((tab) => <button key={tab} type="button" role="tab" id={`alliance-${content}-tab-${tab}`} aria-controls={`alliance-${content}-${tab}`} aria-selected={activeView === tab} tabIndex={activeView === tab ? 0 : -1} onClick={() => setActiveView(tab)} onKeyDown={(event) => {
-            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-            event.preventDefault(); const next = event.key === 'Home' ? 'schedule' : event.key === 'End' ? 'usage' : tab === 'schedule' ? 'usage' : 'schedule';
-            setActiveView(next); event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`#alliance-${content}-tab-${next}`)?.focus();
-          }} className={`min-h-8 border-b-2 px-1 text-xs font-bold ${activeView === tab ? 'border-emerald-700 text-emerald-800' : 'border-transparent text-slate-500 hover:text-emerald-800'}`}>{tab === 'schedule' ? '조합표' : '사용 순위'}</button>)}
+    <section className={styles.sheet}>
+      {(() => {
+        const todayDay = calendar.find((day) => day.isToday);
+        const rounds = calendar.filter((day) => (content === 'ABX' ? day.abx : day.abl ?? day.infinite) || view.teamsByKey[allianceTeamKey(content, day.round, activeTeamKind)]);
+        const complete = rounds.filter(({ round }) => {
+          const members = view.teamsByKey[allianceTeamKey(content, round, activeTeamKind)] ?? emptyTeam;
+          return evaluateTeamReadiness(content, round, activeTeamKind, members, roleOverrides).ready
+            && members.every((_, index) => !view.slotIssues[makeSlotKey(content, round, activeTeamKind, index)]?.length);
+        }).length;
+        const issues = rounds.length - complete;
+        return <section className={styles.headerCard} aria-label={`${content} 요약`}>
+          <div className={styles.headerTitle}>
+            <span className={styles.headerIcon} aria-hidden="true"><Swords size={26} /></span>
+            <h2>ABX &amp; ABL</h2>
+            <div className={styles.contentSwitch} role="group" aria-label="얼라이언스 배틀 모드">{(['ABX', 'ABL'] as const).map((value) => <button type="button" key={value} ref={value === content ? activeContentButton : undefined} data-testid={`alliance-battle-content-toggle-${value}`} aria-pressed={value === content}
+              disabled={workspace.saving} onClick={() => onContentChange(value)}>{value}</button>)}</div>
+          </div>
+          <dl className={styles.headerStats}>
+            <div><dt>오늘</dt><dd>{todayDay ? <><strong data-tone="accent">{todayDay.round}회차</strong><span>{todayDay.dayName}</span></> : <strong>{today}</strong>}</dd></div>
+            <div><dt>조합 완료</dt><dd><strong>{complete}</strong><span>/ {rounds.length}</span></dd></div>
+            <div><dt>보완 필요</dt><dd><strong data-tone={issues > 0 ? 'warn' : undefined}>{issues}</strong></dd></div>
+          </dl>
+        </section>;
+      })()}
+      <div className={styles.controlsRow}>
+        <div role="tablist" aria-label={`${content} 자료 화면`} className={styles.viewTabs}>
+          {tabs.map(({ id, label, Icon }, index) => <button key={id} type="button" role="tab" id={`alliance-${content}-tab-${id}`} aria-controls={`alliance-${content}-${id}`} aria-selected={activeView === id} tabIndex={activeView === id ? 0 : -1}
+            onClick={() => { setRequesting(false); setActiveView(id); }} onKeyDown={(event) => {
+              if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+              event.preventDefault();
+              const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+              setRequesting(false); setActiveView(tabs[nextIndex].id); event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`#alliance-${content}-tab-${tabs[nextIndex].id}`)?.focus();
+            }}>
+            <Icon size={16} aria-hidden="true" />{label}
+            {id === 'updates' && hasUnseenVersion ? <span className={styles.newDot} aria-label="새 버전" /> : null}
+            {id === 'admin' && pendingRequests ? <span className={styles.redCount} aria-label={`대기 중인 요청 ${pendingRequests}건`}>{pendingRequests}</span> : null}
+          </button>)}
+        </div>
+        <div className={styles.controlsRight}>
+          <div role="group" aria-label="보기 기준" className={styles.modeSwitch}>
+            {modes.map((mode) => <button key={mode} type="button" aria-pressed={workspace.mode === mode} data-mode={mode} disabled={workspace.saving} onClick={() => { setRequesting(false); workspace.setMode(mode); }}
+              aria-label={mode === 'published' && workspace.release ? `공용 조합 v${workspace.release.version}` : undefined}>
+              {mode === 'published' ? <>공용{workspace.release ? <span className={styles.versionChip}>v{workspace.release.version}</span> : null}</> : mode === 'personal' ? '내 조합' : <><LockKeyhole size={12} aria-hidden="true" />작업실</>}
+            </button>)}
+          </div>
+          {workspace.mode !== 'draft' ? <button ref={requestButton} type="button" className={styles.requestToggle} aria-controls={requesting ? 'alliance-request-panel' : undefined} aria-expanded={requesting} disabled={!signedIn || workspace.loading || workspace.saving} title={!signedIn ? '로그인 후 요청' : undefined}
+            onClick={() => { setRequesting((value) => !value); setActiveView('schedule'); }}><Pencil size={15} aria-hidden="true" />수정 요청</button> : null}
+          {activeView === 'usage' ? <span ref={setUsageExportTarget} className={styles.exportSlot} /> : activeView === 'schedule' ? exportButton : null}
         </div>
       </div>
-      </div>
-      <AllianceBattleSheetHeader content={content} today={today}
-        contentSwitch={{ value: content, onChange: onContentChange, activeButtonRef: activeContentButton, disabled: workspace.saving, testIdPrefix: 'alliance-battle-content-toggle' }}
-        reset={personal && activeView === 'schedule' ? <button type="button" disabled={readOnly} onClick={() => setResetOpen(true)} className={styles.resetButton}>현재 공용 기준으로 초기화</button> : undefined}
-        teamSwitch={workspace.mode === 'draft' && activeView === 'schedule' ? undefined : { value: activeTeamKind, onChange: setActiveTeamKind, testIdPrefix: 'alliance-battle-team-toggle' }} />
-      <div id={`alliance-${content}-schedule`} role="tabpanel" aria-labelledby={`alliance-${content}-tab-schedule`} hidden={activeView !== 'schedule'}>
-      {hasNewPublishedVersion ? <p role="status" className="border-l-2 border-emerald-700 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">새 공용 버전이 있습니다. 내 조합은 기존 기준을 유지합니다. 공용 보기에서 변경 내용을 확인해 주세요.</p> : null}
-      {workspace.mode === 'draft' ? <AllianceBattleEditor
+      <CollaborationToolbar workspace={workspace} personalEntities={personalEntities} personalBaseReleaseId={personalBase} compact statusOnly inlineValidation hasUnappliedChanges={workspace.mode === 'draft' && conditionDirty} />
+      <div id={`alliance-${content}-schedule`} role="tabpanel" aria-labelledby={`alliance-${content}-tab-schedule`} hidden={activeView !== 'schedule'} className={styles.panel}>
+      {hasNewPublishedVersion && !requesting ? <p role="status" className={styles.staleNotice}>새 공용 버전 있음 · 내 조합은 기존 기준 유지 → 업데이트에서 바뀐 곳 가져오기</p> : null}
+      {requesting && workspace.mode !== 'draft' ? <AllianceRequestWorkspace key={`${content}:${workspace.mode}:${personalBase ?? workspace.document?.publishedReleaseId ?? ''}`} content={content} baseCalendar={baseCalendar} teamKind={activeTeamKind} onTeamKindChange={setActiveTeamKind}
+        baseEntities={personal ? personalEntities : publishedEntities} publishedEntities={workspace.serverEntities} baseReleaseId={personal ? personalBase ?? workspace.document.publishedReleaseId : workspace.document.publishedReleaseId}
+        workspace={workspace} blockedReason={requestBlocked} onClose={closeRequest} onSent={requestUpdated} />
+      : workspace.mode === 'draft' ? <AllianceBattleEditor
         content={content} today={today} round={editingRound} onRoundChange={setEditingRound}
         teamKind={activeTeamKind} onTeamKindChange={setActiveTeamKind}
         restrictions={restrictionDraft} effects={cancelDraft} onRestrictionsChange={setRestrictionDraft} onEffectsChange={setCancelDraft}
@@ -492,12 +569,19 @@ function AllianceBattleSheet({
         label={activeTeamLabel} condition={currentCondition} roleOverrides={roleOverrides} slotIssues={view.slotIssues} variant="editor"
         onToggleRole={toggleSlotRole} onOpenPicker={(next) => { if (canManageRound) setPicker(next); }} onClearSlot={clearSlot} readOnly={!canManageRound}
       /></AllianceBattleEditor> :
-      <AllianceBattleTables calendar={calendar} content={content} teamKind={activeTeamKind} roleOverrides={roleOverrides} teamsByKey={view.teamsByKey} slotIssues={view.slotIssues}
-        onToggleRole={toggleSlotRole} onOpenPicker={(next) => { if (!readOnly) setPicker(next); }} readOnly={readOnly} />}
+      <AllianceBattleBoard calendar={calendar} content={content} teamKind={activeTeamKind} onTeamKindChange={setActiveTeamKind} roleOverrides={roleOverrides} teamsByKey={view.teamsByKey} slotIssues={view.slotIssues}
+        onToggleRole={toggleSlotRole} onOpenPicker={(next) => { if (!readOnly) setPicker(next); }} readOnly={readOnly}
+        actions={personal ? <button type="button" disabled={readOnly} onClick={() => setResetOpen(true)} className={styles.resetButton}>공용 기준으로 초기화</button> : undefined} />}
       </div>
-      <div id={`alliance-${content}-usage`} role="tabpanel" aria-labelledby={`alliance-${content}-tab-usage`} hidden={activeView !== 'usage'}>
-        <AllianceBattleUsage key={workspace.mode} content={content} today={today} entities={sourceEntities} mode={workspace.mode} stored={stored} teamKind={activeTeamKind} onRefresh={workspace.reload} active={activeView === 'usage'} offline={workspace.offline} exportTarget={usageExportTarget} exportDisabled={imageExportDisabled} />
+      <div id={`alliance-${content}-usage`} role="tabpanel" aria-labelledby={`alliance-${content}-tab-usage`} hidden={activeView !== 'usage'} className={styles.panel}>
+        <AllianceBattleUsage key={workspace.mode} content={content} today={today} entities={sourceEntities} mode={workspace.mode} stored={stored} teamKind={activeTeamKind} onTeamKindChange={setActiveTeamKind} onRefresh={workspace.reload} active={activeView === 'usage'} offline={workspace.offline} exportTarget={usageExportTarget} exportDisabled={imageExportDisabled} />
       </div>
+      {activeView === 'updates' ? <div id={`alliance-${content}-updates`} role="tabpanel" aria-labelledby={`alliance-${content}-tab-updates`} className={styles.panel}>
+        <AllianceUpdatesView content={content} workspace={workspace} dayOf={dayOf} personal={stored.documents?.[content]} onAdopt={adoptLatest} />
+      </div> : null}
+      {activeView === 'admin' && workspace.canEdit ? <div id={`alliance-${content}-admin`} role="tabpanel" aria-labelledby={`alliance-${content}-tab-admin`} className={styles.panel}>
+        <AllianceAdminView content={content} workspace={workspace} baseCalendar={baseCalendar} dayOf={dayOf} onEditDraft={editDraft} onRequestReviewed={requestUpdated} hasUnappliedChanges={workspace.mode === 'draft' && conditionDirty} />
+      </div> : null}
       <AllianceBattlePicker picker={activePicker} role={picker ? roleOverrides[picker.slotKey] ?? 'buffer' : 'buffer'} onSelectCharacter={selectCharacter} onSelectCtp={selectCtp} ctpApplyBlocked={ctpApplyBlocked} onClose={() => setPicker(null)} />
       {resetOpen ? <ConfirmDialog titleId="alliance-reset-title" title={`${content} 개인 조합 초기화`} description="이 모드의 개인 조합을 현재 공용 기준표로 바꿉니다. 다른 모드의 개인 조합은 유지됩니다." confirmLabel="공용 기준으로 초기화" onClose={() => setResetOpen(false)} onConfirm={() => commitEntities(publishedEntities, true)} classNames={{ dialog: 'w-[min(420px,calc(100%-32px))] rounded-xl border border-slate-200 bg-white p-6 backdrop:bg-black/40', actions: 'mt-5 flex justify-end gap-2', cancel: 'rounded border px-4 py-2', confirm: 'rounded bg-emerald-800 px-4 py-2 text-white', error: 'mt-3 text-sm text-red-700' }} /> : null}
     </section>
@@ -529,7 +613,7 @@ export function AllianceBattleSchedule({ today = getKstDateKey(), content: initi
 
   return (
     <AllianceBattleSheet key={content} calendar={calendar} content={content} today={today} onContentChange={changeContent}
-      activeContentButton={activeContentButton} activeView={activeView} setActiveView={setActiveView}
+      activeContentButton={activeContentButton} activeView={activeView === 'admin' && !workspace.canEdit ? 'schedule' : activeView} setActiveView={setActiveView}
       activeTeamKind={activeTeamKind} setActiveTeamKind={setActiveTeamKind}
       workspace={workspace} companionWorkspace={companionWorkspace} />
   );

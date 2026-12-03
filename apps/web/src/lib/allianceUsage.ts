@@ -1,7 +1,7 @@
 import { catalogCharacters } from '@mff-data-hub/data';
 import { getAccountScope, isCurrentAccountScope } from './accountStorage';
 import { allianceNoCtpId, battlePayloadMember, createAllianceSeed, normalizeAllianceCtp, resolveAllianceReadEntities, type BattleMemberPayload } from './collabAlliance';
-import { cachePublishedContent, isContentConnectionError, readCachedPublishedContent, readContent } from './collaboration';
+import { isContentConnectionError, readCachedPublishedContent, readContent } from './collaboration';
 import { ctpDefinitions, parseCtpName } from './ctpInventory';
 import type { ContentEntity, ContentMode, ContentSnapshot } from './collaborationTypes';
 import type { ScheduleContent, SheetCustomizations, SheetMember, TeamKind, UsageCombatType, UsageRoleGroup } from './allianceBattleSheet';
@@ -38,7 +38,6 @@ export async function readAllianceUsageSource(content: ScheduleContent, mode: Co
   } else {
     try {
       snapshot = await readContent(documentId, 'published');
-      if (isCurrentAccountScope(owner)) cachePublishedContent(snapshot);
     } catch (cause) {
       if (!isCurrentAccountScope(owner) || !isContentConnectionError(cause)) throw cause;
       snapshot = readCachedPublishedContent(documentId);

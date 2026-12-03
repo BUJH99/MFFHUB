@@ -39,8 +39,8 @@ type ImageExportProps = {
 export function AllianceBattleImageExport(props: ImageExportProps) {
   const [open, setOpen] = useState(false);
   return <>
-    <button type="button" className={styles.exportButton} aria-haspopup="dialog" disabled={props.disabled} onClick={() => setOpen(true)}>
-      <ImageDown size={15} aria-hidden="true" /> 이미지 추출
+    <button type="button" className={styles.exportButton} aria-label="이미지 추출" title="조합표 이미지 추출" aria-haspopup="dialog" disabled={props.disabled} onClick={() => setOpen(true)}>
+      <ImageDown size={17} aria-hidden="true" />
     </button>
     {open ? <ImageExportDialog {...props} onClose={() => setOpen(false)} /> : null}
   </>;

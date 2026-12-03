@@ -15,11 +15,11 @@ import {
 } from './index';
 
 describe('account spec calculations', () => {
-  it('loads the synced comic card database with the full premium card set', () => {
+  it('loads both the synced and official comic-card catalog without duplicate ids', () => {
     const premiumCards = comicCardDatabase.filter((card) => card.type === 'Premium');
 
-    expect(comicCardDatabase).toHaveLength(112);
-    expect(premiumCards).toHaveLength(21);
+    expect(comicCardDatabase).toHaveLength(123);
+    expect(premiumCards).toHaveLength(23);
     expect(new Set(comicCardDatabase.map((card) => card.id)).size).toBe(comicCardDatabase.length);
   });
 

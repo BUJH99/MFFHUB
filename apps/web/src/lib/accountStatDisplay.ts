@@ -1,4 +1,4 @@
-import { summarizeComicCardSlots, type CraftColor } from '@/lib/comicCardEditor';
+import { getCardOptionStat, getCraftStatValue, type CardOptionSlot, type summarizeComicCardSlots } from '@/lib/comicCardEditor';
 import { type XSwordFolioRow } from '@/components/XSwordFolio';
 import { round1, type AccountStatKey, type StatBlock, type XSwordElementId } from '@mff-data-hub/account';
 
@@ -7,7 +7,7 @@ export function formatNumber(value: number) {
 }
 
 const gameStatLabels: Record<string, string> = {
-  allBasicAttack: '모든 공격력 상승',
+  allBasicAttack: '모든 일반 공격력 상승',
   physicalAttack: '물리 공격력 상승',
   energyAttack: '에너지 공격력 상승',
   maxHp: '생명력 상승',
@@ -19,11 +19,25 @@ const gameStatLabels: Record<string, string> = {
   attackSpeed: '공격 속도 상승',
   elementalDamage: '속성 피해량 증가',
   instinctAttack: '본능 공격력 상승',
-  pierce: '추가 관통 피해',
+  pierce: '추가 관통 피해 증가',
+  concentration: '집중 증가',
+  dodge: '회피율 상승',
+  allBasicDefense: '모든 일반 방어력 상승',
+  physicalDefense: '물리 방어력 상승',
+  energyDefense: '에너지 방어력 상승',
+  recoveryRate: '회복률 상승',
+  movementSpeed: '이동 속도 상승',
+  debuffDuration: '상태 이상 지속시간 감소',
+  fireResist: '화염 저항력 상승',
+  coldResist: '냉기 저항력 상승',
+  lightningResist: '전기 저항력 상승',
+  poisonResist: '독 저항력 상승',
+  mindResist: '정신 저항력 상승',
+  allResistances: '모든 저항력 상승',
   physicalDamageTakenDecrease: '물리 피해 감소',
   energyDamageTakenDecrease: '에너지 피해 감소',
   pierceDamageTakenDecrease: '관통 피해 감소',
-  'All Basic Attacks': '모든 공격력 상승',
+  'All Basic Attacks': '모든 일반 공격력 상승',
   'Physical Attack': '물리 공격력 상승',
   'Energy Attack': '에너지 공격력 상승',
   'Max HP': '생명력 상승',
@@ -46,8 +60,9 @@ const gameStatLabels: Record<string, string> = {
   'Lightning Resist': '전기 저항력 상승',
   'Mind Resist': '정신 저항력 상승',
   'Poison Resist': '독 저항력 상승',
+  'Instinct Attack': '천성 공격력 상승',
   'Debuff Duration': '상태 이상 지속시간 감소',
-  'Additional Pierce Damage Increase': '추가 관통 피해',
+  'Additional Pierce Damage Increase': '추가 관통 피해 증가',
 };
 
 const cardProcTriggerLabels: Record<string, string> = {
@@ -76,6 +91,10 @@ function gameStatLabel(value: string) {
   return gameStatLabels[normalized] ?? normalized;
 }
 
+export function getCardStatLabel(key: AccountStatKey) {
+  return gameStatLabel(key);
+}
+
 export function formatCardOptionLabel(value: string) {
   const proc = parseCardProcOption(value);
   if (!proc) return gameStatLabel(value);
@@ -95,30 +114,29 @@ export function compactCardOptionLabel(value: string): string {
     .replace(/ 감소$/, ' ↓');
 }
 
-export function formatCardProcSummary(value: string) {
+export function getCardProcDetails(value: string, cardId?: string) {
   const proc = parseCardProcOption(value);
-  if (!proc) return formatCardOptionLabel(value);
-  return `발동 확률: ${cardProcTriggerLabels[proc.trigger] ?? proc.trigger} 5% 확률 · ${gameStatLabel(proc.baseLabel)} +20% 증가(15초)`;
+  if (!proc) return null;
+  return {
+    label: gameStatLabel(proc.baseLabel),
+    condition: `${cardProcTriggerLabels[proc.trigger] ?? proc.trigger} 5% 확률`,
+    effect: `${cardId === 'warofkings20091' && proc.baseLabel === 'Energy Attack' ? 30 : 20}% · 15초`,
+  };
 }
 
-export function getCardOptionDisplayValue(value: string, quality: number, optionType: 'fixed' | 'optional') {
-  const proc = parseCardProcOption(value);
-  if (proc) return '발동';
-
-  const label = normalizeGameOptionLabel(value);
-  if (label === 'All Basic Attacks') return `+${quality + (optionType === 'fixed' ? 4 : 3)}%`;
-  if (label === 'Physical Attack' || label === 'Energy Attack') return `+${optionType === 'fixed' ? quality + 6 : quality}%`;
-  if (label === 'Max HP') return `+${quality + (optionType === 'fixed' ? 4 : 2)}%`;
-  if (label === 'Instinct Attack') return `+${quality * (optionType === 'fixed' ? 120 : 100)}`;
-  if (label === 'Additional Pierce Damage Increase') return `+${Math.max(3, quality - 1)}%`;
-  return `+${Math.max(3, quality - 1)}%`;
+export function formatCardProcSummary(value: string, cardId?: string) {
+  const proc = getCardProcDetails(value, cardId);
+  return proc ? `${proc.condition} · ${proc.effect}` : undefined;
 }
 
-export function formatCraftStatValue(key: AccountStatKey, color: CraftColor) {
-  if (key === 'instinctAttack') return color === 'blue' ? '+600' : '+450';
-  if (key === 'allBasicAttack' || key === 'physicalAttack' || key === 'energyAttack') return color === 'blue' ? '+2.5%' : '+2%';
-  if (key === 'maxHp') return color === 'green' ? '+3.5%' : '+3%';
-  return color === 'blue' ? '+2%' : '+1.5%';
+export function getCardOptionDisplayValue(label: string, quality: number, slot: 'fixed' | CardOptionSlot, fixedIndex = 0) {
+  if (parseCardProcOption(label)) return '발동';
+  const stat = getCardOptionStat(label, quality, slot, fixedIndex);
+  return stat ? formatStatValue(stat.key, stat.value) : '—';
+}
+
+export function formatCraftStatValue(key: AccountStatKey | null, quality: number) {
+  return key ? formatStatValue(key, getCraftStatValue(quality)) : '—';
 }
 
 export function aggregateCardStats(cardSummary: ReturnType<typeof summarizeComicCardSlots>) {
@@ -134,6 +152,7 @@ export function aggregateCardStats(cardSummary: ReturnType<typeof summarizeComic
 export function formatStatValue(key: AccountStatKey, value: number) {
   if (value === 0) return key === 'instinctAttack' ? '0' : '0%';
   const formatted = formatNumber(value);
+  if (key === 'ignoreDefense' || key === 'ignoreDodge' || key === 'cooldownDuration' || key === 'debuffDuration' || key === 'pierce' || key === 'concentration') return `${formatted}%`;
   return key === 'instinctAttack' ? `+${formatted}` : `+${formatted}%`;
 }
 

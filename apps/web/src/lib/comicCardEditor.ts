@@ -8,18 +8,19 @@ import {
 } from '@mff-data-hub/account';
 
 export type CraftColor = 'blue' | 'red' | 'green';
-export type CardOptionSlot = 'stat4' | 'stat5' | 'stat6';
+export type CardOptionSlot = keyof ComicCardDefinition['optionalStats'];
+type SelectedCardOptions = Record<'stat4' | 'stat5' | 'stat6', string> & { stat3?: string };
 
 export type CardCraftState = {
   color: CraftColor;
-  stat: AccountStatKey;
+  stat: AccountStatKey | null;
 };
 
 export type EditableComicCardSlot = {
   slotId: string;
   cardId: string;
   quality: number;
-  selectedOptions: Record<CardOptionSlot, string>;
+  selectedOptions: SelectedCardOptions;
   crafted: CardCraftState[];
 };
 
@@ -28,62 +29,63 @@ export type CalculatedComicCard = {
   pierce: number;
   blueStars: number;
   craftedStars: number;
+  starCounts: Record<CraftColor, number>;
   stats: StatBlock;
 };
 
 export const premiumComicCards = comicCardDatabase.filter((card) => card.type === 'Premium');
 
-export function createCardSlot(slotId: string, card: ComicCardDefinition, selectedOptions?: EditableComicCardSlot['selectedOptions']): EditableComicCardSlot {
+export function resolveCardOptions(card: ComicCardDefinition, selection?: Partial<SelectedCardOptions>, unrecordedThird = false): SelectedCardOptions {
   const selectedOptionFor = (group: CardOptionSlot) => {
-    const option = selectedOptions?.[group];
-    return option && card.optionalStats[group].includes(option) ? option : card.optionalStats[group][0];
+    const options = card.optionalStats[group] ?? [];
+    const selected = selection?.[group];
+    return selected && options.includes(selected) ? selected : options[0] ?? '';
   };
+  return {
+    ...(card.optionalStats.stat3 ? { stat3: unrecordedThird && !selection?.stat3 ? '' : selectedOptionFor('stat3') } : {}),
+    stat4: selectedOptionFor('stat4'),
+    stat5: selectedOptionFor('stat5'),
+    stat6: selectedOptionFor('stat6'),
+  };
+}
+
+export function createCardSlot(slotId: string, card: ComicCardDefinition, selectedOptions?: SelectedCardOptions): EditableComicCardSlot {
   return {
     slotId,
     cardId: card.id,
     quality: 7,
-    selectedOptions: {
-      stat4: selectedOptionFor('stat4'), stat5: selectedOptionFor('stat5'), stat6: selectedOptionFor('stat6'),
-    },
-    crafted: createDefaultCraftState(6),
+    selectedOptions: resolveCardOptions(card, selectedOptions),
+    crafted: card.type === 'Premium' ? createDefaultCraftState(6) : [],
   };
 }
 
 export function assignCardToSlots(slots: EditableComicCardSlot[], slotIndex: number, cardId: string, selectedOptions?: EditableComicCardSlot['selectedOptions']) {
   const target = slots[slotIndex];
-  const card = premiumComicCards.find((entry) => entry.id === cardId);
+  const card = getComicCardDefinition(cardId);
   if (!target || !card || slots.some((slot) => slot.cardId === cardId)) return slots;
   return slots.map((slot, index) => index === slotIndex ? createCardSlot(target.slotId, card, selectedOptions) : slot);
 }
 
-export const craftColors: Array<{ id: CraftColor; label: string; className: string }> = [
-  { id: 'blue', label: '파랑', className: 'bg-sky-500 text-white border-sky-500' },
-  { id: 'red', label: '빨강', className: 'bg-rose-500 text-white border-rose-500' },
-  { id: 'green', label: '초록', className: 'bg-emerald-500 text-white border-emerald-500' },
+export const craftColors: Array<{ id: CraftColor; label: string }> = [
+  { id: 'blue', label: '파랑' },
+  { id: 'green', label: '초록' },
+  { id: 'red', label: '빨강' },
 ];
 
-export const craftStatOptions: Array<{ key: AccountStatKey; label: string }> = [
-  { key: 'allBasicAttack', label: '모든 일반 공격력 상승' },
-  { key: 'physicalAttack', label: '물리 공격력 상승' },
-  { key: 'energyAttack', label: '에너지 공격력 상승' },
-  { key: 'maxHp', label: '생명력 상승' },
-  { key: 'cooldownDuration', label: '스킬 재사용 시간 감소' },
-  { key: 'ignoreDefense', label: '방어 무시' },
-  { key: 'criticalRate', label: '치명타율 상승' },
-  { key: 'criticalDamage', label: '치명타 피해율 상승' },
-  { key: 'attackSpeed', label: '공격 속도 상승' },
-  { key: 'ignoreDodge', label: '회피 무시' },
-  { key: 'instinctAttack', label: '본능 공격력 상승' },
+// ThanosVibs Daily Buggle card crafting guide, in crafted-star order.
+export const craftStatOptions: ReadonlyArray<ReadonlyArray<AccountStatKey>> = [
+  ['dodge', 'recoveryRate', 'poisonResist', 'coldResist', 'debuffDuration'],
+  ['maxHp', 'energyDefense', 'movementSpeed', 'lightningResist', 'mindResist'],
+  ['ignoreDefense', 'physicalDefense', 'lightningResist', 'fireResist', 'debuffDuration'],
+  ['criticalDamage', 'allBasicDefense', 'movementSpeed', 'fireResist', 'mindResist'],
+  ['attackSpeed', 'criticalRate', 'coldResist', 'poisonResist', 'cooldownDuration'],
+  ['energyAttack', 'physicalAttack', 'allBasicAttack', 'coldResist', 'mindResist'],
 ];
 
-const defaultCraftStats: AccountStatKey[] = [
-  'allBasicAttack',
-  'energyAttack',
-  'physicalAttack',
-  'maxHp',
-  'cooldownDuration',
-  'criticalDamage',
-];
+export const maxCraftStars = craftStatOptions.length;
+const defaultCraftStats: AccountStatKey[] = ['dodge', 'maxHp', 'ignoreDefense', 'criticalDamage', 'cooldownDuration', 'allBasicAttack'];
+const qualityValues = [7.5, 8, 8.5, 9, 9.5, 10, 11];
+const optionalStatValues: Record<CardOptionSlot, number> = { stat3: 5.1, stat4: 5.4, stat5: 5.7, stat6: 6 };
 
 const statNameMap: Record<string, AccountStatKey | undefined> = {
   'All Basic Attacks': 'allBasicAttack',
@@ -93,13 +95,27 @@ const statNameMap: Record<string, AccountStatKey | undefined> = {
   'Cooldown Duration': 'cooldownDuration',
   'Ignore Defense': 'ignoreDefense',
   'Ignore Dodge': 'ignoreDodge',
-  Dodge: 'ignoreDodge',
+  Dodge: 'dodge',
   'Critical Rate': 'criticalRate',
   'Critical Damage': 'criticalDamage',
   'Attack Speed': 'attackSpeed',
-  'Elemental Damage': 'elementalDamage',
-  'Instinct Attack': 'instinctAttack',
+  'All Basic Defenses': 'allBasicDefense',
+  'Physical Defense': 'physicalDefense',
+  'Energy Defense': 'energyDefense',
+  'Recovery Rate': 'recoveryRate',
+  'Movement Speed': 'movementSpeed',
+  'Debuff Duration': 'debuffDuration',
+  'Fire Resist': 'fireResist',
+  'Cold Resist': 'coldResist',
+  'Lightning Resist': 'lightningResist',
+  'Poison Resist': 'poisonResist',
+  'Mind Resist': 'mindResist',
+  'All Resistances': 'allResistances',
+  'Additional Pierce Damage Increase': 'pierce',
 };
+
+const resistanceStats: AccountStatKey[] = ['fireResist', 'coldResist', 'lightningResist', 'poisonResist', 'mindResist'];
+export const cardOptionSlots: CardOptionSlot[] = ['stat3', 'stat4', 'stat5', 'stat6'];
 
 function clampQuality(value: unknown) {
   const number = Number(value);
@@ -120,7 +136,7 @@ function getFirstUnusedCard(usedCardIds: Set<string>, candidates: Array<ComicCar
 }
 
 function readStatKey(label: string) {
-  return statNameMap[label.replace(/ Proc$/, '')];
+  return statNameMap[label.trim().replace(/,+$/, '')];
 }
 
 function addStat(stats: StatBlock, statKey: AccountStatKey | undefined, value: number) {
@@ -128,29 +144,19 @@ function addStat(stats: StatBlock, statKey: AccountStatKey | undefined, value: n
   stats[statKey] = round1((stats[statKey] ?? 0) + value);
 }
 
-function fixedStatValue(statKey: AccountStatKey, quality: number) {
-  if (statKey === 'allBasicAttack') return quality + 4;
-  if (statKey === 'physicalAttack' || statKey === 'energyAttack') return quality + 6;
-  if (statKey === 'maxHp') return quality + 4;
-  if (statKey === 'instinctAttack') return quality * 120;
-  return Math.max(3, quality - 1);
+export function getCraftStatValue(quality: number) {
+  return qualityValues[clampQuality(quality) - 1];
 }
 
-function optionalStatValue(statKey: AccountStatKey, quality: number) {
-  if (statKey === 'allBasicAttack') return quality + 3;
-  if (statKey === 'physicalAttack' || statKey === 'energyAttack') return quality;
-  if (statKey === 'maxHp') return quality + 2;
-  if (statKey === 'instinctAttack') return quality * 100;
-  return Math.max(3, quality - 1);
-}
-
-function craftedStatValue(statKey: AccountStatKey, color: CraftColor) {
-  if (statKey === 'instinctAttack') return color === 'blue' ? 600 : 450;
-  if (statKey === 'allBasicAttack' || statKey === 'physicalAttack' || statKey === 'energyAttack') {
-    return color === 'blue' ? 2.5 : 2;
+export function getCardOptionStat(label: string, quality: number, slot: 'fixed' | CardOptionSlot, fixedIndex = 0) {
+  const key = readStatKey(label);
+  if (!key) return undefined;
+  if (key === 'pierce' && slot === 'fixed') return { key, value: 1.5 };
+  if (slot === 'fixed') {
+    // Netmarble's card tables list the third premium locked stat at the same 5.1% as a third-slot roll.
+    return { key, value: fixedIndex === 2 ? optionalStatValues.stat3 : getCraftStatValue(quality) };
   }
-  if (statKey === 'maxHp') return color === 'green' ? 3.5 : 3;
-  return color === 'blue' ? 2 : 1.5;
+  return { key, value: optionalStatValues[slot] };
 }
 
 export function pierceFromBlueStars(blueStars: number) {
@@ -159,10 +165,10 @@ export function pierceFromBlueStars(blueStars: number) {
   return 0;
 }
 
-export function createDefaultCraftState(blueStars = 6): CardCraftState[] {
-  return Array.from({ length: 6 }, (_, index) => ({
+export function createDefaultCraftState(blueStars = maxCraftStars): CardCraftState[] {
+  return defaultCraftStats.map((stat, index) => ({
     color: index < blueStars ? 'blue' : 'green',
-    stat: defaultCraftStats[index],
+    stat,
   }));
 }
 
@@ -173,11 +179,11 @@ export function createDefaultCardSlots(): EditableComicCardSlot[] {
       slotId: `card-slot-${index + 1}`,
       cardId: equipped.cardId,
       quality: equipped.quality,
-      selectedOptions: {
-        stat4: equipped.selectedOptions[0] ?? card?.optionalStats.stat4[0] ?? '',
-        stat5: equipped.selectedOptions[1] ?? card?.optionalStats.stat5[0] ?? '',
-        stat6: equipped.selectedOptions[2] ?? card?.optionalStats.stat6[0] ?? '',
-      },
+      selectedOptions: card ? resolveCardOptions(card, {
+        stat4: equipped.selectedOptions[0],
+        stat5: equipped.selectedOptions[1],
+        stat6: equipped.selectedOptions[2],
+      }) : { stat4: '', stat5: '', stat6: '' },
       crafted: createDefaultCraftState(equipped.blueStars),
     };
   });
@@ -196,53 +202,56 @@ export function normalizeCardSlots(value: unknown): EditableComicCardSlot[] {
     ]);
     if (!card) return fallback;
     usedCardIds.add(card.id);
+    if (!raw && card.id === fallback.cardId) return fallback;
 
     return {
       slotId: fallback.slotId,
       cardId: card.id,
       quality: clampQuality(raw?.quality ?? fallback.quality),
-      selectedOptions: {
-        stat4: card.optionalStats.stat4.includes(raw?.selectedOptions?.stat4 ?? '') ? raw!.selectedOptions!.stat4 : card.optionalStats.stat4[0],
-        stat5: card.optionalStats.stat5.includes(raw?.selectedOptions?.stat5 ?? '') ? raw!.selectedOptions!.stat5 : card.optionalStats.stat5[0],
-        stat6: card.optionalStats.stat6.includes(raw?.selectedOptions?.stat6 ?? '') ? raw!.selectedOptions!.stat6 : card.optionalStats.stat6[0],
-      },
-      crafted: Array.from({ length: 6 }, (_, craftIndex) => {
+      selectedOptions: resolveCardOptions(card, raw?.selectedOptions, true),
+      crafted: card.type === 'Premium' ? defaultCraftStats.map((stat, craftIndex) => {
         const craft = raw?.crafted?.[craftIndex];
+        if (!craft) return { color: 'blue', stat };
         return {
-          color: craft?.color === 'blue' || craft?.color === 'red' || craft?.color === 'green' ? craft.color : 'blue',
-          stat: craftStatOptions.some((option) => option.key === craft?.stat) ? craft!.stat : defaultCraftStats[craftIndex],
+          color: craft.color === 'red' || craft.color === 'green' ? craft.color : 'blue',
+          stat: craft.stat && craftStatOptions[craftIndex].includes(craft.stat) ? craft.stat : null,
         };
-      }),
+      }) : [],
     };
   });
 }
 
 export function calculateComicCardSlot(slot: EditableComicCardSlot, card?: ComicCardDefinition): CalculatedComicCard {
   const definition = card ?? getComicCardDefinition(slot.cardId);
-  if (!definition) {
-    return { attackContribution: 0, pierce: 0, blueStars: 0, craftedStars: 0, stats: {} };
-  }
-
-  const quality = clampQuality(slot.quality);
+  const starCounts = { blue: 0, green: 0, red: 0 };
   const stats: StatBlock = {};
-
-  for (const label of definition.fixedStats) {
-    const statKey = readStatKey(label);
-    if (statKey) addStat(stats, statKey, fixedStatValue(statKey, quality));
+  if (!definition) {
+    return { attackContribution: 0, pierce: 0, blueStars: 0, craftedStars: 0, starCounts, stats };
   }
 
-  for (const option of Object.values(slot.selectedOptions)) {
-    const statKey = readStatKey(option);
-    if (statKey) addStat(stats, statKey, optionalStatValue(statKey, quality));
+  definition.fixedStats.forEach((label, index) => {
+    const stat = getCardOptionStat(label, slot.quality, 'fixed', index);
+    if (stat) addStat(stats, stat.key, stat.value);
+  });
+
+  for (const optionSlot of cardOptionSlots) {
+    const option = slot.selectedOptions[optionSlot];
+    if (!option || !definition.optionalStats[optionSlot]?.includes(option)) continue;
+    const stat = getCardOptionStat(option, slot.quality, optionSlot);
+    if (stat) addStat(stats, stat.key, stat.value);
   }
 
-  for (const craft of slot.crafted) {
-    addStat(stats, craft.stat, craftedStatValue(craft.stat, craft.color));
-  }
-
-  const blueStars = slot.crafted.filter((craft) => craft.color === 'blue').length;
-  const pierce = pierceFromBlueStars(blueStars);
-  if (pierce) stats.pierce = pierce;
+  const crafted = definition.type === 'Premium' ? slot.crafted.slice(0, maxCraftStars) : [];
+  crafted.forEach((craft, index) => {
+    starCounts[craft.color] += 1;
+    if (craft.stat && craftStatOptions[index].includes(craft.stat)) {
+      addStat(stats, craft.stat, getCraftStatValue(slot.quality));
+    }
+  });
+  addStat(stats, 'pierce', pierceFromBlueStars(starCounts.blue));
+  addStat(stats, 'concentration', pierceFromBlueStars(starCounts.red));
+  const allResistances = (stats.allResistances ?? 0) + 2 * pierceFromBlueStars(starCounts.green);
+  for (const key of resistanceStats) addStat(stats, key, allResistances);
 
   const attackContribution = round1(
     (stats.allBasicAttack ?? 0)
@@ -252,9 +261,10 @@ export function calculateComicCardSlot(slot: EditableComicCardSlot, card?: Comic
 
   return {
     attackContribution,
-    pierce,
-    blueStars,
-    craftedStars: slot.crafted.length,
+    pierce: stats.pierce ?? 0,
+    blueStars: starCounts.blue,
+    craftedStars: crafted.length,
+    starCounts,
     stats,
   };
 }
@@ -268,7 +278,7 @@ export function summarizeComicCardSlots(slots: EditableComicCardSlot[]) {
   return {
     calculatedCards,
     attack: round1(calculatedCards.reduce((sum, row) => sum + row.calculated.attackContribution, 0)),
-    pierce: calculatedCards.reduce((sum, row) => sum + row.calculated.pierce, 0),
+    pierce: round1(calculatedCards.reduce((sum, row) => sum + row.calculated.pierce, 0)),
     fullBlueCards: calculatedCards.filter((row) => row.calculated.blueStars >= 6).length,
     equippedCardCount: calculatedCards.length,
   };

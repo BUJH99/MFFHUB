@@ -8,6 +8,7 @@ import { readStoredJson } from './browserStorage';
 import { isRecord } from './valueGuards';
 
 export type TierGearId = string;
+export type TierBoardColumn = TierListCombatType | 'all';
 
 export type TierListEditorState = {
   rows: Record<string, string[]>;
@@ -176,6 +177,7 @@ export function getGearOption(gearId: TierGearId) {
 }
 
 export function defaultGearForEntry(entry: EditableTierEntry, mode: TierListMode): TierGearId {
+  if (mode === 'support') return 'insight';
   const text = `${entry.searchText} ${normalizeTierSearch(entry.tier)}`;
   if (lowValueTiers.has(entry.tier)) return 'ultimate-obelisk';
 
@@ -227,14 +229,14 @@ export function applyEditorRows(baseRows: EditableTierRow[], storedRows: TierLis
   }));
 }
 
-export function makeTierContainerId(tier: string, type: TierListCombatType) {
+export function makeTierContainerId(tier: string, type: TierBoardColumn) {
   return `${tier}${tierContainerSeparator}${type}`;
 }
 
 export function parseTierContainerId(id: string) {
   const [tier, type] = id.split(tierContainerSeparator);
-  if (!tier || !typeOrder.includes(type as TierListCombatType)) return undefined;
-  return { tier, type: type as TierListCombatType };
+  if (!tier || (type !== 'all' && !typeOrder.includes(type as TierListCombatType))) return undefined;
+  return { tier, type: type as TierBoardColumn };
 }
 
 export function uniqueIdentifierToString(id: UniqueIdentifier) {
@@ -352,6 +354,21 @@ export function moveTierEntryToTypeIndex(
   const insertIndex = insertIndexForTierType(entryByKey, targetKeys, targetType, targetTypeIndex);
   targetKeys.splice(insertIndex, 0, entryKey);
   nextRows[targetTier] = targetKeys;
+  return nextRows;
+}
+
+export function moveTierEntryBefore(
+  rows: EditableTierRow[],
+  entryKey: string,
+  targetTier: string,
+  beforeKey?: string,
+) {
+  const nextRows = Object.fromEntries(rows.map((row) => [row.tier, row.entries.map((entry) => entry.key).filter((key) => key !== entryKey)]));
+  const targetKeys = nextRows[targetTier];
+  if (targetKeys) {
+    const index = beforeKey ? targetKeys.indexOf(beforeKey) : -1;
+    targetKeys.splice(index < 0 ? targetKeys.length : index, 0, entryKey);
+  }
   return nextRows;
 }
 

@@ -3,7 +3,7 @@
 import { accountStorage, subscribeAccountData } from '@/lib/accountStorage';
 
 import Image from '@/components/ui/MffImage';
-import { ChevronDown, ChevronLeft, ChevronRight, Gem, LockKeyhole, LockKeyholeOpen } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, LockKeyhole, LockKeyholeOpen } from 'lucide-react';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { initialsAvatarFallback } from '@/lib/imageFallback';
 import {
@@ -12,7 +12,6 @@ import {
   type AttributeFilterKey,
   type FilterIconGroup as AttributeIconGroup,
 } from '@/lib/mffAttributeIcons';
-import { translateMffEffectText } from '@/lib/mffTextKorean';
 import { catalogCharacters, type CatalogCharacter } from '@mff-data-hub/data';
 import {
   countEquippedUru,
@@ -23,20 +22,14 @@ import {
 import { CharacterEditorDialog, MyCharactersLedger, type LedgerRow } from './MyCharactersLedger';
 import ledgerStyles from './MyCharactersLedger.module.css';
 import { CharacterCatalogRegister } from './CharacterCatalogRegister';
+import { CharacterUruEditor } from './CharacterUruEditor';
 import {
   myArtifactStarOptions,
   myCharacterStorageKey,
   uniformOwnershipPageSize,
   uniformRankOptions,
   type UniformRankValue,
-  uruSlotIndexes,
   tierIconOptions,
-  normalUruOptions,
-  type NormalUruOption,
-  odinBlessingOptions,
-  type OdinBlessingOption,
-  type UruSlotValue,
-  type UruPickerKind,
   iso8SetOptions,
   type Iso8SetValue,
   ultimateObeliskOption,
@@ -51,11 +44,10 @@ import {
   type StoredMyCharacterBuild,
   catalogSearchIndex,
   clampInteger,
+  getRosterForCharacter,
+  getMyCharacterLevelCap,
   myTierPatch,
   uniformOwnershipKey,
-  uruOptionFor,
-  updateUruSlot,
-  countUruStats,
   iso8SetOptionFor,
   normalizeMyBuild,
   readStoredMyBuilds,
@@ -70,6 +62,14 @@ import {
   hasMyArtifact,
   myBuildMatchesRosterFilters,
 } from '@/lib/myCharacterBuild';
+
+const iso8ShortLabels: Record<Iso8SetValue, string> = {
+  'power-of-angry-hulk': '분헐',
+  overdrive: '옵드',
+  'hawks-eye': '매눈',
+  'binary-power': '바파',
+  'protect-the-captain': '캡틴',
+};
 
 type Props = {
   selectedId?: string;
@@ -151,240 +151,6 @@ function EquippedCtpCell({ character, ctp, onCtpChange }: { character: CatalogCh
           }} />)}
         </div>
       </CharacterEditorDialog> : null}
-    </div>
-  );
-}
-
-function UruKindButton({
-  character,
-  selectedSlotIndex,
-  kind,
-  label,
-  description,
-  active,
-  onClick,
-}: {
-  character: CatalogCharacter;
-  selectedSlotIndex: number;
-  kind: UruPickerKind;
-  label: string;
-  description: string;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      data-testid={`my-character-uru-kind-${character.id}-${selectedSlotIndex}-${kind}`}
-      aria-pressed={active}
-      onClick={onClick}
-      className={`rounded-xl border p-3 text-left transition ${active ? 'border-amber-400 bg-amber-50 ring-1 ring-amber-100' : 'border-slate-200 bg-white hover:border-amber-300 hover:bg-amber-50'}`}
-    >
-      <span className="block text-sm font-black text-slate-950">{label}</span>
-      <span className="mt-1 block text-[11px] font-bold leading-relaxed text-slate-500">{description}</span>
-    </button>
-  );
-}
-
-function UruOptionButton({
-  character,
-  selectedSlotIndex,
-  value,
-  label,
-  name,
-  stats,
-  iconSrc,
-  tone,
-  active,
-  onClick,
-}: {
-  character: CatalogCharacter;
-  selectedSlotIndex: number;
-  value: UruSlotValue;
-  label: string;
-  name: string;
-  stats: readonly string[];
-  iconSrc?: string;
-  tone?: string;
-  active: boolean;
-  onClick: () => void;
-}) {
-  const statLabel = stats.length ? stats.map(translateMffEffectText).join(' / ') : '';
-
-  return (
-    <button
-      type="button"
-      data-testid={`my-character-uru-type-${character.id}-${selectedSlotIndex}-${value}`}
-      aria-label={name}
-      aria-pressed={active}
-      title={`${character.name} ${selectedSlotIndex + 1}번 ${name}${statLabel ? ` - ${statLabel}` : ''}`}
-      onClick={onClick}
-      className={`grid min-h-[48px] min-w-0 justify-items-center gap-0.5 rounded-lg border p-1 text-center transition ${active ? 'border-amber-400 bg-amber-100 text-amber-800 ring-1 ring-amber-200' : 'border-slate-200 bg-white text-slate-600 hover:border-amber-300 hover:bg-amber-50'}`}
-    >
-      {iconSrc ? (
-        <Image src={iconSrc} alt={name} width={28} height={28} unoptimized onError={(e) => initialsAvatarFallback(e, name)} className="h-6 w-6 object-contain" />
-      ) : (
-        <span className={`grid h-6 w-6 place-items-center rounded-md border text-[9px] font-black ${tone ?? 'border-slate-200 bg-slate-100 text-slate-500'}`}>{label}</span>
-      )}
-      <span className="w-full truncate text-[8px] font-black text-slate-700">{label}</span>
-    </button>
-  );
-}
-
-function UruSlotButton({
-  character,
-  slotIndex,
-  value,
-  active,
-  onClick,
-}: {
-  character: CatalogCharacter;
-  slotIndex: number;
-  value: UruSlotValue;
-  active: boolean;
-  onClick: () => void;
-}) {
-  const option = uruOptionFor(value);
-  return (
-    <button
-      type="button"
-      data-testid={`my-character-uru-slot-${character.id}-${slotIndex}`}
-      data-uru-kind={option.kind}
-      aria-pressed={active}
-      aria-label={`${character.name} 우루 ${slotIndex + 1}번: ${option.name}`}
-      title={`${character.name} 우루 ${slotIndex + 1}번: ${option.name}`}
-      onClick={onClick}
-      className={`grid h-8 w-8 shrink-0 place-items-center rounded-md border text-[9px] font-black transition ${active ? 'border-amber-400 bg-amber-100 ring-1 ring-amber-200' : option.value !== 'none' ? 'border-amber-200 bg-amber-50 hover:border-amber-300' : 'border-slate-200 bg-slate-50 text-slate-400 hover:border-amber-300 hover:bg-amber-50'}`}
-    >
-      {option.iconSrc ? (
-        <Image src={option.iconSrc} alt={option.name} width={24} height={24} unoptimized onError={(e) => initialsAvatarFallback(e, option.name)} className="h-5 w-5 object-contain" />
-      ) : option.kind === 'normal' ? (
-        <span className={`grid h-6 w-6 place-items-center rounded-sm border text-[8px] ${option.tone}`}>{option.label}</span>
-      ) : (
-        <span>{slotIndex + 1}</span>
-      )}
-    </button>
-  );
-}
-
-function UruCell({
-  character,
-  build,
-  onBuildChange,
-}: {
-  character: CatalogCharacter;
-  build: MyCharacterBuild;
-  onBuildChange: (patch: Partial<MyCharacterBuild>) => void;
-}) {
-  const [openUruSlotIndex, setOpenUruSlotIndex] = useState<number | null>(null);
-  const [openUruKind, setOpenUruKind] = useState<UruPickerKind | null>(null);
-  const openUru = openUruSlotIndex === null ? undefined : uruOptionFor(build.uruSlots[openUruSlotIndex]);
-  const uruStats = countUruStats(build.uruSlots);
-  const uruCounts = countEquippedUru(build.uruSlots);
-  const closePicker = () => {
-    setOpenUruSlotIndex(null);
-    setOpenUruKind(null);
-  };
-  const openSlot = (slotIndex: number) => {
-    setOpenUruSlotIndex(slotIndex);
-    setOpenUruKind(null);
-  };
-
-  return (
-    <div className={ledgerStyles.uruEditor}>
-      <div className={ledgerStyles.uruHeading}><b>우루</b><span>장착 {uruCounts.equipped} / {uruCounts.total}</span></div>
-      <div className={ledgerStyles.uruCounts} data-testid={`my-character-uru-counts-${character.id}`}>
-        <span><Gem size={23} aria-hidden="true" /><span>일반 우루<strong>{uruCounts.normal}개</strong></span></span>
-        <span><Image src="/mff-assets/items/uru_strike.png" alt="" width={23} height={23} unoptimized /><span>오딘의 축복<strong>{uruCounts.odin}개</strong></span></span>
-      </div>
-      <div data-testid={`my-character-uru-slot-grid-${character.id}`} className={ledgerStyles.uruGrid}>
-        {uruSlotIndexes.map((slotIndex) => (
-          <UruSlotButton
-            key={`${character.id}-uru-slot-${slotIndex}`}
-            character={character}
-            slotIndex={slotIndex}
-            value={build.uruSlots[slotIndex]}
-            active={openUruSlotIndex === slotIndex}
-            onClick={() => openSlot(slotIndex)}
-          />
-        ))}
-      </div>
-      <details data-testid={`my-character-uru-summary-${character.id}`} className={ledgerStyles.uruTotals}>
-        <summary>현재 장착 효과 총합</summary>
-        {uruStats.length ? (
-          <div className="mt-1 flex flex-wrap gap-0.5">
-            {uruStats.map((effect) => (
-              <span key={effect.stat} className="rounded-full border border-amber-200 bg-white px-1.5 py-0.5 text-[9px] font-black text-slate-700">
-                {effect.label} x{effect.count}
-              </span>
-            ))}
-          </div>
-        ) : (
-          <p className="mt-1 text-[10px] font-black text-slate-400">장착 효과 없음</p>
-        )}
-      </details>
-      {openUruSlotIndex !== null ? (
-        <CharacterEditorDialog label={`${character.name} ${openUruSlotIndex + 1}번 우루 선택`} testId={`my-character-uru-picker-${character.id}-${openUruSlotIndex}`} onClose={closePicker}>
-            <div className="mb-2 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-black text-slate-950">{openUruSlotIndex + 1}번 우루 슬롯 선택</p>
-                <p className="truncate text-[11px] font-bold text-amber-700">{openUru?.name ?? '미장착'}</p>
-              </div>
-            </div>
-            {!openUruKind ? (
-              <div className="grid gap-2">
-                <UruKindButton character={character} selectedSlotIndex={openUruSlotIndex} kind="normal" label="일반 우루" description="기본 단일 능력치 우루를 장착합니다." active={openUru?.kind === 'normal'} onClick={() => setOpenUruKind('normal')} />
-                <UruKindButton character={character} selectedSlotIndex={openUruSlotIndex} kind="odin" label="오딘의 축복" description="복합 능력치 오딘의 축복을 장착합니다." active={openUru?.kind === 'odin'} onClick={() => setOpenUruKind('odin')} />
-                <button
-                  type="button"
-                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-black text-slate-500 hover:border-amber-300 hover:bg-amber-50"
-                  onClick={() => {
-                    onBuildChange({ uruSlots: updateUruSlot(build.uruSlots, openUruSlotIndex, 'none') });
-                    closePicker();
-                  }}
-                >
-                  미장착
-                </button>
-              </div>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setOpenUruKind(null)}
-                  className="mb-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-black text-slate-600 hover:border-amber-300 hover:bg-amber-50"
-                >
-                  종류 다시 선택
-                </button>
-                <div className="grid max-h-[60vh] grid-cols-3 gap-1 overflow-auto p-1 sm:grid-cols-4">
-                  {(openUruKind === 'normal' ? normalUruOptions : odinBlessingOptions).map((option) => {
-                    const value = openUruKind === 'normal'
-                      ? `normal:${(option as NormalUruOption).value}` as UruSlotValue
-                      : (option as OdinBlessingOption).value === 'none' ? 'none' as UruSlotValue : `odin:${(option as OdinBlessingOption).value}` as UruSlotValue;
-                    const optionName = option.name;
-                    return (
-                      <UruOptionButton
-                        key={`${character.id}-uru-${openUruSlotIndex}-${value}`}
-                        character={character}
-                        selectedSlotIndex={openUruSlotIndex}
-                        value={value}
-                        label={option.label}
-                        name={optionName}
-                        stats={option.stats}
-                        iconSrc={'iconSrc' in option ? option.iconSrc : undefined}
-                        tone={'tone' in option ? option.tone : undefined}
-                        active={openUru?.value === value}
-                        onClick={() => {
-                          onBuildChange({ uruSlots: updateUruSlot(build.uruSlots, openUruSlotIndex, value) });
-                          closePicker();
-                        }}
-                      />
-                    );
-                  })}
-                </div>
-              </>
-            )}
-        </CharacterEditorDialog>
-      ) : null}
     </div>
   );
 }
@@ -674,8 +440,27 @@ function MyCharacterLedgerEditor({ character, build, selectedUniformIndex, onBui
       <section className={ledgerStyles.editorSection} aria-label="성장 정보">
         <h4 className={ledgerStyles.sectionTitle}>성장 정보</h4>
         <div className={ledgerStyles.growthGrid}>
-          <div className={ledgerStyles.field}><span>티어</span><div className={ledgerStyles.tierButtons}>{tierIconOptions.map(({ value: tier }) => <button key={tier} type="button" data-testid={`my-character-tier-button-${character.id}-${tier}`} aria-pressed={build.tier === tier} onClick={() => onBuildChange(myTierPatch(tier))}>{tier}</button>)}</div></div>
-          <label className={ledgerStyles.field}>레벨<input type="number" min={60} max={80} value={build.level} aria-label={`${character.name} 레벨`} onChange={(event) => onBuildChange({ level: clampInteger(event.currentTarget.valueAsNumber, build.level, 60, 80) })} /></label>
+          <div className={ledgerStyles.field}><span>티어</span><div className={ledgerStyles.tierButtons}>{tierIconOptions.map(({ value: tier }) => <button key={tier} type="button" data-testid={`my-character-tier-button-${character.id}-${tier}`} aria-pressed={build.tier === tier} onClick={() => onBuildChange(myTierPatch(tier, build.level))}>{tier}</button>)}</div></div>
+          <label className={ledgerStyles.field}>
+            레벨
+            <input
+              key={`${character.id}:${build.tier}:${build.level}`}
+              type="number"
+              min={60}
+              max={getMyCharacterLevelCap(build.tier)}
+              defaultValue={build.level}
+              aria-label={`${character.name} 레벨`}
+              onBlur={(event) => {
+                const input = event.currentTarget;
+                const level = clampInteger(input.valueAsNumber, build.level, 60, getMyCharacterLevelCap(build.tier));
+                input.value = String(level);
+                if (level !== build.level) onBuildChange({ level });
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') event.currentTarget.blur();
+              }}
+            />
+          </label>
           <label className={ledgerStyles.field}>타입 강화<input type="number" min={0} max={6} value={build.typeEnhancement} aria-label={`${character.name} 타입강화 수치`} data-testid={`my-character-type-enhancement-input-${character.id}`} onChange={(event) => onBuildChange({ typeEnhancement: clampInteger(event.currentTarget.valueAsNumber, build.typeEnhancement, 0, 6) })} /></label>
         </div>
         <div className={ledgerStyles.eliteGrid}>
@@ -695,9 +480,12 @@ function MyCharacterLedgerEditor({ character, build, selectedUniformIndex, onBui
       <section className={ledgerStyles.editorSection} aria-label="특수장비 편집">
         <h4 className={ledgerStyles.sectionTitle}>특수장비</h4>
         <EquippedCtpCell character={character} ctp={build.ctp} onCtpChange={(ctp) => onBuildChange({ ctp })} />
-        <label className={ledgerStyles.inlineField}>ISO-8<select aria-label={`${character.name} ISO-8 세트`} value={build.iso8Set} onChange={(event) => onBuildChange({ iso8Set: event.target.value as Iso8SetValue })}>{iso8SetOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+        <div className={ledgerStyles.isoEditor}>
+          <h5>ISO-8 <small>{iso8SetOptionFor(build.iso8Set).effect}</small></h5>
+          <div className={ledgerStyles.isoButtons} role="group" aria-label={`${character.name} ISO-8 세트`}>{iso8SetOptions.map((option) => <button key={option.value} type="button" aria-label={option.label} title={option.label} aria-pressed={build.iso8Set === option.value} onClick={() => onBuildChange({ iso8Set: option.value })}>{iso8ShortLabels[option.value]}</button>)}</div>
+        </div>
       </section>
-      <section className={ledgerStyles.editorSection} aria-label="우루 편집"><UruCell character={character} build={build} onBuildChange={onBuildChange} /></section>
+      <section className={ledgerStyles.editorSection} aria-label="우루 편집"><CharacterUruEditor key={character.id} character={character} slots={build.uruSlots} onApply={(uruSlots) => onBuildChange({ uruSlots })} /></section>
       <details className={`${ledgerStyles.editorSection} ${ledgerStyles.traitDetails}`}>
         <summary>캐릭터 특성<small>선택한 유니폼 기준</small><ChevronDown size={13} /></summary>
         <dl>{traits.map((group) => <div key={group.key} className="contents"><dt>{group.label}</dt><dd>{group.icons.length ? group.icons.map((icon) => <span key={icon.key}><Image src={icon.src} alt="" width={17} height={17} unoptimized />{icon.label}</span>) : '미등록'}</dd></div>)}</dl>
@@ -733,26 +521,41 @@ function MyCharactersDatabase({ selectedId, onSelect, openEditorToken = 0, onEdi
   const [ledgerSelectedId, setLedgerSelectedId] = useState(selectedId);
   const [myPageSize, setMyPageSize] = useState(20);
   const [sortMyByName, setSortMyByName] = useState(false);
+  const [isoFilter, setIsoFilter] = useState<Iso8SetValue | 'all'>('all');
   const [saveState, setSaveState] = useState<'loading' | 'saved' | 'error'>('loading');
   const deferredQuery = useDeferredValue(query);
+  const builds = useMemo(() => new Map(catalogCharacters.map((character) => [character.id, normalizeMyBuild(character, myCharacterBuilds[character.id])])), [myCharacterBuilds]);
+  const summary = useMemo(() => {
+    const totals = { owned: 0, tier4: 0, uniforms: 0, uruReady: 0 };
+    for (const character of catalogCharacters) {
+      const build = builds.get(character.id)!;
+      if (getRosterForCharacter(character)?.owned || myCharacterBuilds[character.id]) totals.owned++;
+      if (build.tier === 'T4') totals.tier4++;
+      totals.uniforms += character.uniforms.filter((uniform, index) => !uniform.baseCharacter && build.ownedUniforms[uniformOwnershipKey(uniform, index)]).length;
+      if (countEquippedUru(build.uruSlots).equipped === build.uruSlots.length) totals.uruReady++;
+    }
+    return totals;
+  }, [builds, myCharacterBuilds]);
 
   const filtered = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
     return catalogSearchIndex
-      .filter(({ character, searchText }) =>
-        (!q || searchText.includes(q)) &&
-        ledgerCharacterMatchesFilters(character, character.uniforms[selectedBuildUniformIndex(character, myCharacterBuilds[character.id]?.selectedUniformKey)], selectedFilters) &&
-        myBuildMatchesRosterFilters(normalizeMyBuild(character, myCharacterBuilds[character.id]), myRosterFilters))
+      .filter(({ character, searchText }) => {
+        const build = builds.get(character.id)!;
+        return (!q || searchText.includes(q)) && (isoFilter === 'all' || build.iso8Set === isoFilter) &&
+          ledgerCharacterMatchesFilters(character, character.uniforms[selectedBuildUniformIndex(character, build.selectedUniformKey)], selectedFilters) &&
+          myBuildMatchesRosterFilters(build, myRosterFilters);
+      })
       .map(({ character }) => character)
       .sort((a, b) => sortMyByName ? a.name.localeCompare(b.name, 'ko') : 0);
-  }, [deferredQuery, myCharacterBuilds, myRosterFilters, selectedFilters, sortMyByName]);
+  }, [builds, deferredQuery, isoFilter, myRosterFilters, selectedFilters, sortMyByName]);
 
   const pageSize = myPageSize;
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, pageCount - 1);
   const pageStart = currentPage * pageSize;
   const currentPageCharacters = filtered.slice(pageStart, pageStart + pageSize);
-  const activeFilterCount = filterIconGroups.reduce((count, group) => count + selectedFilters[group.key].length, 0) + countMyRosterFilters(myRosterFilters);
+  const activeFilterCount = filterIconGroups.reduce((count, group) => count + selectedFilters[group.key].length, 0) + countMyRosterFilters(myRosterFilters) + Number(isoFilter !== 'all');
 
   const toggleFilter = (group: AttributeFilterKey, value: string) => {
     setSelectedFilters((current) => {
@@ -780,6 +583,7 @@ function MyCharactersDatabase({ selectedId, onSelect, openEditorToken = 0, onEdi
   const resetFilters = () => {
     setSelectedFilters(createEmptyFilters());
     setMyRosterFilters(createEmptyMyRosterFilters());
+    setIsoFilter('all');
   };
 
   const selectUniform = (characterId: string, index: number) => {
@@ -839,7 +643,7 @@ function MyCharactersDatabase({ selectedId, onSelect, openEditorToken = 0, onEdi
 
   useEffect(() => {
     setPage(0);
-  }, [deferredQuery, selectedFilters, myRosterFilters, myPageSize, sortMyByName]);
+  }, [deferredQuery, selectedFilters, myRosterFilters, isoFilter, myPageSize, sortMyByName]);
 
   useEffect(() => {
     if (!openEditorToken || openEditorToken === handledEditorToken.current || !selectedId) return;
@@ -850,18 +654,22 @@ function MyCharactersDatabase({ selectedId, onSelect, openEditorToken = 0, onEdi
   }, [openEditorToken, selectedId]);
 
   const rows: LedgerRow[] = currentPageCharacters.map((character) => {
-    const build = normalizeMyBuild(character, myCharacterBuilds[character.id]);
+    const build = builds.get(character.id)!;
     const uniformIndex = selectedBuildUniformIndex(character, build.selectedUniformKey);
     const uniform = character.uniforms[uniformIndex];
     const ctpBase = ctpBaseValueFor(build.ctp);
     const ctp = ctpOptionForValue(ctpBase);
     const ranks = uniform ? build.uniformRanks[uniformOwnershipKey(uniform, uniformIndex)] ?? [] : [];
-    return { character, uniform, traits: getCharacterTraitGroups(character, uniform), tier: build.tier, level: build.level, typeEnhancement: build.typeEnhancement, eliteGearUnlocked: build.eliteGearUnlocked, eliteGearLevel: build.eliteGearLevel, artifactStars: build.artifactStars, artifactOwned: hasMyArtifact(build),
-      ctp: { name: ctp.label, iconSrc: ctpBase === '미장착' ? undefined : ctp.iconSrc, grade: ctpBase === '미장착' || ctpBase === ultimateObeliskOption.value ? undefined : ctpGradeForValue(build.ctp) }, iso8: iso8SetOptionFor(build.iso8Set).label, uru: countEquippedUru(build.uruSlots), uniformRank: uniformRankOptions.filter((rank) => ranks.includes(rank.value)).at(-1)?.label };
+    return { character, uniform, traits: getCharacterTraitGroups(character, uniform), tier: build.tier, level: build.level, artifactStars: build.artifactStars, artifactOwned: hasMyArtifact(build),
+      ctp: { name: ctp.label, iconSrc: ctpBase === '미장착' ? undefined : ctp.iconSrc, grade: ctpBase === '미장착' || ctpBase === ultimateObeliskOption.value ? undefined : ctpGradeForValue(build.ctp) }, iso8: iso8SetOptionFor(build.iso8Set).label, uru: countEquippedUru(build.uruSlots), uruSlots: build.uruSlots, uniformRank: uniformRankOptions.filter((rank) => ranks.includes(rank.value)).at(-1)?.label };
   });
   const editorCharacter = filtered.find((character) => character.id === ledgerSelectedId) ?? currentPageCharacters[0];
-  const editorBuild = editorCharacter ? normalizeMyBuild(editorCharacter, myCharacterBuilds[editorCharacter.id]) : undefined;
+  const editorBuild = editorCharacter ? builds.get(editorCharacter.id) : undefined;
   return <MyCharactersLedger rows={rows} selectedId={editorCharacter?.id} onSelect={(id) => { setLedgerSelectedId(id); onSelect?.(id); }} query={query} onQueryChange={setQuery} openEditorToken={openEditorToken} onEditorRequestHandled={onEditorRequestHandled}
+    summary={summary} isoFilters={<div className={ledgerStyles.isoButtons} role="group" aria-label="ISO-8 필터">
+      <button type="button" aria-pressed={isoFilter === 'all'} onClick={() => setIsoFilter('all')}>전체</button>
+      {iso8SetOptions.map((option) => <button key={option.value} type="button" aria-label={option.label} title={option.label} aria-pressed={isoFilter === option.value} onClick={() => setIsoFilter(option.value)}>{iso8ShortLabels[option.value]}</button>)}
+    </div>}
     filterGroups={filterIconGroups.map((group) => ({ key: group.key, label: group.label, count: selectedFilters[group.key].length, content: <FilterIconGroup group={group} selected={selectedFilters[group.key]} onToggle={toggleFilter} /> }))}
     buildFilters={<MyRosterFilterPanel filters={myRosterFilters} onToggle={toggleMyRosterFilter} />} activeFilterCount={activeFilterCount} onResetFilters={resetFilters}
     page={currentPage} pageCount={pageCount} pageSize={myPageSize} total={filtered.length} onPageChange={setPage} onPageSizeChange={setMyPageSize} sortByName={sortMyByName} onToggleSort={() => setSortMyByName((value) => !value)} saveState={saveState}

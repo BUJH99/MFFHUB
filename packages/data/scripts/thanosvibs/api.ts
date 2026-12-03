@@ -448,16 +448,12 @@ export function parseApiArtifacts(rows: ApiArtifact[]): SyncedArtifact[] {
 
 function statName(value?: string) {
   return value
-    ? titleCase(value)
+    ? titleCase(value.trim().replace(/,+$/, ''))
         .replace(/\bHp\b/g, 'HP')
         .replace(/\bAtk\b/g, 'ATK')
         .replace(/\bPve\b/g, 'PVE')
         .replace(/\bPvp\b/g, 'PVP')
     : undefined;
-}
-
-function stringList(value?: string | string[]) {
-  return Array.isArray(value) ? value : value ? [value] : [];
 }
 
 export function parseApiComicCards(rows: ApiComicCard[]): SyncedComicCard[] {
@@ -466,12 +462,10 @@ export function parseApiComicCards(rows: ApiComicCard[]): SyncedComicCard[] {
       id: slugify(row.name),
       name: row.name,
       cardType: row.type,
-      fixedStats: mergeStrings(
-        row.stat1 ? [statName(row.stat1)] : [],
-        row.stat2 ? [statName(row.stat2)] : [],
-        stringList(row.stat3).map(statName),
-      ),
+      fixedStats: [row.stat1, row.stat2, typeof row.stat3 === 'string' ? row.stat3 : undefined]
+        .flatMap((value) => statName(value) ?? []),
       optionStats: {
+        ...(Array.isArray(row.stat3) ? { stat3: row.stat3.map((value) => statName(value) ?? value) } : {}),
         stat4: (row.stat4 ?? []).map((value) => statName(value) ?? value),
         stat5: (row.stat5 ?? []).map((value) => statName(value) ?? value),
         stat6: (row.stat6 ?? []).map((value) => statName(value) ?? value),

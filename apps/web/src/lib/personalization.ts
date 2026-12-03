@@ -25,6 +25,7 @@ export const personalDataKeys: PersonalDataKey[] = [
   { storageKey: 'mff-data-hub:alliance-battle-sheet:v1', contentKey: 'alliance_battle.personal_sheet', label: 'ABX/ABL 나의 조합' },
   { storageKey: 'mff-data-hub:tier-list-editor:v1:pve', contentKey: 'tier_list.personal_pve', label: '나의 PVE 티어표' },
   { storageKey: 'mff-data-hub:tier-list-editor:v1:pvp', contentKey: 'tier_list.personal_pvp', label: '나의 PVP 티어표' },
+  { storageKey: 'mff-data-hub:tier-list-editor:v1:support', contentKey: 'tier_list.personal_support', label: '나의 Support 티어표' },
   { storageKey: 'mff-data-hub:season-uniform-ownership:v1', contentKey: 'my_characters.season_uniforms', label: '시즌 유니폼' },
   { storageKey: 'mff-data-hub:alliance-score-analysis:v1', contentKey: 'analytics.scores', label: '통계 분석' },
   { storageKey: 'mff-data-hub:user-score-entries:v1', contentKey: 'scores.entries', label: '점수 입력' },

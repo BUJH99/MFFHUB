@@ -18,3 +18,68 @@
 @media (max-width: 1399px) { .layout { grid-template-columns: 245px minmax(0,1fr); gap: 22px; }.library { padding-right: 18px; }.hero { grid-template-columns: 160px minmax(0,1fr); gap: 20px; }.identity h3 { font-size: 27px; }.traits { gap: 12px; }.effects { gap: 10px; }.effectGroup { padding: 15px 12px; } }
 @media (max-width: 1099px) { .layout { grid-template-columns: 230px minmax(0,1fr); gap: 20px; }.hero { grid-template-columns: 130px minmax(0,1fr); gap: 16px; }.traits { gap: 10px; }.uniformSelect { display: grid; gap: 6px; margin-top: 13px; padding-top: 11px; }.uniformSelect > select { width: 100%; }.effects { grid-template-columns: 1fr; }.uniformGrid { grid-template-columns: 1fr; }.total { display: none; } }
 @media (max-width: 767px) { .heading { gap: 11px; margin-bottom: 22px; }.heading h2 { font-size: 24px; }.headingIcon { width: 43px; height: 43px; }.subtitle { font-size: 12px; line-height: 1.7; }.layout { display: block; }.library { position: static; padding-right: 0; border-right: 0; }.characterList { max-height: none; }.characterRow { padding: 11px 9px; }.characterRow > img { width: 54px; height: 54px; }.characterRow strong { font-size: 14px; }.layout[data-mobile-detail=false] .detail { display: none; }.layout[data-mobile-detail=true] .library { display: none; }.mobileBack { display: flex; align-items: center; gap: 7px; color: var(--accent); font-size: 12px !important; margin-bottom: 19px; padding: 5px 0; }.hero { grid-template-columns: 110px minmax(0,1fr); gap: 15px; }.heroPortrait > span { left: 6px; bottom: 6px; font-size: 11px; }.identity { padding-top: 0; }.identity h3 { font-size: 24px; }.uniformName { font-size: 12px; margin: 7px 0 14px; }.traits { gap: 10px; }.traits > div { min-width: 36px; }.traits small { font-size: 11px; }.traits > div > span > span { font-size: 11px; }.traits img { width: 18px; height: 18px; }.uniformSelect { grid-column: 1 / -1; }.tabs { gap: 25px; }.tabs button { font-size: 13px; }.artifactHeading { gap: 13px; }.artifactHeading h4 { font-size: 19px; }.artifactHeading > img { width: 65px; height: 65px; }.artifactToolbar { align-items: flex-start; flex-direction: column; }.artifactToolbar button { padding: 8px 16px; }.detailFooter > div { gap: 16px; flex-wrap: wrap; } }
+
+/* skill cards · totals · uniform compare (guide redesign) */
+.uniformStrip { display: flex; gap: 4px; overflow-x: auto; padding: 2px 0 4px; }
+.uniformStrip button { display: flex; align-items: center; gap: 7px; flex: 1 1 0; min-width: 120px; max-width: 220px; padding: 4px 8px 4px 4px; border: 1px solid #eef1f4; border-radius: 10px; background: #fff; text-align: left; cursor: pointer; }
+.uniformStrip button[aria-pressed="true"] { border-color: #0f766e; background: #effaf6; }
+.uniformStrip img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; }
+.uniformStrip span { display: flex; flex-direction: column; min-width: 0; }
+.uniformStrip strong { overflow: hidden; font-size: 12px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.uniformStrip small { font-size: 11px; font-weight: 700; color: #8a94a1; }
+.totals { display: flex; align-items: flex-start; gap: 18px; margin-bottom: 12px; padding: 12px 16px; border: 1px solid #e4eaf0; border-radius: 12px; background: #fff; }
+.totals h4 { flex: 0 0 auto; margin: 4px 0 0; font-size: 14px; font-weight: 800; }
+.totals > div { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+.totalLane { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.totalLane > span { font-size: 12px; font-weight: 800; color: #475569; }
+.totalLane > span[data-category="atk"] { color: #c2410c; }.totalLane > span[data-category="crit"] { color: #a16207; }.totalLane > span[data-category="spd"] { color: #0f766e; }.totalLane > span[data-category="def"] { color: #1d4ed8; }.totalLane > span[data-category="hp"] { color: #15803d; }.totalLane > span[data-category="imm"] { color: #0e7490; }.totalLane > span[data-category="deb"] { color: #be123c; }
+.skillCards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; align-items: stretch; }
+.skillCard { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px 16px; border: 1px solid #e4eaf0; border-radius: 12px; background: #fff; }
+.skillCardHead { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.skillCardHead strong { overflow: hidden; font-size: 14px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.kindBadge { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 6px; font-size: 11px; font-weight: 800; white-space: nowrap; background: #eef2ff; color: #4338ca; }
+.kindBadge[data-kind="passive"] { background: #ecfdf5; color: #047857; }
+.kindBadge[data-kind="uniform"] { background: #fff7ed; color: #c2410c; }
+.skillCardCond { min-height: 22px; }
+.skillCardRaw { margin-top: auto; padding-top: 10px; border-top: 1px dashed #e9edf1; }
+.skillCardRaw button { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: #5f6b78; font-size: 12px; font-weight: 750; cursor: pointer; }
+.skillCardRaw button[aria-expanded="true"] { background: #eef1f4; }
+.skillCardRaw p { margin: 8px 0 0; font-size: 12.5px; color: #5f6b78; line-height: 1.55; }
+.compareTools { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; font-weight: 750; color: #5f6b78; }
+.compareTools label { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; height: 34px; padding: 0 12px; border: 1px solid #e0e5e9; border-radius: 10px; background: #fff; color: #14191f; cursor: pointer; }
+.compareScroll { overflow-x: auto; border: 1px solid #e4eaf0; border-radius: 12px; background: #fff; }
+.compareTable { min-width: max-content; }
+.compareRow, .compareSection { display: grid; align-items: center; min-height: 40px; border-top: 1px solid #f0f2f5; }
+.compareRow > span, .compareSection > span { display: grid; place-items: center; align-self: stretch; padding: 0 6px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.compareRow > span[data-selected="true"], .compareSection > span[data-selected="true"] { background: #effaf6; }
+.compareRow > span[data-best="true"] { font-weight: 850; color: #c2410c; }
+.compareRow > span[data-empty="true"] { color: #c9d1d9; }
+.compareRow > .compareLabel { display: flex; justify-content: flex-start; gap: 8px; padding: 0 14px; font-size: 13px; font-weight: 750; color: #3f4b59; }
+.compareHead { display: flex !important; flex-direction: column; gap: 3px; padding: 10px 4px !important; }
+.compareHead img { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }
+.compareHead small { max-width: 92px; overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.compareSection { min-height: 34px; background: #fafbfc; border-top-color: #e9edf1; }
+.compareSection > span { overflow: hidden; font-size: 11.5px; color: #5f6b78; text-overflow: ellipsis; white-space: nowrap; }
+.compareSection > span:first-child { display: flex; justify-content: flex-start; padding: 0 14px; }
+.guideTypes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; margin-top: 10px; padding: 3px; border-radius: 10px; background: #eef1f4; }
+.guideTypes button { display: grid; min-height: 32px; place-items: center; border-radius: 8px; color: #5f6b78; font-size: 12px; font-weight: 750; }
+.guideTypes button[aria-pressed=true] { background: #fff; color: var(--accent); box-shadow: 0 1px 3px #17203320; }
+.guide .library { padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.library .characterRow { min-height: 57px; padding: 6px; border-radius: 9px; }
+.library .characterRow > img { width: 40px; height: 40px; border-radius: 8px; }
+.library .pagination { padding-bottom: 0; }
+.guideHeroCard { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.guideHeroCard .hero { grid-template-columns: 108px minmax(0, 1fr) auto; gap: 14px; align-items: center; margin-bottom: 0; }
+.guideHeroCard[data-mode=uniforms] .hero { grid-template-columns: 64px minmax(0, 1fr) auto; }
+.guideHeroCard[data-mode=uniforms] .identity h3 { font-size: 22px; }
+.guideHeroCard[data-mode=uniforms] .traits { display: none; }
+.guideHeroCard .uniformName { margin: 4px 0 9px; }
+.guideHeroCard .uniformStrip { margin-top: 12px; }
+.heroArtifact { display: flex; align-items: center; gap: 8px; max-width: 182px; padding: 8px; border: 1px solid #e8edf2; border-radius: 9px; text-align: left; }
+.heroArtifact :is(img,svg) { flex: none; }
+.heroArtifact span { min-width: 0; }
+.heroArtifact small { display: block; color: #5f6b78; font-size: 11px; }
+.heroArtifact strong { display: block; margin-top: 3px; overflow-wrap: anywhere; font-size: 12px; }
+.heroArtifact:hover { border-color: var(--accent); }
+@media (max-width: 1099px) { .heroArtifact { grid-column: 2; max-width: none; justify-self: start; } .guideHeroCard .hero, .guideHeroCard[data-mode=uniforms] .hero { grid-template-columns: 84px minmax(0, 1fr); } .guideHeroCard[data-mode=uniforms] .hero { grid-template-columns: 64px minmax(0, 1fr); } }
+@media (max-width: 480px) { .guideHeroCard { padding: 12px; } .heroArtifact { grid-column: 1 / -1; } .guideHeroCard .traits { gap: 7px; } }

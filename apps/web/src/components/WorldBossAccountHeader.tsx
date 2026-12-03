@@ -3,6 +3,7 @@
 import { accountStorage } from '@/lib/accountStorage';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Pencil } from 'lucide-react';
 import { AccountSectionHeader } from './AccountSectionHeader';
 import {
   createEmptyWorldBossAccountStats,
@@ -104,6 +105,9 @@ export function WorldBossAccountHeader({ conquest, progressReady }: {
           <button
             ref={editButton}
             type="button"
+            className={styles.edit}
+            aria-label="계정 수치 편집"
+            title="수치 편집"
             disabled={!ready}
             aria-expanded={editing}
             aria-controls="world-boss-account-editor"
@@ -115,7 +119,7 @@ export function WorldBossAccountHeader({ conquest, progressReady }: {
               setNotice('');
               setEditing(true);
             }}
-          >수치 편집</button>
+          ><Pencil size={16} aria-hidden="true" /></button>
         }
       />
       {editing ? (

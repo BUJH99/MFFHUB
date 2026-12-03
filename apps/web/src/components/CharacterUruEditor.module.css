@@ -1,0 +1,44 @@
+.dialog { width: min(980px, calc(100vw - 24px)); max-width: none; padding: 0; }
+.dialog > div:first-child { margin: 0; padding: 15px 20px 0; border: 0; }
+.subtitle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 3px 20px 12px; color: #536170; font-size: 13px; }
+.subtitle span { padding: 3px 6px; border-radius: 6px; background: #eef1f4; font-weight: 700; }
+.columns { display: grid; grid-template-columns: minmax(280px,.9fr) minmax(0,1.1fr); border-top: 1px solid #e0e5e9; }
+.slotsPanel, .palette { min-width: 0; padding: 15px; }
+.palette { display: grid; align-content: start; gap: 13px; border-inline-start: 1px solid #e0e5e9; }
+.slots { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 7px; }
+.slots button, .palette button {
+  position: relative; display: grid; min-width: 0; justify-items: center; align-content: center; gap: 3px;
+  border: 1px solid #e0e5e9; border-radius: 8px; background: #fff; color: #14191f; font-size: 11px; font-weight: 750;
+}
+.slots button { min-height: 62px; padding: 13px 2px 4px; background: #f8faf9; }
+.slots button small { position: absolute; top: 2px; left: 4px; color: #5f6b78; }
+.slots button span, .palette button span { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slots button[data-empty] { border-style: dashed; color: #5f6b78; }
+.slots button[aria-pressed='true'], .palette button[aria-pressed='true'] { border-color: #08694c; background: #e8f3ee; }
+.slotActions, .presets, .copy { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 9px; font-size: 12px; font-weight: 700; }
+.slotActions button, .presets button, .copyButton, .open, .footer button {
+  display: inline-flex; min-height: 30px; align-items: center; gap: 5px;
+  padding: 4px 8px; border: 1px solid #e0e5e9; border-radius: 7px; background: #fff; color: #3f4b59; font-size: 12px; font-weight: 750;
+}
+.copy select { min-width: 0; max-width: 100%; padding: 4px; border: 1px solid #e0e5e9; border-radius: 6px; }
+.copyButton { margin-top: 5px; }
+.copyButton:disabled { opacity: .5; }
+.palette h4 { margin: 0 0 5px; font-size: 14px; font-weight: 800; }
+.palette h4 small { color: #5f6b78; font-size: 11px; }
+.normalChoices, .odinChoices { display: grid; gap: 5px; }
+.normalChoices { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.odinChoices { grid-template-columns: repeat(6,minmax(0,1fr)); }
+.palette button { min-height: 40px; padding: 3px; }
+.normalChoices button { display: flex; justify-content: center; align-items: center; }
+.totals { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 10px; margin: 0; padding: 0; list-style: none; }
+.totals li { display: flex; justify-content: space-between; gap: 3px; color: #536170; font-size: 12px; }
+.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 15px; border-top: 1px solid #e0e5e9; }
+.footer p { margin: 0 auto 0 0; font-size: 12px; color: #5f6b78; }
+.footer button:last-child { background: #08694c; border-color: #08694c; color: #fff; }
+.miniSlot { display: grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; border: 1px solid #e0e5e9; border-radius: 6px; background: #f6f8fa; }
+.miniSlot[data-uru-kind='odin'] { border-color: #e8c788; background: #fff4e0; }
+@media(max-width: 650px) {
+  .columns { grid-template-columns: minmax(0,1fr); }
+  .palette { border-inline-start: 0; border-top: 1px solid #e0e5e9; }
+  .footer { position: sticky; bottom: 0; background: #fff; }
+}

@@ -7,6 +7,7 @@ import {
   createEmptyTierListEditorState,
   editorStorageKey,
   makeTierContainerId,
+  moveTierEntryBefore,
   moveTierEntryToTypeIndex,
   readTierListEditorState,
   reorderVisibleTierEntries,
@@ -44,15 +45,28 @@ describe('tier editor state and reorder engine', () => {
       .toEqual({ Meta: ['b', 'hidden', 'a'], 'A-Tier': ['c'] });
   });
 
+  it('moves cards before a different type or into an empty combined row while keeping their types', () => {
+    const original = [...rows(), { tier: 'S-Tier', entries: [] }];
+    const moved = applyEditorRows(original, moveTierEntryBefore(original, 'hidden', 'A-Tier', 'c'));
+    expect(moved[1].entries.map(({ key, type }) => [key, type])).toEqual([['hidden', 'Combat'], ['c', 'Blast']]);
+    const empty = makeTierContainerId('S-Tier', 'all');
+    expect(resolveTierDropTarget(buildTierLookup(moved), empty, 'Combat')?.tier).toBe('S-Tier');
+    expect(moveTierEntryBefore(moved, 'hidden', 'S-Tier', empty)).toEqual({ Meta: ['a', 'b'], 'A-Tier': ['c'], 'S-Tier': ['hidden'] });
+  });
+
   it('retains mode-specific v1 keys and independent row/gear/uniform overrides', () => {
     const localStorage = createMemoryStorage();
     vi.stubGlobal('window', { localStorage });
     const state = { rows: { Meta: ['a'] }, ctpByKey: { a: 'ascent' }, uniformByKey: { a: 'A uniform' } };
     expect(editorStorageKey('pve')).toBe('mff-data-hub:tier-list-editor:v1:pve');
     expect(editorStorageKey('pvp')).toBe('mff-data-hub:tier-list-editor:v1:pvp');
+    expect(editorStorageKey('support')).toBe('mff-data-hub:tier-list-editor:v1:support');
     writeTierListEditorState('pve', state);
     expect(readTierListEditorState('pve')).toEqual(state);
     expect(readTierListEditorState('pvp')).toEqual(createEmptyTierListEditorState());
+    writeTierListEditorState('support', { ...state, ctpByKey: { a: 'insight' } });
+    expect(readTierListEditorState('support').ctpByKey).toEqual({ a: 'insight' });
+    expect(readTierListEditorState('pve').ctpByKey).toEqual({ a: 'ascent' });
     accountStorage.setItem(editorStorageKey('pve'), '{"rows":{"Meta":["a",9]},"ctpByKey":{"a":"bad","b":"rage"},"uniformByKey":{"a":9,"b":"Name"}}');
     expect(readTierListEditorState('pve')).toEqual({ rows: { Meta: ['a'] }, ctpByKey: { b: 'rage' }, uniformByKey: { b: 'Name' } });
   });

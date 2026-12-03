@@ -1,4 +1,4 @@
-export type TierListMode = 'pve' | 'pvp';
+export type TierListMode = 'pve' | 'pvp' | 'support';
 export type TierListCombatType = 'Combat' | 'Blast' | 'Speed' | 'Universal';
 
 export type TierListEntry = {
@@ -418,10 +418,34 @@ function fillPvpTierRows(seedRows: TierListRow[], fallbackRows: TierListRow[]) {
   return rows;
 }
 
-export const pveTierListRows: TierListRow[] = cloneTierRows(thanosVibsTierSeed);
-export const pvpTierListRows: TierListRow[] = fillPvpTierRows(pvpTierSeed, thanosVibsTierSeed);
+export const legacySupportTierTitle = 'Support Meta';
+export const supportTierLayout = [
+  { id: 'meta', label: 'META', cells: [
+    { id: 'tier-supportmeta', title: 'PVE META', context: 'PVE' },
+    { id: 'tier-pvpmeta', title: 'PVP META', context: 'PVP' },
+  ] },
+  { id: 'a', label: 'A-Tier', cells: [
+    { id: 'tier-pvea', title: 'PVE A', context: 'PVE' },
+    { id: 'tier-pvpa', title: 'PVP A', context: 'PVP' },
+  ] },
+  { id: 'b', label: 'B-Tier', cells: [
+    { id: 'tier-pveb', title: 'PVE B', context: 'PVE' },
+    { id: 'tier-pvpb', title: 'PVP B', context: 'PVP' },
+  ] },
+  { id: 'poor', label: 'Poor Tier', cells: [{ id: 'tier-poor', title: 'Poor Tier', context: 'shared' }] },
+] as const;
+export const supportTierCells = supportTierLayout.flatMap(({ cells }) => [...cells]);
+
+export const pveTierListRows: TierListRow[] = cloneTierRows(thanosVibsTierSeed.filter((row) => row.tier !== legacySupportTierTitle));
+export const pvpTierListRows: TierListRow[] = fillPvpTierRows(pvpTierSeed.filter((row) => row.tier !== legacySupportTierTitle), pveTierListRows);
+const legacySupports = (rows: TierListRow[]) => rows.find((row) => row.tier === legacySupportTierTitle)?.entries ?? [];
+const supportTierListRows = cloneTierRows(supportTierCells.map(({ title }) => ({
+  tier: title,
+  entries: title === 'PVE META' ? legacySupports(thanosVibsTierSeed) : title === 'PVP META' ? legacySupports(pvpTierSeed) : [],
+})));
 
 export const tierListRowsByMode: Record<TierListMode, TierListRow[]> = {
   pve: pveTierListRows,
   pvp: pvpTierListRows,
+  support: supportTierListRows,
 };

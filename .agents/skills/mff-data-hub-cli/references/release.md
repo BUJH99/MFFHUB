@@ -26,6 +26,12 @@ The local and production versions below identify the same named migrations. Comp
 | `allow_ascent_ctp` | `20261017193847` | `20261017194936` |
 | `allow_four_star_passive_source` | `20261202035100` | `20261202035154` |
 | `allow_alliance_no_ctp` | `20261202173352` | `20261202174104` |
+| `conditional_published_content` | `20261203043654` | `20261203180943` |
+| `add_support_tier_document` | `20261203050016` | `20261203180945` |
+| `organize_support_tier_contexts` | `20261203051800` | `20261203180947` |
+| `collab_public_history` | `20261203230000` | `20261203180948` |
+| `review_selected_alliance_request_slots` | `20261203230001` | `20261203180950` |
+| `tier_release_request_notices` | `20261204011730` | `20261203180952` |
 
 ## Publish and verify
 

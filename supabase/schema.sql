@@ -1020,6 +1020,7 @@ create table if not exists public.collab_proposals (
   created_at timestamptz not null default now(),
   reviewed_at timestamptz
 );
+alter table public.collab_proposals add column if not exists review_selection jsonb;
 create index if not exists collab_proposals_document_status_idx on public.collab_proposals(document_id,status);
 create table if not exists public.collab_source_runs (
   id uuid primary key default gen_random_uuid(),
@@ -1048,6 +1049,7 @@ create table if not exists public.user_settings_requests (
 insert into public.collab_documents(id,kind,title,mode,rotation_id) values
  ('tier-pve','tier','PVE 티어리스트','pve',null),
  ('tier-pvp','tier','PVP 티어리스트','pvp',null),
+ ('tier-support','tier','Support 티어리스트','support',null),
  ('alliance-abx','alliance','ABX 추천표','ABX','2026-05-15'),
  ('alliance-abl','alliance','ABL 추천표','ABL','2026-05-15')
 on conflict(id) do nothing;
@@ -1189,7 +1191,7 @@ begin
   'members',coalesce((select jsonb_agg(jsonb_build_object('userId',m.user_id,'role',m.role,'nickname',p.nickname)) from public.collab_members m join public.app_profiles p on p.user_id=m.user_id where m.document_id=p_document_id),'[]'),
   'releases',coalesce((select jsonb_agg(jsonb_build_object('id',r.id,'version',r.version,'summary',r.summary,'createdAt',r.created_at,'createdBy',r.created_by,'payload',r.payload) order by r.version desc) from (select * from public.collab_releases where document_id=p_document_id order by version desc limit 50) r),'[]'),
   'events',coalesce((select jsonb_agg(jsonb_build_object('id',e.id,'actorId',e.actor_id,'operation',e.operation,'documentRevision',e.revision,'summary',e.summary,'changes',e.changes,'createdAt',e.created_at) order by e.created_at desc) from (select * from public.collab_events where document_id=p_document_id order by created_at desc limit 100) e),'[]'),
-  'proposals',coalesce((select jsonb_agg(jsonb_build_object('id',p.id,'createdBy',p.author_id,'message',p.message,'changes',p.changes,'status',p.status,'reviewMessage',p.review_message,'createdAt',p.created_at,'reviewedAt',p.reviewed_at) order by p.created_at desc) from (select * from public.collab_proposals where document_id=p_document_id order by created_at desc limit 100) p),'[]'),
+  'proposals',coalesce((select jsonb_agg(jsonb_build_object('id',p.id,'createdBy',p.author_id,'message',p.message,'changes',p.changes,'reviewSelection',p.review_selection,'status',p.status,'reviewMessage',p.review_message,'createdAt',p.created_at,'reviewedAt',p.reviewed_at) order by p.created_at desc) from (select * from public.collab_proposals where document_id=p_document_id order by created_at desc limit 100) p),'[]'),
   'sourceRuns',coalesce((select jsonb_agg(jsonb_build_object('id',s.id,'source',s.source,'status',s.status,'summary',s.summary,'changes',s.changes,'reviewedAt',s.reviewed_at,'createdAt',s.created_at) order by s.created_at desc) from (select * from public.collab_source_runs where document_id=p_document_id order by created_at desc limit 100) s),'[]')
  ) into result;
  return result;
@@ -1198,11 +1200,70 @@ $$;
 create or replace function public.collab_manage(p_document_id text) returns jsonb
 language sql stable security invoker set search_path = '' as $$ select collab_private.manage_document(p_document_id); $$;
 
+-- The command holds the document lock while building and applying this subset.
+create or replace function collab_private.selected_alliance_changes(p_document_id text, p_changes jsonb, p_selection jsonb)
+returns jsonb language plpgsql set search_path = '' as $$
+declare
+  proposed jsonb;
+  slots jsonb;
+  current_payload jsonb;
+  proposed_payload jsonb;
+  merged_members jsonb;
+  chosen jsonb := '[]';
+begin
+  if jsonb_typeof(p_changes) is distinct from 'array' or jsonb_typeof(p_selection) is distinct from 'object' then
+    raise exception 'invalid alliance review selection' using errcode = '22023';
+  end if;
+  for proposed in select value from jsonb_array_elements(p_changes) loop
+    slots := p_selection -> (proposed->>'id');
+    if slots is null then continue; end if;
+    if slots = 'null'::jsonb then
+      chosen := chosen || jsonb_build_array(proposed);
+      continue;
+    end if;
+    if jsonb_typeof(slots) <> 'array' then
+      raise exception 'invalid alliance slot selection' using errcode = '22023';
+    end if;
+    if jsonb_array_length(slots) not between 1 and 3
+      or exists (select 1 from jsonb_array_elements(slots) as s(value) where s.value not in ('0'::jsonb, '1'::jsonb, '2'::jsonb))
+      or (select count(distinct s.value) from jsonb_array_elements(slots) as s(value)) <> jsonb_array_length(slots) then
+      raise exception 'invalid alliance slot selection' using errcode = '22023';
+    end if;
+    select payload into current_payload from public.collab_entities
+      where document_id = p_document_id and id = proposed->>'id' and not deleted;
+    proposed_payload := proposed->'payload';
+    if current_payload->>'type' is distinct from 'battle-team'
+      or proposed_payload->>'type' is distinct from 'battle-team'
+      or current_payload - 'members' is distinct from proposed_payload - 'members' then
+      raise exception 'alliance team changed; reload before review' using errcode = '22023';
+    end if;
+    if jsonb_typeof(current_payload->'members') is distinct from 'array'
+      or jsonb_typeof(proposed_payload->'members') is distinct from 'array' then
+      raise exception 'invalid alliance members' using errcode = '22023';
+    end if;
+    if jsonb_array_length(current_payload->'members') <> 3 or jsonb_array_length(proposed_payload->'members') <> 3 then
+      raise exception 'invalid alliance members' using errcode = '22023';
+    end if;
+    select jsonb_agg(
+      case when slots @> jsonb_build_array(i) then proposed_payload->'members'->i
+        else current_payload->'members'->i end order by i
+    ) into merged_members from generate_series(0, 2) as indexes(i);
+    chosen := chosen || jsonb_build_array(jsonb_set(proposed, '{payload,members}', merged_members));
+  end loop;
+  if jsonb_array_length(chosen) = 0 or jsonb_array_length(chosen) <> (select count(*) from jsonb_object_keys(p_selection)) then
+    raise exception 'no matching alliance changes selected' using errcode = '22023';
+  end if;
+  return chosen;
+end;
+$$;
+revoke all on function collab_private.selected_alliance_changes(text, jsonb, jsonb) from public, anon, authenticated;
+
 create or replace function collab_private.command(p_document_id text,p_operation text,p_payload jsonb,p_request_id uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare d public.collab_documents; e public.collab_entities; r public.collab_releases; req public.collab_requests;
  actor uuid:=auth.uid(); v_role text; result jsonb; changes jsonb; change jsonb; conflicts jsonb:='[]'; audit jsonb:='[]';
- summary text:=coalesce(p_payload->>'summary',''); proposal public.collab_proposals; operation text:=p_operation; release_id uuid; old_entities jsonb; reorder boolean:=false; expected_revision bigint;
+ summary text:=coalesce(p_payload->>'summary',''); proposal public.collab_proposals; operation text:=case when p_operation='review_alliance_proposal' then 'review_proposal' else p_operation end;
+ selective_review boolean:=p_operation='review_alliance_proposal'; release_id uuid; old_entities jsonb; reorder boolean:=false; expected_revision bigint;
 begin
  if actor is null then raise exception 'sign in required' using errcode='42501'; end if;
  if p_request_id is null or jsonb_typeof(p_payload) is distinct from 'object' or octet_length(p_payload::text)>2097152 or length(summary)>2000 then raise exception 'invalid command' using errcode='22023'; end if;
@@ -1223,7 +1284,11 @@ begin
  if operation='review_proposal' then
    select * into strict proposal from public.collab_proposals where document_id=d.id and id=(p_payload->>'proposalId')::uuid for update;
    if proposal.status<>'pending' then raise exception 'proposal already reviewed' using errcode='22023'; end if;
-   if p_payload->>'status'='accepted' then changes:=proposal.changes;
+   if selective_review then
+     if d.kind<>'alliance' or p_payload->>'status' is distinct from 'accepted' then raise exception 'invalid alliance review' using errcode='22023'; end if;
+     if d.published_release_id::text is distinct from p_payload->>'expectedReleaseId' then raise exception 'published release changed; reload before review' using errcode='22023'; end if;
+     changes:=collab_private.selected_alliance_changes(d.id,proposal.changes,p_payload->'selection');
+   elsif p_payload->>'status'='accepted' then changes:=proposal.changes;
    elsif p_payload->>'status'<>'rejected' or p_payload->>'status' is null then raise exception 'invalid review status' using errcode='22023'; end if;
  end if;
  if operation in ('save','initialize') or (operation='review_proposal' and p_payload->>'status'='accepted') then
@@ -1309,7 +1374,8 @@ begin
    update public.collab_documents set needs_review=exists(select 1 from public.collab_source_runs s where s.document_id=d.id and s.reviewed_at is null and jsonb_array_length(s.changes)>0) where id=d.id;
  else raise exception 'unknown command' using errcode='22023'; end if;
  if result is null then
-   if operation='review_proposal' then update public.collab_proposals set status=p_payload->>'status',reviewed_by=actor,review_message=left(p_payload->>'message',2000),reviewed_at=now() where id=proposal.id; end if;
+   if operation='review_proposal' then update public.collab_proposals set status=p_payload->>'status',reviewed_by=actor,review_message=left(p_payload->>'message',2000),reviewed_at=now(),
+     review_selection=case when selective_review then p_payload->'selection' else null end where id=proposal.id; end if;
    -- Membership/proposals/source bookkeeping do not invalidate draft publication checks.
    update public.collab_documents set draft_revision=draft_revision+case when operation in ('save','initialize','restore','metadata','settings') or (operation='review_proposal' and p_payload->>'status'='accepted') then 1 else 0 end,updated_at=now() where id=d.id returning * into d;
    insert into public.collab_events(document_id,actor_id,operation,revision,summary,changes) values(d.id,actor,operation,d.draft_revision,summary,audit);
@@ -1319,8 +1385,32 @@ begin
  return result;
 end;
 $$;
+create or replace function collab_private.publish_with_tier_notices(p_document_id text,p_payload jsonb,p_request_id uuid) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare actor uuid := auth.uid();
+  result jsonb;
+begin
+  if actor is null then raise exception 'sign in required' using errcode = '42501'; end if;
+  result := collab_private.command(p_document_id,'publish',p_payload,p_request_id);
+  if p_payload->'notifyRequesters' = 'true'::jsonb and result->>'status' = 'ok' then
+    update public.collab_releases r
+    set payload = jsonb_set(r.payload, '{notifyRequesters}', 'true'::jsonb)
+    where r.id = (result->>'releaseId')::uuid and r.document_id = p_document_id and r.created_by = actor
+      and r.payload->'notifyRequesters' is null
+      and exists (select 1 from public.collab_documents d where d.id = r.document_id and d.kind = 'tier');
+  end if;
+  return result;
+end;
+$$;
+revoke all on function collab_private.publish_with_tier_notices(text,jsonb,uuid) from public,anon,authenticated;
+grant execute on function collab_private.publish_with_tier_notices(text,jsonb,uuid) to authenticated;
+
 create or replace function public.collab_command(p_document_id text,p_operation text,p_payload jsonb,p_request_id uuid) returns jsonb
-language sql security invoker set search_path = '' as $$ select collab_private.command(p_document_id,p_operation,p_payload,p_request_id); $$;
+language sql security invoker set search_path = '' as $$
+  select case when p_operation = 'publish' and p_payload->'notifyRequesters' = 'true'::jsonb
+    then collab_private.publish_with_tier_notices(p_document_id,p_payload,p_request_id)
+    else collab_private.command(p_document_id,p_operation,p_payload,p_request_id) end;
+$$;
 
 create or replace function collab_private.save_user_settings(p_content_key text,p_settings jsonb,p_expected_version bigint,p_request_id uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
@@ -1500,3 +1590,134 @@ begin
 end;
 $$;
 -- END ASCENT CTP 20261017193847
+
+-- BEGIN 20261203043654_conditional_published_content
+create or replace function collab_private.read_document_with_release(
+  p_document_id text, p_mode text, p_known_release_id uuid
+) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare
+  d public.collab_documents;
+  r public.collab_releases;
+  v_role text;
+  entries jsonb;
+begin
+  select * into strict d from public.collab_documents where id = p_document_id;
+  v_role := collab_private.role_for(d.id);
+  if not collab_private.can_read(d.id) then raise exception 'document access denied' using errcode = '42501'; end if;
+  if p_mode not in ('draft', 'published') then raise exception 'invalid read mode' using errcode = '22023'; end if;
+
+  if p_mode = 'draft' then
+    if auth.uid() is null or v_role = 'viewer' then raise exception 'draft access denied' using errcode = '42501'; end if;
+    select coalesce(jsonb_agg(collab_private.entity_json(e) order by e.id), '[]')
+      into entries from public.collab_entities e where document_id = d.id;
+  else
+    select * into r from public.collab_releases where id = d.published_release_id and document_id = d.id;
+    if r.id is null or r.id is distinct from p_known_release_id then
+      entries := coalesce(r.payload -> 'entities', '[]'::jsonb);
+    end if;
+  end if;
+
+  return jsonb_build_object(
+    'document', case when p_mode = 'published' and v_role = 'viewer' then
+      collab_private.document_json(d) || jsonb_build_object('draftRevision', coalesce(r.draft_revision, 0), 'needsReview', false)
+      else collab_private.document_json(d) end,
+    'role', v_role,
+    'entities', entries,
+    'release', case when r.id is null then null else
+      jsonb_build_object('id', r.id, 'version', r.version, 'summary', r.summary, 'createdAt', r.created_at) end
+  );
+end;
+$$;
+revoke all on function collab_private.read_document_with_release(text,text,uuid) from public, anon, authenticated;
+grant execute on function collab_private.read_document_with_release(text,text,uuid) to anon, authenticated;
+
+create or replace function collab_private.read_document(p_document_id text, p_mode text)
+returns jsonb
+language sql stable security invoker set search_path = '' as $$
+  select collab_private.read_document_with_release(p_document_id, p_mode, null);
+$$;
+
+create or replace function public.collab_read_if_changed(p_document_id text, p_known_release_id uuid)
+returns jsonb
+language sql stable security invoker set search_path = '' as $$
+  select collab_private.read_document_with_release(p_document_id, 'published', p_known_release_id);
+$$;
+revoke all on function public.collab_read_if_changed(text,uuid) from public, anon, authenticated;
+grant execute on function public.collab_read_if_changed(text,uuid) to anon, authenticated;
+-- END 20261203043654_conditional_published_content
+
+-- BEGIN 20261203051800_organize_support_tier_contexts
+-- Upgrade initialized Support drafts. New drafts still start from the bundled seed.
+do $$
+declare
+  document public.collab_documents;
+  had_pvp_meta boolean;
+  changed_groups integer;
+begin
+  select * into document from public.collab_documents where id = 'tier-support' for update;
+  if not found or document.draft_revision = 0 then return; end if;
+
+  select exists (
+    select 1 from public.collab_entities where document_id = document.id and id = 'tier-pvpmeta'
+  ) into had_pvp_meta;
+
+  insert into public.collab_entities(document_id, id, payload, version, deleted)
+  select document.id, tier.id, jsonb_build_object('type', 'tier-group', 'title', tier.title, 'position', tier.position), 1, false
+  from (values
+    ('tier-supportmeta', 'PVE META', 1024),
+    ('tier-pvpmeta', 'PVP META', 2048),
+    ('tier-pvea', 'PVE A', 3072),
+    ('tier-pvpa', 'PVP A', 4096),
+    ('tier-pveb', 'PVE B', 5120),
+    ('tier-pvpb', 'PVP B', 6144),
+    ('tier-poor', 'Poor Tier', 7168)
+  ) as tier(id, title, position)
+  on conflict (document_id, id) do update
+  set payload = excluded.payload, deleted = false, version = collab_entities.version + 1, updated_at = now()
+  where collab_entities.payload is distinct from excluded.payload or collab_entities.deleted;
+  get diagnostics changed_groups = row_count;
+
+  if not had_pvp_meta then
+    -- The four cards already listed in the explicit PvP support seed.
+    insert into public.collab_entities(document_id, id, payload, version, deleted)
+    select document.id, entry.id, jsonb_build_object(
+      'type', 'tier-entry', 'characterId', entry.character_id, 'appearanceId', entry.appearance_id,
+      'tierId', 'tier-pvpmeta', 'combatType', entry.combat_type, 'position', entry.position, 'ctpId', 'insight', 'note', ''
+    ), 1, false
+    from (values
+      ('entry-wasp-hei7m2', 'wasp', 'wasp3', 'Blast', 1024),
+      ('entry-colossus-1tzaga5', 'colossus', 'colossus3', 'Combat', 2048),
+      ('entry-nickfury-1m4dfx6', 'nickfury', 'nickfury4', 'Speed', 3072),
+      ('entry-valkyrie-2tq9jc', 'valkyrie', 'valkyrie2', 'Combat', 4096)
+    ) as entry(id, character_id, appearance_id, combat_type, position)
+    on conflict (document_id, id) do nothing;
+  end if;
+
+  if changed_groups > 0 then
+    update public.collab_documents set draft_revision = draft_revision + 1, updated_at = now() where id = document.id;
+  end if;
+end;
+$$;
+-- END 20261203051800_organize_support_tier_contexts
+
+-- BEGIN 20261203230000_collab_public_history
+-- Release history and the caller's own proposals for anyone who can read the document.
+-- collab_manage stays editor-only; this powers 업데이트 내역 and 내 요청.
+create or replace function collab_private.document_history(p_document_id text) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+ if not collab_private.can_read(p_document_id) then raise exception 'document access denied' using errcode='42501'; end if;
+ return jsonb_build_object(
+  'releases',coalesce((select jsonb_agg(jsonb_build_object('id',r.id,'version',r.version,'summary',r.summary,'createdAt',r.created_at,'payload',r.payload) order by r.version desc)
+    from (select * from public.collab_releases where document_id=p_document_id order by version desc limit 12) r),'[]'),
+  'proposals',case when auth.uid() is null then '[]'::jsonb else coalesce((select jsonb_agg(jsonb_build_object('id',p.id,'message',p.message,'changes',p.changes,'reviewSelection',p.review_selection,'status',p.status,'reviewMessage',p.review_message,'createdAt',p.created_at,'reviewedAt',p.reviewed_at) order by p.created_at desc)
+    from (select * from public.collab_proposals where document_id=p_document_id and author_id=auth.uid() order by created_at desc limit 20) p),'[]') end
+ );
+end;
+$$;
+create or replace function public.collab_history(p_document_id text) returns jsonb
+language sql stable security invoker set search_path = '' as $$ select collab_private.document_history(p_document_id); $$;
+revoke all on function collab_private.document_history(text),public.collab_history(text) from public;
+grant execute on function collab_private.document_history(text),public.collab_history(text) to anon,authenticated;
+-- END 20261203230000_collab_public_history

@@ -6,9 +6,10 @@ import { useDroppable } from '@dnd-kit/core';
 import { rectSortingStrategy, SortableContext, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { memo, useMemo, type CSSProperties, type ReactNode } from 'react';
-import type { TierListCombatType, TierListMode } from '@mff-data-hub/data';
+import { thanosvibsAttributeIconUrl, type TierListMode } from '@mff-data-hub/data';
 import { avatarTones, initialsAvatarFallback } from '@/lib/imageFallback';
-import { getGearOption, type EditableTierEntry, type TierGearId } from '@/lib/tierListEditor';
+import { getGearOption, typeLabels, type EditableTierEntry, type TierBoardColumn, type TierGearId } from '@/lib/tierListEditor';
+import { tierChangeLabels, tierChangeMarks, type TierChangeKind } from '@/lib/tierReleaseChanges';
 import styles from './TierListSection.module.css';
 
 const sortableTransition = 'transform 160ms cubic-bezier(0.16, 1, 0.3, 1)';
@@ -20,6 +21,8 @@ type TierCardProps = {
   selected: boolean;
   onSelect: (entryKey: string, trigger: HTMLElement) => void;
   readOnly?: boolean;
+  change?: TierChangeKind;
+  inlineDetails?: boolean;
 };
 
 // Only this lightweight shell subscribes to dnd-kit's changing context.
@@ -30,6 +33,8 @@ export const TierCharacterCard = memo(function TierCharacterCard({
   selected,
   onSelect,
   readOnly,
+  change,
+  inlineDetails,
 }: TierCardProps) {
   const {
     attributes,
@@ -57,7 +62,7 @@ export const TierCharacterCard = memo(function TierCharacterCard({
       className={`tier-motion-card ${styles.card} ${selected ? styles.selectedCard : ''}`}
     >
       <TierCardContent entry={entry} gearId={gearId} selected={selected} onSelect={onSelect}
-        readOnly={readOnly} attributes={attributes} listeners={listeners} activatorRef={setActivatorNodeRef} />
+        readOnly={readOnly} change={change} inlineDetails={inlineDetails} attributes={attributes} listeners={listeners} activatorRef={setActivatorNodeRef} />
     </div>
   );
 });
@@ -65,7 +70,7 @@ export const TierCharacterCard = memo(function TierCharacterCard({
 TierCharacterCard.displayName = 'TierCharacterCard';
 
 const TierCardContent = memo(function TierCardContent({
-  entry, gearId, selected, onSelect, readOnly, attributes, listeners, activatorRef,
+  entry, gearId, selected, onSelect, readOnly, change, inlineDetails, attributes, listeners, activatorRef,
 }: Omit<TierCardProps, 'mode'> & {
   attributes: ReturnType<typeof useSortable>['attributes'];
   listeners: ReturnType<typeof useSortable>['listeners'];
@@ -76,11 +81,12 @@ const TierCardContent = memo(function TierCardContent({
         type="button"
         className={styles.cardButton}
         onClick={(event) => onSelect(entry.key, event.currentTarget)}
-        aria-label={`${entry.displayName} 상세 정보`}
-        aria-haspopup="dialog"
+        aria-label={`${entry.displayName} 상세 정보 · ${typeLabels[entry.type]}`}
+        aria-haspopup={inlineDetails ? undefined : 'dialog'}
         aria-expanded={selected}
       >
         <TierCharacterCardBody entry={entry} gearId={gearId} />
+        {change ? <span className={styles.changeMark} data-kind={change} aria-label={tierChangeLabels[change]} title={tierChangeLabels[change]}>{tierChangeMarks[change]}</span> : null}
       </button>
       <button
         ref={activatorRef}
@@ -108,6 +114,9 @@ const TierCharacterCardBody = memo(function TierCharacterCardBody({
     <>
       <span className={styles.portrait}>
         <Image src={entry.imageUrl} alt="" fill sizes="40px" unoptimized draggable={false} className={styles.portraitImage} onError={(event) => initialsAvatarFallback(event, entry.displayName, avatarTones.slate)} />
+        <span className={styles.portraitTypeBadge} data-combat-type={entry.type} title={typeLabels[entry.type]} aria-hidden="true">
+          <Image src={thanosvibsAttributeIconUrl(entry.type.toLowerCase())} alt="" width={11} height={11} unoptimized draggable={false} />
+        </span>
         <span className={styles.gearBadge} title={gearOption.label}>
           <Image src={gearOption.iconSrc} alt={gearOption.label} width={14} height={14} unoptimized draggable={false} />
         </span>
@@ -144,7 +153,7 @@ export function TierSortableGrid({
   id: string;
   mode: TierListMode;
   tier: string;
-  type: TierListCombatType;
+  type: TierBoardColumn;
 }) {
   const { isOver, setNodeRef } = useDroppable({ id });
   const itemIds = useMemo(() => entries.map((entry) => entry.key), [entries]);

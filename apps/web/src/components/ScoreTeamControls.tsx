@@ -18,7 +18,7 @@ export function ScoreConditionChips({ condition }: { condition?: AllianceBattleC
   return <span className={styles.conditions}>{getRestrictionIcons(condition).map((icon) => <span key={icon.key}><Image src={icon.src} alt="" width={18} height={18} unoptimized />{icon.label}</span>)}{getCancelEffectIcons(condition).length ? <span className={styles.cancels} title={`중단: ${getCancelEffectIcons(condition).map((icon) => icon.label).join(' · ')}`}>{getCancelEffectIcons(condition).map((icon) => <Image key={icon.key} src={icon.src} alt={icon.label} width={18} height={18} unoptimized />)}</span> : null}</span>;
 }
 
-export function ScoreTeamPreview({ snapshot, compact = false, onEdit }: { snapshot?: ScoreTeamSnapshot; compact?: boolean; onEdit?: () => void }) {
+export function ScoreTeamPreview({ snapshot, compact = false, showAppearance = false, onEdit }: { snapshot?: ScoreTeamSnapshot; compact?: boolean; showAppearance?: boolean; onEdit?: () => void }) {
   if (!snapshot?.members.some(Boolean)) return <div className={styles.emptyTeam}><Users size={20} /><span>저장된 조합이 없습니다.</span></div>;
   return <div className={styles.team} data-compact={compact}>
     {snapshot.members.map((member, index) => {
@@ -29,6 +29,7 @@ export function ScoreTeamPreview({ snapshot, compact = false, onEdit }: { snapsh
       return <div key={index} className={styles.member} title={title}>
         {onEdit ? <button className={styles.portrait} type="button" onClick={onEdit} aria-label={`${index + 1}번 ${label} 팀 상세 편집`}>{portrait}</button> : <span className={styles.portrait}>{portrait}</span>}
         <strong>{label}</strong>{member?.role ? <small className={styles.role} data-role={member.role}>{member.role === 'dealer' ? '딜러' : '버퍼'}</small> : null}
+        {showAppearance && member?.appearanceName ? <small className={styles.appearance}>{member.appearanceName}</small> : null}
         <span className={styles.ctp}>{definition?.koreanName ?? member?.ctpId ?? '장비 미기록'}{member?.ctpGrade && member.ctpGrade !== 'normal' ? <small>{ctpGradeLabels[member.ctpGrade]}</small> : null}</span>
       </div>;
     })}

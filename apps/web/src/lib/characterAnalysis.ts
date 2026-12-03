@@ -2,7 +2,7 @@ import { accountStorage } from '@/lib/accountStorage';
 import { analysisCsv } from './analysisCsv';
 import type { CatalogCharacter, CatalogUniform } from '@mff-data-hub/data';
 import { ctpDefinitions, parseCtpName, type CtpGrade, type CtpRole } from './ctpInventory';
-import { iso8SetOptions, myCharacterStorageKey, normalUruOptions, odinBlessingOptions, uniformOwnershipKey, uniformRankOptions } from './myCharacterBuild';
+import { getMyCharacterLevelCap, iso8SetOptions, myCharacterStorageKey, normalUruOptions, odinBlessingOptions, uniformOwnershipKey, uniformRankOptions } from './myCharacterBuild';
 import { isRecord } from './valueGuards';
 
 export type AnalysisTier = 'T4' | 'T3' | '초월' | 'T2' | 'T1';
@@ -209,8 +209,9 @@ export function normalizeAnalysisRow(character: CatalogCharacter, stored: Record
   const artifactValue = savedInteger(stored.artifactStars, 0, 6);
   const artifactStars = (artifactValue === 0 && stored.artifactOwned !== true) || (artifactValue !== null && artifactValue >= 3) ? artifactValue : null;
   const iso8 = typeof stored.iso8Set === 'string' ? iso8SetOptions.find(item => item.value === stored.iso8Set || item.label === stored.iso8Set) : undefined;
+  const tier = normalizeAnalysisTier(stored.tier);
   const build = {
-    tier: normalizeAnalysisTier(stored.tier), level: savedInteger(stored.level, 1, 80),
+    tier, level: savedInteger(stored.level, 1, getMyCharacterLevelCap(tier)),
     typeEnhancement: savedInteger(stored.typeEnhancement, 0, 6),
     eliteGearUnlocked: typeof stored.eliteGearUnlocked === 'boolean' ? stored.eliteGearUnlocked : null,
     eliteGearLevel: savedInteger(stored.eliteGearLevel, 0, 20), artifactStars, iso8Set: iso8?.value ?? null,

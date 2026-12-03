@@ -1,18 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import { catalogCharacters, tierListRowsByMode } from '@mff-data-hub/data';
-import { applyTierEditorState, createTierEntry, createTierSeed, resetTierEntry, tierEntitiesToRows, tierEntityChanges, tierStateFromEntities, validateTierEntities } from './collabTier';
+import { applyTierEditorState, createTierEntry, createTierSeed, hideLegacySupportTier, resetTierEntry, tierEntitiesToRows, tierEntityChanges, tierStateFromEntities, validateTierEntities, withSupportTierGroups } from './collabTier';
 import type { ContentEntity } from './collaborationTypes';
 
 describe('canonical collaborative tier documents', () => {
   it('uses exact source portraits for shared hero names and retains separate support assessments', () => {
     const seed = createTierSeed('pve');
-    const shuri = seed.filter((entity) => String(entity.payload.sourceImageUrl).endsWith('/shuri3.png'));
+    const shuri = [...seed, ...createTierSeed('support')].filter((entity) => String(entity.payload.sourceImageUrl).endsWith('/shuri3.png'));
     expect(shuri).toHaveLength(2);
     expect(shuri.every((entity) => entity.payload.characterId === 'shuri' && entity.payload.appearanceId === 'shuri3')).toBe(true);
     expect(new Set(shuri.map((entity) => entity.payload.tierId)).size).toBe(2);
     expect(validateTierEntities(seed)).toEqual([]);
   });
-  it.each(['pve', 'pvp'] as const)('preserves every %s source entry and does not use ranking numbers as identity', (mode) => {
+  it('seeds the independent Support document with the published source category and support gear', () => {
+    const seed = createTierSeed('support');
+    const view = tierEntitiesToRows(seed);
+    expect(view.rows.map((row) => row.title)).toEqual(['PVE META', 'PVP META', 'PVE A', 'PVP A', 'PVE B', 'PVP B', 'Poor Tier']);
+    expect(view.rows.map((row) => row.entries.length)).toEqual([39, 4, 0, 0, 0, 0, 0]);
+    expect(new Set(Object.values(view.ctpByKey))).toEqual(new Set(['insight']));
+    expect(validateTierEntities(seed)).toEqual([]);
+  });
+
+  it('keeps saved Support Meta cards in PVE META and hides the legacy row in other boards', () => {
+    const legacy = createTierSeed('support').filter((entity) => entity.id === 'tier-supportmeta' || entity.payload.tierId === 'tier-supportmeta');
+    legacy[0] = { ...legacy[0], payload: { ...legacy[0].payload, title: 'Support Meta' } };
+    const seedPve = createTierSeed('pve');
+    expect(hideLegacySupportTier([...seedPve, ...legacy])).toEqual(seedPve);
+    expect(withSupportTierGroups(legacy).filter((entity) => entity.payload.type === 'tier-entry')).toEqual(legacy.slice(1));
+    expect(tierEntitiesToRows(withSupportTierGroups(legacy)).rows[0]).toMatchObject({ tier: 'tier-supportmeta', title: 'PVE META' });
+    expect(createTierSeed('pvp').some((entity) => entity.id === 'tier-supportmeta')).toBe(false);
+  });
+  it.each(['pve', 'pvp', 'support'] as const)('preserves every %s source entry and does not use ranking numbers as identity', (mode) => {
     const before = createTierSeed(mode);
     const source = tierListRowsByMode[mode];
     expect(before.filter((entity) => entity.payload.type === 'tier-entry')).toHaveLength(source.reduce((total, row) => total + row.entries.length, 0));

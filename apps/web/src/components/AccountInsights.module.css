@@ -8,14 +8,18 @@
 .statGroups {
   display: grid;
   min-width: 0;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
+  align-items: start;
   gap: 0.75rem;
 }
+
+.statGroup:nth-child(-n + 2) { grid-row: span 2; }
 
 .statGroup {
   min-width: 0;
   border: 1px solid var(--acc-line-soft);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 0.875rem 1rem;
 }
 
@@ -42,7 +46,6 @@
 .statGroup dl {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
   margin: 0;
 }
 
@@ -51,8 +54,11 @@
   min-width: 0;
   justify-content: space-between;
   gap: 0.5rem;
+  padding: 0.375rem 0;
   font-size: 0.8125rem;
 }
+
+.statRow + .statRow { border-top: 1px solid var(--acc-line-soft); }
 
 .statRow dt {
   min-width: 0;
@@ -69,8 +75,13 @@
   white-space: nowrap;
 }
 
-.statRow[data-zero='true'] dt { color: var(--acc-faint); }
-.statRow[data-zero='true'] dd { color: #a3acb7; }
+.statRow[data-zero='true'] dt,
+.statRow[data-zero='true'] dd { color: var(--acc-muted); font-weight: 500; }
+
+.procGroup .statIcon {
+  background: #e9f7f1;
+  color: #147251;
+}
 
 .procList {
   display: flex;
@@ -82,13 +93,14 @@
 }
 
 .procList li {
-  display: flex;
+  display: grid;
   min-width: 0;
-  flex-direction: column;
-  gap: 0.125rem;
-  border-radius: 7px;
-  padding: 0.375rem 0.625rem;
-  background: var(--acc-fill);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.1875rem 0.5rem;
+  border-radius: 8px;
+  padding: 0.5rem 0.625rem;
+  background: #f3faf7;
 }
 
 .procList strong {
@@ -97,12 +109,20 @@
 }
 
 .procList span {
+  grid-column: 1 / -1;
   color: var(--acc-muted);
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.45;
   word-break: keep-all;
   overflow-wrap: anywhere;
+}
+
+.procList b {
+  color: #147251;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .emptyProc {
@@ -243,26 +263,24 @@
   font-weight: 800;
 }
 
-.blueCount {
+.craftCounts,
+.craftCount {
   display: inline-flex;
-  height: 1.25rem;
   align-items: center;
-  gap: 0.25rem;
-  border-radius: 5px;
-  padding: 0 0.375rem;
-  background: #e8f0fd;
-  color: #1f5fbf;
+  gap: 0.375rem;
+}
+
+.craftCount {
+  gap: 0.1875rem;
+  color: var(--acc-muted);
   font-size: 0.6875rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
-.blueCount > span {
-  width: 0.4375rem;
-  height: 0.4375rem;
-  border-radius: 50%;
-  background: #1767f8;
-}
+.craftCount[data-color='blue'] svg { color: #1767f8; }
+.craftCount[data-color='green'] svg { color: #11825c; }
+.craftCount[data-color='red'] svg { color: #d53959; }
 
 .optionList {
   display: flex;
@@ -377,16 +395,20 @@
 }
 
 @container card-workspace (max-width: 1120px) {
-  .statGroups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .slot { grid-template-columns: 5.5rem minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); }
-  .slot > .optionGroup:last-child { grid-column: 2 / -1; }
+  .slot > .craftGroup { grid-column: 2 / -1; }
+}
+
+@container card-workspace (max-width: 820px) {
+  .statGroups { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
+  .statGroup:nth-child(-n + 2) { grid-row: auto; }
 }
 
 @container card-workspace (max-width: 720px) {
   .slot { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0.75rem 1rem; }
   .cardArtwork { width: 4.5rem; height: 6.625rem; }
   .slot > .optionGroup,
-  .slot > .optionGroup:last-child { grid-column: 1 / -1; }
+  .slot > .craftGroup { grid-column: 1 / -1; }
 }
 
 @container card-workspace (max-width: 460px) {

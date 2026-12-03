@@ -59,6 +59,7 @@ const AdminSection = dynamic(() => import('@/components/sections/AdminSection').
 export function AppShell() {
   const [section, setSection] = useState<Section>('accountCards');
   const [scoreCompareDate, setScoreCompareDate] = useState<string | null>(null);
+  const [recordDate, setRecordDate] = useState<string>();
   const [selectedId, setSelectedId] = useState(characters[0].id);
   const [ledgerOpenToken, setLedgerOpenToken] = useState(0);
   const [analysisSession, setAnalysisSession] = useState<AnalysisSessionState | undefined>(undefined);
@@ -67,6 +68,7 @@ export function AppShell() {
   const isAccountSpec = section === 'accountCards' || section === 'accountXSwords' || section === 'accountTeamUps';
   const isWorkspace = ['record', 'userScores', 'board', 'guide', 'calculator', 'analysis'].includes(section);
   const isAllianceBattle = section === 'allianceBattle';
+  const isPveMatch = isAllianceBattle || section === 'worldBoss';
 
   return (
     <div className={`mff-app-shell ${styles.shell} ${isAccountSpec ? styles.accountSpecShell : ''} ${isWorkspace ? styles.workspaceShell : ''} ${section === 'analysis' ? styles.analysisShell : ''} ${isAllianceBattle ? styles.allianceShell : ''}`}>
@@ -76,6 +78,10 @@ export function AppShell() {
           <Header section={section} onSelect={setSection} onOpenMobileMenu={() => setMobileSidebarOpen(true)} />
           <div className={`mff-main-grid ${styles.content} ${section === 'myCharacters' ? styles.ledgerContent : section === 'db' ? styles.catalogContent : ''}`}>
             <div className="min-w-0 space-y-5">
+              {isPveMatch ? <nav aria-label="PVE 자료" className={styles.pveTabs}>
+                <button type="button" aria-current={section === 'worldBoss' ? 'page' : undefined} onClick={() => setSection('worldBoss')}>World Boss</button>
+                <button type="button" aria-current={isAllianceBattle ? 'page' : undefined} onClick={() => setSection('allianceBattle')}>ABX &amp; ABL</button>
+              </nav> : null}
               {section === 'accountCards' ? <DashboardSection page="cards" /> : null}
               {section === 'accountXSwords' ? <DashboardSection page="xSwords" /> : null}
               {section === 'accountTeamUps' ? <DashboardSection page="teamUps" /> : null}
@@ -113,8 +119,9 @@ export function AppShell() {
                   onOpenRecord={() => setSection('record')}
                 />
               ) : null}
-              {section === 'record' ? <RecordSection onCompare={(date) => { setScoreCompareDate(date ?? today); setSection('userScores'); }} /> : null}
-              {section === 'userScores' ? <UserScoreSection compareDate={scoreCompareDate} onCompareHandled={() => setScoreCompareDate(null)} /> : null}
+              {section === 'record' ? <RecordSection initialDate={recordDate} onCompare={(date) => { setScoreCompareDate(date ?? today); setSection('userScores'); }} /> : null}
+              {section === 'userScores' ? <UserScoreSection compareDate={scoreCompareDate} onCompareHandled={() => setScoreCompareDate(null)}
+                onTeamApplied={(date) => { setRecordDate(date); setSection('record'); }} /> : null}
               {section === 'board' ? <BoardSection /> : null}
               {section === 'admin' ? <AdminSection /> : null}
               {section === 'guide' ? <CharacterGuideSection onNavigate={setSection} /> : null}

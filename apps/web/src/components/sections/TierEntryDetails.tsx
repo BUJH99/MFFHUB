@@ -24,13 +24,16 @@ export function tierFilterIcon({ value, label }: CardSelectOption) {
 
 export type TierCharacterChoice = CardSelectOption & { appearanceId: string; gearId: TierGearId; type: TierListCombatType };
 
-export function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor, readOnly, onClose, onGear, onUniform, onTier, onCharacter, onReset }: {
+export function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor, readOnly, inline, comparison, onRequest, onClose, onGear, onUniform, onTier, onCharacter, onReset }: {
   entry: EditableTierEntry;
   mode: TierListMode;
   gearId: TierGearId;
   tiers: EditableTierRow[];
   gearByKey: Record<string, TierGearId>;
   anchor: { left: number; top: number };
+  inline?: boolean;
+  comparison?: string;
+  onRequest?: () => void;
   onClose: () => void;
   onGear: (key: string, gearId: TierGearId) => void;
   onUniform: (key: string, portraitId: string) => void;
@@ -79,6 +82,7 @@ export function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor
 
   useEffect(() => {
     const dialog = dialogRef.current;
+    if (inline) { dialog?.focus({ preventScroll: !window.matchMedia('(max-width: 900px)').matches }); return; }
     if (!dialog) return undefined;
     return openOverlayFocus(dialog, {
       initialFocus: 'button',
@@ -87,13 +91,12 @@ export function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor
       // A virtualized row can remount while the details are open; fall back to its fresh trigger.
       fallbackFocus: () => document.querySelector<HTMLButtonElement>(`[data-tier-entry-key="${window.CSS.escape(entry.key)}"] button[aria-haspopup="dialog"]`),
     });
-  }, [entry.key, onClose]);
+  }, [entry.key, inline, onClose]);
 
-  return createPortal(
-    <div className={styles.detailLayer} onClick={onClose}>
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`tier-detail-title-${mode}`} className={styles.details}
-        style={{ '--detail-left': `${anchor.left}px`, '--detail-top': `${anchor.top}px`, '--detail-width': `${detailWidth}px` } as CSSProperties}
-        onClick={(event) => event.stopPropagation()}>
+  const contents = <div ref={dialogRef} role={inline ? 'complementary' : 'dialog'} aria-modal={inline ? undefined : true}
+        aria-labelledby={`tier-detail-title-${mode}`} className={inline ? styles.inlineDetails : styles.details} tabIndex={inline ? -1 : undefined}
+        style={inline ? undefined : { '--detail-left': `${anchor.left}px`, '--detail-top': `${anchor.top}px`, '--detail-width': `${detailWidth}px` } as CSSProperties}
+        onClick={(event) => event.stopPropagation()} onKeyDown={(event) => { if (inline && event.key === 'Escape') onClose(); }}>
         <header className={styles.detailHeader}>
           <h3 id={`tier-detail-title-${mode}`}>캐릭터 상세 정보</h3>
           <button type="button" className={styles.closeButton} aria-label="상세 정보 닫기" onClick={onClose}><X size={20} /></button>
@@ -113,18 +116,23 @@ export function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor
               </div>
               <div className={styles.detailIdentityCopy}>
                 <h4>{entry.displayName}</h4>
+                {inline ? <span className={styles.detailUniformName}>{entry.sourceLabel}</span> : null}
                 <div className={styles.detailAttributes}>
                   <span className={styles.typeBadge} data-type={entry.type} title={typeLabels[entry.type]}>
                     <Image src={thanosvibsAttributeIconUrl(entry.type.toLowerCase())} alt={typeLabels[entry.type]} width={16} height={16} unoptimized />
                   </span>
-                  <div className={styles.detailGear}>
+                  {!inline ? <div className={styles.detailGear}>
                     {readOnly ? <Image src={gear.iconSrc} alt={gear.label} title={gear.label} width={16} height={16} unoptimized /> :
                       <CardSelect label="CTP·특수 장비" value={gear.id} options={detailGearOptions} variant="icon" portalContainer={dialogRef} onChange={(value) => onGear(entry.key, value)} />}
-                  </div>
+                  </div> : null}
                 </div>
               </div>
             </div>
           </div>
+          {inline ? <div className={styles.characterRanks}>
+            <span>{mode.toUpperCase()} <strong>{tierOptions.find((option) => option.value === entry.tier)?.label ?? entry.tier}</strong></span>
+            {mode === 'pve' ? <span>PVP <strong>{comparison ?? '—'}</strong></span> : null}
+          </div> : null}
           <section className={styles.detailUniforms} aria-labelledby={`tier-uniforms-${mode}`}>
             <h5 id={`tier-uniforms-${mode}`}>유니폼</h5>
             {uniforms.length ? <div className={styles.detailUniformGrid}>
@@ -139,6 +147,11 @@ export function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor
               })}
             </div> : <p className={styles.detailEmptyUniforms}>선택할 수 있는 유니폼이 없습니다.</p>}
           </section>
+          {inline ? <section className={styles.detailTier}><h5>추천 CTP</h5>
+            {readOnly ? <span className={styles.recommendedGear}><Image src={gear.iconSrc} alt="" width={26} height={26} unoptimized />{gear.label}</span>
+              : <CardSelect label="CTP·특수 장비" value={gear.id} options={detailGearOptions} variant="icon" portalContainer={dialogRef} onChange={(value) => onGear(entry.key, value)} />}
+          </section> : null}
+          {!inline || !readOnly ?
           <div className={styles.detailTier}>
             <h5>티어</h5>
             <div className={styles.detailTierControls}>
@@ -153,9 +166,10 @@ export function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor
                 </button>
               </>}
             </div>
-          </div>
+          </div> : null}
+          {onRequest ? <button type="button" className={styles.tierRequestButton} onClick={onRequest}>티어 변경 요청</button> : null}
         </div>
-      </div>
-    </div>, document.body,
-  );
+      </div>;
+  if (inline) return contents;
+  return createPortal(<div className={styles.detailLayer} onClick={onClose}>{contents}</div>, document.body);
 }

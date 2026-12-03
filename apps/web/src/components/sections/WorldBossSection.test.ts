@@ -66,7 +66,7 @@ describe('WorldBossSection workbench and preserved team behavior', () => {
 
   it('adds a complete three-character set instead of appending one hero immediately', () => {
     expect(source).toContain('aria-label={`${selectedBoss.name} ${selectedStage.range}층 캐릭터 Team 추가`}');
-    expect(source).toContain('title="Team 추가"');
+    expect(source).toContain('title="팀 추가"');
     expect(pickerSource).toContain('Team 저장');
     expect(pickerSource).toContain('draftMembers.length !== WORLD_BOSS_TEAM_SIZE');
     expect(pickerSource).toContain('onSubmit(draftMembers)');
@@ -90,7 +90,7 @@ describe('WorldBossSection workbench and preserved team behavior', () => {
     expect(source).toContain('Team {teamNumber}');
     expect(source).toContain('length: WORLD_BOSS_TEAM_SIZE');
     expect(source).toContain('pick={team.members[index]} slot={index + 1}');
-    expect(source).toContain('이 구간에 저장한 팀이 없습니다.');
+    expect(source).toContain('저장한 팀 없음');
     expect(source).toContain('className={styles.emptyTeamSlot}');
     expect(source).toContain('styles.incompleteTeam');
     expect(source).not.toContain('세트 {teamNumber}');
@@ -102,17 +102,17 @@ describe('WorldBossSection workbench and preserved team behavior', () => {
     expect(source).not.toContain('<StagePickCard');
   });
 
-  it('renders unlock characters as local portraits with names only in accessible descriptions', () => {
+  it('renders local unlock portraits and shows names in the selected stage panel', () => {
     const unlockSource = source.slice(source.indexOf('function StageUnlockIcons'), source.indexOf('function StageTeamMember'));
     expect(unlockSource).toContain('getWorldBossStageUnlocks(boss.unlocks, stage.range)');
     expect(unlockSource).toContain('data-testid="world-boss-unlock-portraits"');
     expect(unlockSource).toContain('src={getWorldBossUnlockPortrait(unlock.portraitUrl)}');
-    expect(unlockSource).toContain('alt={unlock.character}');
+    expect(unlockSource).toContain("alt={variant === 'detail' ? '' : unlock.character}");
     expect(unlockSource).toContain('title={`${stage.range}층 · ${unlock.character}`}');
     expect(unlockSource).toContain('aria-label="해금 캐릭터 없음"');
     expect(unlockSource).not.toMatch(/>\s*\{unlock\.character\}\s*</);
     expect(source).toContain('<StageUnlockIcons boss={boss} stage={stage} />');
-    expect(source).toContain('<StageUnlockIcons boss={selectedBoss} stage={selectedStage} />');
+    expect(source).toContain('<StageUnlockIcons boss={selectedBoss} stage={selectedStage} variant="detail" />');
   });
 
   it('opens the shared character picker from a saved portrait and limits it to valid candidates', () => {
@@ -176,62 +176,18 @@ describe('WorldBossSection workbench and preserved team behavior', () => {
     expect(source).toContain('bossProgress[boss.id] ?? createEmptyBossProgress()');
   });
 
-  it('shows a compact trailing floor value while retaining descriptive challenge text for accessibility', () => {
-    expect(bossButtonSource).not.toContain('styles.bossMetadata');
-    expect(bossButtonSource).toContain('className={styles.bossCurrentStage}');
-    expect(bossButtonSource).toContain('className={styles.bossStageNumber}');
-    expect(bossButtonSource).toContain('className={styles.bossStageUnit}');
-    expect(bossButtonSource).toContain('data-testid={`world-boss-current-stage-${boss.id}`}');
-    expect(bossButtonSource).toContain('aria-label={currentStageLabel}');
-    expect(bossButtonSource).not.toMatch(/>\s*\{currentStageLabel\}\s*<\/span>/);
-    expect(bossButtonSource).toContain("'도전 미입력'");
-    expect(bossButtonSource).not.toContain('localStorage');
-    expect(bossButtonSource).not.toContain('updateBossProgress');
-  });
-
-  it('aligns the floor value at the right edge without wrapping it into the name and mode text', () => {
-    const stageStyles = styles.match(/\.bossCurrentStage\s*\{([^}]+)\}/)?.[1] ?? '';
-    expect(stageStyles).toMatch(/margin-(?:left|inline-start):\s*auto/);
-    expect(stageStyles).toMatch(/white-space:\s*nowrap/);
-    expect(styles).toContain('.bossStageNumber');
-    expect(styles).toContain('.bossStageUnit');
-    expect(styles).not.toContain('.bossMetadata');
-  });
-
   it.each([
-    { currentStage: '27', visible: '27층', label: '도전 27층', mode: 'Legend', modeClass: '', active: true },
-    { currentStage: '0', visible: '0층', label: '도전 0층', mode: 'Legend+', modeClass: 'legendPlus', active: false },
-    { currentStage: '', visible: '—', label: '도전 미입력', mode: 'Mythic', modeClass: 'mythic', active: false },
-  ] as const)('renders only $visible as the trailing direct child while retaining $mode mode and selection state', ({ currentStage, visible, label, mode, modeClass, active }) => {
-    const progress = Object.freeze({ currentStage, conquestLevel: '42' });
-    const button = renderBossButton({ boss: { ...sampleBoss, mode }, active, progress, onClick: vi.fn() });
-    const children = React.Children.toArray(button.props.children as React.ReactNode).filter((child): child is Element => React.isValidElement<Record<string, unknown>>(child));
-    const buttonText = children.find((element) => element.props.className === 'bossButtonText');
-    const stage = children.find((element) => element.props['data-testid'] === 'world-boss-current-stage-test-boss');
-    const modeBadge = elementTree(buttonText).find((element) => String(element.props.className).split(' ').includes('modeBadge'));
-    const number = elementTree(stage).find((element) => element.props.className === 'bossStageNumber');
-    const unit = elementTree(stage).find((element) => element.props.className === 'bossStageUnit');
-    expect(button.type).toBe('button');
-    expect(button.props['aria-pressed']).toBe(active);
+    { currentStage: '27', label: '도전 27층', active: true },
+    { currentStage: '0', label: '도전 0층', active: false },
+    { currentStage: '', label: '도전 미입력', active: false },
+  ])('uses a portrait selector with a badge for $label', ({ currentStage, label, active }) => {
+    const button = renderBossButton({ boss: sampleBoss, active, progress: { currentStage, conquestLevel: '42' }, onClick: vi.fn() });
+    const stage = elementTree(button).find((element) => element.props['data-testid'] === 'world-boss-current-stage-test-boss');
+    expect(button.props.role).toBe('radio');
+    expect(button.props['aria-checked']).toBe(active);
     expect(button.props.title).toBe(`테스트 보스 · ${label} · 정복 Lv.42`);
-    expect(children.at(-1)).toBe(stage);
-    expect(stage?.props.className).toBe('bossCurrentStage');
-    expect(stage?.props['data-empty']).toBe(currentStage === '');
-    expect(stage?.props['aria-label']).toBe(label);
-    expect(textContent(stage)).toBe(visible);
-    expect(textContent(button)).not.toContain('도전');
-    expect(textContent(button)).not.toContain('미입력');
-    if (currentStage) {
-      expect(number?.type).toBe('strong');
-      expect(textContent(number)).toBe(currentStage);
-      expect(unit?.type).toBe('span');
-      expect(textContent(unit)).toBe('층');
-    } else {
-      expect(unit).toBeUndefined();
-    }
-    expect(textContent(modeBadge)).toBe(mode);
-    if (modeClass) expect(String(modeBadge?.props.className).split(' ')).toContain(modeClass);
-    expect(progress).toEqual({ currentStage, conquestLevel: '42' });
+    if (currentStage) expect(textContent(stage)).toBe(currentStage);
+    else expect(stage).toBeUndefined();
   });
 
   it('keeps each boss current stage independent, reflects updated props, and preserves the original selection callbacks', () => {
@@ -242,8 +198,8 @@ describe('WorldBossSection workbench and preserved team behavior', () => {
     const first = renderBossButton({ boss: { ...sampleBoss, id: 'first', name: '첫 보스' }, active: true, progress: firstProgress, onClick: firstClick });
     const second = renderBossButton({ boss: { ...sampleBoss, id: 'second', name: '둘째 보스' }, active: false, progress: secondProgress, onClick: secondClick });
     const visibleStage = (button: Element, id: string) => textContent(elementTree(button).find((element) => element.props['data-testid'] === `world-boss-current-stage-${id}`));
-    expect(visibleStage(first, 'first')).toBe('18층');
-    expect(visibleStage(second, 'second')).toBe('99층');
+    expect(visibleStage(first, 'first')).toBe('18');
+    expect(visibleStage(second, 'second')).toBe('99');
     expect(second.props.title).toBe('둘째 보스 · 도전 99층 · 정복 -');
     expect(first.props.onClick).toBe(firstClick);
     expect(second.props.onClick).toBe(secondClick);
@@ -251,8 +207,8 @@ describe('WorldBossSection workbench and preserved team behavior', () => {
     expect(firstClick).not.toHaveBeenCalled();
     expect(secondClick).toHaveBeenCalledOnce();
     const updated = renderBossButton({ boss: { ...sampleBoss, id: 'first', name: '첫 보스' }, active: true, progress: { ...firstProgress, currentStage: '52' }, onClick: firstClick });
-    expect(visibleStage(updated, 'first')).toBe('52층');
-    expect(visibleStage(second, 'second')).toBe('99층');
+    expect(visibleStage(updated, 'first')).toBe('52');
+    expect(visibleStage(second, 'second')).toBe('99');
     expect(firstProgress).toEqual({ currentStage: '18', conquestLevel: '7' });
     expect(secondProgress).toEqual({ currentStage: '99', conquestLevel: '' });
   });
@@ -261,7 +217,7 @@ describe('WorldBossSection workbench and preserved team behavior', () => {
     expect(source).toContain('function BossHero');
     expect(source).toContain('function BossProgressControl');
     expect(source).toContain('adjustProgressValue');
-    expect(source).toContain('label="현재 난이도"');
+    expect(source).toContain('label="도전 층"');
     expect(source).toContain('정복 Lv');
     expect(source).toContain('aria-label={`${label} 감소`}');
     expect(source).toContain('aria-label={`${label} 증가`}');
@@ -278,14 +234,15 @@ describe('WorldBossSection workbench and preserved team behavior', () => {
   it('organizes the workbench into boss selection, floor list and selected detail columns', () => {
     expect(source).toContain('data-testid="world-boss-workbench"');
     expect(source).toContain('className={styles.workspace}');
-    expect(source).toContain('className={styles.bossColumn}');
+    expect(source).toContain('className={styles.bossBar}');
     expect(source).toContain('className={styles.stageColumn}');
     expect(source).toContain('className={styles.detailColumn}');
-    expect(source).toContain('보스 선택 <span>({worldBosses.length})');
-    expect(source).toContain('<span>난이도</span><span>입장 조건</span><span>해금 캐릭터</span>');
-    expect(source).toContain('id="world-boss-stage-heading" className={styles.columnHeading}>난이도</h2>');
+    expect(source).toContain('보스 선택 ({worldBosses.length})');
+    expect(source).toContain('<ol className={styles.stageTable}');
+    expect(styles).toContain('grid-auto-flow: column');
+    expect(source).toContain('id="world-boss-stage-heading" className={styles.columnHeading}>난이도 <span>{boss.stages.length}구간</span></h2>');
     expect(source).not.toContain('선택한 층 구간');
-    expect(source).toContain('조합 <span>({selectedTeams.length})');
+    expect(source).toContain('조합 <span>{selectedTeams.length}</span>');
     expect(source).toContain('getWorldBossRestrictionLabel(label)');
     expect(source).toContain('styles.modeBadge');
     expect(source).toContain("boss.mode === 'Legend+' ? styles.legendPlus");
@@ -293,7 +250,7 @@ describe('WorldBossSection workbench and preserved team behavior', () => {
     expect(styles).toContain('.mythic');
     expect(source).toContain('title={`${boss.name} · ${currentStageLabel} · ${conquestLevelLabel}`}');
     const desktopColumns = styles.match(/\.workspace\s*\{[^}]*grid-template-columns:([^;]+);/)?.[1];
-    expect(desktopColumns?.match(/minmax\(/g)).toHaveLength(3);
+    expect(desktopColumns?.match(/minmax\(/g)).toHaveLength(2);
   });
 
   it('keeps browsed floor selection independent from saved progress and marks the challenge range separately', () => {
@@ -316,10 +273,10 @@ describe('WorldBossSection workbench and preserved team behavior', () => {
     expect(styles).toContain('.stageRow.stageActive');
     const selectedRowStyles = styles.match(/\.stageRow\.stageActive\s*\{([^}]+)\}/)?.[1] ?? '';
     expect(selectedRowStyles).not.toContain('inset 2px 0 var(--mff-accent)');
-    expect(selectedRowStyles).toContain('background: var(--mff-accent-soft)');
-    expect(selectedRowStyles).toContain('box-shadow: inset 0 0 0 1px #d6e7de');
+    expect(selectedRowStyles).toContain('background: var(--mff-accent-soft,');
+    expect(selectedRowStyles).toContain('box-shadow: inset 0 0 0 1px #08694c');
     expect(styles).toContain('.challengeMarker');
-    expect(styles).toContain('var(--mff-accent-soft)');
+    expect(styles).toContain('var(--mff-accent-soft,');
   });
 
   it('adapts to the available content width with mobile boss and floor selectors', () => {
@@ -334,6 +291,5 @@ describe('WorldBossSection workbench and preserved team behavior', () => {
     expect(source).toContain('<CardSelect label="난이도 선택" value={selectedStage.range} options={stageOptions} onChange={onSelect} variant="portrait"');
     expect(source).toContain('trailingIcons: stageRestrictions(stage).map');
     expect(styles).toContain(':focus-visible');
-    expect(styles).toContain('@media (prefers-reduced-motion: reduce)');
   });
 });

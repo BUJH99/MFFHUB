@@ -22,8 +22,8 @@ it('generates the web app layout utilities from the monorepo root', async () => 
   }
 
   expect(declarations('.flex')).toMatchObject({ display: 'flex' });
-  expect(declarations('.gap-5')).toMatchObject({ gap: '1.25rem' });
+  expect(declarations('.gap-3')).toMatchObject({ gap: '0.75rem' });
   expect(declarations('.grid')).toMatchObject({ display: 'grid' });
-  expect(declarations('.min-h-8')).toMatchObject({ 'min-height': '2rem' });
+  expect(declarations('.min-h-10')).toMatchObject({ 'min-height': '2.5rem' });
   expect(declarations('.overflow-x-auto')).toMatchObject({ 'overflow-x': 'auto' });
 });

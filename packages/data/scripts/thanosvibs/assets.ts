@@ -119,6 +119,7 @@ export async function cacheAssets(payload: SyncPayload) {
   }
 
   for (const card of payload.comicCards) {
+    if (card.localImageUrl) continue;
     const loc = publicAssetLocation('cards', card.imageUrl);
     if (!loc || !card.imageUrl) continue;
     jobs.push({

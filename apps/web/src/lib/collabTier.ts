@@ -1,4 +1,4 @@
-import { catalogCharacters, normalizeMffImageUrl, tierListRowsByMode, type CatalogCharacter, type CatalogUniform, type TierListMode } from '@mff-data-hub/data';
+import { catalogCharacters, legacySupportTierTitle, normalizeMffImageUrl, supportTierCells, tierListRowsByMode, type CatalogCharacter, type CatalogUniform, type TierListMode } from '@mff-data-hub/data';
 import type { ContentChange, ContentEntity } from './collaborationTypes';
 import { applyEditorRows, ctpOptions, defaultGearForEntry, makeTierEntryKey, type EditableTierEntry, type EditableTierRow, type TierListEditorState } from './tierListEditor';
 import { normalizeTierSearch, resolveTierListEntry } from './tierListResolver';
@@ -46,7 +46,9 @@ export function createTierSeed(mode: TierListMode): ContentEntity[] {
   const result: ContentEntity[] = [];
   const usedIds = new Set<string>();
   for (const [rowIndex, row] of tierListRowsByMode[mode].entries()) {
-    const tierId = `tier-${normalizeTierSearch(row.tier)}`;
+    const tierId = (mode === 'support' && supportTierCells.find((cell) => cell.title === row.tier)?.id) || `tier-${normalizeTierSearch(row.tier)}`;
+    // The old Support seed became PVE META. Keep each saved card's existing identity.
+    const identityTitle = mode === 'support' && row.tier === 'PVE META' ? legacySupportTierTitle : row.tier;
     result.push({ id: tierId, payload: { type: 'tier-group', title: row.tier, position: (rowIndex + 1) * 1024 }, version: 0, deleted: false });
     for (const [entryIndex, source] of row.entries.entries()) {
       const resolved = resolveTierListEntry(source);
@@ -59,7 +61,7 @@ export function createTierSeed(mode: TierListMode): ContentEntity[] {
       const characterId = character?.id ?? source.catalogId ?? '';
       // Source tier/appearance disambiguate repeated names at first allocation;
       // subsequent moves keep this id and never derive identity from position.
-      const baseId = `entry-${characterId || 'unresolved'}-${stableHash([source.sourceName, source.sourceImageUrl, row.tier, source.type].join('\0'))}`;
+      const baseId = `entry-${characterId || 'unresolved'}-${stableHash([source.sourceName, source.sourceImageUrl, identityTitle, source.type].join('\0'))}`;
       let id = baseId;
       let duplicate = 1;
       while (usedIds.has(id)) id = `${baseId}-duplicate-${++duplicate}`;
@@ -79,6 +81,25 @@ export function createTierSeed(mode: TierListMode): ContentEntity[] {
     }
   }
   return result;
+}
+
+export function hideLegacySupportTier(entities: ContentEntity[]) {
+  const groups = new Set(entities.filter((entity) => entity.payload.type === 'tier-group'
+    && (entity.id === 'tier-supportmeta' || entity.payload.title === legacySupportTierTitle)).map((entity) => entity.id));
+  return groups.size ? entities.filter((entity) => !groups.has(entity.id) && !groups.has(String(entity.payload.tierId))) : entities;
+}
+
+export function withSupportTierGroups(entities: ContentEntity[]): ContentEntity[] {
+  const groups = new Map<string, ContentEntity>(supportTierCells.map((cell, index) => [cell.id, {
+    id: cell.id, version: 0, payload: { type: 'tier-group', title: cell.title, position: (index + 1) * 1024 },
+  }] as const));
+  const next = entities.map((entity) => {
+    const group = groups.get(entity.id);
+    if (!group) return entity;
+    groups.delete(group.id);
+    return { ...entity, deleted: false, payload: group.payload };
+  });
+  return [...next, ...groups.values()];
 }
 
 export function validateTierEntities(entities: ContentEntity[]): string[] {

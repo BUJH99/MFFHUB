@@ -213,6 +213,15 @@ describe('THANO$VIB$ JSON API adapter', () => {
     expect(cards[0].fixedStats).toEqual(['Max HP', 'Ignore Defense', 'All Basic Attacks']);
   });
 
+  it('keeps a list of third-slot rolls out of a card’s fixed stats', () => {
+    const [card] = parseApiComicCards([{
+      name: 'Test #2', type: 'Support', stat1: 'ATTACK SPEED,', stat2: 'MOVEMENT SPEED',
+      stat3: ['CRITICAL DAMAGE', 'DODGE', 'MAX HP', 'FIRE RESIST', 'MIND RESIST'],
+    }]);
+    expect(card.fixedStats).toEqual(['Attack Speed', 'Movement Speed']);
+    expect(card.optionStats.stat3).toEqual(['Critical Damage', 'Dodge', 'Max HP', 'Fire Resist', 'Mind Resist']);
+  });
+
   it('maps support sections and 6-star artifact aggregates', () => {
     const result = parseApiSupports([{
       portrait: 'testhero',

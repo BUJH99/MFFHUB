@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Check, ChevronDown, History, RefreshCw, RotateCcw, ShieldCheck, Upload, X } from 'lucide-react';
+import { Check, ChevronDown, FileClock, History, Layers3, Plus, RefreshCw, RotateCcw, Upload, X } from 'lucide-react';
 import { catalogCharacters } from '@mff-data-hub/data';
 import { getAccountScope, isCurrentAccountScope } from '@/lib/accountStorage';
 import { listAppProfiles, type AppProfile } from '@/lib/auth';
@@ -11,13 +11,27 @@ import type { CollaborativeWorkspace } from '@/lib/useCollaborativeDocument';
 import { useModalDialog } from '@/lib/useModalDialog';
 import { ctpDefinitions } from '@/lib/ctpInventory';
 import { cancelEffectLabels, restrictionLabels } from '@/lib/allianceBattle';
+import { AllianceTeamComparison } from './AllianceTeamComparison';
 import styles from './CollaborationManager.module.css';
 
-type Props = { workspace: CollaborativeWorkspace; onClose: () => void };
-type TabId = 'history' | 'members' | 'proposals' | 'sources';
+type Props = { workspace: CollaborativeWorkspace; onClose: () => void; inline?: boolean; initialTab?: TabId; hideTabs?: boolean };
+export type TabId = 'proposals' | 'next' | 'history' | 'members' | 'sources';
 type SourceChange = { characterId?: string; appearanceId?: string; kind: string; details?: Record<string, unknown> };
 export type ReviewUpload = { schemaVersion: 1; source: 'thanosvibs' | 'worldboss'; status: 'succeeded' | 'failed'; summary: string; changes: SourceChange[] };
-const tabs: Array<{ id: TabId; label: string }> = [{ id: 'history', label: '변경 이력' }, { id: 'members', label: '편집 권한' }, { id: 'proposals', label: '수정 제안' }, { id: 'sources', label: '원천 데이터' }];
+const tabs: Array<{ id: TabId; label: string }> = [{ id: 'proposals', label: '요청함' }, { id: 'next', label: '다음 버전' }, { id: 'history', label: '버전 기록' }, { id: 'members', label: '편집 권한' }, { id: 'sources', label: '원천 데이터' }];
+const replyChips = ['다음 버전 반영', '근거 부족', '이미 반영', '중복 요청'];
+const statusText = { pending: '검토 중', accepted: '반영', rejected: '반려' } as const;
+const statusTone = { pending: 'blue', accepted: 'green', rejected: 'red' } as const;
+/** One-line summary per change, used as the default publish note. */
+export function summarizeContentChanges(base: ContentEntity[], changes: ContentChange[], limit = 8) {
+  const before = new Map(base.map((entity) => [entity.id, entity.payload]));
+  const lines = changes.slice(0, limit).map((change) => {
+    const previous = before.get(change.id);
+    return `${describeContentEntity(change.payload ?? previous)} · ${!previous ? '추가' : !change.payload ? '삭제' : describeChangedFields(previous, change.payload)}`;
+  });
+  if (changes.length > limit) lines.push(`외 ${changes.length - limit}곳`);
+  return lines.join('\n');
+}
 const emptyManagement: ContentManagement = { members: [], releases: [], events: [], proposals: [], sourceRuns: [] };
 const characterNames = new Map(catalogCharacters.map((character) => [character.id, character.name]));
 const appearanceNames = new Map(catalogCharacters.flatMap((character) => character.uniforms.filter((uniform) => uniform.portraitId).map((uniform) => [uniform.portraitId!, uniform.name] as const)));
@@ -86,7 +100,9 @@ function PayloadSummary({ payload, entities, empty }: { payload?: ContentPayload
   return <p>세부 자료가 변경되었습니다.</p>;
 }
 
-export function ContentChangesPreview({ base, changes, empty = '변경된 항목이 없습니다.' }: { base: ContentEntity[]; changes: ContentChange[]; empty?: string }) {
+export function ContentChangesPreview({
+  base, changes, empty = '변경된 항목이 없습니다.', beforeLabel = '이전 내용', afterLabel = '변경된 내용',
+}: { base: ContentEntity[]; changes: ContentChange[]; empty?: string; beforeLabel?: string; afterLabel?: string }) {
   const [showAll, setShowAll] = useState(false);
   const before = useMemo(() => new Map(base.map((entity) => [entity.id, entity])), [base]);
   const proposed = useMemo(() => overlayContentChanges(base, changes), [base, changes]);
@@ -94,7 +110,23 @@ export function ContentChangesPreview({ base, changes, empty = '변경된 항목
   return <div className={styles.diffList}>{(showAll ? changes : changes.slice(0, 12)).map((change) => {
     const original = before.get(change.id);
     const previous = original?.deleted ? null : original?.payload;
-    return <article className={styles.diff} key={change.id}><header><strong>{describeContentEntity(change.payload ?? previous)}</strong><span>{describeChangedFields(previous, change.payload)}</span></header><div className={styles.diffColumns}><section><h4>이전 내용</h4><PayloadSummary payload={previous} entities={base} empty="새로 추가되는 항목" /></section><section><h4>변경된 내용</h4><PayloadSummary payload={change.payload} entities={proposed} empty="이 항목을 삭제합니다." /></section></div></article>;
+    const payload = change.payload ?? previous;
+    const entityTypes = [previous, change.payload].filter((value) => value !== null && value !== undefined);
+    const lineupChange = payload?.type === 'battle-team' && entityTypes.every((value) => value.type === 'battle-team');
+    return (
+      <article className={styles.diff} key={change.id}>
+        <header>
+          <strong>{describeContentEntity(payload)}</strong>
+          {!lineupChange && <span>{describeChangedFields(previous, change.payload)}</span>}
+        </header>
+        {lineupChange
+          ? <AllianceTeamComparison before={previous} after={change.payload} beforeLabel={beforeLabel} afterLabel={afterLabel} />
+          : <div className={styles.diffColumns}>
+            <section><h4>{beforeLabel}</h4><PayloadSummary payload={previous} entities={base} empty="새로 추가되는 항목" /></section>
+            <section><h4>{afterLabel}</h4><PayloadSummary payload={change.payload} entities={proposed} empty="이 항목을 삭제합니다." /></section>
+          </div>}
+      </article>
+    );
   })}{!showAll && changes.length > 12 ? <button className={styles.textButton} type="button" onClick={() => setShowAll(true)}><ChevronDown size={15} /> 나머지 {changes.length - 12}개 변경 보기</button> : null}</div>;
 }
 
@@ -105,8 +137,32 @@ function SourceChangesPreview({ changes }: { changes: unknown[] }) {
     const fields = (Array.isArray(details.fields) ? details.fields : []).map((field) => fieldNames[String(field)] ?? '세부 정보').filter((field, fieldIndex, all) => all.indexOf(field) === fieldIndex);
     const collections = (Array.isArray(details.collections) ? details.collections : []).map((field) => collectionNames[String(field)] ?? '원천 항목');
     const label = change.kind === 'overflow' ? `추가 ${Number(details.omittedEntities) || 0}개 항목` : characterNames.get(String(change.characterId)) ?? (collections.join(' · ') || '원천 항목');
-    return <div className={styles.sourceChange} key={index}><span className={styles.badge}>{({ added: '추가', removed: '삭제', updated: '변경', overflow: '요약' } as Record<string, string>)[String(change.kind)] ?? '변경'}</span><div><strong>{label}</strong>{change.appearanceId ? <small>{appearanceNames.get(String(change.appearanceId)) ?? String(change.appearanceId)}</small> : null}<small>{fields.length ? fields.join(' · ') : collections.join(' · ')}</small></div></div>;
+    const tone = change.kind === 'added' ? 'green' : change.kind === 'removed' ? 'red' : 'blue';
+    return <div className={styles.sourceChange} key={index}><span className={styles.badge} data-tone={tone}>{({ added: '추가', removed: '삭제', updated: '변경', overflow: '요약' } as Record<string, string>)[String(change.kind)] ?? '변경'}</span><div><strong>{label}</strong>{change.appearanceId ? <small>{appearanceNames.get(String(change.appearanceId)) ?? String(change.appearanceId)}</small> : null}<small>{fields.length ? fields.join(' · ') : collections.join(' · ')}</small></div></div>;
   })}{!showAll && changes.length > 15 ? <button type="button" className={styles.textButton} onClick={() => setShowAll(true)}>나머지 {changes.length - 15}개 보기</button> : null}</div>;
+}
+
+const sourceChangeKinds = [
+  { id: 'added', label: '추가' },
+  { id: 'updated', label: '변경' },
+  { id: 'removed', label: '삭제' },
+] as const;
+
+function SourceChangeCounts({ changes }: { changes: unknown[] }) {
+  const totals = { added: 0, updated: 0, removed: 0 };
+  let omitted = 0;
+  for (const change of changes) {
+    const { kind, details } = record(change);
+    if (kind === 'added' || kind === 'updated' || kind === 'removed') totals[kind] += 1;
+    if (kind === 'overflow') omitted += Number(record(details).omittedEntities) || 0;
+  }
+  if (!totals.added && !totals.updated && !totals.removed && omitted <= 0) return null;
+  return <div>
+    <dl className={styles.metrics}>
+      {sourceChangeKinds.map(({ id, label }) => <div key={id} data-kind={id}><dt>{label}</dt><dd>{totals[id]}</dd></div>)}
+    </dl>
+    {omitted > 0 && <small className={styles.overflowCount}>외 {omitted}개</small>}
+  </div>;
 }
 
 function AuditChanges({ value }: { value: unknown }) {
@@ -118,9 +174,9 @@ function AuditChanges({ value }: { value: unknown }) {
   return <details className={styles.auditDetails}><summary>{changes.length}개 변경 내용 보기</summary><ContentChangesPreview base={base} changes={changes} /></details>;
 }
 
-export function CollaborationManager({ workspace, onClose }: Props) {
+export function CollaborationManager({ workspace, onClose, inline = false, initialTab, hideTabs = false }: Props) {
   const dialogRef = useModalDialog({ initialFocus: '[data-manager-close]' });
-  const [tab, setTab] = useState<TabId>('history');
+  const [tab, setTab] = useState<TabId>(initialTab ?? 'proposals');
   const [data, setData] = useState<ContentManagement>(emptyManagement);
   const [draftEntities, setDraftEntities] = useState<ContentEntity[]>([]);
   const [draftReady, setDraftReady] = useState(false);
@@ -139,6 +195,7 @@ export function CollaborationManager({ workspace, onClose }: Props) {
   const [upload, setUpload] = useState<ReviewUpload | null>(null);
   const [fileName, setFileName] = useState('');
   const [confirmClose, setConfirmClose] = useState(false);
+  const [publishNote, setPublishNote] = useState('');
   const mounted = useRef(true); const sequence = useRef(0); const uploadSequence = useRef(0); const operationSequence = useRef(0); const viewGeneration = useRef(0); const operationLock = useRef(false);
   const workspaceRef = useRef(workspace); workspaceRef.current = workspace;
   const documentId = workspace.documentId; const isAdmin = workspace.isAdmin;
@@ -154,9 +211,9 @@ export function CollaborationManager({ workspace, onClose }: Props) {
       setData(management.value); setSelectedRelease((current) => management.value.releases.some((release) => release.id === current) ? current : management.value.releases[0]?.id ?? '');
     } else setError(contentError(management.reason));
     if (accounts.status === 'fulfilled') setProfiles(accounts.value);
-    else setError(`회원 목록을 불러오지 못했습니다. ${contentError(accounts.reason)}`);
+    else setError('회원 목록을 불러오지 못했어요.');
     if (draft.status === 'fulfilled') { setDraftEntities(draft.value.entities); setDraftReady(true); }
-    else { setDraftReady(false); setError(`최신 초안을 불러오지 못했습니다. ${contentError(draft.reason)}`); }
+    else { setDraftReady(false); setError('최신 초안을 불러오지 못했어요.'); }
     setLoading(false);
   }, [documentId, isAdmin]);
 
@@ -175,8 +232,8 @@ export function CollaborationManager({ workspace, onClose }: Props) {
   };
   const blocked = Boolean(busy) || loading || workspace.saving || workspace.dirty || workspace.offline;
   const close = () => {
-    if (operationLock.current) { setNotice('진행 중인 작업이 끝나면 닫을 수 있습니다.'); return; }
-    if (restoreTarget || restoreSummary.trim() || reviewMessage.trim() || upload || selectedUser) setConfirmClose(true);
+    if (operationLock.current) return;
+    if (restoreTarget || restoreSummary.trim() || reviewMessage.trim() || publishNote.trim() || upload || selectedUser) setConfirmClose(true);
     else onClose();
   };
   const selectTab = (next: TabId) => { setTab(next); setError(''); setNotice(''); };
@@ -191,8 +248,15 @@ export function CollaborationManager({ workspace, onClose }: Props) {
   const previousEntities = useMemo(() => releaseEntities(previousRelease?.payload), [previousRelease]);
   const releasedChanges = useMemo(() => diffContentEntities(previousEntities, releasedEntities), [previousEntities, releasedEntities]);
   const proposal = data.proposals.find((item) => item.id === proposalId) ?? data.proposals.find((item) => item.status === 'pending') ?? data.proposals[0];
+  const reviewableProposal = tab === 'proposals' && !confirmClose && workspace.canPublish && proposal?.status === 'pending' ? proposal : undefined;
+  const pendingProposals = data.proposals.filter((item) => item.status === 'pending').length;
   const currentPublished = data.releases.find((item) => item.id === workspace.document.publishedReleaseId);
-  const comparisonBase = draftReady ? draftEntities : releaseEntities(currentPublished?.payload);
+  const publishedEntities = useMemo(() => releaseEntities(currentPublished?.payload), [currentPublished]);
+  const comparisonBase = draftReady ? draftEntities : publishedEntities;
+  const nextChanges = useMemo(() => draftReady ? diffContentEntities(publishedEntities, draftEntities) : [], [draftReady, publishedEntities, draftEntities]);
+  const autoNote = useMemo(() => summarizeContentChanges(publishedEntities, nextChanges), [publishedEntities, nextChanges]);
+  const nextVersion = (currentPublished?.version ?? 0) + 1;
+  const note = publishNote.trim() || autoNote;
   const profilesById = new Map(profiles.map((profile) => [profile.userId, profile]));
   const memberName = (userId?: string | null) => !userId ? '기본 자료' : profilesById.get(userId)?.nickname ?? data.members.find((member) => member.userId === userId)?.nickname ?? '편집자';
   const readUpload = async (file?: File) => {
@@ -203,31 +267,229 @@ export function CollaborationManager({ workspace, onClose }: Props) {
   const review = (target: ContentProposal, status: 'accepted' | 'rejected') => action(status === 'accepted' ? '제안 반영' : '제안 반려', () => workspaceRef.current.execute('review_proposal', { proposalId: target.id, status, message: reviewMessage }), () => setReviewMessage(''));
   const markReviewed = (run: ContentSourceRun) => action('원천 변경 검토', () => workspaceRef.current.execute('source_review', { runId: run.id }));
 
-  return <dialog ref={dialogRef} className={styles.dialog} aria-labelledby="collab-manager-title" onCancel={(event) => { event.preventDefault(); close(); }} onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
-    <div className={styles.shell}>
-      <header className={styles.header}><div><span className={styles.eyebrow}>{workspace.document.title}</span><h2 id="collab-manager-title">이력 · 관리</h2></div><button data-manager-close type="button" className={styles.iconButton} aria-label="이력 및 관리 닫기" onClick={close}><X size={21} /></button></header>
-      <div className={styles.tabs} role="tablist" aria-label="자료 관리">{tabs.map((item, index) => <button type="button" role="tab" key={item.id} id={`collab-tab-${item.id}`} aria-selected={tab === item.id} aria-controls={`collab-panel-${item.id}`} tabIndex={tab === item.id ? 0 : -1} onKeyDown={(event) => tabKeys(event, index)} onClick={() => selectTab(item.id)}>{item.label}{item.id === 'proposals' && data.proposals.some((item) => item.status === 'pending') ? <span className={styles.dot} aria-label="검토할 제안 있음" /> : null}</button>)}</div>
-      <div className={styles.feedback} aria-live="polite">{busy ? <p className={styles.status}><RefreshCw size={14} className={styles.spinning} />{busy} 중입니다.</p> : notice ? <p className={styles.status}><Check size={14} />{notice}</p> : null}{error ? <p role="alert" className={styles.error}>{error}</p> : null}{workspace.dirty ? <p className={styles.warning}>작업실에 저장하지 않은 변경이 있습니다. 초안을 저장하거나 정리한 뒤 관리 작업을 적용해 주세요.</p> : workspace.offline ? <p className={styles.warning}>서버 연결을 확인한 뒤 관리 작업을 진행할 수 있습니다.</p> : null}</div>
-      {confirmClose ? <section className={styles.closePrompt}><h3>작성 중인 내용을 닫을까요?</h3><p>아직 적용하지 않은 관리 입력은 닫으면 사라집니다.</p><div className={styles.actions}><button type="button" className={styles.secondary} onClick={() => setConfirmClose(false)} autoFocus>계속 작성</button><button type="button" className={styles.primary} onClick={onClose}>닫기</button></div></section> : <section className={styles.content} id={`collab-panel-${tab}`} role="tabpanel" aria-labelledby={`collab-tab-${tab}`}>
-        {loading && !data.releases.length && !data.members.length ? <p className={styles.empty}>관리 자료를 불러오고 있습니다.</p> : null}
-        {tab === 'history' ? <>
-          {data.releases.length ? <><label className={styles.field}><span>발행 버전</span><select value={selectedRelease} disabled={Boolean(busy) || Boolean(restoreTarget)} onChange={(event) => { setSelectedRelease(event.target.value); setRestoreTarget(null); }}>{data.releases.map((item) => <option key={item.id} value={item.id}>버전 {item.version} · {dateLabel(item.createdAt)}{item.id === workspace.document.publishedReleaseId ? ' · 현재 공용본' : ''}</option>)}</select></label>{release ? <><div className={styles.releaseHeading}><div><span className={styles.badge}>버전 {release.version}</span><p>{release.summary}</p><small>{dateLabel(release.createdAt)} · {memberName(release.createdBy)}</small></div>{workspace.canPublish ? <button type="button" className={styles.secondary} disabled={blocked} onClick={() => { setRestoreTarget(release); setRestoreSummary(`버전 ${release.version} 내용 복원`); }}><RotateCcw size={14} />초안으로 복원</button> : null}</div><p className={styles.caption}>{previousRelease ? `버전 ${previousRelease.version} → 버전 ${release.version}` : release.version === 1 ? '첫 발행 시 포함된 내용' : '이전 버전 비교 자료 없음 · 선택한 버전 내용'} · {releasedChanges.length}개 변경</p><ContentChangesPreview key={release.id} base={previousEntities} changes={releasedChanges} />{restoreTarget ? <section className={styles.confirmBox}><h3>버전 {restoreTarget.version}의 내용을 새 초안으로 복원</h3><p>현재 공용본은 유지됩니다. 복원한 초안을 검토하고 발행하면 이용자에게 반영됩니다.</p><label className={styles.field}><span>복원 사유</span><textarea rows={2} maxLength={2000} value={restoreSummary} onChange={(event) => setRestoreSummary(event.target.value)} /></label><div className={styles.actions}><button type="button" className={styles.secondary} disabled={Boolean(busy)} onClick={() => { setRestoreTarget(null); setRestoreSummary(''); }}>취소</button><button type="button" className={styles.primary} disabled={blocked || !restoreSummary.trim()} onClick={() => void action('새 초안 복원', () => workspaceRef.current.restore(restoreTarget.id, restoreSummary.trim()), () => { setRestoreTarget(null); setRestoreSummary(''); })}>복원 확인</button></div></section> : null}</> : null}</> : !loading ? <p className={styles.empty}>아직 발행된 버전이 없습니다. 작업실의 초안을 검토한 뒤 첫 버전을 발행해 주세요.</p> : null}
-          <div className={styles.sectionTitle}><History size={16} /><h3>최근 작업 이력</h3><button type="button" className={styles.iconButton} disabled={Boolean(busy) || loading} aria-label="관리 이력 새로고침" onClick={() => void load()}><RefreshCw size={14} /></button></div><ol className={styles.timeline}>{data.events.map((event) => <li key={event.id}><span className={styles.timelineDot} /><div><strong>{operationNames[event.operation] ?? '자료 변경'}</strong>{event.summary ? <p>{event.summary}</p> : null}<small>{memberName(event.actorId)} · {dateLabel(event.createdAt)}</small><AuditChanges value={event.changes} /></div></li>)}</ol>{!data.events.length && !loading ? <p className={styles.empty}>등록된 작업 이력이 없습니다.</p> : null}
-        </> : null}
-        {tab === 'members' ? <>
-          <div className={styles.sectionTitle}><ShieldCheck size={17} /><h3>이 자료의 편집자</h3><span>{data.members.length}명</span></div><p className={styles.caption}>편집자는 공동 초안을 수정하고, 발행자는 검토와 발행까지 진행합니다.</p>
-          <ul className={styles.members}>{data.members.map((member) => <li key={member.userId}><span className={styles.avatar}>{(member.nickname ?? memberName(member.userId)).slice(0, 1)}</span><div><strong>{member.nickname ?? memberName(member.userId)}</strong><small>{member.role === 'publisher' ? '초안 편집 · 검토 · 발행' : '초안 편집'}</small></div><span className={styles.badge}>{member.role === 'publisher' ? '발행자' : '편집자'}</span>{isAdmin ? <button type="button" className={styles.textButton} disabled={blocked} onClick={() => void action('편집 권한 회수', () => workspaceRef.current.execute('member', { userId: member.userId, role: null }))}>회수</button> : null}</li>)}</ul>{!data.members.length ? <p className={styles.empty}>지정된 편집자가 없습니다. 관리자가 자료를 편집·발행할 수 있습니다.</p> : null}
-          {isAdmin ? <><form className={styles.formBox} onSubmit={(event) => { event.preventDefault(); if (selectedUser) void action('편집 권한 저장', () => workspaceRef.current.execute('member', { userId: selectedUser, role: memberRole }), () => setSelectedUser('')); }}><h3>편집자 지정</h3><label className={styles.field}><span>회원</span><select required value={selectedUser} onChange={(event) => setSelectedUser(event.target.value)} disabled={blocked}><option value="">회원을 선택해 주세요</option>{profiles.filter((profile) => profile.role !== 'admin').map((profile) => <option key={profile.userId} value={profile.userId}>{profile.nickname} · {profile.loginId}</option>)}</select></label><label className={styles.field}><span>권한</span><select value={memberRole} onChange={(event) => setMemberRole(event.target.value as 'editor' | 'publisher')} disabled={blocked}><option value="editor">편집자 · 초안 편집</option><option value="publisher">발행자 · 편집 및 발행</option></select></label><button className={styles.primary} type="submit" disabled={blocked || !selectedUser}>권한 저장</button></form><section className={styles.formBox}><h3>공용본 공개 범위</h3><p className={styles.caption}>발행된 추천 자료를 볼 수 있는 대상을 정합니다.</p><label className={styles.radio}><input type="radio" name="collab-visibility" checked={workspace.document.visibility === 'public'} disabled={blocked} onChange={() => void action('공개 범위 변경', () => workspaceRef.current.execute('settings', { visibility: 'public' }))} /><span><strong>누구나</strong><small>로그인 없이 공용본 조회</small></span></label><label className={styles.radio}><input type="radio" name="collab-visibility" checked={workspace.document.visibility === 'members'} disabled={blocked} onChange={() => void action('공개 범위 변경', () => workspaceRef.current.execute('settings', { visibility: 'members' }))} /><span><strong>로그인 회원</strong><small>로그인한 회원만 공용본 조회</small></span></label></section></> : <p className={styles.caption}>편집 권한과 공개 범위는 관리자가 변경할 수 있습니다.</p>}
-        </> : null}
-        {tab === 'proposals' ? <>
-          {data.proposals.length ? <><label className={styles.field}><span>검토할 제안</span><select value={proposal?.id ?? ''} disabled={Boolean(busy) || Boolean(reviewMessage.trim())} onChange={(event) => { setProposalId(event.target.value); setReviewMessage(''); }}>{data.proposals.map((item) => <option key={item.id} value={item.id}>{item.status === 'pending' ? '검토 대기' : item.status === 'accepted' ? '반영 완료' : '반려'} · {dateLabel(item.createdAt)} · {item.message.slice(0, 35)}</option>)}</select></label>{proposal ? <><section className={styles.proposal}><span className={styles.badge}>{proposal.status === 'pending' ? '검토 대기' : proposal.status === 'accepted' ? '반영 완료' : '반려'}</span><p>{proposal.message}</p><small>{memberName(proposal.createdBy)} · {dateLabel(proposal.createdAt)}</small></section><p className={styles.caption}>{draftReady ? '현재 초안' : '현재 공용본'}과 제안한 내용을 비교합니다. 이미 다른 수정이 저장됐다면 반영 전에 충돌을 확인합니다.</p><ContentChangesPreview key={proposal.id} base={comparisonBase} changes={proposal.changes} />{proposal.status === 'pending' && workspace.canPublish ? <section className={styles.formBox}><label className={styles.field}><span>검토 의견</span><textarea rows={3} value={reviewMessage} maxLength={2000} placeholder="반영하거나 반려하는 이유를 남겨 주세요." onChange={(event) => setReviewMessage(event.target.value)} disabled={Boolean(busy)} /></label><div className={styles.actions}><button type="button" className={styles.secondary} disabled={blocked || !reviewMessage.trim()} onClick={() => void review(proposal, 'rejected')}>반려</button><button type="button" className={styles.primary} disabled={blocked || !draftReady} onClick={() => void review(proposal, 'accepted')}>초안에 반영</button></div><p className={styles.caption}>반영 후에도 공용본은 별도로 발행해야 바뀝니다.</p></section> : proposal.reviewMessage ? <p className={styles.reviewNote}>검토 의견 · {proposal.reviewMessage}</p> : null}</> : null}</> : !loading ? <p className={styles.empty}>아직 수정 제안이 없습니다. 회원이 나의 편집에서 변경안을 보낼 수 있습니다.</p> : null}
-        </> : null}
-        {tab === 'sources' ? <>
-          {isAdmin ? <section className={styles.formBox}><h3>수집 결과 가져오기</h3><p className={styles.caption}>수집으로 생성된 검토 파일을 가져와 추천표에 영향이 있는 변경을 확인합니다.</p><label className={styles.upload}><Upload size={18} /><span>{fileName || '수집 검토 파일 선택'}</span><input type="file" accept="application/json,.json" aria-label="수집 검토 JSON 파일" disabled={blocked} onChange={(event) => { void readUpload(event.target.files?.[0]); event.currentTarget.value = ''; }} /></label>{upload ? <><p className={styles.uploadSummary}>{upload.summary}</p><SourceChangesPreview key={fileName} changes={upload.changes} /><div className={styles.actions}><button type="button" className={styles.secondary} disabled={Boolean(busy)} onClick={() => { setUpload(null); setFileName(''); }}>선택 취소</button><button type="button" className={styles.primary} disabled={blocked} onClick={() => void action('수집 결과 등록', () => workspaceRef.current.execute('source_run', { source: upload.source, status: upload.status, summary: upload.summary, changes: upload.changes }), () => { setUpload(null); setFileName(''); })}>검토 이력에 등록</button></div></> : null}</section> : null}
-          <div className={styles.sectionTitle}><h3>원천 변경 검토</h3>{workspace.document.needsReview ? <span className={styles.badge}>검토 필요</span> : null}</div><p className={styles.caption}>원천 데이터 변경은 추천표를 자동으로 바꾸지 않습니다. 영향을 확인하고 필요한 내용을 초안에 반영해 주세요.</p>{data.sourceRuns.map((run) => <article className={styles.sourceRun} key={run.id}><header><strong>{run.source === 'thanosvibs' ? 'THANO$VIB$' : run.source === 'worldboss' ? '월드 보스' : run.source}</strong><span className={run.status === 'failed' ? styles.badgeError : styles.badge}>{run.status === 'failed' ? '수집 실패' : run.reviewedAt ? '검토 완료' : run.status === 'running' ? '수집 중' : '검토 대기'}</span></header><p>{run.summary}</p><small>{dateLabel(run.createdAt)} · 변경 {run.changes.length}개</small>{run.changes.length ? <details><summary>변경 항목 보기</summary><SourceChangesPreview changes={run.changes} /></details> : null}{workspace.canPublish && !run.reviewedAt ? <button type="button" className={styles.secondary} disabled={blocked} onClick={() => void markReviewed(run)}><Check size={14} />영향 확인 · 검토 완료</button> : null}</article>)}{!data.sourceRuns.length && !loading ? <p className={styles.empty}>등록된 수집 결과가 없습니다.</p> : null}
-        </> : null}
-      </section>}
-      <footer className={styles.footer}><span>공용본과 편집 초안은 별도로 관리됩니다.</span><button type="button" className={styles.textButton} disabled={Boolean(busy)} onClick={close}>닫기</button></footer>
-    </div>
-  </dialog>;
+  const versionRow = (item: ContentRelease) => (
+    <button key={item.id} type="button" className={styles.versionRow} aria-pressed={item.id === selectedRelease}
+      disabled={Boolean(restoreTarget) || Boolean(busy)} onClick={() => setSelectedRelease(item.id)}>
+      <span className={styles.rowIcon}><FileClock size={18} aria-hidden="true" /></span>
+      <span className={styles.rowText}><strong>버전 {item.version}</strong><small>{dateLabel(item.createdAt)} · {memberName(item.createdBy)}</small></span>
+      {item.id === workspace.document.publishedReleaseId ? <span className={styles.badge}>공용본</span> : null}
+    </button>
+  );
+
+  const body = (
+      <div className={styles.shell}>
+        {inline ? null : <header className={styles.header}>
+          <div><span className={styles.eyebrow}>{workspace.document.title}</span><h2 id="collab-manager-title">관리</h2></div>
+          <button data-manager-close type="button" className={styles.iconButton} aria-label="이력 및 관리 닫기" disabled={Boolean(busy)} onClick={close}><X size={22} aria-hidden="true" /></button>
+        </header>}
+        <div className={styles.tabs} role="tablist" aria-label="자료 관리" hidden={hideTabs}>
+          {tabs.map((item, index) => <button key={item.id} type="button" role="tab" id={'collab-tab-' + item.id}
+            aria-selected={tab === item.id} aria-controls={'collab-panel-' + item.id} tabIndex={tab === item.id ? 0 : -1}
+            onKeyDown={(event) => tabKeys(event, index)} onClick={() => selectTab(item.id)}>
+            {item.label}{item.id === 'proposals' && pendingProposals > 0 ? <span className={styles.tabCount} aria-label={pendingProposals + '건 대기'}>{pendingProposals}</span> : null}
+          </button>)}
+        </div>
+        <div className={styles.feedback} aria-live="polite">
+          {busy ? <p className={styles.status}><RefreshCw size={14} className={styles.spinning} />{busy} 중</p> : notice ? <p className={styles.status}><Check size={14} />{notice}</p> : null}
+          {error ? <p role="alert" className={styles.error}>{error}</p> : null}
+          {workspace.dirty ? <p className={styles.warning}>초안 저장 후 이용할 수 있어요.</p> : workspace.offline ? <p className={styles.warning}>오프라인 · 연결을 확인해 주세요.</p> : null}
+        </div>
+        {confirmClose ? <section className={styles.closePrompt}>
+          <h3>작성을 그만둘까요?</h3>
+          <p>작성 중인 내용이 사라져요.</p>
+          <div className={styles.actions}>
+            <button type="button" className={styles.secondary} onClick={() => setConfirmClose(false)} autoFocus>계속 작성</button>
+            <button type="button" className={styles.primary} onClick={onClose}>닫기</button>
+          </div>
+        </section> : <section className={styles.content} id={'collab-panel-' + tab} role="tabpanel" aria-labelledby={'collab-tab-' + tab} aria-busy={loading}>
+          {loading && !data.releases.length && !data.members.length ? <p className={styles.empty}>불러오는 중</p> : null}
+
+          {tab === 'history' && <>
+            <div className={styles.sectionTitle}>
+              <h3>발행 버전</h3>
+              <button type="button" className={styles.iconButton} disabled={Boolean(busy) || loading} aria-label="관리 이력 새로고침" onClick={() => void load()}><RefreshCw size={17} aria-hidden="true" /></button>
+            </div>
+            {data.releases.length > 0 ? <>
+              <div className={styles.versionList}>{data.releases.slice(0, 4).map(versionRow)}</div>
+              {data.releases.length > 4 && <details className={styles.disclosure} open={data.releases.slice(4).some((item) => item.id === selectedRelease) || undefined}>
+                <summary>이전 버전 {data.releases.length - 4}개 <ChevronDown size={15} aria-hidden="true" /></summary>
+                <div className={styles.versionList}>{data.releases.slice(4).map(versionRow)}</div>
+              </details>}
+              {release && <>
+                <div className={styles.sectionTitle}>
+                  <h3>{previousRelease ? 'v' + previousRelease.version + ' → v' + release.version : 'v' + release.version + ' 편성'}</h3>
+                  {workspace.canPublish && <button type="button" className={styles.secondary} disabled={blocked} onClick={() => setRestoreTarget(release)}><RotateCcw size={15} aria-hidden="true" />초안으로 복원</button>}
+                </div>
+                {restoreTarget && <section className={styles.formBox}>
+                  <h4>버전 {restoreTarget.version} 복원</h4>
+                  <label className={styles.field}><span>복원 사유</span><textarea rows={2} value={restoreSummary} maxLength={2000}
+                    onChange={(event) => setRestoreSummary(event.target.value)} disabled={Boolean(busy)} /></label>
+                  <div className={styles.actions}>
+                    <button type="button" className={styles.secondary} disabled={Boolean(busy)} onClick={() => { setRestoreTarget(null); setRestoreSummary(''); }}>취소</button>
+                    <button type="button" className={styles.primary} disabled={blocked || !restoreSummary.trim()}
+                      onClick={() => void action('초안 복원', () => workspaceRef.current.restore(restoreTarget.id, restoreSummary.trim()), () => { setRestoreTarget(null); setRestoreSummary(''); })}>복원 확인</button>
+                  </div>
+                </section>}
+                <ContentChangesPreview key={release.id} base={previousEntities} changes={releasedChanges}
+                  beforeLabel={previousRelease ? 'v' + previousRelease.version : '이전 편성'} afterLabel={'v' + release.version} />
+              </>}
+            </> : !loading ? <p className={styles.empty}>발행 버전이 없어요.</p> : null}
+            {data.events.length > 0 && <details className={styles.disclosure}>
+              <summary><History size={17} aria-hidden="true" />작업 기록 <span className={styles.counter}>{data.events.length}</span><ChevronDown size={15} aria-hidden="true" /></summary>
+              <ul className={styles.activity}>
+                {data.events.map((event) => <li key={event.id}>
+                  <div className={styles.activityHeading}><strong>{operationNames[event.operation] ?? '자료 변경'}</strong><small>{memberName(event.actorId)} · {dateLabel(event.createdAt)}</small></div>
+                  <AuditChanges value={event.changes} />
+                </li>)}
+              </ul>
+            </details>}
+          </>}
+
+          {tab === 'members' && <>
+            <div className={styles.sectionTitle}><h3>편집자 <span className={styles.counter}>{data.members.length}</span></h3></div>
+            {data.members.length > 0 ? <ul className={styles.members}>
+              {data.members.map((member) => {
+                const name = member.nickname ?? memberName(member.userId);
+                return <li key={member.userId}>
+                  <span className={styles.avatar} aria-hidden="true">{name.slice(0, 1)}</span>
+                  <div className={styles.rowText}><strong>{name}</strong>{member.loginId && <small>{member.loginId}</small>}</div>
+                  <span className={styles.badge} data-tone={member.role === 'editor' ? 'neutral' : 'blue'}>{member.role === 'publisher' ? '발행자' : '편집자'}</span>
+                  {isAdmin && <button type="button" className={styles.textButton} aria-label={name + ' 권한 회수'} disabled={blocked}
+                    onClick={() => void action('권한 회수', () => workspaceRef.current.execute('member', { userId: member.userId, role: null }))}>회수</button>}
+                </li>;
+              })}
+            </ul> : !loading ? <p className={styles.empty}>지정된 편집자가 없어요.</p> : null}
+            {isAdmin && <>
+              <details className={styles.disclosure}>
+                <summary><Plus size={17} aria-hidden="true" />멤버 추가 <ChevronDown size={15} aria-hidden="true" /></summary>
+                <form className={styles.formBox} onSubmit={(event) => {
+                  event.preventDefault();
+                  if (!blocked && selectedUser) void action('권한 저장', () => workspaceRef.current.execute('member', { userId: selectedUser, role: memberRole }), () => setSelectedUser(''));
+                }}>
+                  <label className={styles.field}><span>회원</span><select required value={selectedUser} onChange={(event) => setSelectedUser(event.target.value)} disabled={blocked}>
+                    <option value="">회원 선택</option>
+                    {profiles.filter((profile) => profile.role !== 'admin').map((profile) => <option key={profile.userId} value={profile.userId}>{profile.nickname} · {profile.loginId}</option>)}
+                  </select></label>
+                  <label className={styles.field}><span>권한</span><select value={memberRole} onChange={(event) => setMemberRole(event.target.value as 'editor' | 'publisher')} disabled={blocked}>
+                    <option value="editor">편집자</option><option value="publisher">발행자</option>
+                  </select></label>
+                  <div className={styles.actions}><button className={styles.primary} type="submit" disabled={blocked || !selectedUser}>권한 저장</button></div>
+                </form>
+              </details>
+              <fieldset className={styles.scope}>
+                <legend>공용본 공개 범위</legend>
+                <div className={styles.choices}>
+                  {(['public', 'members'] as const).map((visibility) => <label key={visibility} className={styles.radio}>
+                    <input type="radio" name="collab-visibility" checked={workspace.document.visibility === visibility} disabled={blocked}
+                      onChange={() => void action('공개 범위 변경', () => workspaceRef.current.execute('settings', { visibility }))} />
+                    {visibility === 'public' ? '누구나' : '로그인 회원'}
+                  </label>)}
+                </div>
+              </fieldset>
+            </>}
+          </>}
+
+          {tab === 'proposals' && (proposal ? <div className={styles.inbox}>
+            <ul className={styles.requestList} aria-label="받은 요청">
+              {data.proposals.map((item) => <li key={item.id}><button type="button" aria-pressed={item.id === proposal.id} disabled={Boolean(busy)}
+                onClick={() => { setProposalId(item.id); setReviewMessage(''); }}>
+                <span className={styles.badge} data-tone={statusTone[item.status]}>{statusText[item.status]}</span>
+                <strong>{item.message}</strong>
+                <small>{memberName(item.createdBy)} · {dateLabel(item.createdAt)} · {item.changes.length}곳</small>
+              </button></li>)}
+            </ul>
+            <div className={styles.requestDetail}>
+              <div className={styles.proposalMeta}>
+                <span className={styles.badge} data-tone={statusTone[proposal.status]}>{statusText[proposal.status]}</span>
+                <small>{memberName(proposal.createdBy)} · {dateLabel(proposal.createdAt)}</small>
+              </div>
+              <p className={styles.reviewNote}>{proposal.message}</p>
+              <ContentChangesPreview key={proposal.id} base={comparisonBase} changes={proposal.changes} beforeLabel={draftReady ? '현재 초안' : '공용'} afterLabel="요청안" />
+              {reviewableProposal ? <section className={styles.formBox}>
+                <div className={styles.replyChips} role="group" aria-label="답변 빠른 입력">
+                  {replyChips.map((chip) => <button key={chip} type="button" aria-pressed={reviewMessage === chip} disabled={Boolean(busy)} onClick={() => setReviewMessage(chip)}>{chip}</button>)}
+                </div>
+                <label className={styles.field}><span>답변</span><textarea rows={2} value={reviewMessage} maxLength={2000}
+                  placeholder="반려 시 사유 필수" onChange={(event) => setReviewMessage(event.target.value)} disabled={Boolean(busy)} /></label>
+              </section> : proposal.reviewMessage ? <section className={styles.formBox}><h4>답변</h4><p className={styles.reviewNote}>{proposal.reviewMessage}</p></section> : null}
+            </div>
+          </div> : !loading ? <p className={styles.empty}>받은 요청 없음</p> : null)}
+
+          {tab === 'next' && <>
+            <div className={styles.sectionTitle}>
+              <h3>{currentPublished ? `v${currentPublished.version} → v${nextVersion}` : '첫 발행'} <span className={styles.counter}>바뀐 곳 {nextChanges.length}</span></h3>
+              <button type="button" className={styles.iconButton} disabled={Boolean(busy) || loading} aria-label="다음 버전 새로고침" onClick={() => void load()}><RefreshCw size={17} aria-hidden="true" /></button>
+            </div>
+            {draftReady ? <ContentChangesPreview base={publishedEntities} changes={nextChanges} beforeLabel={currentPublished ? `v${currentPublished.version}` : '기본 자료'} afterLabel={`v${nextVersion}`} empty="공용본과 동일" />
+              : !loading ? <p className={styles.empty}>초안 없음</p> : null}
+            <section className={styles.formBox} aria-label="발행 전 점검">
+              <h4>발행 전 점검 <span className={styles.counter}>{workspace.validationIssues.length}</span></h4>
+              {workspace.validationIssues.length ? <ul className={styles.checklist}>{workspace.validationIssues.slice(0, 30).map((issue, index) => <li key={`${index}:${issue}`}>{issue}</li>)}</ul>
+                : <p className={styles.checkOk}><Check size={14} aria-hidden="true" />점검 통과</p>}
+              {workspace.dirty ? <p className={styles.warning}>저장 안 된 초안 변경 → 작업실에서 저장</p> : null}
+            </section>
+            {workspace.canPublish && <section className={styles.formBox}>
+              <label className={styles.field}><span>업데이트 요약</span><textarea rows={4} value={publishNote || autoNote} maxLength={1000}
+                onChange={(event) => setPublishNote(event.target.value)} disabled={Boolean(busy)} /></label>
+              <div className={styles.actions}>
+                {publishNote ? <button type="button" className={styles.secondary} disabled={Boolean(busy)} onClick={() => setPublishNote('')}>자동 요약</button> : null}
+                <button type="button" className={styles.primary} disabled={blocked || !nextChanges.length || workspace.validationIssues.length > 0 || !note.trim()}
+                  onClick={() => void action('발행', () => workspaceRef.current.publish(note.trim()), () => setPublishNote(''))}><Upload size={15} aria-hidden="true" />v{nextVersion} 발행</button>
+              </div>
+            </section>}
+          </>}
+
+          {tab === 'sources' && <>
+            <div className={styles.sectionTitle}>
+              <h3>수집 결과</h3>
+              {workspace.document.needsReview && <span className={styles.badge} data-tone="yellow">검토 필요</span>}
+            </div>
+            {isAdmin && <>
+              <label className={styles.upload}>
+                <Upload size={18} aria-hidden="true" /><span>{fileName || '검토 파일 가져오기'}</span>
+                <input type="file" accept="application/json,.json" aria-label="수집 검토 JSON 파일" onChange={(event) => { void readUpload(event.target.files?.[0]); event.target.value = ''; }} />
+              </label>
+              {upload && <section className={styles.formBox}>
+                <SourceChangeCounts changes={upload.changes} />
+                <SourceChangesPreview key={fileName} changes={upload.changes} />
+                <div className={styles.actions}>
+                  <button type="button" className={styles.secondary} onClick={() => { setUpload(null); setFileName(''); }}>취소</button>
+                  <button type="button" className={styles.primary} disabled={blocked}
+                    onClick={() => void action('수집 결과 등록', () => workspaceRef.current.execute('source_run', { source: upload.source, status: upload.status, summary: upload.summary, changes: upload.changes }), () => { setUpload(null); setFileName(''); })}>검토 이력에 등록</button>
+                </div>
+              </section>}
+            </>}
+            {data.sourceRuns.map((run) => <article className={styles.sourceRun} key={run.id}>
+              <header>
+                <span className={styles.rowIcon}><Layers3 size={18} aria-hidden="true" /></span>
+                <div className={styles.rowText}><strong>{run.source === 'thanosvibs' ? 'THANO$VIB$' : '월드 보스'}</strong><small>{dateLabel(run.createdAt)}</small></div>
+                <span className={styles.badge} data-tone={run.status === 'failed' ? 'red' : run.reviewedAt ? 'green' : 'blue'}>
+                  {run.status === 'failed' ? '실패' : run.reviewedAt ? '검토 완료' : run.status === 'running' ? '수집 중' : '검토 대기'}
+                </span>
+              </header>
+              <SourceChangeCounts changes={run.changes} />
+              {run.changes.length > 0 && <details className={styles.disclosure}>
+                <summary>변경 보기 <ChevronDown size={15} aria-hidden="true" /></summary>
+                <SourceChangesPreview changes={run.changes} />
+              </details>}
+              {workspace.canPublish && !run.reviewedAt && run.changes.length > 0 && <div className={styles.actions}>
+                <button type="button" className={styles.secondary} disabled={blocked} onClick={() => void markReviewed(run)}><Check size={15} aria-hidden="true" />검토 완료</button>
+              </div>}
+            </article>)}
+            {!data.sourceRuns.length && !loading && <p className={styles.empty}>수집 내역이 없어요.</p>}
+          </>}
+        </section>}
+        {reviewableProposal && <footer className={styles.reviewActions} aria-label="제안 검토 작업">
+          <button type="button" className={styles.secondary} disabled={blocked || !reviewMessage.trim()} onClick={() => void review(reviewableProposal, 'rejected')}>반려</button>
+          <button type="button" className={styles.primary} disabled={blocked || !draftReady} onClick={() => void review(reviewableProposal, 'accepted')}>다음 버전에 담기</button>
+        </footer>}
+      </div>
+  );
+  if (inline) return <section className={styles.inline} aria-label={tabs.find((item) => item.id === tab)?.label}>{body}</section>;
+  return (
+    <dialog ref={dialogRef} className={styles.dialog} aria-labelledby="collab-manager-title"
+      onCancel={(event) => { event.preventDefault(); close(); }} onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
+      {body}
+    </dialog>
+  );
 }

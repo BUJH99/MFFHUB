@@ -1,13 +1,15 @@
 'use client';
 
 import Image from '@/components/ui/MffImage';
-import { ArrowDownUp, ChevronDown, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowDownUp, ChevronDown, ChevronLeft, ChevronRight, LibraryBig, Search, X } from 'lucide-react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { EffectArt, EffectChip, EffectTiles, SkillCondition, SkillEffects, characterEffectKeys, effectCategories, effectLabel, lineEffectKeys, parseSkillLine } from '@/components/ui/EffectIcons';
+import { EffectIconReference } from '@/components/ui/EffectIconReference';
 import { catalogCharacters, type CatalogCharacter } from '@mff-data-hub/data';
 import { filterIconGroups, normalizeAttributeKey, type FilterIconGroup, type MffAttributeIcon } from '@/lib/mffAttributeIcons';
 import { getCharacterTraitGroups } from '@/lib/myCharacterLedger';
 import {
-  catalogArtifactEffects, catalogArtifactStars, catalogEffectParts, catalogEntryMatches, catalogPageNumbers,
+  catalogArtifactStars, catalogEffectParts, catalogEntryMatches, catalogPageNumbers,
   catalogPageSizes, catalogSourceOptions, catalogUniformIndex, catalogUniformPageSize, createCatalogFilters,
   createCatalogSearchIndex, type CatalogArtifactStar, type CatalogFilters, type CatalogSourceFilter,
 } from '@/lib/characterCatalog';
@@ -22,7 +24,7 @@ type Props = {
 const catalogIndex = createCatalogSearchIndex(catalogCharacters);
 const uniformCount = catalogCharacters.reduce((count, character) => count + character.uniforms.filter((uniform) => !uniform.baseCharacter).length, 0);
 const artifactCount = catalogCharacters.filter((character) => character.artifact).length;
-const columnCount = 11;
+const columnCount = 7;
 
 function CatalogImage({ src, fallbackSrc, alt, size, className = '' }: { src?: string; fallbackSrc?: string; alt: string; size: number; className?: string }) {
   const [failedSources, setFailedSources] = useState<string[]>([]);
@@ -74,76 +76,85 @@ function IconFilter({ group, selected, onToggle }: { group: FilterIconGroup; sel
   </div>;
 }
 
-function ArtifactDetails({ character, star, onStarChange }: { character: CatalogCharacter; star: CatalogArtifactStar; onStarChange: (star: CatalogArtifactStar) => void }) {
-  const artifact = character.artifact;
-  const effects = artifact ? catalogArtifactEffects(artifact.effects, star) : [];
-  return <section className={styles.artifactDetails} aria-label={`${character.name} 아티팩트 상세`}>
-    <h3 className={styles.detailHeading}>아티팩트 상세</h3>
-    {artifact ? <>
-      <div className={styles.artifactHeader}>
-        <CatalogImage src={artifact.imageUrl} alt={artifact.name} size={64} className={styles.artifactPortrait} />
-        <div><strong>{artifact.name}</strong><p>{artifact.skill}</p><div className={styles.ratings}>
-          {artifact.pve ? <span data-rating="pve">PvE {artifact.pve}</span> : null}
-          {artifact.pvp ? <span data-rating="pvp">PvP {artifact.pvp}</span> : null}
-        </div></div>
-      </div>
-      <div className={styles.artifactStars} role="group" aria-label={`${character.name} 아티팩트 성급 미리보기`}>
-        {catalogArtifactStars.map((value) => <button type="button" key={value} aria-pressed={star === value} aria-label={`${character.name} 아티팩트 ${value}성 효과`} onClick={() => onStarChange(value)}>{value}성</button>)}
-      </div>
-      <div className={styles.artifactEffects} data-testid={`catalog-artifact-effects-${character.id}`}>
-        {effects.length ? effects.map((effect, index) => <p key={`${star}-${index}`}>{effect}</p>) : <p className={styles.muted}>해당 성급의 효과 정보가 없습니다.</p>}
-      </div>
-    </> : <p className={styles.emptyDetail}>등록된 전용 아티팩트가 없습니다.</p>}
-  </section>;
+function artifactLine(artifact: NonNullable<CatalogCharacter['artifact']>, star: CatalogArtifactStar) {
+  const lines = artifact.effects.filter((effect) => !/^\d+★:/.test(effect) || effect.startsWith(`${star}★:`))
+    .map((effect) => effect.replace(/^\d+★:\s*/, '').replace(/^•\s*/, '').trim()).filter(Boolean);
+  const target = lines.find((line) => /^Applies to:/i.test(line))?.replace(/^Applies to:\s*/i, '');
+  return [artifact.skill, ...(target ? [`Target: ${target}`] : []), ...lines.filter((line) => !/^Applies to:/i.test(line))].join(' | ');
 }
 
-function EffectGroup({ title, rows, tone }: { title: string; rows?: string[]; tone: 'leader' | 'passive' | 'uniform' }) {
-  return <section className={styles.effectGroup} data-effect={tone} aria-label={title}>
-    <h4>{title}</h4>
-    {rows?.length ? rows.map((row, index) => {
-      const effect = catalogEffectParts(row);
-      const isMetadata = (line: string) => /^(적용 대상|발동 조건|재사용 시간):/.test(line);
-      const metadata = effect.details.filter(isMetadata);
-      return <div key={index} className={styles.skill}><strong>{effect.name}</strong>
-        {metadata.length ? <p className={styles.skillMetadata}>{metadata.join(' · ')}</p> : null}
-        {effect.details.filter((line) => !isMetadata(line)).map((detail, detailIndex) => <p key={detailIndex}>{detail}</p>)}
-      </div>;
-    }) : <p className={styles.muted}>등록된 효과 없음</p>}
-  </section>;
+function SkillRow({ label, line, highlight, lead, tail }: { label: string; line: string; highlight: string[]; lead?: ReactNode; tail?: ReactNode }) {
+  const skill = parseSkillLine(line);
+  const name = catalogEffectParts(line).name;
+  return <div className={styles.skillRow} data-skill-label={label}>
+    <span className={styles.skillLabel}>{label}</span>
+    <strong className={styles.skillName} title={name}>{lead}{name}</strong>
+    <span className={styles.skillCond}><SkillCondition skill={skill} /></span>
+    <span className={styles.skillEffects}><SkillEffects skill={skill} highlight={highlight} />{tail}</span>
+  </div>;
 }
 
-function UniformDetails({ character, selectedIndex, page, onSelect, onPageChange }: { character: CatalogCharacter; selectedIndex: number; page: number; onSelect: (index: number) => void; onPageChange: (page: number) => void }) {
+function CatalogDetails({ character, selectedIndex, onSelect, star, onStarChange, highlight }: {
+  character: CatalogCharacter; selectedIndex: number; onSelect: (index: number) => void; star: CatalogArtifactStar; onStarChange: (star: CatalogArtifactStar) => void; highlight: string[];
+}) {
   const uniform = character.uniforms[selectedIndex];
-  const pageCount = Math.max(1, Math.ceil(character.uniforms.length / catalogUniformPageSize));
-  const currentPage = Math.min(page, pageCount - 1);
-  const start = currentPage * catalogUniformPageSize;
-  const ownedFormsCount = character.uniforms.filter((entry) => !entry.baseCharacter).length;
-  return <section className={styles.uniformDetails} aria-label={`${character.name} 유니폼과 효과`}>
-    <div className={styles.uniformHeading}><h3 className={styles.detailHeading}>유니폼 <span>({ownedFormsCount}개)</span></h3>
-      <span className={styles.uniformPageLabel}>{character.uniforms.some((entry) => entry.baseCharacter) ? '기본 외형 포함' : ''}{pageCount > 1 ? ` · ${currentPage + 1} / ${pageCount}` : ''}</span>
+  const artifact = character.artifact;
+  const rows = [
+    ...(uniform?.leader ?? []).map((line) => ['리더', line] as const),
+    ...(uniform?.passive ?? []).map((line, index, all) => [all.length > 1 ? `패시브 ${index + 1}` : '패시브', line] as const),
+    ...(uniform?.uniformEffect ?? []).map((line) => ['유니폼', line] as const),
+  ];
+  return <div id={`catalog-details-${character.id}`} className={styles.detailPanel} data-testid={`catalog-expanded-${character.id}`}>
+    <ol className={styles.uniformList} aria-label={`${character.name} 유니폼 ${character.uniforms.length}개`}>
+      {character.uniforms.map((entry, index) => <li key={`${index}:${entry.name}`}><button type="button" className={styles.uniformChoice} aria-pressed={index === selectedIndex}
+        aria-label={`${character.name} ${entry.name}${entry.baseCharacter ? ' 기본 외형' : ''} 선택`} data-testid={`catalog-uniform-select-${character.id}-${index}`} onClick={() => onSelect(index)}>
+        <CatalogImage src={entry.imageUrl} fallbackSrc={character.imageUrl} alt="" size={34} className={styles.uniformPortrait} />
+        <span title={entry.name}>{entry.name}</span>{entry.baseCharacter ? <small>기본</small> : null}
+      </button></li>)}
+    </ol>
+    <div className={styles.skillRows} data-testid={`catalog-uniform-effects-${character.id}`} aria-label={`${uniform?.name ?? character.name} 스킬·효과`}>
+      {rows.map(([label, line], index) => <SkillRow key={`${label}-${index}`} label={label} line={line} highlight={highlight} />)}
+      {artifact ? <SkillRow label="아티팩트" line={artifactLine(artifact, star)} highlight={highlight}
+        lead={<CatalogImage src={artifact.imageUrl} alt="" size={22} className={styles.artifactThumbnail} />}
+        tail={<span className={styles.artifactStars} role="group" aria-label={`${character.name} 아티팩트 성급`} data-testid={`catalog-artifact-effects-${character.id}`}>
+          {catalogArtifactStars.map((value) => <button type="button" key={value} aria-pressed={star === value} aria-label={`${character.name} 아티팩트 ${value}성 효과`} onClick={() => onStarChange(value)}>{value}★</button>)}
+        </span>} /> : null}
+      {!rows.length && !artifact ? <p className={styles.emptyDetail}>등록된 효과 없음</p> : null}
     </div>
-    <div className={styles.uniformPicker}>
-      <button type="button" className={styles.uniformArrow} aria-label={`${character.name} 이전 유니폼 목록`} disabled={currentPage === 0} onClick={() => onPageChange(currentPage - 1)}><ChevronLeft size={17} /></button>
-      <div className={styles.uniformChoices}>
-        {character.uniforms.slice(start, start + catalogUniformPageSize).map((entry, offset) => {
-          const index = start + offset;
-          return <button type="button" key={`${index}:${entry.name}`} className={styles.uniformChoice} aria-pressed={index === selectedIndex} aria-label={`${character.name} ${entry.name}${entry.baseCharacter ? ' 기본 외형' : ''} 선택`}
-            data-testid={`catalog-uniform-select-${character.id}-${index}`} onClick={() => onSelect(index)}>
-            <CatalogImage src={entry.imageUrl} fallbackSrc={character.imageUrl} alt="" size={60} className={styles.uniformPortrait} />
-            <span title={entry.name}>{entry.name}</span>{entry.baseCharacter ? <small>기본 외형</small> : null}
-          </button>;
-        })}
-        {!character.uniforms.length ? <p className={styles.emptyDetail}>등록된 외형이 없습니다.</p> : null}
-      </div>
-      <button type="button" className={styles.uniformArrow} aria-label={`${character.name} 다음 유니폼 목록`} disabled={currentPage >= pageCount - 1} onClick={() => onPageChange(currentPage + 1)}><ChevronRight size={17} /></button>
+  </div>;
+}
+
+const sources = [{ key: 'leader', title: '리더' }, { key: 'passive', title: '패시브' }, { key: 'uniformEffect', title: '유니폼' }] as const;
+type EffectSource = typeof sources[number]['key'];
+
+function findAppearanceEffects(character: CatalogCharacter, keys: string[], minimum: number, enabled: EffectSource[]) {
+  const matches = character.uniforms.flatMap((uniform, uniformIndex) => {
+    const all = sources.filter(({ key }) => !enabled.length || enabled.includes(key)).flatMap(({ key, title }) =>
+      (uniform[key] ?? []).flatMap((line) => parseSkillLine(line).effects.filter(({ key }) => key !== 'etc').map((effect) => ({ effect, title }))));
+    const hits = all.filter(({ effect }) => keys.includes(effect.key) && (!minimum || (!effect.unit && (effect.v ?? 0) >= minimum)));
+    if (!keys.every((key) => hits.some(({ effect }) => effect.key === key))) return [];
+    return [{ uniform, uniformIndex, all, hits, score: Math.max(0, ...hits.map(({ effect }) => effect.v ?? 0)) }];
+  });
+  return matches.sort((a, b) => b.score - a.score)[0];
+}
+
+function EffectFinder({ selected, enabled, minimum, onEnabled, onMinimum, onToggle, onClear }: {
+  selected: string[]; enabled: EffectSource[]; minimum: number; onEnabled: (key: EffectSource) => void; onMinimum: (value: number) => void;
+  onToggle: (key: string) => void; onClear: () => void;
+}) {
+  return <div className={styles.effectFinder} role="group" aria-label="효과로 찾기" data-testid="catalog-effect-finder">
+    <header><h3>효과로 찾기</h3><button type="button" className={styles.effectFinderClear} onClick={onClear}>초기화</button></header>
+    {effectCategories.filter((category) => category.effects.length).map((category) => <div key={category.key} className={styles.effectFinderGroup}>
+      <span>{category.label}</span>
+      <div>{category.effects.map((key) => <button type="button" key={key} aria-pressed={selected.includes(key)} title={effectLabel(key)} aria-label={effectLabel(key)} onClick={() => onToggle(key)}>
+        <EffectArt effectKey={key} size={20} mono={selected.includes(key)} />
+      </button>)}</div>
+    </div>)}
+    <div className={styles.effectThreshold}>
+      <label>최소 수치 <input type="number" min={0} max={9999} value={minimum || ''} placeholder="0" onChange={(event) => onMinimum(Math.max(0, Math.min(9999, Number(event.target.value) || 0)))} />%</label>
+      <div role="group" aria-label="효과 출처">{sources.map(({ key, title }) => <button type="button" key={key} aria-pressed={enabled.includes(key)} onClick={() => onEnabled(key)}>{title}</button>)}</div>
     </div>
-    <div className={styles.effectsHeading}><h3>선택한 {uniform?.baseCharacter ? '기본 외형' : '유니폼'} 효과 <span>{uniform ? `· ${uniform.name}` : ''}</span></h3></div>
-    <div className={styles.effectColumns} data-testid={`catalog-uniform-effects-${character.id}`}>
-      <EffectGroup title="리더 스킬" rows={uniform?.leader} tone="leader" />
-      <EffectGroup title="패시브 스킬" rows={uniform?.passive} tone="passive" />
-      <EffectGroup title="유니폼 효과" rows={uniform?.uniformEffect} tone="uniform" />
-    </div>
-  </section>;
+  </div>;
 }
 
 export function CharacterCatalogRegister({ selectedId, onSelect, onSelectCatalog }: Props) {
@@ -156,25 +167,36 @@ export function CharacterCatalogRegister({ selectedId, onSelect, onSelectCatalog
   const [sort, setSort] = useState<'catalog' | 'asc' | 'desc'>('catalog');
   const [expandedId, setExpandedId] = useState<string | null>(() => catalogIndex.slice(0, 50).some((entry) => entry.character.id === selectedId) ? selectedId! : catalogIndex[0]?.character.id ?? null);
   const [uniforms, setUniforms] = useState<Record<string, number>>({});
-  const [uniformPages, setUniformPages] = useState<Record<string, number>>({});
+  const [effectFilter, setEffectFilter] = useState<string[]>([]);
+  const [finderOpen, setFinderOpen] = useState(false);
+  const [kitOpen, setKitOpen] = useState(false);
+  const [effectSources, setEffectSources] = useState<EffectSource[]>([]);
+  const [effectMinimum, setEffectMinimum] = useState(0);
   const [artifactStars, setArtifactStars] = useState<Record<string, CatalogArtifactStar>>({});
   const tableRef = useRef<HTMLDivElement>(null);
   const deferredQuery = useDeferredValue(query);
   const results = useMemo(() => {
-    const entries = catalogIndex.filter((entry) => catalogEntryMatches(entry, deferredQuery, source, filters)).map((entry) => entry.character);
+    const entries = catalogIndex.filter((entry) => catalogEntryMatches(entry, deferredQuery, source, filters)).map((entry) => entry.character)
+      .filter((character) => !effectFilter.length || effectFilter.every((key) => characterEffectKeys(character).has(key)));
     return sort === 'catalog' ? entries : entries.sort((a, b) => (sort === 'asc' ? 1 : -1) * a.name.localeCompare(b.name, 'ko'));
-  }, [deferredQuery, source, filters, sort]);
+  }, [deferredQuery, source, filters, sort, effectFilter]);
+  const foundEffects = useMemo(() => {
+    if (!finderOpen || !effectFilter.length) return [];
+    return results.flatMap((character) => {
+      const appearance = findAppearanceEffects(character, effectFilter, effectMinimum, effectSources);
+      return appearance ? [{ character, ...appearance }] : [];
+    }).sort((a, b) => b.score - a.score || a.character.name.localeCompare(b.character.name, 'ko'));
+  }, [finderOpen, effectFilter, effectMinimum, effectSources, results]);
   const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
   const currentPage = Math.min(page, pageCount - 1);
   const pageStart = currentPage * pageSize;
   const visible = results.slice(pageStart, pageStart + pageSize);
-  const activeFilterCount = filterIconGroups.reduce((count, group) => count + filters[group.key].length, 0);
+  const activeFilterCount = filterIconGroups.reduce((count, group) => count + filters[group.key].length, 0) + effectFilter.length;
   const changePage = (next: number) => { setPage(Math.max(0, Math.min(next, pageCount - 1))); tableRef.current?.scrollTo({ top: 0 }); };
   const toggleSort = () => { setSort((current) => current === 'asc' ? 'desc' : 'asc'); changePage(0); };
-  const resetFilters = () => { setQuery(''); setSource('ALL'); setFilters(createCatalogFilters()); changePage(0); };
+  const resetFilters = () => { setQuery(''); setSource('ALL'); setFilters(createCatalogFilters()); setEffectFilter([]); setEffectMinimum(0); setEffectSources([]); changePage(0); };
   const selectUniform = (characterId: string, index: number) => {
     setUniforms((current) => ({ ...current, [characterId]: index }));
-    setUniformPages((current) => ({ ...current, [characterId]: Math.floor(index / catalogUniformPageSize) }));
   };
   const expand = (character: CatalogCharacter, force = false) => {
     const nextId = !force && expandedId === character.id ? null : character.id;
@@ -184,8 +206,8 @@ export function CharacterCatalogRegister({ selectedId, onSelect, onSelectCatalog
 
   return <section className={styles.register} aria-label="전체 캐릭터 DB" data-testid="character-catalog-register">
     <div className={styles.heading}>
-      <div><p className={styles.eyebrow}>CHARACTER DB</p><h2>전체 캐릭터 DB</h2></div>
-      <p className={styles.totals}>총 <strong>{catalogIndex.length}</strong>명의 캐릭터 <span /> <strong>{uniformCount}</strong>개의 유니폼 <span /> <strong>{artifactCount}</strong>개의 아티팩트</p>
+      <div className={styles.catalogTitle}><span><LibraryBig size={24} aria-hidden="true" /></span><h2>캐릭터 DB</h2></div>
+      <dl className={styles.catalogMetrics}><div><dt>캐릭터</dt><dd>{catalogIndex.length}</dd></div><div><dt>유니폼</dt><dd>{uniformCount}</dd></div><div><dt>아티팩트</dt><dd>{artifactCount}</dd></div></dl>
     </div>
     <form className={styles.toolbar} onSubmit={(event) => { event.preventDefault(); changePage(0); }}>
       <label className={styles.search}><Search size={18} aria-hidden="true" /><input aria-label="전체 캐릭터 DB 검색" value={query} onChange={(event) => { setQuery(event.target.value); changePage(0); }} placeholder="캐릭터명 / 유니폼명 / 아티팩트명 / 효과 텍스트로 검색하세요." />
@@ -193,8 +215,29 @@ export function CharacterCatalogRegister({ selectedId, onSelect, onSelectCatalog
       </label>
       <select aria-label="캐릭터 데이터 출처" value={source} onChange={(event) => { setSource(event.target.value as CatalogSourceFilter); changePage(0); }}>{catalogSourceOptions.map((value) => <option key={value} value={value}>{value === 'ALL' ? '전체' : '동기화 데이터'}</option>)}</select>
       <button type="button" className={styles.reset} onClick={resetFilters} disabled={!query && !activeFilterCount && source === 'ALL'}>필터 초기화{activeFilterCount ? ` ${activeFilterCount}` : ''}</button>
+      <button type="button" className={styles.finderToggle} aria-expanded={finderOpen} aria-controls="catalog-effect-finder" onClick={() => { setKitOpen(false); setFinderOpen((value) => !value); }}>효과로 찾기{effectFilter.length ? ` ${effectFilter.length}` : ''}<ChevronDown size={15} /></button>
+      <button type="button" className={styles.finderToggle} aria-pressed={kitOpen} onClick={() => { setFinderOpen(false); setKitOpen((value) => !value); }}>효과 아이콘</button>
       <button type="submit" className={styles.submit}>검색</button>
     </form>
+    {kitOpen ? <EffectIconReference /> : finderOpen ? <div className={styles.finderLayout} id="catalog-effect-finder">
+      <EffectFinder selected={effectFilter} enabled={effectSources} minimum={effectMinimum} onMinimum={setEffectMinimum}
+        onEnabled={(key) => setEffectSources((current) => current.includes(key) ? current.filter((value) => value !== key) : [...current, key])}
+        onClear={() => { setEffectFilter([]); setEffectMinimum(0); setEffectSources([]); changePage(0); }}
+        onToggle={(key) => { setEffectFilter((current) => current.includes(key) ? current.filter((value) => value !== key) : [...current, key]); changePage(0); }} />
+      <section className={styles.finderResults} aria-label="효과 검색 결과">
+        <div className={styles.finderHead}><span>순위</span><span>캐릭터 · 유니폼</span><span>일치 효과 · 기타 효과</span><span>최고 수치</span></div>
+        {foundEffects.map(({ character, uniform, uniformIndex, all, hits, score }, index) => <details key={character.id} className={styles.finderMatch}>
+          <summary><strong>{index + 1}</strong><span className={styles.finderIdentity}><CatalogImage src={uniform.imageUrl} fallbackSrc={character.imageUrl} alt="" size={42} /><span><strong>{character.name}</strong><small>{uniform.name}</small></span></span>
+            <span className={styles.finderChips}>{hits.map(({ effect, title }, hitIndex) => <span key={hitIndex} title={title}><EffectChip effect={effect} highlight /></span>)}
+              <EffectTiles keys={[...new Set(all.map(({ effect }) => effect.key).filter((key) => !effectFilter.includes(key)))]} max={5} /></span>
+            <span className={styles.finderScore}>{score ? <>{score}<small>{hits.some(({ effect }) => effect.v === score && !effect.unit) ? '%' : ''}</small></> : '—'}</span>
+          </summary>
+          <CatalogDetails character={character} selectedIndex={uniforms[character.id] ?? uniformIndex} onSelect={(selectedIndex) => selectUniform(character.id, selectedIndex)}
+            star={artifactStars[character.id] ?? 6} onStarChange={(star) => setArtifactStars((current) => ({ ...current, [character.id]: star }))} highlight={effectFilter} />
+        </details>)}
+        <p className={styles.finderCount} role="status">{effectFilter.length ? `${foundEffects.length}명 일치 · 캐릭터별 최고 유니폼 기준` : '찾을 효과를 선택하세요.'}</p>
+      </section>
+    </div> : <>
     <div className={styles.mobileTools}>
       <button type="button" className={styles.mobileFilterToggle} aria-expanded={mobileFiltersOpen} aria-controls="catalog-trait-filters" onClick={() => setMobileFiltersOpen((value) => !value)}>특성 필터{activeFilterCount ? ` · ${activeFilterCount}` : ''}<ChevronDown size={16} /></button>
       <button type="button" className={styles.mobileSort} data-testid="catalog-mobile-sort" aria-label={sort === 'asc' ? '캐릭터 이름 내림차순 정렬' : '캐릭터 이름 오름차순 정렬'} onClick={toggleSort}>{sort === 'desc' ? '이름 역순' : '이름순'}<ArrowDownUp size={14} /></button>
@@ -206,8 +249,8 @@ export function CharacterCatalogRegister({ selectedId, onSelect, onSelectCatalog
     </div>
     <div ref={tableRef} className={styles.tableScroll} tabIndex={0} role="region" aria-label="캐릭터 목록" aria-busy={query !== deferredQuery}>
       <table className={styles.table} data-testid="character-db-register-table">
-        <colgroup><col className={styles.serialColumn} /><col className={styles.nameColumn} />{filterIconGroups.map((group) => <col key={group.key} className={group.key === 'ability' ? styles.abilityColumn : styles.traitColumn} />)}<col className={styles.artifactColumn} /><col className={styles.uniformColumn} /><col className={styles.toggleColumn} /></colgroup>
-        <thead><tr><th scope="col" className={styles.serial}>#</th><th scope="col" aria-sort={sort === 'asc' ? 'ascending' : sort === 'desc' ? 'descending' : 'none'}>캐릭터</th>{filterIconGroups.map((group) => <th scope="col" key={group.key}>{group.label}</th>)}<th scope="col">아티팩트</th><th scope="col">유니폼</th><th scope="col"><button type="button" className={styles.sortButton} aria-label={sort === 'asc' ? '캐릭터 이름 내림차순 정렬' : '캐릭터 이름 오름차순 정렬'} onClick={toggleSort}><ArrowDownUp size={15} /></button></th></tr></thead>
+        <colgroup><col className={styles.serialColumn} /><col className={styles.nameColumn} /><col className={styles.traitColumn} /><col className={styles.leaderColumn} /><col className={styles.passiveColumn} /><col className={styles.uniformColumn} /><col className={styles.toggleColumn} /></colgroup>
+        <thead><tr><th scope="col" className={styles.serial}>#</th><th scope="col" aria-sort={sort === 'asc' ? 'ascending' : sort === 'desc' ? 'descending' : 'none'}>캐릭터</th><th scope="col">특성</th><th scope="col">리더</th><th scope="col">패시브</th><th scope="col">유니폼</th><th scope="col"><button type="button" className={styles.sortButton} aria-label={sort === 'asc' ? '캐릭터 이름 내림차순 정렬' : '캐릭터 이름 오름차순 정렬'} onClick={toggleSort}><ArrowDownUp size={15} /></button></th></tr></thead>
         {visible.map((character, index) => {
           const selectedUniformIndex = catalogUniformIndex(character, uniforms[character.id]);
           const uniform = character.uniforms[selectedUniformIndex];
@@ -221,23 +264,22 @@ export function CharacterCatalogRegister({ selectedId, onSelect, onSelectCatalog
               <th scope="row" className={styles.nameCell}><button type="button" className={styles.characterButton} aria-expanded={expanded} aria-controls={`catalog-details-${character.id}`} aria-label={`${character.name} 상세 ${expanded ? '접기' : '펼치기'}`} onClick={() => expand(character)}>
                 <CatalogImage src={uniform?.imageUrl ?? character.imageUrl} fallbackSrc={character.imageUrl} alt="" size={39} className={styles.characterPortrait} /><span>{character.name}</span>
               </button></th>
-              {groups.map((group) => <td key={group.key} className={styles.traitCell} data-trait-group={group.key}><div className={styles.traits}>{group.icons.length ? group.icons.map((icon) => <TraitIcon key={icon.key} icon={icon} label={group.label} />) : <span className={styles.muted} aria-label={`${group.label} 미등록`}>—</span>}</div></td>)}
-              <td className={styles.artifactCell}>{character.artifact ? <button type="button" className={styles.artifactSummary} aria-label={`${character.name} 아티팩트 상세 보기`} onClick={() => expand(character, true)}>
-                <CatalogImage src={character.artifact.imageUrl} alt="" size={34} className={styles.artifactThumbnail} /><span><strong>{character.artifact.name}</strong><small>{character.artifact.skill}</small></span>
-              </button> : <span className={styles.muted}>미등록</span>}</td>
+              <td className={styles.traitCell}><div className={styles.traits}>{groups.map((group) => <span key={group.key} className={styles.traitGroup} data-trait-group={group.key}>{group.icons.map((icon) => <TraitIcon key={icon.key} icon={icon} label={group.label} />)}</span>)}</div></td>
+              <td className={styles.effectCell} data-testid={`catalog-leader-${character.id}`}><EffectTiles keys={lineEffectKeys(uniform?.leader)} max={5} /></td>
+              <td className={styles.effectCell}><EffectTiles keys={lineEffectKeys([...(uniform?.passive ?? []), ...(uniform?.uniformEffect ?? [])])} max={6} /></td>
               <td className={styles.uniformCell}><div className={styles.uniformPreview}>
                 <div className={styles.previewImages}>{preview.map((entry, uniformIndex) => <button type="button" key={`${uniformIndex}:${entry.name}`} title={`${entry.name}${entry.baseCharacter ? ' · 기본 외형' : ''}`} aria-label={`${character.name} ${entry.name} 미리보기`} aria-pressed={uniformIndex === selectedUniformIndex} onClick={() => { selectUniform(character.id, uniformIndex); expand(character, true); }}>
                   <CatalogImage src={entry.imageUrl} fallbackSrc={character.imageUrl} alt="" size={34} className={styles.previewPortrait} />
                 </button>)}</div>
                 <button type="button" className={styles.mobileUniformLabel} onClick={() => expand(character, true)}>유니폼 {character.uniforms.filter((entry) => !entry.baseCharacter).length}개 <ChevronRight size={13} /></button>
-                {remaining > 0 ? <button type="button" className={styles.moreUniforms} aria-label={`${character.name} 남은 외형 ${remaining}개 보기`} onClick={() => { setUniformPages((current) => ({ ...current, [character.id]: 1 })); expand(character, true); }}>+{remaining}</button> : null}
+                {remaining > 0 ? <button type="button" className={styles.moreUniforms} aria-label={`${character.name} 남은 외형 ${remaining}개 보기`} onClick={() => expand(character, true)}>+{remaining}</button> : null}
               </div></td>
               <td className={styles.toggleCell}><button type="button" className={styles.expandButton} aria-expanded={expanded} aria-controls={`catalog-details-${character.id}`} aria-label={`${character.name} 상세 ${expanded ? '접기' : '펼치기'} 버튼`} onClick={() => expand(character)}>{expanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}</button></td>
             </tr>
-            {expanded ? <tr className={styles.detailRow}><td colSpan={columnCount}><div id={`catalog-details-${character.id}`} className={styles.detailPanel} data-testid={`catalog-expanded-${character.id}`}>
-              <ArtifactDetails character={character} star={artifactStars[character.id] ?? 6} onStarChange={(star) => setArtifactStars((current) => ({ ...current, [character.id]: star }))} />
-              <UniformDetails character={character} selectedIndex={selectedUniformIndex} page={uniformPages[character.id] ?? Math.floor(selectedUniformIndex / catalogUniformPageSize)} onSelect={(uniformIndex) => selectUniform(character.id, uniformIndex)} onPageChange={(next) => setUniformPages((current) => ({ ...current, [character.id]: next }))} />
-            </div></td></tr> : null}
+            {expanded ? <tr className={styles.detailRow}><td colSpan={columnCount}>
+              <CatalogDetails character={character} selectedIndex={selectedUniformIndex} onSelect={(uniformIndex) => selectUniform(character.id, uniformIndex)} highlight={effectFilter}
+                star={artifactStars[character.id] ?? 6} onStarChange={(star) => setArtifactStars((current) => ({ ...current, [character.id]: star }))} />
+            </td></tr> : null}
           </tbody>;
         })}
         {!visible.length ? <tbody><tr><td colSpan={columnCount} className={styles.emptyState}><Search size={26} aria-hidden="true" /><strong>검색 결과가 없습니다</strong><p>다른 검색어나 필터로 다시 찾아보세요.</p><button type="button" onClick={resetFilters}>검색 및 필터 초기화</button></td></tr></tbody> : null}
@@ -251,5 +293,6 @@ export function CharacterCatalogRegister({ selectedId, onSelect, onSelectCatalog
       </nav>
       <select aria-label="페이지당 캐릭터 수" value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); changePage(0); }}>{catalogPageSizes.map((size) => <option key={size} value={size}>{size}개씩 보기</option>)}</select>
     </div>
+    </>}
   </section>;
 }

@@ -1,19 +1,26 @@
 'use client';
 
-import type { ComicCardDefinition } from '@mff-data-hub/account';
+import { comicCardDatabase, type ComicCardDefinition } from '@mff-data-hub/account';
 import { ArrowRight, ChevronDown, ChevronRight, Layers3, Search, SearchX, X } from 'lucide-react';
 import Image from '@/components/ui/MffImage';
 import { type KeyboardEvent, useDeferredValue, useMemo, useRef, useState } from 'react';
-import { premiumComicCards, type CardOptionSlot, type EditableComicCardSlot } from '../lib/comicCardEditor';
+import { cardOptionSlots, premiumComicCards, resolveCardOptions, type CardOptionSlot, type EditableComicCardSlot } from '../lib/comicCardEditor';
 import { useModalDialog } from '../lib/useModalDialog';
 import styles from './CardPickerDialog.module.css';
 
-export type CardPickerFilter = 'all' | 'available' | 'equipped';
+const cardPickerFilters = [
+  { value: 'all', label: '전체' },
+  { value: 'premium', label: '프리미엄 카드' },
+  { value: 'equipped', label: '장착 중' },
+  { value: 'available', label: '교체 가능' },
+] as const;
+
+export type CardPickerFilter = (typeof cardPickerFilters)[number]['value'];
 export type CardPickerSelectedOptions = EditableComicCardSlot['selectedOptions'];
 type CardPickerSearchEntry = { card: ComicCardDefinition; searchText: string };
 
-const filterLabels: Record<CardPickerFilter, string> = { all: '전체', available: '교체 가능', equipped: '장착 중' };
-const optionalGroups = ['stat4', 'stat5', 'stat6'] as const;
+const groupsFor = (card?: ComicCardDefinition) => cardOptionSlots.filter((group) => group !== 'stat3' || card?.optionalStats.stat3?.length);
+const pickerCards = [...premiumComicCards, ...comicCardDatabase.filter((card) => card.type !== 'Premium')];
 
 export function normalizeCardPickerSearch(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9가-힣]+/g, '');
@@ -21,7 +28,7 @@ export function normalizeCardPickerSearch(value: string) {
 
 export function createCardPickerSearchEntries(cards: ComicCardDefinition[], formatOptionLabel: (value: string) => string): CardPickerSearchEntry[] {
   return cards.map((card) => {
-    const options = [...card.fixedStats, ...optionalGroups.flatMap((group) => card.optionalStats[group])];
+    const options = [...card.fixedStats, ...groupsFor(card).flatMap((group) => card.optionalStats[group] ?? [])];
     return {
       card,
       searchText: normalizeCardPickerSearch([card.id, card.name, card.type, card.note, ...options, ...options.map(formatOptionLabel)].join(' ')),
@@ -32,11 +39,13 @@ export function createCardPickerSearchEntries(cards: ComicCardDefinition[], form
 export function getCardPickerResults(entries: CardPickerSearchEntry[], query: string, filter: CardPickerFilter, equippedCardIds: ReadonlySet<string>) {
   const normalizedQuery = normalizeCardPickerSearch(query);
   const matching = normalizedQuery ? entries.filter((entry) => entry.searchText.includes(normalizedQuery)) : entries;
+  const premium = matching.filter(({ card }) => card.type === 'Premium');
   const equipped = matching.filter(({ card }) => equippedCardIds.has(card.id));
   const available = matching.filter(({ card }) => !equippedCardIds.has(card.id));
+  const filtered = { all: matching, premium, equipped, available };
   return {
-    counts: { all: matching.length, available: available.length, equipped: equipped.length },
-    cards: (filter === 'available' ? available : filter === 'equipped' ? equipped : matching).map(({ card }) => card),
+    counts: { all: matching.length, premium: premium.length, equipped: equipped.length, available: available.length },
+    cards: filtered[filter].map(({ card }) => card),
   };
 }
 
@@ -45,11 +54,7 @@ export function canConfirmCardPickerSelection(card: ComicCardDefinition | undefi
 }
 
 export function resolveCardPickerOptions(card: ComicCardDefinition, selection?: Partial<CardPickerSelectedOptions>): CardPickerSelectedOptions {
-  const readOption = (group: CardOptionSlot) => {
-    const option = selection?.[group];
-    return option && card.optionalStats[group].includes(option) ? option : card.optionalStats[group][0] ?? '';
-  };
-  return { stat4: readOption('stat4'), stat5: readOption('stat5'), stat6: readOption('stat6') };
+  return resolveCardOptions(card, selection);
 }
 
 export function commitCardPickerSelection(card: ComicCardDefinition | undefined, currentCardId: string | undefined, equippedCardIds: ReadonlySet<string>, onSelect: (cardId: string, selectedOptions: CardPickerSelectedOptions) => void, onClose: () => void, selectedOptions?: Partial<CardPickerSelectedOptions>) {
@@ -60,20 +65,25 @@ export function commitCardPickerSelection(card: ComicCardDefinition | undefined,
 }
 
 export function getCardPickerComparison(currentCard: ComicCardDefinition | undefined, currentSlot: EditableComicCardSlot | undefined, candidateCard: ComicCardDefinition | undefined, candidateDraft?: Partial<CardPickerSelectedOptions>) {
-  const currentOptions = optionalGroups.map((group) => currentCard && currentSlot?.cardId === currentCard.id ? currentSlot.selectedOptions[group] || null : null);
+  const currentOption = (group: CardOptionSlot) =>
+    currentCard && currentSlot?.cardId === currentCard.id ? currentSlot.selectedOptions[group] || null : null;
+  const currentOptions = groupsFor(currentCard).map(currentOption);
   const sameCard = Boolean(currentCard && candidateCard?.id === currentCard.id);
-  const candidateOptions = optionalGroups.map((group, index) => {
+  const candidateGroups = groupsFor(candidateCard);
+  const candidateOptions = candidateGroups.map((group) => {
     const draftOption = candidateDraft?.[group];
-    if (draftOption && candidateCard?.optionalStats[group].includes(draftOption)) return draftOption;
-    return sameCard ? currentOptions[index] : candidateCard?.optionalStats[group][0] ?? null;
+    if (draftOption && candidateCard?.optionalStats[group]?.includes(draftOption)) return draftOption;
+    return sameCard ? currentOption(group) : candidateCard?.optionalStats[group]?.[0] ?? null;
   });
   const currentFixed = new Set((currentCard?.fixedStats ?? []).map(normalizeCardPickerSearch));
   return {
     currentOptions,
     candidateOptions,
-    candidateSelectedOptions: { stat4: candidateOptions[0] ?? '', stat5: candidateOptions[1] ?? '', stat6: candidateOptions[2] ?? '' },
+    candidateSelectedOptions: candidateCard ? resolveCardOptions(
+      candidateCard, Object.fromEntries(candidateGroups.map((group, index) => [group, candidateOptions[index] ?? ''])),
+    ) : { stat4: '', stat5: '', stat6: '' },
     changedFixed: (candidateCard?.fixedStats ?? []).map((option) => !sameCard && !currentFixed.has(normalizeCardPickerSearch(option))),
-    changedOptional: candidateOptions.map((option, index) => normalizeCardPickerSearch(option ?? '') !== normalizeCardPickerSearch(currentOptions[index] ?? '')),
+    changedOptional: candidateOptions.map((option, index) => normalizeCardPickerSearch(option ?? '') !== normalizeCardPickerSearch(currentOption(candidateGroups[index]) ?? '')),
   };
 }
 
@@ -98,6 +108,7 @@ function CardComparisonPanel({ card, options, variant, changedFixed = [], change
 }) {
   const title = variant === 'current' ? '현재 장착' : '교체할 카드';
   const imageUrl = card?.localImageUrl ?? card?.sourceImageUrl;
+  const optionalGroups = groupsFor(card);
   return (
     <section className={styles.comparisonPanel} data-variant={variant} aria-label={title} data-testid={`card-picker-${variant}`}>
       <h3 className={styles.comparisonLabel}>{title}</h3>
@@ -119,7 +130,7 @@ function CardComparisonPanel({ card, options, variant, changedFixed = [], change
                 <h5>추가 옵션</h5>
                 <ul aria-live={variant === 'candidate' ? 'polite' : undefined}>{options.map((option, index) => (
                   <li id={`card-picker-${variant}-${optionalGroups[index]}`} key={optionalGroups[index]} data-changed={Boolean(changedOptional[index])} data-empty={!option}>
-                    <span className={styles.srOnly}>옵션 {index + 4}: </span>{option ? formatOptionLabel(option) : '미적용'}
+                    <span className={styles.srOnly}>옵션 {optionalGroups[index].slice(-1)}: </span>{option ? formatOptionLabel(option) : '미적용'}
                     {changedOptional[index] ? <span className={styles.srOnly}> · 현재 슬롯과 다른 옵션</span> : null}
                   </li>
                 ))}</ul>
@@ -130,15 +141,15 @@ function CardComparisonPanel({ card, options, variant, changedFixed = [], change
             <details className={styles.allCandidates}>
               <summary>가능한 추가 옵션 전체 보기<ChevronDown size={13} aria-hidden="true" /></summary>
               <div className={styles.candidateGroups}>{optionalGroups.map((group, index) => (
-                <section key={group} role="group" aria-label={`교체할 카드 옵션 ${index + 4} 선택`}>
-                  <h5>옵션 {index + 4}</h5>
-                  <ul>{card.optionalStats[group].map((option, optionIndex) => (
+                <section key={group} role="group" aria-label={`교체할 카드 옵션 ${group.slice(-1)} 선택`}>
+                  <h5>옵션 {group.slice(-1)}</h5>
+                  <ul>{card.optionalStats[group]?.map((option, optionIndex) => (
                     <li key={`${option}-${optionIndex}`}>
                       <button
                         type="button"
                         className={styles.candidateOptionButton}
                         aria-pressed={options[index] === option}
-                        aria-label={`옵션 ${index + 4}: ${formatOptionLabel(option)}`}
+                        aria-label={`옵션 ${group.slice(-1)}: ${formatOptionLabel(option)}`}
                         aria-controls={`card-picker-candidate-${group}`}
                         onClick={() => onOptionSelect?.(group, option)}
                       >{formatOptionLabel(option)}</button>
@@ -165,9 +176,9 @@ export function CardPickerDialog({ slotIndex, currentCard, currentSlot, equipped
   const gridRef = useRef<HTMLDivElement>(null);
   const comparisonRef = useRef<HTMLDivElement>(null);
   const deferredQuery = useDeferredValue(query);
-  const entries = useMemo(() => createCardPickerSearchEntries(premiumComicCards, formatOptionLabel), [formatOptionLabel]);
+  const entries = useMemo(() => createCardPickerSearchEntries(pickerCards, formatOptionLabel), [formatOptionLabel]);
   const results = useMemo(() => getCardPickerResults(entries, deferredQuery, filter, equippedCardIds), [entries, deferredQuery, filter, equippedCardIds]);
-  const selectedCard = premiumComicCards.find((card) => card.id === selectedCardId) ?? currentCard;
+  const selectedCard = pickerCards.find((card) => card.id === selectedCardId) ?? currentCard;
   const comparison = getCardPickerComparison(currentCard, currentSlot, selectedCard, selectedCard ? candidateDrafts[selectedCard.id] : undefined);
   const canConfirm = canConfirmCardPickerSelection(selectedCard, currentCard?.id, equippedCardIds);
   const focusableCards = results.cards.filter((card) => card.id === currentCard?.id || !equippedCardIds.has(card.id));
@@ -180,7 +191,7 @@ export function CardPickerDialog({ slotIndex, currentCard, currentSlot, equipped
   };
 
   const selectCandidateOption = (group: CardOptionSlot, option: string) => {
-    if (!selectedCard?.optionalStats[group].includes(option)) return;
+    if (!selectedCard?.optionalStats[group]?.includes(option)) return;
     const cardId = selectedCard.id;
     setCandidateDrafts((drafts) => ({ ...drafts, [cardId]: { ...drafts[cardId], [group]: option } }));
   };
@@ -241,10 +252,10 @@ export function CardPickerDialog({ slotIndex, currentCard, currentSlot, equipped
             <input ref={searchRef} data-initial-focus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="카드 이름 또는 옵션 검색" aria-label="카드 검색" />
             {query ? <button type="button" onClick={() => { setQuery(''); searchRef.current?.focus(); }} aria-label="카드 검색어 지우기"><X size={15} /></button> : <span className={styles.searchHint}>이름 · 옵션</span>}
           </div>
-          <div className={styles.filters} role="group" aria-label="카드 장착 상태 필터">
-            {(Object.keys(filterLabels) as CardPickerFilter[]).map((value) => (
+          <div className={styles.filters} role="group" aria-label="카드 목록 필터">
+            {cardPickerFilters.map(({ value, label }) => (
               <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>
-                {filterLabels[value]}<span>{results.counts[value]}</span>
+                {label}<span>{results.counts[value]}</span>
               </button>
             ))}
           </div>
@@ -253,7 +264,7 @@ export function CardPickerDialog({ slotIndex, currentCard, currentSlot, equipped
         <section className={styles.collection} aria-label="카드 컬렉션">
           <p className={styles.srOnly} aria-live="polite" aria-atomic="true">검색 결과 {results.cards.length}개</p>
           <div className={styles.mobileCollectionToolbar}>
-            <span>프리미엄 카드 {results.cards.length}개</span>
+            <span>카드 {results.cards.length}개</span>
             <button type="button" onClick={() => comparisonRef.current?.scrollIntoView({ block: 'start' })}>선택 카드 비교<ChevronRight size={12} aria-hidden="true" /></button>
           </div>
           <p className={styles.srOnly} id="card-picker-keyboard-hint">방향키로 카드를 이동하고 Enter 또는 Space로 비교할 카드를 선택합니다. 교체 버튼을 눌러야 변경됩니다.</p>

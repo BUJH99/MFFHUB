@@ -4,6 +4,8 @@ import dynamic from 'next/dynamic';
 import {
   craftColors,
   craftStatOptions,
+  cardOptionSlots,
+  maxCraftStars,
   type CalculatedComicCard,
   summarizeComicCardSlots,
   type CardOptionSlot,
@@ -19,13 +21,14 @@ import { AccountSectionHeader } from '@/components/AccountSectionHeader';
 import Image from '@/components/ui/MffImage';
 import { useMemo, useState } from 'react';
 import { getXSwordElement, round1, type AccountStatKey, type ComicCardDefinition } from '@mff-data-hub/account';
-import { Settings2, Shield, Sparkles, Swords } from 'lucide-react';
+import { Activity, Shield, Sparkles, Star, Swords } from 'lucide-react';
 import cardStyles from './AccountInsights.module.css';
 import accountPage from './AccountPage.module.css';
 import { useComicCardSlots, useXSwordSlots, useTeamUpCollections } from '@/lib/useAccountEditors';
 import {
   formatNumber,
-  parseCardProcOption,
+  getCardProcDetails,
+  getCardStatLabel,
   formatCardOptionLabel,
   compactCardOptionLabel,
   formatCardProcSummary,
@@ -48,24 +51,24 @@ const cardEffectGroups: Array<{
   {
     title: '공격',
     icon: Swords,
-    keys: ['allBasicAttack', 'physicalAttack', 'energyAttack', 'criticalRate', 'criticalDamage', 'attackSpeed', 'elementalDamage', 'instinctAttack'],
+    keys: ['attackSpeed', 'criticalRate', 'criticalDamage', 'allBasicAttack', 'physicalAttack', 'energyAttack', 'ignoreDefense', 'ignoreDodge', 'concentration', 'pierce'],
   },
   {
     title: '방어',
     icon: Shield,
-    keys: ['maxHp', 'physicalDamageTakenDecrease', 'energyDamageTakenDecrease', 'pierceDamageTakenDecrease'],
+    keys: ['dodge', 'allBasicDefense', 'maxHp', 'physicalDefense', 'energyDefense', 'recoveryRate', 'fireResist', 'coldResist', 'lightningResist', 'poisonResist', 'mindResist'],
   },
   {
-    title: '유틸리티',
-    icon: Settings2,
-    keys: ['cooldownDuration', 'ignoreDefense', 'ignoreDodge'],
+    title: '상태 이상',
+    icon: Activity,
+    keys: ['movementSpeed', 'cooldownDuration', 'debuffDuration'],
   },
 ];
 
 function CardEffectStatRow({ statKey, value }: { statKey: AccountStatKey; value: number }) {
   return (
     <div className={cardStyles.statRow} data-zero={value === 0 ? 'true' : undefined}>
-      <dt>{compactCardOptionLabel(statKey)}</dt>
+      <dt>{getCardStatLabel(statKey)}</dt>
       <dd>{formatStatValue(statKey, value)}</dd>
     </div>
   );
@@ -73,17 +76,21 @@ function CardEffectStatRow({ statKey, value }: { statKey: AccountStatKey; value:
 
 function CardStatPanel({ cardSummary }: { cardSummary: ReturnType<typeof summarizeComicCardSlots> }) {
   const totalStats = useMemo(() => aggregateCardStats(cardSummary), [cardSummary]);
-  const triggerRows = cardSummary.calculatedCards
-    .filter((row) => row.card)
-    .flatMap(({ slot, card }, index) => (
-      Object.values(slot.selectedOptions)
-        .filter((option) => option.includes('Proc'))
-        .map((option) => ({ id: `${slot.slotId}-${option}`, label: compactCardOptionLabel(option), detail: formatCardProcSummary(option), card: `${index + 1}. ${card?.name ?? '카드'}` }))
-    ));
+  const triggerRows = cardSummary.calculatedCards.flatMap(({ slot, card }) => {
+    if (!card) return [];
+    return cardOptionSlots.flatMap((group) => {
+      const option = slot.selectedOptions[group];
+      if (!option || !card.optionalStats[group]?.includes(option)) return [];
+      const proc = getCardProcDetails(option, card.id);
+      return proc ? [{ ...proc, id: `${slot.slotId}-${group}`, card: card.name }] : [];
+    });
+  });
 
   return (
     <section className={accountPage.panel} aria-labelledby="card-stats-title">
-      <div className={accountPage.panelHeading}><h2 id="card-stats-title">세부 능력치</h2></div>
+      <div className={accountPage.panelHeading}>
+        <h2 id="card-stats-title">전체 카드 효과</h2>
+      </div>
       <div className={cardStyles.statGroups} role="region" aria-label="카드 세부 능력치">
         {cardEffectGroups.map((group) => {
           const Icon = group.icon;
@@ -94,14 +101,14 @@ function CardStatPanel({ cardSummary }: { cardSummary: ReturnType<typeof summari
             </section>
           );
         })}
-        <section className={cardStyles.statGroup} aria-label="발동 효과">
+        <section className={`${cardStyles.statGroup} ${cardStyles.procGroup}`} aria-label="발동 효과">
           <h3><span className={cardStyles.statIcon} aria-hidden="true"><Sparkles size={15} strokeWidth={2} /></span>발동 효과</h3>
           {triggerRows.length ? (
             <ul className={cardStyles.procList}>
               {triggerRows.map((row) => (
-                <li key={row.id} title={`${row.card}\n${row.detail}`}>
-                  <strong>{row.label}</strong>
-                  <span>{row.detail}</span>
+                <li key={row.id} title={row.card}>
+                  <strong>{row.label}</strong><b>{row.effect}</b>
+                  <span>{row.condition}</span>
                 </li>
               ))}
             </ul>
@@ -149,7 +156,6 @@ function ComicCardEditorCard({
           <CardSelect
             variant="quality"
             label={`카드 슬롯 ${index + 1} 품질`}
-            menuTitle="카드 품질"
             value={String(slot.quality)}
             options={[1, 2, 3, 4, 5, 6, 7].map((quality) => ({ value: String(quality), label: `품질 ${quality}` }))}
             onChange={(value) => onQualityChange(Number(value))}
@@ -161,10 +167,10 @@ function ComicCardEditorCard({
       <section className={cardStyles.optionGroup} aria-label={`카드 슬롯 ${index + 1} 기본 옵션`}>
         <h4>기본 옵션</h4>
         <dl className={cardStyles.optionList}>
-          {card?.fixedStats.map((stat) => (
-            <div className={cardStyles.baseRow} key={stat}>
+          {card?.fixedStats.map((stat, statIndex) => (
+            <div className={cardStyles.baseRow} key={`${statIndex}-${stat}`}>
               <dt>{compactCardOptionLabel(stat)}</dt>
-              <dd>{getCardOptionDisplayValue(stat, slot.quality, 'fixed')}</dd>
+              <dd>{getCardOptionDisplayValue(stat, slot.quality, 'fixed', statIndex)}</dd>
             </div>
           ))}
         </dl>
@@ -173,29 +179,46 @@ function ComicCardEditorCard({
       <section className={cardStyles.optionGroup} aria-label={`카드 슬롯 ${index + 1} 추가 옵션`}>
         <h4>추가 옵션</h4>
         <div className={cardStyles.optionList}>
-          {card ? cardOptionSlots.map((optionSlot) => (
-            <div className={cardStyles.extraRow} key={`${slot.slotId}-${optionSlot.key}`}>
+          {card ? cardOptionSlots.map((optionSlot) => {
+            const options = card.optionalStats[optionSlot];
+            if (!options?.length) return null;
+            const label = `옵션 ${optionSlot.slice(-1)}`;
+            const selected = slot.selectedOptions[optionSlot] ?? '';
+            return <div className={cardStyles.extraRow} key={optionSlot}>
               <CardSelect
-                label={`카드 슬롯 ${index + 1} ${optionSlot.label}`}
-                menuTitle={`추가 ${optionSlot.label}`}
+                label={`카드 슬롯 ${index + 1} ${label}`}
+                menuTitle={`추가 ${label}`}
                 searchable
-                value={slot.selectedOptions[optionSlot.key]}
-                options={card.optionalStats[optionSlot.key].map((option) => ({
+                value={selected}
+                options={options.map((option) => ({
                   value: option,
                   label: compactCardOptionLabel(option),
-                  meta: getCardOptionDisplayValue(option, slot.quality, 'optional'),
-                  description: parseCardProcOption(option) ? formatCardProcSummary(option) : undefined,
+                  meta: getCardOptionDisplayValue(option, slot.quality, optionSlot),
+                  description: formatCardProcSummary(option, card.id),
                 }))}
-                onChange={(value) => onOptionChange(optionSlot.key, value)}
+                onChange={(value) => onOptionChange(optionSlot, value)}
               />
-              <span className={cardStyles.optionValue}>{getCardOptionDisplayValue(slot.selectedOptions[optionSlot.key], slot.quality, 'optional')}</span>
-            </div>
-          )) : null}
+              <span className={cardStyles.optionValue}>{getCardOptionDisplayValue(selected, slot.quality, optionSlot)}</span>
+            </div>;
+          }) : null}
         </div>
       </section>
 
-      <section className={cardStyles.optionGroup} aria-label={`카드 슬롯 ${index + 1} 세공 옵션`}>
-        <h4>세공 옵션 <span className={cardStyles.blueCount}><span aria-hidden="true" />파랑 {calculated.blueStars}/{slot.crafted.length}</span></h4>
+      {card?.type === 'Premium' && <section className={`${cardStyles.optionGroup} ${cardStyles.craftGroup}`} aria-label={`카드 슬롯 ${index + 1} 세공 옵션`}>
+        <h4>
+          세공 옵션
+          <span className={cardStyles.craftCounts}>
+            {craftColors.map(({ id, label }) => {
+              const count = calculated.starCounts[id];
+              return count > 0 ? (
+                <span key={id} className={cardStyles.craftCount} data-color={id} role="img" aria-label={`${label} 별 ${count}/${maxCraftStars}`} title={`${label} 별 ${count}/${maxCraftStars}`}>
+                  <Star size={11} fill="currentColor" aria-hidden="true" />
+                  <span>{count}/{maxCraftStars}</span>
+                </span>
+              ) : null;
+            })}
+          </span>
+        </h4>
         <div className={cardStyles.craftGrid}>
           {slot.crafted.map((craft, craftIndex) => (
             <div className={cardStyles.craftRow} key={`${slot.slotId}-craft-${craftIndex}`}>
@@ -211,26 +234,20 @@ function ComicCardEditorCard({
                 label={`카드 슬롯 ${index + 1} 세공 ${craftIndex + 1} 옵션`}
                 menuTitle={`세공 옵션 ${craftIndex + 1}`}
                 searchable
-                value={craft.stat}
+                value={craft.stat ?? ''}
                 menuClassName={cardStyles.craftMenu}
                 menuMinWidth={152}
-                options={craftStatOptions.map((option) => ({ value: option.key, label: compactCardOptionLabel(option.key) }))}
+                options={craftStatOptions[craftIndex].map((stat) => ({ value: stat, label: compactCardOptionLabel(stat) }))}
                 onChange={(value) => onCraftChange(craftIndex, { stat: value as AccountStatKey })}
               />
-              <span className={cardStyles.optionValue}>{formatCraftStatValue(craft.stat, craft.color)}</span>
+              <span className={cardStyles.optionValue}>{formatCraftStatValue(craft.stat, slot.quality)}</span>
             </div>
           ))}
         </div>
-      </section>
+      </section>}
     </li>
   );
 }
-
-const cardOptionSlots: Array<{ key: CardOptionSlot; label: string }> = [
-  { key: 'stat4', label: '옵션 4' },
-  { key: 'stat5', label: '옵션 5' },
-  { key: 'stat6', label: '옵션 6' },
-];
 
 export type AccountSpecPage = 'cards' | 'xSwords' | 'teamUps';
 

@@ -124,21 +124,24 @@ export function replaceWorldBossStageTeamMember(
   stageKey: string,
   teamId: string,
   slot: number,
-  expected: WorldBossStagePick,
+  expected: WorldBossStagePick | undefined,
   replacement: Omit<WorldBossStagePick, 'id'>,
 ): WorldBossStageTeamStore {
   const teams = store[stageKey];
   const team = teams?.find((entry) => entry.id === teamId);
   const member = team?.members[slot];
-  if (!team || !member || member.id !== expected.id || member.characterId !== expected.characterId
-    || member.uniformName !== expected.uniformName || member.uniformImageUrl !== expected.uniformImageUrl
+  if (!team || slot < 0 || slot >= WORLD_BOSS_TEAM_SIZE || slot > team.members.length
+    || member?.id !== expected?.id || member?.characterId !== expected?.characterId
+    || member?.uniformName !== expected?.uniformName || member?.uniformImageUrl !== expected?.uniformImageUrl
     || team.members.some((entry, index) => index !== slot && entry.characterId === replacement.characterId)) return store;
+  const members = [...team.members];
+  members[slot] = { id: member?.id ?? `${team.id}:slot:${slot + 1}`, ...replacement };
 
   return {
     ...store,
     [stageKey]: teams.map((entry) => entry === team ? {
       ...team,
-      members: team.members.map((entryMember, index) => index === slot ? { id: member.id, ...replacement } : entryMember),
+      members,
     } : entry),
   };
 }

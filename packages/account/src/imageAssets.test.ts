@@ -10,7 +10,9 @@ describe('account image assets', () => {
 
   it('normalizes generated comic-card fallback URLs', () => {
     expect(comicCardDatabase.length).toBeGreaterThan(100);
-    expect(comicCardDatabase.every((card) => card.sourceImageUrl.startsWith('https://thanosvibs.money/images/cards/'))).toBe(true);
+    const syncedCards = comicCardDatabase.filter((card) => card.sourceUrl === 'https://thanosvibs.money/cards');
+    expect(syncedCards.length).toBeGreaterThan(100);
+    expect(syncedCards.every((card) => card.sourceImageUrl.startsWith('https://thanosvibs.money/images/cards/'))).toBe(true);
     expect(comicCardDatabase.every((card) => !card.sourceImageUrl.includes('/static/'))).toBe(true);
   });
 });

@@ -5,15 +5,27 @@ import { describe, expect, it } from 'vitest';
 import { TierListSection } from './TierListSection';
 
 describe('tier board presentation', () => {
-  it.each(['pve', 'pvp'] as const)('renders the %s board with all four type columns and accessible filters', mode => {
+  it.each([['pve', 'PVE'], ['pvp', 'PVP'], ['support', 'Support']] as const)('starts the %s board in All View with accessible filters', (mode, label) => {
     const html = renderToStaticMarkup(createElement(TierListSection, { mode }));
-    for (const label of ['컴뱃', '블래스트', '스피드', '유니버셜', 'aria-label="타입 필터: ALL TYPE"', 'aria-label="티어 필터: ALL TIER"', 'aria-label="타입별 티어 보드"']) expect(html.includes(label), label).toBe(true);
-    expect(html.match(/aria-haspopup="listbox"/g)).toHaveLength(2);
-    expect(html.includes(mode.toUpperCase() + ' 티어리스트')).toBe(true);
-    expect(html).toContain('>Tier List</h2>');
+    for (const label of ['aria-label="타입 필터"', 'aria-label="티어리스트 모드"', '전체 캐릭터',
+      mode === 'support' ? 'aria-label="Support 티어 보드"' : 'aria-label="통합 티어 보드"']) expect(html.includes(label), label).toBe(true);
+    expect(html).toContain('role="switch"');
+    expect(html).toContain(label + ' 티어리스트');
+    expect(html).toContain(`>${label} 티어리스트</h2>`);
     expect(html).toContain('aria-label="티어리스트 모드"');
-    expect(html).toContain(`aria-pressed="true">${mode.toUpperCase()}</button>`);
-    expect(html).toContain(`aria-pressed="false">${mode === 'pve' ? 'PVP' : 'PVE'}</button>`);
+    expect(html).toContain(`aria-current="page">${label}</button>`);
+    for (const other of ['PVE', 'PVP', 'Support'].filter((option) => option !== label)) {
+      expect(html).toContain(`>${other}</button>`);
+    }
+    if (mode !== 'support') expect(html).toContain('aria-label="보기 방식"');
+    if (mode !== 'support') expect(html).toContain('타입별</button>');
+    if (mode !== 'support') expect(html).toContain('aria-pressed="true"><svg');
+    if (mode !== 'support') expect(html.indexOf('통합</button>')).toBeLessThan(html.indexOf('타입별</button>'));
+    if (mode === 'support') {
+      expect(html).toContain('>PVE</div>');
+      expect(html).toContain('>PVP</div>');
+    }
+    expect(html.indexOf('작업실</button>')).toBeLessThan(html.indexOf('aria-label="티어리스트 새로고침"'));
     expect(html.includes('티어·캐릭터 추가 및 구성 관리')).toBe(false);
     expect(html.includes('자료 보기 방식')).toBe(true);
   });

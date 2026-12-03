@@ -36,6 +36,11 @@
   min-width: 0;
   padding: 24px;
 }
+.pveTabs { display: flex; gap: 4px; border-bottom: 1px solid #e0e5e9; }
+.pveTabs button { min-height: 44px; padding: 0 16px; border-bottom: 3px solid transparent; color: #5f6b78; font-weight: 700; }
+.pveTabs button[aria-current='page'] { margin-bottom: -1px; border-bottom-color: #08694c; color: #08694c; }
+.pveTabs button:focus-visible { outline: 2px solid #08694c; outline-offset: -2px; }
+.content .pveTabs + section { margin-block-start: 14px; }
 
 .catalogMain {
   display: flex;

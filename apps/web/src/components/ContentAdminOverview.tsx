@@ -9,8 +9,9 @@ import { CollaborationToolbar } from './CollaborationToolbar';
 
 export function ContentAdminOverview() {
   const [documentId, setDocumentId] = useState<ContentDocumentId>('alliance-abx');
-  const seed = useCallback(() => documentId.startsWith('tier-') ? createTierSeed(documentId === 'tier-pve' ? 'pve' : 'pvp') : createAllianceSeed(documentId === 'alliance-abx' ? 'ABX' : 'ABL'), [documentId]);
-  const workspace = useCollaborativeDocument(documentId, seed, documentId.startsWith('tier-') ? validateTierEntities : validateAllianceEntities);
+  const document = contentDocuments[documentId];
+  const seed = useCallback(() => document.kind === 'tier' ? createTierSeed(document.mode) : createAllianceSeed(document.mode), [document]);
+  const workspace = useCollaborativeDocument(documentId, seed, document.kind === 'tier' ? validateTierEntities : validateAllianceEntities);
   return <section className="rounded-lg border border-emerald-100 bg-white p-5">
     <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
       <div><h2 className="text-xl font-bold text-slate-950">공용 자료 관리</h2><p className="mt-1 text-sm text-slate-500">자료별 편집 권한, 발행 이력, 수정 제안과 원천 데이터 검토를 관리합니다.</p></div>

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { accountStorage, getAccountScope, isCurrentAccountScope, type AccountScope } from './accountStorage';
 import { getScopedAccessToken } from './personalDataScope';
 import { supabase } from './supabase';
-import { cachePublishedContent, commandContent, contentError, diffContentEntities, isContentConnectionError, overlayContentChanges, readCachedPublishedContent, readContent, stableContentJson, stageContentChanges } from './collaboration';
+import { commandContent, contentError, diffContentEntities, isContentConnectionError, overlayContentChanges, readCachedPublishedContent, readContent, stableContentJson, stageContentChanges } from './collaboration';
 import { collaborationJournalKeys, migrateCollaborationJournal } from './collaborationJournal';
 import { canEditContent, canPublishContent, contentDocuments, type ContentChange, type ContentConflict, type ContentDocumentId, type ContentEntity, type ContentMode, type ContentSeedEntity, type ContentSnapshot } from './collaborationTypes';
 
@@ -101,13 +101,18 @@ export function useCollaborativeDocument(
       }
       if (readMode === 'published') {
         setPublished(next);
-        cachePublishedContent(next);
       }
       setStatus(readMode === 'draft' ? pendingRef.current.length ? '저장하지 않은 변경이 있습니다.' : '서버 초안과 동기화되었습니다.' : next.release ? `공용 버전 ${next.release.version}` : '기본 자료 · 아직 공용 발행본이 없습니다.');
     } catch (cause) {
       if (!ownsOperation(owner) || requestId !== requestRef.current) return;
-      setOffline(true);
-      const cached = !snapshotRef.current && readMode === 'published' ? readCachedPublishedContent(documentId) : null;
+      const accessDenied = isPermissionRejection(cause);
+      setOffline(!accessDenied);
+      if (accessDenied) {
+        setSnapshot(null);
+        snapshotRef.current = null;
+        setPublished(null);
+      }
+      const cached = !accessDenied && !snapshotRef.current && readMode === 'published' ? readCachedPublishedContent(documentId) : null;
       if (cached) {
         setSnapshot(cached);
         setPublished(cached);
@@ -152,15 +157,24 @@ export function useCollaborativeDocument(
 
   useEffect(() => {
     const refresh = () => { if (document.visibilityState === 'visible') void reload(); };
+    let refreshTimer: number | undefined;
+    const scheduleRefresh = () => {
+      if (refreshTimer !== undefined || document.visibilityState !== 'visible') return;
+      refreshTimer = window.setTimeout(() => { refreshTimer = undefined; refresh(); }, 120);
+    };
     const markOffline = () => { setOffline(true); setConnected(false); setStatus('오프라인 · 입력 내용이 유지됩니다.'); };
-    window.addEventListener('focus', refresh);
-    window.addEventListener('online', refresh);
+    window.addEventListener('focus', scheduleRefresh);
+    window.addEventListener('online', scheduleRefresh);
     window.addEventListener('offline', markOffline);
-    document.addEventListener('visibilitychange', refresh);
+    document.addEventListener('visibilitychange', scheduleRefresh);
     const interval = window.setInterval(refresh, 45000);
     return () => {
-      window.removeEventListener('focus', refresh); window.removeEventListener('online', refresh); window.removeEventListener('offline', markOffline);
-      document.removeEventListener('visibilitychange', refresh); window.clearInterval(interval);
+      window.removeEventListener('focus', scheduleRefresh);
+      window.removeEventListener('online', scheduleRefresh);
+      window.removeEventListener('offline', markOffline);
+      document.removeEventListener('visibilitychange', scheduleRefresh);
+      window.clearInterval(interval);
+      if (refreshTimer !== undefined) window.clearTimeout(refreshTimer);
     };
   }, [reload]);
 
@@ -336,10 +350,10 @@ export function useCollaborativeDocument(
     await execute('initialize', { entities: seedRef.current(), summary: '기존 기본 자료를 공동 초안으로 가져오기' });
     if (ownsOperation(owner)) setMode('draft');
   }, [captureOwner, execute, ownsOperation, setMode]);
-  const publish = useCallback(async (summary: string) => {
+  const publish = useCallback(async (summary: string, notifyRequesters?: boolean) => {
     const owner = captureOwner();
     if (pendingRef.current.length) throw new Error('먼저 초안 변경을 저장해 주세요.');
-    await execute('publish', { expectedRevision: snapshotRef.current?.document.draftRevision ?? 0, summary });
+    await execute('publish', { expectedRevision: snapshotRef.current?.document.draftRevision ?? 0, summary, ...(notifyRequesters ? { notifyRequesters } : {}) });
     if (ownsOperation(owner)) setStatus('새 공용 버전이 발행되었습니다.');
   }, [captureOwner, execute, ownsOperation]);
   const restore = useCallback(async (releaseId: string, summary: string) => {

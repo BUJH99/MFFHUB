@@ -6,9 +6,18 @@ const mocks = vi.hoisted(() => ({
   current: true,
   token: vi.fn<() => Promise<string | null>>(),
   rpc: vi.fn(),
+  storage: new Map<string, string>(),
 }));
 vi.mock('./supabase', () => ({ supabase: { rpc: mocks.rpc } }));
-vi.mock('./accountStorage', () => ({ getAccountScope: () => mocks.scope, isCurrentAccountScope: () => mocks.current }));
+vi.mock('./accountStorage', () => ({
+  getAccountScope: () => mocks.scope,
+  isCurrentAccountScope: () => mocks.current,
+  accountStorage: {
+    getItem: (key: string) => mocks.storage.get(key),
+    setItem: (key: string, value: string) => mocks.storage.set(key, value),
+    removeItem: (key: string) => mocks.storage.delete(key),
+  },
+}));
 vi.mock('./personalDataScope', () => ({ getScopedAccessToken: mocks.token }));
 
 import { commandContent, contentError, diffContentEntities, manageContent, overlayContentChanges, readContent, releaseEntities, stableContentJson, stageContentChanges } from './collaboration';
@@ -24,6 +33,7 @@ function response(data: unknown, error: unknown = null) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.storage.clear();
   mocks.scope = { userId: 'user-a', generation: 1 }; mocks.current = true;
   mocks.token.mockResolvedValue('scoped-token');
   response(snapshot);
@@ -82,6 +92,35 @@ describe('collaboration change algebra', () => {
 });
 
 describe('collaboration scoped RPC transport', () => {
+  const released = {
+    ...snapshot, document: { ...snapshot.document, visibility: 'public', publishedReleaseId: 'release-1' },
+    release: { id: 'release-1', version: 1 },
+  };
+
+  it('reuses the released entities while accepting updated role and document metadata', async () => {
+    response(released);
+    await readContent('tier-pve', 'published');
+    response({ ...released, document: { ...released.document, draftRevision: 7 }, role: 'viewer', entities: null });
+    expect(await readContent('tier-pve', 'published')).toMatchObject({ entities: released.entities, role: 'viewer', document: { draftRevision: 7 } });
+    expect(mocks.rpc).toHaveBeenLastCalledWith('collab_read_if_changed', { p_document_id: 'tier-pve', p_known_release_id: 'release-1' });
+
+    const next = { ...released, release: { id: 'release-2', version: 2 }, entities: [entity('b', 1, 'replacement')] };
+    response(next);
+    expect(await readContent('tier-pve', 'published')).toEqual(next);
+    response({ ...next, entities: null });
+    expect((await readContent('tier-pve', 'published')).entities).toEqual(next.entities);
+    expect(mocks.rpc).toHaveBeenLastCalledWith('collab_read_if_changed', { p_document_id: 'tier-pve', p_known_release_id: 'release-2' });
+  });
+
+  it('drops the published cache on a permission denial and keeps the server error', async () => {
+    response(released);
+    await readContent('tier-pve', 'published');
+    const error = { code: '42501', message: 'document access denied' };
+    response(null, error);
+    await expect(readContent('tier-pve', 'published')).rejects.toBe(error);
+    expect(mocks.storage.size).toBe(0);
+  });
+
   it('pins the account access token on an authorized read', async () => {
     const query = response(snapshot);
     expect(await readContent('tier-pve', 'draft')).toBe(snapshot);
