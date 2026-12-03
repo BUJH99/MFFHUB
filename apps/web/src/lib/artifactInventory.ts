@@ -58,6 +58,20 @@ export function getArtifactRecord(entry: ArtifactCatalogEntry, stored?: StoredMy
   return { grade, status: hasMyArtifact({ artifactStars: grade, artifactOwned: stored?.artifactOwned }) ? 'owned' : 'missing' };
 }
 
+export const artifactMemoMaxLength = 100;
+
+export function getArtifactMemo(stored?: StoredMyCharacterBuild) {
+  return typeof stored?.artifactMemo === 'string' ? stored.artifactMemo : '';
+}
+
+/** Stores a single-line memo with the build; an empty memo removes the field. */
+export function updateArtifactMemo(stored: StoredMyCharacterBuild | undefined, memo: string): StoredMyCharacterBuild {
+  const value = memo.replace(/\s+/g, ' ').trim().slice(0, artifactMemoMaxLength);
+  const next: StoredMyCharacterBuild = { ...stored };
+  delete next.artifactMemo;
+  return value ? { ...next, artifactMemo: value } : next;
+}
+
 export function updateArtifactRecord(stored: StoredMyCharacterBuild | undefined, record: ArtifactRecord): StoredMyCharacterBuild {
   if (record.status === 'missing') {
     return { ...stored, artifactStars: 0, artifactOwned: undefined, artifactEquipped: undefined };

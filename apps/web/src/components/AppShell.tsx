@@ -74,7 +74,7 @@ export function AppShell() {
         <Sidebar section={section} setSection={setSection} mobileOpen={mobileSidebarOpen} onMobileClose={() => setMobileSidebarOpen(false)} />
         <main className={`${styles.main} ${section === 'myCharacters' ? styles.ledgerMain : section === 'db' ? styles.catalogMain : ''}`}>
           <Header section={section} onSelect={setSection} onOpenMobileMenu={() => setMobileSidebarOpen(true)} />
-          <div className={`mff-main-grid ${styles.content} ${isAccountSpec ? styles.accountSpecContent : ''} ${section === 'myCharacters' ? styles.ledgerContent : section === 'db' ? styles.catalogContent : ''}`}>
+          <div className={`mff-main-grid ${styles.content} ${section === 'myCharacters' ? styles.ledgerContent : section === 'db' ? styles.catalogContent : ''}`}>
             <div className="min-w-0 space-y-5">
               {section === 'accountCards' ? <DashboardSection page="cards" /> : null}
               {section === 'accountXSwords' ? <DashboardSection page="xSwords" /> : null}

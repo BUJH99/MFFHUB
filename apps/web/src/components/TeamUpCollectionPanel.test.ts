@@ -35,10 +35,10 @@ describe('TeamUpCollectionPanel runway interaction contract', () => {
     expect(source).toContain('aria-labelledby={`${id}-heading`}');
     expect(source.indexOf('<AccountSectionHeader')).toBeLessThan(source.indexOf('<div className={styles.layout}>'));
     expect(source).toContain("label: '누적 컬렉션 레벨', value: headerSummary.collectionLevel");
-    expect(source).toContain('suffix: `/${headerSummary.maximumCollectionLevel}`');
-    expect(source).toContain("{ label: '팀 컬렉션', value: headerSummary.collectionCount, icon: 'collections'");
-    expect(source).toContain("label: '해금 옵션', value: `${headerSummary.unlockedOptions}/${headerSummary.maximumOptions}`, icon: 'unlocked'");
-    expect(source).toContain('action={<button type="button" className={styles.textButton}');
+    expect(source).toContain('suffix: `/ ${headerSummary.maximumCollectionLevel}`');
+    expect(source).toContain("{ label: '팀업 컬렉션', value: headerSummary.collectionCount, testId: 'teamup-collection-count' }");
+    expect(source).toContain("{ label: '해금 옵션', value: headerSummary.unlockedOptions, suffix: `/ ${headerSummary.maximumOptions}`, testId: 'teamup-unlocked-options' }");
+    expect(source).toContain(`action={<button type="button" onClick={() => setDialog('guide')} aria-label="팀업 가이드"`);
     expect(source).not.toContain('styles.topbar');
     expect(css).not.toMatch(/\.topbar|\.titleIcon|\.titleCopy|\.intro\s*\{/);
   });
@@ -76,13 +76,13 @@ describe('TeamUpCollectionPanel runway interaction contract', () => {
   it('uses the selected eight-row runway and a focused inspector without any ownership display', () => {
     expect(source).toContain('data-testid="account-team-up-page"');
     expect(source).toContain("useState('x-force')");
-    expect(source).toContain("label: '마일스톤 런웨이'");
-    expect(source).toContain("label: '팀업 옵션 설정'");
+    expect(source).toContain("{ id: 'runway', label: '마일스톤' }");
+    expect(source).toContain("{ id: 'options', label: '옵션 설정' }");
     expect(source).toContain('collections.map((row, originalIndex)');
-    expect(source).toContain('className={styles.inspector}');
+    expect(source).toContain('className={`${accountPage.panel} ${styles.inspector}`}');
     expect(source).not.toMatch(/coverageRows|averageCoverage|영웅 보유|보유 현황|localStorage/);
     expect(createDefaultTeamUpCollections()).toHaveLength(8);
-    expect(css).toContain('grid-template-columns: minmax(0, 1fr) 396px');
+    expect(css).toContain('grid-template-columns: minmax(0, 1fr) minmax(20rem, 23rem)');
   });
 
   it('selects rows without changing account values and edits with original persisted indices', () => {
@@ -94,6 +94,13 @@ describe('TeamUpCollectionPanel runway interaction contract', () => {
     expect(source).toContain('onOptionLevelChange(collectionIndex, clampTeamUpOptionLevel(value))');
     expect(source).toContain('onOptionChange(collectionIndex, optionIndex, optionId)');
     expect(source).not.toContain('collections.sort(');
+  });
+
+  it('colours each collection rail with its team logo accent and falls back to the page accent', () => {
+    expect(source).toContain("'x-force': '#0796a8'");
+    expect(source).toContain("style={{ '--team-accent': teamUpAccents[row.themeId] } as CSSProperties}");
+    expect(css).toMatch(/\.railFill\s*\{[^}]*background:\s*var\(--team-accent, var\(--acc-accent\)\)/);
+    expect(css).toMatch(/\.railDots > span\[data-complete='true'\]\s*\{[^}]*background:\s*var\(--team-accent, var\(--acc-accent\)\)/);
   });
 
   it('uses the actual cumulative bonus table and equal milestone interval interpolation', () => {
@@ -130,8 +137,9 @@ describe('TeamUpCollectionPanel runway interaction contract', () => {
     expect(position(99)).toBe(100);
     const positions = Array.from({ length: 19 }, (_, level) => position(level));
     expect(positions.every((value, index) => index === 0 || value > positions[index - 1])).toBe(true);
-    expect(source).toContain('detailed || level > 0 ? runwayLevels.slice(1) : runwayLevels');
-    expect(source).toContain('(clampTeamUpLevel(value) / 18) * 100');
+    // Lv.0 is the rail origin, so it can never be shown as a completed milestone.
+    expect(source).toContain('data-complete={milestone > 0 && level >= milestone}');
+    expect(source).toContain("'--team-progress': `${runwayPosition(level)}%`");
   });
 
   it('brings the stacked mobile editor into view and returns to the selected team without changing the URL', () => {
@@ -144,11 +152,12 @@ describe('TeamUpCollectionPanel runway interaction contract', () => {
     expect(css).toContain('scroll-margin-top: 140px');
   });
 
-  it('shows all real members while limiting only the small row portraits to five', () => {
+  it('shows every real member in both the team rows and the inspector', () => {
     expect(getTeamUpTheme('x-force')?.targetHeroIds).toHaveLength(10);
     expect(source).toContain('theme?.targetHeroIds.map((heroId, index)');
-    expect(source).toContain('rowTheme.targetHeroIds.slice(0, 5)');
-    expect(source).toContain('팀업 멤버 <span>({heroes.length})</span>');
+    expect(source).toContain('rowTheme.targetHeroIds.map((heroId, index)');
+    expect(source).not.toContain('targetHeroIds.slice(');
+    expect(source).toContain('<h3 id={`${id}-members-label`}>팀업 멤버</h3><span className={accountPage.badge}>{heroes.length}</span>');
     expect(source).toContain('getTeamUpHeroIcon(heroId, theme.targetHeroes[index])');
     expect(source).toContain('src={theme.iconImageUrl}');
   });
@@ -178,12 +187,14 @@ describe('TeamUpCollectionPanel runway interaction contract', () => {
     expect(source).toContain('tabIndex={activeTab === tab.id ? 0 : -1}');
     for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End']) expect(source).toContain(`event.key === '${key}'`);
     expect(source).toContain('querySelectorAll<HTMLButtonElement>');
+    expect(source).toContain('aria-pressed={selected}');
     expect(css).toContain(':focus-visible');
-    expect(css).toContain('.optionSlot:focus-within');
   });
 
-  it('connects all three help actions to native modal dialogs with safe focus restoration', () => {
-    for (const kind of ['guide', 'members', 'effects']) expect(source).toContain(`setDialog('${kind}')`);
+  it('connects the guide and option-effect actions to native modal dialogs with safe focus restoration', () => {
+    for (const kind of ['guide', 'effects']) expect(source).toContain(`setDialog('${kind}')`);
+    // Every member is visible in the inspector, so the separate members dialog is gone.
+    expect(source).not.toContain("setDialog('members')");
     expect(source).toContain('const dialogRef = useModalDialog();');
     expect(source).toContain('onCancel={onClose}');
     expect(source).toContain('if (!event.currentTarget.open) onClose()');

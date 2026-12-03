@@ -134,8 +134,10 @@ export function TeamUpOptionPicker({ themeName, optionIndex, selectedOptions, on
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); show(); }
         }}
       >
-        <span className={styles.slotNumber}>{optionIndex + 1}</span>
-        <strong>{selected?.shortLabel ?? '선택'}</strong>
+        <span className={styles.triggerCopy}>
+          <span className={styles.short}>{selected?.shortLabel ?? '—'}</span>
+          <span className={styles.triggerLabel}>{selected?.label ?? '선택 안 함'}</span>
+        </span>
         <ChevronDown aria-hidden="true" className={open ? styles.chevronOpen : undefined} />
       </button>
       {open && position ? createPortal(

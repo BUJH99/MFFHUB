@@ -58,11 +58,11 @@ describe('shared card-screen typography', () => {
   it('preserves the selected card screen typography and saved large-text option', () => {
     const cardCss = readSource('../components/AccountInsights.module.css');
     const headerCss = readSource('../components/AccountSectionHeader.module.css');
-    expect(headerCss).toMatch(/\.copy :is\(h1, h2\)\s*\{[^}]*font-size:\s*1\.875rem;[^}]*font-weight:\s*780;/);
+    expect(headerCss).toMatch(/\.identity :is\(h1, h2\)\s*\{[^}]*font-size:\s*1\.875rem;[^}]*font-weight:\s*800;/);
     expect(headerCss).toContain('font-family: var(--mff-font-sans)');
     expect(headerCss).not.toMatch(/font-size:[^;]*\dpx/);
-    expect(cardCss).toMatch(/\.cardName h3\s*\{[^}]*font-size:\s*0\.8125rem;[^}]*font-weight:\s*700;/);
-    expect(cardCss).toContain('font-weight: 500');
+    expect(cardCss).toMatch(/\.cardName\s*\{[^}]*font-size:\s*0\.9375rem;[^}]*font-weight:\s*800;/);
+    expect(cardCss).not.toMatch(/font-size:[^;]*\dpx/);
     expect(globals).toContain("html[data-mff-text-scale='large'] {\n  font-size: 17px;");
   });
 });

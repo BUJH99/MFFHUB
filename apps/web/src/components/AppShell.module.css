@@ -37,10 +37,6 @@
   padding: 24px;
 }
 
-.accountSpecContent {
-  padding: 0 28px 24px 20px;
-}
-
 .catalogMain {
   display: flex;
   height: 100dvh;
@@ -97,9 +93,5 @@
   }
   .content {
     padding: 20px var(--mff-mobile-inline-pad, 16px);
-  }
-
-  .accountSpecContent {
-    padding-top: 0;
   }
 }

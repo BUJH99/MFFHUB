@@ -21,6 +21,7 @@ import { useMemo, useState } from 'react';
 import { getXSwordElement, round1, type AccountStatKey, type ComicCardDefinition } from '@mff-data-hub/account';
 import { Settings2, Shield, Sparkles, Swords } from 'lucide-react';
 import cardStyles from './AccountInsights.module.css';
+import accountPage from './AccountPage.module.css';
 import { useComicCardSlots, useXSwordSlots, useTeamUpCollections } from '@/lib/useAccountEditors';
 import {
   formatNumber,
@@ -45,17 +46,17 @@ const cardEffectGroups: Array<{
   keys: AccountStatKey[];
 }> = [
   {
-    title: '공격 관련',
+    title: '공격',
     icon: Swords,
     keys: ['allBasicAttack', 'physicalAttack', 'energyAttack', 'criticalRate', 'criticalDamage', 'attackSpeed', 'elementalDamage', 'instinctAttack'],
   },
   {
-    title: '방어 관련',
+    title: '방어',
     icon: Shield,
     keys: ['maxHp', 'physicalDamageTakenDecrease', 'energyDamageTakenDecrease', 'pierceDamageTakenDecrease'],
   },
   {
-    title: '유틸리티 관련',
+    title: '유틸리티',
     icon: Settings2,
     keys: ['cooldownDuration', 'ignoreDefense', 'ignoreDodge'],
   },
@@ -63,23 +64,17 @@ const cardEffectGroups: Array<{
 
 function CardEffectStatRow({ statKey, value }: { statKey: AccountStatKey; value: number }) {
   return (
-    <div className={cardStyles.summaryStat}>
+    <div className={cardStyles.statRow} data-zero={value === 0 ? 'true' : undefined}>
       <dt>{compactCardOptionLabel(statKey)}</dt>
       <dd>{formatStatValue(statKey, value)}</dd>
     </div>
   );
 }
 
-function CardEffectSummary({ cardSummary, physicalAttack, energyAttack, totalPierce, swordPierce }: {
-  cardSummary: ReturnType<typeof summarizeComicCardSlots>;
-  physicalAttack: number;
-  energyAttack: number;
-  totalPierce: number;
-  swordPierce: number;
-}) {
+function CardStatPanel({ cardSummary }: { cardSummary: ReturnType<typeof summarizeComicCardSlots> }) {
   const totalStats = useMemo(() => aggregateCardStats(cardSummary), [cardSummary]);
-  const equippedCards = cardSummary.calculatedCards.filter((row) => row.card);
-  const triggerRows = equippedCards
+  const triggerRows = cardSummary.calculatedCards
+    .filter((row) => row.card)
     .flatMap(({ slot, card }, index) => (
       Object.values(slot.selectedOptions)
         .filter((option) => option.includes('Proc'))
@@ -87,44 +82,31 @@ function CardEffectSummary({ cardSummary, physicalAttack, energyAttack, totalPie
     ));
 
   return (
-    <section className={cardStyles.summary} aria-labelledby="card-summary-title">
-      <AccountSectionHeader
-        headingId="card-summary-title"
-        icon="cards"
-        title="카드"
-        primary={{
-          label: '관통력',
-          value: `+${formatNumber(totalPierce)}%`,
-          detail: `카드 ${formatNumber(cardSummary.pierce)}% · 소드 ${formatNumber(swordPierce)}%`,
-          testId: 'card-total-pierce',
-        }}
-        secondary={[
-          { label: '물리 공격력', value: `+${formatNumber(physicalAttack)}%`, icon: 'physical', testId: 'card-physical-attack' },
-          { label: '에너지 공격력', value: `+${formatNumber(energyAttack)}%`, icon: 'energy', testId: 'card-energy-attack' },
-        ]}
-      />
-      <div className={cardStyles.summaryDetails} role="region" aria-label="카드 세부 능력치">
-          {cardEffectGroups.map((group) => {
-            const Icon = group.icon;
-            return (
-              <article key={group.title} className={cardStyles.summaryGroup}>
-                <h3><Icon size={17} aria-hidden="true" />{group.title}</h3>
-                <dl>{group.keys.map((key) => <CardEffectStatRow key={key} statKey={key} value={Number(totalStats[key] ?? 0)} />)}</dl>
-              </article>
-            );
-          })}
-          <article className={cardStyles.summaryGroup}>
-            <h3><Sparkles size={17} aria-hidden="true" />발동 효과 관련</h3>
-            <div className={cardStyles.procList}>
-              {triggerRows.length ? triggerRows.map((row) => (
-                <div key={row.id} className={cardStyles.procEffect} title={`${row.card}\n${row.detail}`}>
-                  <span>{row.label}</span>
-                  <p className={cardStyles.procDetail}>{row.detail}</p>
-                  <small>{row.card}</small>
-                </div>
-              )) : <p className={cardStyles.emptyProc}>선택된 발동 옵션 없음</p>}
-            </div>
-          </article>
+    <section className={accountPage.panel} aria-labelledby="card-stats-title">
+      <div className={accountPage.panelHeading}><h2 id="card-stats-title">세부 능력치</h2></div>
+      <div className={cardStyles.statGroups} role="region" aria-label="카드 세부 능력치">
+        {cardEffectGroups.map((group) => {
+          const Icon = group.icon;
+          return (
+            <section key={group.title} className={cardStyles.statGroup} aria-label={group.title}>
+              <h3><span className={cardStyles.statIcon} aria-hidden="true"><Icon size={15} strokeWidth={2} /></span>{group.title}</h3>
+              <dl>{group.keys.map((key) => <CardEffectStatRow key={key} statKey={key} value={Number(totalStats[key] ?? 0)} />)}</dl>
+            </section>
+          );
+        })}
+        <section className={cardStyles.statGroup} aria-label="발동 효과">
+          <h3><span className={cardStyles.statIcon} aria-hidden="true"><Sparkles size={15} strokeWidth={2} /></span>발동 효과</h3>
+          {triggerRows.length ? (
+            <ul className={cardStyles.procList}>
+              {triggerRows.map((row) => (
+                <li key={row.id} title={`${row.card}\n${row.detail}`}>
+                  <strong>{row.label}</strong>
+                  <span>{row.detail}</span>
+                </li>
+              ))}
+            </ul>
+          ) : <p className={cardStyles.emptyProc}>없음</p>}
+        </section>
       </div>
     </section>
   );
@@ -151,18 +133,18 @@ function ComicCardEditorCard({
 }) {
   const imageUrl = card?.localImageUrl ?? card?.sourceImageUrl;
   const title = card?.name ?? '카드 없음';
+  const slotNumber = String(index + 1).padStart(2, '0');
 
   return (
-    <article className={cardStyles.cardRow} data-testid={`comic-card-row-${index + 1}`} aria-label={`카드 슬롯 ${index + 1}: ${title}`}>
-      <div className={cardStyles.cardIdentity}>
-        <div className={cardStyles.cardName}>
-          <span className={cardStyles.slotNumber}>{String(index + 1).padStart(2, '0')}</span>
-          <h3>{title}</h3>
-          <span className={cardStyles.cardTag}>관통 +{formatNumber(calculated.pierce)}%</span>
-        </div>
-        <button type="button" onClick={onOpenPicker} className={cardStyles.cardArtwork} aria-label={`카드 슬롯 ${index + 1} 이미지로 교체`}>
-          {imageUrl ? <Image src={imageUrl} alt={title} fill sizes="76px" priority={index === 0} unoptimized className={cardStyles.cardImage} /> : <span>카드 선택</span>}
-        </button>
+    <li className={cardStyles.slot} data-testid={`comic-card-row-${index + 1}`} aria-label={`카드 슬롯 ${index + 1}: ${title}`}>
+      <button type="button" onClick={onOpenPicker} className={cardStyles.cardArtwork} aria-label={`카드 슬롯 ${index + 1} 이미지로 교체`}>
+        {imageUrl ? <Image src={imageUrl} alt={title} fill sizes="88px" priority={index === 0} unoptimized className={cardStyles.cardImage} /> : <span>카드 선택</span>}
+      </button>
+
+      <div className={cardStyles.identity}>
+        <span className={cardStyles.slotNumber}>{slotNumber}</span>
+        <h3 className={cardStyles.cardName}>{title}</h3>
+        <span className={cardStyles.pierceChip}>관통 +{formatNumber(calculated.pierce)}%</span>
         <div className={cardStyles.cardControls}>
           <CardSelect
             variant="quality"
@@ -173,15 +155,14 @@ function ComicCardEditorCard({
             onChange={(value) => onQualityChange(Number(value))}
           />
           <button type="button" onClick={onOpenPicker} className={cardStyles.replaceButton} aria-label={`카드 슬롯 ${index + 1} 교체`}>교체</button>
-          <span className={cardStyles.craftCount}>파랑 {calculated.blueStars} / 6</span>
         </div>
       </div>
 
       <section className={cardStyles.optionGroup} aria-label={`카드 슬롯 ${index + 1} 기본 옵션`}>
-        <h4>기본 옵션 <span>({card?.fixedStats.length ?? 0})</span></h4>
-        <dl className={cardStyles.optionRows}>
+        <h4>기본 옵션</h4>
+        <dl className={cardStyles.optionList}>
           {card?.fixedStats.map((stat) => (
-            <div className={cardStyles.optionRow} key={stat}>
+            <div className={cardStyles.baseRow} key={stat}>
               <dt>{compactCardOptionLabel(stat)}</dt>
               <dd>{getCardOptionDisplayValue(stat, slot.quality, 'fixed')}</dd>
             </div>
@@ -190,10 +171,10 @@ function ComicCardEditorCard({
       </section>
 
       <section className={cardStyles.optionGroup} aria-label={`카드 슬롯 ${index + 1} 추가 옵션`}>
-        <h4>추가 옵션 <span>(3)</span></h4>
-        <div className={cardStyles.optionRows}>
+        <h4>추가 옵션</h4>
+        <div className={cardStyles.optionList}>
           {card ? cardOptionSlots.map((optionSlot) => (
-            <div className={cardStyles.optionRow} key={`${slot.slotId}-${optionSlot.key}`}>
+            <div className={cardStyles.extraRow} key={`${slot.slotId}-${optionSlot.key}`}>
               <CardSelect
                 label={`카드 슬롯 ${index + 1} ${optionSlot.label}`}
                 menuTitle={`추가 ${optionSlot.label}`}
@@ -213,40 +194,35 @@ function ComicCardEditorCard({
         </div>
       </section>
 
-      <section className={`${cardStyles.optionGroup} ${cardStyles.craftGroup}`} aria-label={`카드 슬롯 ${index + 1} 세공 옵션`}>
-        <h4>세공 옵션 <span>({slot.crafted.length})</span></h4>
-        <div className={cardStyles.craftColumns}>
-          {[slot.crafted.slice(0, 3), slot.crafted.slice(3)].map((craftColumn, columnIndex) => (
-            <div className={cardStyles.optionRows} key={columnIndex}>
-              {craftColumn.map((craft, rowIndex) => {
-                const craftIndex = columnIndex * 3 + rowIndex;
-                return (
-                  <div className={`${cardStyles.optionRow} ${cardStyles.craftRow}`} key={`${slot.slotId}-craft-${craftIndex}`}>
-                    <CardSelect
-                      variant="color"
-                      label={`카드 슬롯 ${index + 1} 세공 ${craftIndex + 1} 색상`}
-                      menuTitle="세공 색상"
-                      value={craft.color}
-                      options={craftColors.map((color) => ({ value: color.id, label: color.label, color: color.id }))}
-                      onChange={(value) => onCraftChange(craftIndex, { color: value as CraftColor })}
-                    />
-                    <CardSelect
-                      label={`카드 슬롯 ${index + 1} 세공 ${craftIndex + 1} 옵션`}
-                      menuTitle={`세공 옵션 ${craftIndex + 1}`}
-                      searchable
-                      value={craft.stat}
-                      options={craftStatOptions.map((option) => ({ value: option.key, label: compactCardOptionLabel(option.key), meta: formatCraftStatValue(option.key, craft.color) }))}
-                      onChange={(value) => onCraftChange(craftIndex, { stat: value as AccountStatKey })}
-                    />
-                    <span className={cardStyles.optionValue}>{formatCraftStatValue(craft.stat, craft.color)}</span>
-                  </div>
-                );
-              })}
+      <section className={cardStyles.optionGroup} aria-label={`카드 슬롯 ${index + 1} 세공 옵션`}>
+        <h4>세공 옵션 <span className={cardStyles.blueCount}><span aria-hidden="true" />파랑 {calculated.blueStars}/{slot.crafted.length}</span></h4>
+        <div className={cardStyles.craftGrid}>
+          {slot.crafted.map((craft, craftIndex) => (
+            <div className={cardStyles.craftRow} key={`${slot.slotId}-craft-${craftIndex}`}>
+              <CardSelect
+                variant="color"
+                label={`카드 슬롯 ${index + 1} 세공 ${craftIndex + 1} 색상`}
+                menuTitle="세공 색상"
+                value={craft.color}
+                options={craftColors.map((color) => ({ value: color.id, label: color.label, color: color.id }))}
+                onChange={(value) => onCraftChange(craftIndex, { color: value as CraftColor })}
+              />
+              <CardSelect
+                label={`카드 슬롯 ${index + 1} 세공 ${craftIndex + 1} 옵션`}
+                menuTitle={`세공 옵션 ${craftIndex + 1}`}
+                searchable
+                value={craft.stat}
+                menuClassName={cardStyles.craftMenu}
+                menuMinWidth={152}
+                options={craftStatOptions.map((option) => ({ value: option.key, label: compactCardOptionLabel(option.key) }))}
+                onChange={(value) => onCraftChange(craftIndex, { stat: value as AccountStatKey })}
+              />
+              <span className={cardStyles.optionValue}>{formatCraftStatValue(craft.stat, craft.color)}</span>
             </div>
           ))}
         </div>
       </section>
-    </article>
+    </li>
   );
 }
 
@@ -320,30 +296,46 @@ export function AccountSpecPanel({ page = 'cards' }: { page?: AccountSpecPage })
   }
 
   if (page === 'cards') {
+    const equippedCount = cardSummary.calculatedCards.filter((row) => row.card).length;
+    const swordPierce = Number(xSwordSummary.stats.pierce ?? 0);
+    const pierceDetail = swordPierce
+      ? `카드 ${formatNumber(cardSummary.pierce)}% · 소드 ${formatNumber(swordPierce)}%`
+      : `카드 ${formatNumber(cardSummary.pierce)}%`;
     return (
-      <section className={cardStyles.cardWorkspace} data-testid={pageMeta.testId}>
-        <CardEffectSummary
-          cardSummary={cardSummary}
-          physicalAttack={cardPhysicalAttack}
-          energyAttack={cardEnergyAttack}
-          totalPierce={customTotalPierce}
-          swordPierce={Number(xSwordSummary.stats.pierce ?? 0)}
+      <section className={`${accountPage.surface} ${cardStyles.cardWorkspace}`} data-testid={pageMeta.testId}>
+        <AccountSectionHeader
+          headingId="card-summary-title"
+          headingLevel={1}
+          icon="cards"
+          title="카드"
+          primary={{ label: '관통력', value: `+${formatNumber(customTotalPierce)}%`, detail: pierceDetail, testId: 'card-total-pierce' }}
+          secondary={[
+            { label: '물리 공격력', value: `+${formatNumber(cardPhysicalAttack)}%`, testId: 'card-physical-attack' },
+            { label: '에너지 공격력', value: `+${formatNumber(cardEnergyAttack)}%`, testId: 'card-energy-attack' },
+          ]}
         />
-        <div className={cardStyles.cardList} aria-label="장착 카드 5개와 전체 옵션">
-          {cardSummary.calculatedCards.map(({ slot, card, calculated }, index) => (
-            <ComicCardEditorCard
-              key={slot.slotId}
-              slot={slot}
-              card={card}
-              calculated={calculated}
-              index={index}
-              onOpenPicker={() => openCardPicker(index)}
-              onQualityChange={(quality) => updateCardSlot(index, { quality })}
-              onOptionChange={(optionSlot, value) => updateCardOption(index, optionSlot, value)}
-              onCraftChange={(craftIndex, patch) => updateCraft(index, craftIndex, patch)}
-            />
-          ))}
-        </div>
+        <CardStatPanel cardSummary={cardSummary} />
+        <section className={accountPage.panel} aria-labelledby="card-slots-title">
+          <div className={accountPage.panelHeading}>
+            <h2 id="card-slots-title">장착 카드</h2>
+            <span className={accountPage.badge} data-tone="accent">{equippedCount} / {cardSummary.calculatedCards.length}</span>
+          </div>
+          <ol className={cardStyles.slotList} aria-label="장착 카드 5개와 전체 옵션">
+            {cardSummary.calculatedCards.map(({ slot, card, calculated }, index) => (
+              <ComicCardEditorCard
+                key={slot.slotId}
+                slot={slot}
+                card={card}
+                calculated={calculated}
+                index={index}
+                onOpenPicker={() => openCardPicker(index)}
+                onQualityChange={(quality) => updateCardSlot(index, { quality })}
+                onOptionChange={(optionSlot, value) => updateCardOption(index, optionSlot, value)}
+                onCraftChange={(craftIndex, patch) => updateCraft(index, craftIndex, patch)}
+              />
+            ))}
+          </ol>
+        </section>
         {cardPickerSlot !== null ? (
           <CardPickerDialog
             slotIndex={cardPickerSlot}

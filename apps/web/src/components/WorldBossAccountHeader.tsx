@@ -96,10 +96,9 @@ export function WorldBossAccountHeader({ conquest, progressReady }: {
           {
             label: '정복 레벨 총합',
             value: progressReady && conquest.total !== null ? numberFormatter.format(conquest.total) : '—',
-            icon: 'collections',
             testId: 'world-boss-conquest-total',
           },
-          { label: '투지', value: ready ? displayStat(stats.valor) : '—', icon: 'mastery', testId: 'world-boss-valor' },
+          { label: '투지', value: ready ? displayStat(stats.valor) : '—', testId: 'world-boss-valor' },
         ]}
         action={
           <button

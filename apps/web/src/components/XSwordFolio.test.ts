@@ -11,10 +11,13 @@ describe('XSwordFolio interaction contract', () => {
     expect(source).toContain('<AccountSectionHeader');
     expect(source).toContain('headingId={`${id}-heading`}');
     expect(source).toContain('icon="swords"');
+    expect(source).toContain('headingLevel={1}');
     expect(source).toContain('formatNumber(masteryAllAttack)');
-    expect(source).toContain('value: `${rows.length}/6`');
-    expect(source).toContain('value: `${totalMastery}/36`');
+    expect(source).toContain("value: totalMastery, suffix: '/ 36', testId: 'x-sword-total-mastery'");
     expect(source).toContain("testId: 'x-sword-mastery-attack'");
+    // Every sword is always equipped, so the removed equipped count must not return.
+    expect(source).not.toContain('`${rows.length}/6`');
+    expect(source).not.toContain('장착');
     expect(source).not.toContain('styles.summary');
   });
   it('preserves the account page hook and uses all six real swords and six options', () => {
@@ -30,10 +33,12 @@ describe('XSwordFolio interaction contract', () => {
 
   it('keeps mastery bounded and invokes parent callbacks with original slot indices', () => {
     expect(source).toContain('Math.min(6, Math.max(0, Math.round(value)))');
-    expect(source).toContain('disabled={level <= 0}');
-    expect(source).toContain('disabled={level >= 6}');
-    expect(source).toContain('onMasteryChange(row.slotIndex, level - 1)');
-    expect(source).toContain('onMasteryChange(row.slotIndex, level + 1)');
+    expect(source).toContain('disabled={selectedLevel <= 0}');
+    expect(source).toContain('disabled={selectedLevel >= 6}');
+    expect(source).toContain('max={6}');
+    expect(source).toContain('onMasteryChange(selected.slotIndex, selectedLevel - 1)');
+    expect(source).toContain('onMasteryChange(selected.slotIndex, selectedLevel + 1)');
+    expect(source).toContain('onMasteryChange(selected.slotIndex, normalizeMastery(event.target.valueAsNumber))');
     expect(source).toContain('onOptionChange(row.slotIndex, optionIndex,');
   });
 
@@ -58,37 +63,36 @@ describe('XSwordFolio interaction contract', () => {
   });
 
   it('connects each selection to an accessible editor and supports directional navigation', () => {
-    expect(source).toContain('aria-expanded={active}');
-    expect(source).toContain('aria-controls={`${id}-panel-${row.slotIndex}`}');
+    expect(source).toContain('aria-pressed={active}');
+    expect(source).toContain('aria-controls={panelId}');
+    expect(source).toContain('id={panelId}');
     expect(source).toContain('role="region"');
+    expect(source).toContain("event.key === 'ArrowDown'");
+    expect(source).toContain("event.key === 'ArrowUp'");
     expect(source).toContain("event.key === 'ArrowRight'");
     expect(source).toContain("event.key === 'ArrowLeft'");
     expect(source).toContain("event.key === 'Home'");
     expect(source).toContain("event.key === 'End'");
-    expect(css).toContain(':focus-visible');
+    expect(source).toContain('focus({ preventScroll: true })');
   });
 
-  it('uses generated image assets, real library animation and both reduced-motion settings', () => {
+  it('uses generated image assets with the catalog image as a fallback and no layout animation', () => {
     expect(source).toContain('`/brand/xswords/folio/${element.id}.png`');
     expect(source).toContain('element.sourceImageUrl : asset');
-    expect(source).toContain("from 'motion/react'");
-    expect(source).toContain('layout={!reducedMotion}');
-    expect(source).toContain('useSyncExternalStore(subscribeMotionPreference, readMotionPreference, serverMotionPreference)');
-    expect(source).toContain("window.matchMedia('(prefers-reduced-motion: reduce)').matches");
-    expect(source).toContain("media.addEventListener('change', onChange)");
-    expect(source).toContain("media.removeEventListener('change', onChange)");
-    expect(source).toContain("dataset.mffMotion === 'reduce'");
-    expect(source).toContain('observer.disconnect()');
+    expect(source).not.toContain("from 'motion/react'");
     expect(css).toContain('object-fit: contain');
+    expect(css).toMatch(/\.swordImage\s*\{[^}]*background:\s*transparent/);
+    expect(css).not.toContain('transition');
   });
 
-  it('reflows to a six-choice rail and vertically readable editor on small containers', () => {
+  it('splits the row equally between swords and the editor, then stacks on small containers', () => {
     expect(css).toContain('container: xsword-folio / inline-size');
-    expect(css).toContain('@container xsword-folio (max-width: 970px)');
-    expect(css).toContain('@container xsword-folio (max-width: 620px)');
-    expect(css).toContain('.mobileTabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr))');
-    expect(css).toContain('.folded { display: none; }');
-    expect(css).toContain('.editorPage { width: 100%;');
-    expect(css).toContain('.optionRows { grid-template-rows: none;');
+    expect(css).toMatch(/\.layout\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
+    expect(css).toMatch(/\.swordGrid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
+    expect(css).toContain('@container xsword-folio (max-width: 900px)');
+    expect(css).toContain('.layout { grid-template-columns: minmax(0, 1fr); }');
+    expect(css).toContain('@container xsword-folio (max-width: 520px)');
+    expect(css).toContain('.detailStats { grid-template-columns: minmax(0, 1fr); }');
+    expect(css).not.toMatch(/font-size:[^;]*\dpx/);
   });
 });

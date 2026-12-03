@@ -1,33 +1,30 @@
-import React, { type ReactNode } from 'react';
+import React, { type CSSProperties, type ReactNode } from 'react';
 import Image from '@/components/ui/MffImage';
-import { Archive, GripHorizontal, LayoutGrid, LockKeyholeOpen, Skull, Sword, Zap } from 'lucide-react';
+import { Skull } from 'lucide-react';
 import styles from './AccountSectionHeader.module.css';
 
-export type AccountSectionIcon = 'cards' | 'swords' | 'team' | 'worldboss';
-export type AccountMetricIcon = 'physical' | 'energy' | 'equipped' | 'mastery' | 'collections' | 'unlocked';
+export type AccountSectionIcon = 'cards' | 'swords' | 'team' | 'ctp' | 'artifact' | 'worldboss';
 
-type AccountSecondaryMetric = {
+export type AccountHeaderMetric = {
   label: string;
   value: string | number;
-  icon: AccountMetricIcon;
-  testId?: string;
+  /** Rendered beside the value in a muted tone, e.g. "/ 144". */
+  suffix?: string;
   detail?: string;
+  /** Small decorative image shown before the label. */
+  iconSrc?: string;
+  testId?: string;
 };
 
 export interface AccountSectionHeaderProps {
   headingId: string;
   title: string;
   icon: AccountSectionIcon;
+  /** `focus` highlights the first metric in the accent colour; `balanced` keeps every metric equal. */
   layout?: 'focus' | 'balanced';
   headingLevel?: 1 | 2;
-  primary: {
-    label: string;
-    value: string | number;
-    suffix?: string;
-    detail?: string;
-    testId?: string;
-  };
-  secondary: readonly [AccountSecondaryMetric, AccountSecondaryMetric];
+  primary: AccountHeaderMetric;
+  secondary: readonly AccountHeaderMetric[];
   action?: ReactNode;
 }
 
@@ -35,75 +32,38 @@ const selectorImages = {
   cards: '/mff-assets/items/premium-comic-card-selector.webp',
   swords: '/mff-assets/items/unknown-sword-selector.webp',
   team: '/mff-assets/items/team-up-token-selector.webp',
+  ctp: '/mff-assets/items/ctp-selector-brilliant.jpg',
+  artifact: '/mff-assets/items/artifact-selector.png',
 };
 
-const metricIcons = {
-  physical: Sword,
-  energy: Zap,
-  equipped: Archive,
-  mastery: GripHorizontal,
-  collections: LayoutGrid,
-  unlocked: LockKeyholeOpen,
-};
-
-/** Presentational account summary; callers retain calculations and saved state. */
+/** Presentational summary card shared by account pages; callers own calculations and saved state. */
 export function AccountSectionHeader({ headingId, title, icon, primary, secondary, action, layout = 'focus', headingLevel = 2 }: AccountSectionHeaderProps) {
   const Heading = headingLevel === 1 ? 'h1' : 'h2';
+  const metrics = [primary, ...secondary];
 
   return (
-    <div className={styles.root} data-testid="account-section-header" data-layout={layout}>
-      <header className={styles.header} aria-labelledby={headingId}>
-        <div className={styles.identity}>
-          <span className={styles.sectionIcon} data-icon={icon} aria-hidden="true">
-            {icon === 'worldboss'
-              ? <Skull strokeWidth={2} focusable="false" />
-              : <Image src={selectorImages[icon]} alt="" width={144} height={144} loading="eager" />}
-          </span>
-          <div className={styles.copy}>
-            <Heading id={headingId}>{title}</Heading>
-            {action ? <div className={styles.action}>{action}</div> : null}
+    <header className={styles.header} data-testid="account-section-header" data-layout={layout} aria-labelledby={headingId}>
+      <div className={styles.identity}>
+        <span className={styles.iconTile} data-icon={icon} aria-hidden="true">
+          {icon === 'worldboss'
+            ? <Skull strokeWidth={2} focusable="false" />
+            : <Image src={selectorImages[icon]} alt="" width={80} height={80} loading="eager" />}
+        </span>
+        <Heading id={headingId}>{title}</Heading>
+        {action ? <div className={styles.action}>{action}</div> : null}
+      </div>
+      <dl className={styles.metrics} style={{ '--metric-count': metrics.length } as CSSProperties} aria-live="polite" aria-atomic="true">
+        {metrics.map((metric, index) => (
+          <div className={styles.metric} key={metric.label} data-emphasis={layout === 'focus' && index === 0 ? 'true' : undefined}>
+            <dt>{metric.iconSrc ? <Image src={metric.iconSrc} alt="" width={18} height={18} unoptimized /> : null}{metric.label}</dt>
+            <dd>
+              <strong data-testid={metric.testId}>{metric.value}</strong>
+              {metric.suffix ? <span className={styles.suffix}>{metric.suffix}</span> : null}
+              {metric.detail ? <span className={styles.detail}>{metric.detail}</span> : null}
+            </dd>
           </div>
-        </div>
-
-        {layout === 'balanced' ? (
-          <dl className={styles.balancedMetrics} aria-live="polite" aria-atomic="true">
-            {[primary, ...secondary].map((metric) => (
-              <div className={styles.balancedMetric} key={metric.label} data-wide={String(metric.value).length > 7}>
-                <dt>{metric.label}</dt>
-                <dd><strong data-testid={metric.testId}>{metric.value}</strong></dd>
-                {metric.detail ? <dd className={styles.balancedDetail}>{metric.detail}</dd> : null}
-              </div>
-            ))}
-          </dl>
-        ) : <div className={styles.metrics} aria-live="polite" aria-atomic="true">
-          <div className={styles.primary}>
-            <dl>
-              <dt>{primary.label}</dt>
-              <dd>
-                <strong data-testid={primary.testId}>{primary.value}</strong>
-                {primary.suffix ? <span className={styles.suffix}>{primary.suffix}</span> : null}
-              </dd>
-            </dl>
-            {primary.detail ? <p className={styles.primaryDetail}>{primary.detail}</p> : null}
-          </div>
-          <dl className={styles.secondary}>
-            {secondary.map((metric) => {
-              const MetricIcon = metricIcons[metric.icon];
-              return (
-                <div className={styles.secondaryRow} key={metric.icon}>
-                  <dt>
-                    <span className={styles.metricIcon} aria-hidden="true">
-                      <MetricIcon strokeWidth={1.75} focusable="false" />
-                    </span>
-                    <span>{metric.label}</span>
-                  </dt>
-                  <dd><strong data-testid={metric.testId}>{metric.value}</strong></dd>
-                </div>
-              );
-            })}
-          </dl>
-        </div>}
-      </header>
-    </div>
+        ))}
+      </dl>
+    </header>
   );
 }

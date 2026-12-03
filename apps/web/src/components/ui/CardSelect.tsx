@@ -28,6 +28,8 @@ export type CardSelectProps = {
   triggerText?: string;
   portalContainer?: RefObject<HTMLElement | null>;
   menuClassName?: string;
+  /** Lets the menu grow wider than a narrow trigger so option labels stay on one line. */
+  menuMinWidth?: number;
   renderOptionIcon?: (option: CardSelectOption) => ReactNode;
   renderOptionLabel?: (option: CardSelectOption) => ReactNode;
 };
@@ -41,7 +43,7 @@ function OptionIcons({ icons }: { icons: CardSelectOption['trailingIcons'] }) {
   </span>;
 }
 
-export function CardSelect({ label, value, options, onChange, variant = 'inline', fallbackIcon, searchable = false, menuTitle, triggerText, portalContainer, menuClassName, renderOptionIcon, renderOptionLabel }: CardSelectProps) {
+export function CardSelect({ label, value, options, onChange, variant = 'inline', fallbackIcon, searchable = false, menuTitle, triggerText, portalContainer, menuClassName, menuMinWidth, renderOptionIcon, renderOptionLabel }: CardSelectProps) {
   const id = useId();
   const listId = `${id}-listbox`;
   const titleId = `${id}-title`;
@@ -117,7 +119,7 @@ export function CardSelect({ label, value, options, onChange, variant = 'inline'
         height: viewportHeight,
         offsetLeft: viewport?.offsetLeft ?? 0,
         offsetTop: viewportTop,
-      }, { height: desiredHeight });
+      }, { height: desiredHeight, ...(menuMinWidth && menuMinWidth > anchor.width ? { width: menuMinWidth } : {}) });
       setPosition((previous) => previous && previous.left === next.left && previous.top === next.top
         && previous.width === next.width && previous.maxHeight === next.maxHeight && previous.placement === next.placement
         ? previous : next);
@@ -141,7 +143,7 @@ export function CardSelect({ label, value, options, onChange, variant = 'inline'
       window.visualViewport?.removeEventListener('resize', schedulePosition);
       window.visualViewport?.removeEventListener('scroll', schedulePosition);
     };
-  }, [open, filtered, menuTitle, searchable, portrait, compactPortrait, iconTrigger, closeMenu]);
+  }, [open, filtered, menuTitle, searchable, portrait, compactPortrait, iconTrigger, menuMinWidth, closeMenu]);
 
   useLayoutEffect(() => {
     if (!open || !positioned) return;

@@ -162,6 +162,8 @@ export type MyCharacterBuild = {
   artifactStars: number;
   artifactOwned?: true;
   artifactEquipped?: boolean;
+  /** Free-form note kept with the artifact record (Artifact page). */
+  artifactMemo?: string;
   ctp: string;
   iso8Set: Iso8SetValue;
   uruSlots: UruSlotValue[];
@@ -376,6 +378,7 @@ export function normalizeMyBuild(character: CatalogCharacter, stored?: StoredMyC
     artifactStars: clampInteger(stored?.artifactStars, fallback.artifactStars, 0, 6),
     ...(stored?.artifactOwned === true ? { artifactOwned: true as const } : {}),
     ...(typeof stored?.artifactEquipped === 'boolean' ? { artifactEquipped: stored.artifactEquipped } : {}),
+    ...(typeof stored?.artifactMemo === 'string' && stored.artifactMemo ? { artifactMemo: stored.artifactMemo } : {}),
     ctp: stored?.ctp ?? fallback.ctp,
     iso8Set: iso8SetOptionFor(stored?.iso8Set ?? fallback.iso8Set).value,
     uruSlots: normalizeUruSlots(stored, fallback.uruSlots),

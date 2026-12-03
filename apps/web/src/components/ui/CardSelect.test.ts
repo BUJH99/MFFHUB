@@ -104,6 +104,11 @@ describe('CardSelect integration contract', () => {
     expect(css).toContain('.blue { color: #1767f8; }');
   });
 
+  it('only widens the menu past its trigger when a caller sets a larger minimum width', () => {
+    expect(source).toContain('...(menuMinWidth && menuMinWidth > anchor.width ? { width: menuMinWidth } : {})');
+    expect(source).toContain('iconTrigger, menuMinWidth, closeMenu]');
+  });
+
   it('uses a portal with single-menu, outside click and anchored viewport lifecycle', () => {
     expect(source).toContain('createPortal(');
     expect(source).toContain('document.body');

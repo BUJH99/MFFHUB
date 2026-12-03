@@ -12,26 +12,19 @@ import {
   type CtpGrade,
   type CtpInventoryEntry,
 } from '@/lib/ctpInventory';
-import { buildCtpInventoryGroups, ctpInventoryGroups, type CtpInventoryFilter, type CtpInventoryGroupId } from '@/lib/ctpInventoryView';
-import { Crosshair, Ellipsis, Info, Minus, Plus, RotateCcw, Search, ShieldCheck, ShieldHalf, Sword, Swords, Users, X } from 'lucide-react';
+import { buildCtpInventoryGroups, ctpInventoryGroups, type CtpInventoryFilter } from '@/lib/ctpInventoryView';
+import { Minus, Plus, RotateCcw, Search, X } from 'lucide-react';
 import Image from '@/components/ui/MffImage';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AccountSectionHeader } from './AccountSectionHeader';
+import accountPage from './AccountPage.module.css';
 import styles from './CtpInventoryPanel.module.css';
 
 const ctpInventoryStorageKey = 'mff-data-hub:ctp-inventory:v1';
 const ctpInventoryCookieKey = 'mff_ctp_inventory_v1';
 const grades: CtpGrade[] = ['normal', 'mighty', 'brilliant'];
 const gradeIconSrc = (grade: CtpGrade) => `/mff-assets/items/ctp-selector-${grade}.jpg`;
-const roleIcons = {
-  pve: <Sword strokeWidth={1.8} aria-hidden="true" />,
-  'semi-pve': <Crosshair strokeWidth={1.8} aria-hidden="true" />,
-  pvp: <Swords strokeWidth={1.8} aria-hidden="true" />,
-  'semi-pvp': <ShieldHalf strokeWidth={1.8} aria-hidden="true" />,
-  support: <Users strokeWidth={1.8} aria-hidden="true" />,
-  other: <Ellipsis strokeWidth={3} aria-hidden="true" />,
-} satisfies Record<CtpInventoryGroupId, ReactElement>;
-
 function readCtpInventoryCookie() {
   if (typeof document === 'undefined') return undefined;
   try {
@@ -199,55 +192,36 @@ export function CtpInventoryPanel() {
     searchRef.current?.focus();
   };
 
-  return (
-    <section className={styles.root} aria-labelledby="ctp-inventory-title" data-testid="ctp-inventory">
-      <header className={styles.overview} data-testid="ctp-overview-header">
-        <div className={styles.header}>
-          <div className={styles.identity}>
-            <Image src={gradeIconSrc('brilliant')} alt="" width={56} height={56} unoptimized className={styles.sectionIcon} />
-            <div className={styles.heading}>
-              <div className={styles.titleRow}>
-                <h2 id="ctp-inventory-title">CTP</h2>
-                <span className={styles.unlinked} title="캐릭터 장착 정보는 아직 연동되지 않았습니다. 현재는 직접 입력한 보유 수량을 표시합니다.">
-                  <ShieldCheck size={14} aria-hidden="true" />장착 정보 연동 전<Info size={12} aria-hidden="true" />
-                </span>
-              </div>
-            </div>
-          </div>
-          <dl className={styles.overallTotal}>
-            <dt>Total</dt>
-            <dd><strong data-testid="ctp-overall-total">{summary.total}</strong><span>개</span></dd>
-          </dl>
-          <div className={styles.headerActions}>
-            <button ref={resetButtonRef} type="button" className={styles.resetButton} disabled={!ready} onClick={() => setResetOpen(true)}>
-              <RotateCcw size={18} aria-hidden="true" />수량 일괄 초기화
-            </button>
-          </div>
-        </div>
-        <dl className={styles.roleSummary} aria-label="전체 인벤토리 역할별 보유 수량">
-          {roleSummary.map((group) => (
-            <div key={group.id} className={styles.roleMetric}>
-              <dt>
-                <span className={styles.roleIcon} aria-hidden="true">{roleIcons[group.id]}</span>
-                {group.label}
-              </dt>
-              <dd><strong data-testid={`ctp-role-total-${group.id}`}>{group.totals.total}</strong><span>개</span></dd>
-            </div>
-          ))}
-        </dl>
-      </header>
+  const roleCounts = new Map(roleSummary.map((group) => [group.id, group.totals.total]));
 
-      <div className={styles.toolbar}>
+  return (
+    <section className={`${accountPage.surface} ${styles.root}`} aria-labelledby="ctp-inventory-title" data-testid="ctp-inventory">
+      <AccountSectionHeader
+        headingId="ctp-inventory-title"
+        headingLevel={1}
+        icon="ctp"
+        title="CTP"
+        primary={{ label: '전체 보유', value: summary.total, suffix: '개', testId: 'ctp-overall-total' }}
+        secondary={grades.map((grade) => ({ label: ctpGradeLabels[grade], value: summary[grade], iconSrc: gradeIconSrc(grade), testId: `ctp-total-${grade}` }))}
+      />
+
+      <div className={`${accountPage.panel} ${styles.toolbar}`} role="search" aria-label="CTP 검색과 필터">
         <div className={styles.search}>
-          <Search size={18} aria-hidden="true" />
-          <input ref={searchRef} aria-label="CTP 이름 검색" type="search" placeholder="CTP 이름으로 검색하세요." value={query} onChange={(event) => { setActiveCell((current) => ({ ...current, autoFocus: false })); setQuery(event.target.value); }} />
-          {query ? <button type="button" aria-label="검색어 지우기" onClick={() => { setActiveCell((current) => ({ ...current, autoFocus: false })); setQuery(''); searchRef.current?.focus(); }}><X size={16} aria-hidden="true" /></button> : null}
+          <Search size={16} aria-hidden="true" />
+          <input ref={searchRef} aria-label="CTP 이름 검색" type="search" placeholder="CTP 이름으로 검색" value={query} onChange={(event) => { setActiveCell((current) => ({ ...current, autoFocus: false })); setQuery(event.target.value); }} />
+          {query ? <button type="button" aria-label="검색어 지우기" onClick={() => { setActiveCell((current) => ({ ...current, autoFocus: false })); setQuery(''); searchRef.current?.focus(); }}><X size={15} aria-hidden="true" /></button> : null}
         </div>
         <div className={styles.filters} role="group" aria-label="CTP 역할 필터">
           {[{ id: 'all' as const, label: '전체' }, ...ctpInventoryGroups].map((item) => (
-            <button key={item.id} type="button" aria-pressed={filter === item.id} onClick={() => { setActiveCell((current) => ({ ...current, autoFocus: false })); setFilter(item.id); }}>{item.label}</button>
+            <button key={item.id} type="button" aria-pressed={filter === item.id} onClick={() => { setActiveCell((current) => ({ ...current, autoFocus: false })); setFilter(item.id); }}>
+              {item.label}
+              <span data-testid={item.id === 'all' ? undefined : `ctp-role-total-${item.id}`}>{item.id === 'all' ? summary.total : roleCounts.get(item.id) ?? 0}</span>
+            </button>
           ))}
         </div>
+        <button ref={resetButtonRef} type="button" className={styles.resetButton} disabled={!ready} aria-label="수량 일괄 초기화" title="수량 일괄 초기화" onClick={() => setResetOpen(true)}>
+          <RotateCcw size={16} aria-hidden="true" />
+        </button>
       </div>
       {!ready ? <p className={styles.notice} role="status">저장된 수량을 불러오는 중입니다.</p> : null}
       {saveError ? <p className={styles.error} role="alert">수량을 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요. 새로고침하면 변경 사항이 사라질 수 있습니다.</p> : null}
@@ -255,26 +229,26 @@ export function CtpInventoryPanel() {
 
       <div className={styles.columns}>
         {grades.map((grade) => (
-          <article key={grade} className={styles.column} data-grade={grade} aria-labelledby={`ctp-grade-${grade}`}>
-            <header className={styles.gradeHeader}>
-              <Image src={gradeIconSrc(grade)} alt="" width={42} height={42} unoptimized className={styles.gradeIcon} />
-              <h3 id={`ctp-grade-${grade}`}>{ctpGradeLabels[grade]}</h3>
-              <div className={styles.gradeTotal}><span>보유</span><strong data-testid={`ctp-total-${grade}`}>{summary[grade]}</strong></div>
-            </header>
+          <section key={grade} className={`${accountPage.panel} ${styles.column}`} data-grade={grade} aria-labelledby={`ctp-grade-${grade}`}>
+            <div className={accountPage.panelHeading}>
+              <Image src={gradeIconSrc(grade)} alt="" width={32} height={32} unoptimized className={styles.gradeIcon} />
+              <h2 id={`ctp-grade-${grade}`}>{ctpGradeLabels[grade]}</h2>
+              <span className={styles.gradeTotal}>보유 {summary[grade]}</span>
+            </div>
             <div className={styles.groups}>
               {groups.map((group) => (
                 <section key={group.id} className={styles.group} aria-labelledby={`ctp-group-${grade}-${group.id}`}>
                   <header className={styles.groupHeader}>
-                    <h4 id={`ctp-group-${grade}-${group.id}`}>{roleIcons[group.id]}{group.label}</h4>
-                    <span>소계<strong data-testid={`ctp-subtotal-${grade}-${group.id}`}>{group.totals[grade]}</strong></span>
+                    <h3 id={`ctp-group-${grade}-${group.id}`}>{group.label}</h3>
+                    <span>소계 <strong data-testid={`ctp-subtotal-${grade}-${group.id}`}>{group.totals[grade]}</strong></span>
                   </header>
                   <ul className={styles.rows}>
                     {group.rows.map(({ definition, entry, displayName }) => {
                       const active = activeCell.ctpId === definition.id && activeCell.grade === grade;
                       const label = `${definition.name} ${ctpGradeLabels[grade]} 수량`;
                       const identity = <span className={styles.itemIdentity}>
-                        <Image src={getCtpIconSrc(definition.id)} alt="" width={36} height={32} unoptimized className={styles.itemIcon} />
-                        <span className={styles.itemNames}><strong>{displayName}</strong><span>{definition.name}</span></span>
+                        <Image src={getCtpIconSrc(definition.id)} alt="" width={30} height={30} unoptimized className={styles.itemIcon} />
+                        <span className={styles.itemNames}><strong>{displayName}</strong> <span>{definition.name}</span></span>
                       </span>;
                       return (
                         <li key={definition.id} className={styles.row} data-active={active} data-ctp-id={definition.id}>
@@ -282,7 +256,7 @@ export function CtpInventoryPanel() {
                             onChange={(value) => { updateCount(definition.id, grade, value); setStatus(`${displayName} ${ctpGradeLabels[grade]} 수량 ${value}개`); }} /></div> :
                             <button type="button" className={styles.rowButton} disabled={!ready} aria-label={`${label} ${entry[grade]}개 편집`}
                               onClick={() => setActiveCell({ ctpId: definition.id, grade, autoFocus: true })}>
-                              {identity}<span className={styles.count}>{entry[grade]}</span>
+                              {identity}<span className={styles.count} data-zero={entry[grade] === 0}>{entry[grade]}</span>
                             </button>}
                         </li>
                       );
@@ -290,9 +264,9 @@ export function CtpInventoryPanel() {
                   </ul>
                 </section>
               ))}
-              {groups.length === 0 ? <div className={styles.empty}><Search size={24} aria-hidden="true" /><p>일치하는 CTP가 없습니다.</p><button type="button" onClick={clearFilters}>검색 및 필터 초기화</button></div> : null}
+              {groups.length === 0 ? <div className={styles.empty}><Search size={22} aria-hidden="true" /><p>일치하는 CTP가 없습니다.</p><button type="button" onClick={clearFilters}>검색 및 필터 초기화</button></div> : null}
             </div>
-          </article>
+          </section>
         ))}
       </div>
       <span className={styles.srOnly} role="status" aria-live="polite">{status}</span>

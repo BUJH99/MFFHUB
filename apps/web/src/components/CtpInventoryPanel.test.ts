@@ -18,6 +18,18 @@ const confirmOutput = ts.transpileModule(readFileSync(new URL('./ui/ConfirmDialo
 }).outputText;
 const nodeRequire = createRequire(import.meta.url);
 const styles = Object.fromEntries([...source.matchAll(/styles\.(\w+)/g)].map((match) => [match[1], match[1]]));
+const accountPageStyles = Object.fromEntries([...source.matchAll(/accountPage\.(\w+)/g)].map((match) => [match[1], match[1]]));
+type HeaderMetric = { label: string; value: string | number; suffix?: string; testId?: string };
+// Stand-in for the shared presentational header (covered by its own render suite):
+// it keeps the caller's metric values and test ids reachable from this tree.
+function TestHeader({ headingId, title, primary, secondary }: { headingId: string; title: string; primary: HeaderMetric; secondary: HeaderMetric[] }) {
+  return React.createElement('header', { 'data-testid': 'account-section-header' },
+    React.createElement('h1', { id: headingId }, title),
+    ...[primary, ...secondary].map((metric) => React.createElement('div', { key: metric.label },
+      React.createElement('span', null, metric.label),
+      React.createElement('strong', { 'data-testid': metric.testId }, metric.value),
+      metric.suffix ? React.createElement('span', null, metric.suffix) : null)));
+}
 const storageKey = 'mff-data-hub:ctp-inventory:v1';
 const cookieKey = 'mff_ctp_inventory_v1';
 type Element = React.ReactElement<Record<string, unknown>>;
@@ -171,6 +183,8 @@ function interactiveInventory(options: MemoryOptions = {}) {
       if (request === '@/lib/ctpInventory') return inventoryHelpers;
       if (request === '@/lib/ctpInventoryView') return viewHelpers;
       if (request === '@mff-data-hub/data') return { thanosvibsItemIconUrl: (name: string) => `/test/${name}.png` };
+      if (request === './AccountSectionHeader') return { AccountSectionHeader: TestHeader };
+      if (request === './AccountPage.module.css') return accountPageStyles;
       if (request.endsWith('.module.css')) return styles;
       return nodeRequire(request);
     },
@@ -182,6 +196,7 @@ function interactiveInventory(options: MemoryOptions = {}) {
     if (!React.isValidElement<Record<string, unknown>>(node)) return node as React.ReactNode;
     if (node.type === Stepper) return inScope(`stepper:${String(node.props.label)}`, () => expand(Stepper(node.props)));
     if (node.type === TestConfirmDialog) return inScope('confirm-dialog', () => expand(TestConfirmDialog(node.props)));
+    if (node.type === TestHeader) return expand(TestHeader(node.props as unknown as Parameters<typeof TestHeader>[0]));
     return React.cloneElement(node, {}, expand(node.props.children));
   };
   let tree: React.ReactNode;
@@ -265,16 +280,16 @@ describe('CTP inventory chapter rendering and editing with actual handlers', () 
   it('renders three grades with the same six chapters and fifteen rows, starting with real zero defaults', () => {
     const panel = interactiveInventory();
     expect(panel.find((element) => element.props.id === 'ctp-inventory-title').props.children).toBe('CTP');
-    expect(panel.find((element) => element.props.className === 'sectionIcon').props.src).toBe('/mff-assets/items/ctp-selector-brilliant.jpg');
-    expect(panel.elements().filter((element) => element.type === 'dt').map(textContent)).toContain('Total');
-    const summaryIcons = panel.elements().filter((element) => element.props.className === 'roleIcon').map((element) => (element.props.children as Element).type);
-    expect(summaryIcons).toHaveLength(6);
-    expect(new Set(summaryIcons).size).toBe(6);
+    expect(source).toContain('icon="ctp"');
+    expect(textContent(panel.testId('account-section-header'))).toContain('전체 보유');
+    const reset = panel.find((element) => element.props.className === 'resetButton');
+    expect(reset.props['aria-label']).toBe('수량 일괄 초기화');
+    expect(textContent(reset)).toBe('');
     expect(panel.elements().filter((element) => element.props['data-grade']).map((element) => element.props['data-grade'])).toEqual(['normal', 'mighty', 'brilliant']);
     expect(panel.rows()).toHaveLength(45);
-    expect(panel.elements().filter((element) => element.type === 'h4' && String(element.props.id).startsWith('ctp-group-'))).toHaveLength(18);
+    expect(panel.elements().filter((element) => element.type === 'h3' && String(element.props.id).startsWith('ctp-group-'))).toHaveLength(18);
     for (const grade of ['normal', 'mighty', 'brilliant']) {
-      expect(panel.elements().filter((element) => element.type === 'h4' && String(element.props.id).startsWith(`ctp-group-${grade}-`)).map(textContent)).toEqual(['PVE', 'SEMI PVE', 'PVP', 'SEMI PVP', 'Support', '기타']);
+      expect(panel.elements().filter((element) => element.type === 'h3' && String(element.props.id).startsWith(`ctp-group-${grade}-`)).map(textContent)).toEqual(['PVE', 'SEMI PVE', 'PVP', 'SEMI PVP', 'Support', '기타']);
     }
     expect(panel.gradeTotals()).toEqual([0, 0, 0]);
     expect(panel.overallTotal()).toBe(0);
@@ -283,7 +298,6 @@ describe('CTP inventory chapter rendering and editing with actual handlers', () 
     expect(panel.input().props).toMatchObject({ 'aria-label': 'Rage 일반 수량', value: 0, disabled: false });
     expect(panel.elements().filter((element) => element.props.className === 'rowButton')).toHaveLength(44);
     expect(panel.elements().filter((element) => element.props['data-active'] === true)).toHaveLength(1);
-    expect(textContent(panel.testId('ctp-inventory'))).toContain('장착 정보 연동 전');
     expect(textContent(panel.testId('ctp-inventory'))).not.toContain('예시 데이터');
     expect(panel.writes).toHaveLength(0);
     expect(panel.cookieWrites).toHaveLength(0);
