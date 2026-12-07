@@ -218,8 +218,8 @@ export function AllianceRequestWorkspace({ content, baseCalendar, teamKind, onTe
         <button type="button" className={styles.iconButton} aria-label={`${allianceChangeLine(item)} 빼기`} onClick={() => setEntities((prev) => applyAllianceItems(prev, base, [staged]))}><X size={14} aria-hidden="true" /></button>
       </li>; })}</ol> : <p className={styles.empty}>바꾼 칸 없음</p>}
       {blockedReason ? <p className={styles.notice}>{blockedReason}</p> : null}
-      {items.length > 0 && !sendCount ? <p className={styles.notice}>선택한 변경은 현재 공용 조합과 같습니다.</p> : null}
-      {sent ? <p role="status" className={styles.notice}>수정 요청을 보냈습니다.</p> : null}
+      {items.length > 0 && !sendCount ? <p className={styles.notice}>선택한 변경 = 현재 공용 조합</p> : null}
+      {sent ? <p role="status" className={styles.notice}>수정 요청 전송 완료</p> : null}
       {error || history.error ? <p role="alert" className={styles.error}>{error || history.error}</p> : null}
       <button type="button" className={styles.primary} disabled={busy || !sendCount || !message.trim() || Boolean(blockedReason)} onClick={() => void send()}><Send size={15} aria-hidden="true" />{busy ? '보내는 중' : `요청 ${sendCount}건 보내기`}</button>
     </aside>
@@ -373,7 +373,7 @@ export function AllianceAdminView({ content, workspace, baseCalendar, dayOf, onE
       onUndo={(item) => void run('되돌리기', async () => {
         const draft = (await readContent(documentId, 'draft')).entities;
         const shown = data?.draft.find((entity) => entity.id === item.entityId);
-        if (draft.find((entity) => entity.id === item.entityId)?.version !== shown?.version) throw new Error('초안이 변경되었습니다. 관리 화면을 다시 열어 최신 변경을 확인해 주세요.');
+        if (draft.find((entity) => entity.id === item.entityId)?.version !== shown?.version) throw new Error('초안 변경됨 · 관리 화면을 다시 열어 최신 변경 확인 필요');
         const changes = diffContentEntities(draft, applyAllianceItems(draft, data?.published ?? [], [item]));
         if (changes.length) await workspace.execute('save', { changes });
       })}

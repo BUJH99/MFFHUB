@@ -50,7 +50,7 @@ describe('score server transport', () => {
   });
   it('discards data when the account switches while a read is in flight', async () => {
     sdk.execute.mockImplementation(async () => { setAccountScope('bob'); return { data: [row(1)], error: null }; });
-    await expect(fetchScoreEntries(range, 'own')).rejects.toThrow('계정이 변경');
+    await expect(fetchScoreEntries(range, 'own')).rejects.toThrow('계정 변경됨');
   });
   it('does not present a partially fetched ranking after a later page fails', async () => {
     sdk.execute.mockResolvedValueOnce({ data: Array.from({ length: 500 }, (_, index) => row(index)), error: null }).mockResolvedValueOnce({ data: null, error: { message: 'second page failed' } });
@@ -68,7 +68,7 @@ describe('score server transport', () => {
   it('checks scope again after credential refresh, before the write starts', async () => {
     const owner = getAccountScope();
     sdk.token.mockImplementation(async () => { setAccountScope('bob'); return 'alice-token'; });
-    await expect(saveScoreEntry(entry, owner)).rejects.toThrow('계정이 변경');
+    await expect(saveScoreEntry(entry, owner)).rejects.toThrow('계정 변경됨');
     expect(sdk.execute).not.toHaveBeenCalled();
   });
   it('keeps guest scores local and private, even if a caller passes a public flag', async () => {

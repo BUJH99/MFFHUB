@@ -121,7 +121,7 @@ export function PvpCharacterPicker(props: Props) {
       if (restriction.onAdd(option)) onClose();
       else setError('이미 제한 목록에 등록된 캐릭터입니다.');
     } catch {
-      setError('제한 캐릭터를 저장하지 못했습니다. 다시 시도해주세요.');
+      setError('제한 캐릭터 저장 실패 · 다시 시도');
     }
   };
   const chooseCharacter = (option: CatalogCharacterPickerOption) => {
@@ -152,7 +152,7 @@ export function PvpCharacterPicker(props: Props) {
       deck.onSave(activeSlot.slotKey, candidate, uniform);
       onClose();
     } catch (error) {
-      setError(error instanceof Error ? error.message : '선택 내용을 저장하지 못했습니다. 다시 시도해주세요.');
+      setError(error instanceof Error ? error.message : '선택 내용 저장 실패 · 다시 시도');
     }
   };
   const before = current ? { name: current.name, imageUrl: current.uniformImageUrl ?? current.portraitUrl, fallbackUrl: currentOption?.imageUrl ?? current.portraitUrl } : undefined;
@@ -195,7 +195,7 @@ export function PvpCharacterPicker(props: Props) {
               </button>;
             })}
           </div>
-          {filtered.length === 0 && <p className={picker.emptySearch}>검색 결과가 없습니다.</p>}
+          {filtered.length === 0 && <p className={picker.emptySearch}>검색 결과 없음</p>}
           {filtered.length > limit && <button type="button" className={picker.more} onClick={() => setLimit((count) => count + pageSize)}>캐릭터 더 보기 ({filtered.length - limit}명)</button>}
         </div>
       </section>
@@ -221,7 +221,7 @@ export function PvpCharacterPicker(props: Props) {
         <div className={picker.previewComparison}>
           <CharacterPreview label="현재 캐릭터" member={before} empty="빈 슬롯" />
           <ArrowLeftRight className={picker.previewArrow} size={16} aria-hidden="true" />
-          <CharacterPreview label="교체할 캐릭터" member={after} empty="캐릭터를 선택하세요" />
+          <CharacterPreview label="교체할 캐릭터" member={after} empty="캐릭터 선택" />
         </div>
         {candidate && <div ref={detailsRef} className={picker.uniformScroll}>
           <h3 ref={uniformsHeadingRef} tabIndex={-1} className={picker.detailHeading}>유니폼 <span>{uniforms.length}</span></h3>

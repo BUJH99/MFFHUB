@@ -96,7 +96,7 @@ function TeamSortableRow({ as: Row, teamKey, name, index, count, onMove, childre
 
 function ResetDialog({ kind, onConfirm, onClose }: { kind: 'deck' | 'restrictions'; onConfirm: () => void; onClose: () => void }) {
   return <ConfirmDialog titleId="tba-reset-title"
-    title={kind === 'deck' ? 'Lineup을 초기화할까요?' : '제한 목록을 비울까요?'}
+    title={kind === 'deck' ? 'Lineup 초기화' : '제한 목록 비우기'}
     description={kind === 'deck' ? 'Lineup의 5개 팀 캐릭터와 유니폼을 기본 편성으로 되돌립니다.' : '직접 등록한 팀배아 제한 캐릭터만 모두 해제합니다. 편성된 캐릭터는 유지됩니다.'}
     classNames={pvpConfirmStyles}
     onConfirm={onConfirm} onClose={onClose} />;
@@ -127,7 +127,7 @@ export function TeamBattleArena({ rows, bestRows, options, restrictions, restric
   const updatePreferences = (patch: Partial<TeamBattlePreferences>) => {
     const next = normalizeTeamBattlePreferences({ ...preferencesRef.current, ...patch });
     try { accountStorage.setItem(teamBattlePreferenceKey, JSON.stringify(next)); }
-    catch { setError('화면 설정을 저장하지 못했습니다. 브라우저 저장소를 확인해주세요.'); return false; }
+    catch { setError('화면 설정 저장 실패 · 브라우저 저장소 확인 필요'); return false; }
     preferencesRef.current = next;
     setPreferences(next);
     setError('');
@@ -148,7 +148,7 @@ export function TeamBattleArena({ rows, bestRows, options, restrictions, restric
     const current = orderFor(board);
     if (source === target || !current.includes(source) || !current.includes(target)) return;
     const order = moveTeamBattleRow(current, source, target);
-    if (updatePreferences(board === 'best' ? { bestOrder: order } : { order })) setNotice(`${board === 'best' ? 'BEST' : 'Lineup'} ${teamName(board, source)} 순서를 변경했습니다.`);
+    if (updatePreferences(board === 'best' ? { bestOrder: order } : { order })) setNotice(`${board === 'best' ? 'BEST' : 'Lineup'} ${teamName(board, source)} 순서 변경 완료`);
   };
   const moveByStep = (board: Board, source: string, step: -1 | 1) => {
     const order = orderFor(board);
@@ -166,10 +166,10 @@ export function TeamBattleArena({ rows, bestRows, options, restrictions, restric
     <button type="button" className={styles.iconButton} aria-label="팀 이름 변경 취소" onClick={() => setRenameDraft(null)}><X size={16} /></button>
   </form>;
   const saveMember = (slotKey: string, option: CatalogCharacterPickerOption, uniform: CatalogUniform) => {
-    if (isPvpOptionRestricted(option, restrictedIds)) throw new Error('제한 캐릭터는 편성할 수 없습니다.');
+    if (isPvpOptionRestricted(option, restrictedIds)) throw new Error('제한 캐릭터 편성 불가');
     if (isTeamBattleOptionUsed(option, pickerSlots, slotKey)) throw new Error('이미 다른 자리에 편성된 캐릭터입니다.');
     onSaveMember(slotKey, option, uniform);
-    setNotice(`${option.displayName} · ${uniform.name}으로 편성을 변경했습니다.`);
+    setNotice(`${option.displayName} · ${uniform.name}으로 편성 변경 완료`);
   };
   const memberType = (slot: PvpDeckSlot) => getPvpMemberType(slot.member, findPvpMemberOption(options, slot.member));
   return <section aria-label="팀배아 팀 편성" data-testid="tba-arena" data-pvp-tier={preferences.tier}>
@@ -186,7 +186,7 @@ export function TeamBattleArena({ rows, bestRows, options, restrictions, restric
       <PvpRestrictionBar restrictions={restrictions} options={options} onAdd={() => setPicker({ mode: 'restriction' })}
         onRemove={(restriction) => {
           try { onRemoveRestriction(restriction.id); setError(''); }
-          catch { setError('제한 목록을 저장하지 못했습니다.'); }
+          catch { setError('제한 목록 저장 실패'); }
         }}
         onReset={() => setConfirm('restrictions')} />
       <section className={`${styles.panel} ${styles.lineup}`} aria-labelledby="tba-composition-heading">
@@ -256,7 +256,7 @@ export function TeamBattleArena({ rows, bestRows, options, restrictions, restric
                 {arrows}
                 <button type="button" className={styles.bookmark} aria-label={`${name} 가장 강한 팀 지정`} title="가장 강한 팀 지정"
                   aria-pressed={strongest} onClick={() => {
-                    if (updatePreferences({ strongestTeam: team.rowKey })) setNotice(`${name}을 가장 강한 팀으로 지정했습니다.`);
+                    if (updatePreferences({ strongestTeam: team.rowKey })) setNotice(`${name}을 가장 강한 팀으로 지정 완료`);
                   }}><Bookmark size={17} fill={strongest ? 'currentColor' : 'none'} /></button>
               </>}
             </TeamSortableRow>;
@@ -272,7 +272,7 @@ export function TeamBattleArena({ rows, bestRows, options, restrictions, restric
     {picker?.mode === 'restriction' && <PvpCharacterPicker mode="restriction" context="Team Battle Arena" options={options}
       restrictedIds={restrictedIds} confirmSelection typeFilter onAdd={(option) => {
         const added = onAddRestriction(option);
-        if (added) setNotice(`${option.displayName}을 제한 목록에 추가했습니다.`);
+        if (added) setNotice(`${option.displayName}을 제한 목록에 추가 완료`);
         return added;
       }} onClose={() => setPicker(null)} />}
     {confirm && <ResetDialog kind={confirm} onConfirm={confirm === 'deck' ? onResetDeck : onClearRestrictions} onClose={() => setConfirm(null)} />}

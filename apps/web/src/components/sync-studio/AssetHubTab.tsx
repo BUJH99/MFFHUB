@@ -163,7 +163,7 @@ export default function AssetHubTab({ client, revision, busy, query, onQuery, on
     try {
       const updated = await client.editAsset(asset.id, asset.studioEdit?.version ?? null, { category: destination });
       updateSavedAsset(updated);
-      notify(`${updated.title} · ${CATEGORY_LABELS[destination]} 분류로 옮겼어요.`);
+      notify(`${updated.title} · ${CATEGORY_LABELS[destination]} 분류로 이동 완료`);
     } catch (problem) {
       if (problem instanceof StudioRequestError && problem.code === 'asset-version-conflict') onUpdated();
       notify(messageOf(problem), 'danger');
@@ -241,7 +241,7 @@ export default function AssetHubTab({ client, revision, busy, query, onQuery, on
         return next;
       });
     } else if (chosen.length >= MAX_BATCH) {
-      notify('한 번에 최대 100개까지 적용할 수 있어요.', 'danger');
+      notify('한 번에 최대 100개까지 적용 가능', 'danger');
     } else {
       setSelected((value) => ({ ...value, [asset.id]: asset }));
     }
@@ -270,7 +270,7 @@ export default function AssetHubTab({ client, revision, busy, query, onQuery, on
   return (
     <DndContext id="studio-asset-categories-dnd" sensors={sensors} collisionDetection={pointerWithin}
       measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
-      accessibility={{ screenReaderInstructions: { draggable: '이동 버튼을 눌러 옮길 분류를 선택하세요.' } }}
+      accessibility={{ screenReaderInstructions: { draggable: '이동 버튼을 눌러 옮길 분류 선택' } }}
       onDragStart={({ active }) => { setMoveAsset(null); setDragAsset(active.data.current?.asset as UnifiedAsset ?? null); }}
       onDragCancel={() => setDragAsset(null)} onDragEnd={endDrag}>
     <div className={styles.assetWorkspace} data-editable={!!client || undefined}>
@@ -310,7 +310,7 @@ export default function AssetHubTab({ client, revision, busy, query, onQuery, on
         </div>
       </section>
 
-      {!client && <p className={styles.inlineNote}>배포본에 포함된 캐시와 적용 에셋을 표시해요. 시트 원본은 로컬 Studio에서 볼 수 있어요.</p>}
+      {!client && <p className={styles.inlineNote}>배포본에 포함된 캐시와 적용 에셋을 표시 · 시트 원본은 로컬 Studio에서 확인 가능</p>}
       {error && <p className={styles.notice} role="alert">{error} <button type="button" className={styles.textButton} onClick={onUpdated}>다시 불러오기</button></p>}
       <div className={styles.assetResults} data-view={view} aria-busy={loading}>
         {data?.items.map((asset) => <StudioAssetRow key={asset.id} asset={asset} baseUrl={client?.baseUrl}
@@ -320,8 +320,8 @@ export default function AssetHubTab({ client, revision, busy, query, onQuery, on
             else { moveActivator.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; setMoveAsset(target); }
           }} />)}
       </div>
-      {!data && !error && <p className={styles.empty} role="status">에셋을 불러오는 중이에요.</p>}
-      {data && !data.items.length && !error && <p className={styles.empty}>조건에 맞는 에셋이 없어요.</p>}
+      {!data && !error && <p className={styles.empty} role="status">에셋을 불러오는 중</p>}
+      {data && !data.items.length && !error && <p className={styles.empty}>조건에 맞는 에셋 없음</p>}
       {data && data.total > 0 && (
         <nav className={styles.pagination} aria-label="에셋 페이지">
           <button type="button" className={styles.secondary} disabled={page <= 1 || loading} onClick={() => onQuery({ page: page - 1 })}><ChevronLeft size={17} />이전</button>
@@ -341,21 +341,21 @@ export default function AssetHubTab({ client, revision, busy, query, onQuery, on
             setDockAsset(created);
             onQuery({ category: created.category, subcategory: undefined, q: '', highRes: false, origin: 'all', sort: 'recent' });
             onUpdated();
-            notify('에셋을 추가했어요.');
+            notify('에셋 추가 완료');
           }} /> : dockAsset ? <>
             {parent && parentId && <button type="button" className={styles.assetEditParent} disabled={editorSaving || openingRelated}
               onClick={() => void openRelatedAsset(parentId)}><ArrowLeft size={15} aria-hidden="true" />{parent.name} 캐릭터</button>}
             <StudioAssetEditor key={dockAsset.id} client={client} asset={dockAsset} busy={busy || applying || moving || openingRelated} docked
               onSaving={setEditorSaving} onCancel={() => { cancelRelatedRequest(); setDockAsset(null); }}
-              onSave={(updated) => { updateSavedAsset(updated); notify('에셋 변경을 저장했어요.'); }} />
+              onSave={(updated) => { updateSavedAsset(updated); notify('에셋 변경 저장 완료'); }} />
             {dockAsset.relatedAssets && <RelatedCatalogAssets compact related={dockAsset.relatedAssets} baseUrl={client.baseUrl}
               disabled={editorSaving || openingRelated} onNavigate={openRelatedAsset} />}
           </>
-            : <p className={styles.assetEditEmpty}>목록에서 에셋을 선택해 이름, 분류, 사진을 편집하세요.</p>}
+            : <p className={styles.assetEditEmpty}>목록에서 에셋을 선택해 이름, 분류, 사진 편집</p>}
       </aside>}
       {chosen.length > 0 && (
         <div className={styles.batchBar}>
-          {duplicateTargets && <p role="alert">같은 앱 에셋을 교체하는 항목이 있어요. 대상마다 하나만 선택해 주세요.</p>}
+          {duplicateTargets && <p role="alert">같은 앱 에셋을 교체하는 항목 있음 · 대상마다 하나만 선택 필요</p>}
           {batchErrors.length > 0 && <details open className={styles.batchErrors}><summary>적용 실패 {number(batchErrors.length)}건</summary>
             <ul>{batchErrors.map((line, index) => <li key={index}>{line}</li>)}</ul></details>}
           <div className={styles.actions}>

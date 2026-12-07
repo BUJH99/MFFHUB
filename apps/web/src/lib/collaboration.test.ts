@@ -140,14 +140,14 @@ describe('collaboration scoped RPC transport', () => {
 
   it('does not send a request if account scope changes during token acquisition', async () => {
     mocks.token.mockImplementation(async () => { mocks.current = false; return 'old-token'; });
-    await expect(readContent('tier-pve', 'draft')).rejects.toThrow('계정이 변경');
+    await expect(readContent('tier-pve', 'draft')).rejects.toThrow('계정 변경됨');
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
 
   it('discards responses that arrive after account switching', async () => {
     const query = { setHeader: vi.fn(), then: (resolve: (value: unknown) => unknown) => { mocks.current = false; return Promise.resolve({ data: snapshot, error: null }).then(resolve); } };
     query.setHeader.mockReturnValue(query); mocks.rpc.mockReturnValue(query);
-    await expect(readContent('tier-pve', 'draft')).rejects.toThrow('계정이 변경');
+    await expect(readContent('tier-pve', 'draft')).rejects.toThrow('계정 변경됨');
   });
 
   it('keeps a caller-provided request ID unchanged for safe retry', async () => {

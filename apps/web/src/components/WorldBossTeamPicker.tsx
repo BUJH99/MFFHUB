@@ -227,7 +227,7 @@ export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlock
                 );
               })}
             </div>
-            {!visibleCharacters.length ? <p className={styles.emptySearch}>검색 결과가 없습니다. 캐릭터나 유니폼 이름을 확인해 주세요.</p> : null}
+            {!visibleCharacters.length ? <p className={styles.emptySearch}>검색 결과 없음 · 캐릭터나 유니폼 이름 확인 필요</p> : null}
             {visibleCharacters.length < filteredCharacters.length ? <button type="button" className={styles.more} onClick={() => setVisibleLimit((current) => current + pageSize)}>캐릭터 더 보기 ({filteredCharacters.length - visibleCharacters.length}명 남음)</button> : null}
           </div>
         </section>
@@ -256,7 +256,7 @@ export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlock
                 {currentMember ? <div className={styles.previewIdentity}>
                   <RosterPickerPortrait src={currentMember.uniformImageUrl ?? currentMember.characterImageUrl} fallbackUrl={currentMember.characterImageUrl} size={52} className={styles.previewPortrait} />
                   <strong title={currentMember.characterName}>{currentMember.characterName}</strong>
-                </div> : <p className={styles.previewEmpty}>{activeSlot === null ? '슬롯을 선택하세요' : '빈 슬롯'}</p>}
+                </div> : <p className={styles.previewEmpty}>{activeSlot === null ? '슬롯 선택' : '빈 슬롯'}</p>}
               </div>
               <ArrowLeftRight className={styles.previewArrow} size={16} aria-hidden="true" />
               <div className={styles.preview}>
@@ -264,7 +264,7 @@ export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlock
                 {character ? <div className={styles.previewIdentity}>
                   <RosterPickerPortrait src={selectedUniform?.imageUrl ?? character.imageUrl} fallbackUrl={character.imageUrl} size={52} className={styles.previewPortrait} />
                   <strong title={character.name}>{character.name}</strong>
-                </div> : <p className={styles.previewEmpty}>캐릭터를 선택하세요</p>}
+                </div> : <p className={styles.previewEmpty}>캐릭터 선택</p>}
               </div>
             </div>
             {selectedCharacter && <>

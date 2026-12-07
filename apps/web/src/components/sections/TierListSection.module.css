@@ -317,3 +317,7 @@
 .tierRequestDialog h3 { margin: 0; font-weight: 800; }
 @media (max-width: 900px) { .tierBoardLayout[data-sidebar], .tierBoardLayout[data-drafting] { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 600px) { .tierUpdates { grid-template-columns: minmax(0,1fr); } }
+.cellChip { display: inline-flex; align-items: center; align-self: flex-start; height: 22px; margin: 0 0 6px; padding: 0 7px; border-radius: 6px; background: var(--tone-tint, #eef1f4); color: var(--tone-ink, #3f4b59); font-size: 12px; font-weight: 800; white-space: nowrap; }
+.cellChip[data-context='shared'] { background: #eef1f4; color: #3f4b59; }
+.dragHint { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; color: #5f6b78; font-size: 12.5px; font-weight: 750; white-space: nowrap; }
+.dragHint + .tierStats { margin-left: 10px; }

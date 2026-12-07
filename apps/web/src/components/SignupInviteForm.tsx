@@ -30,16 +30,16 @@ export function SignupInviteForm() {
     if (!invite) return;
     try {
       await navigator.clipboard.writeText(invite.code);
-      setMessage('초대 코드를 복사했어요.');
+      setMessage('초대 코드 복사 완료');
     } catch {
-      setMessage('아래 코드에서 직접 복사해 주세요.');
+      setMessage('아래 코드에서 직접 복사 필요');
     }
   };
 
   return (
     <section aria-labelledby={titleId} className="rounded-lg border border-emerald-100 bg-white p-5">
       <h2 id={titleId} className="text-xl font-bold text-slate-950">회원 초대</h2>
-      <p className="mt-1 text-sm text-slate-600">발급한 코드를 초대할 사람에게 전달하세요. 해당 이메일로 7일 안에 한 번 가입할 수 있어요.</p>
+      <p className="mt-1 text-sm text-slate-600">발급한 코드를 초대할 사람에게 전달 · 해당 이메일로 7일 안에 한 번 가입 가능</p>
       <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={issue} aria-busy={busy}>
         <label className="grid min-w-48 grow gap-1 text-sm font-semibold text-slate-700">
           초대할 이메일

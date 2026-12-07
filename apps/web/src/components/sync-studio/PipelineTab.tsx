@@ -26,7 +26,7 @@ type Props = {
 };
 
 function DatasetTable({ rows, label }: { rows: StudioDatasetSummary[]; label: string }) {
-  if (!rows.length) return <p className={styles.empty}>{label} 정보는 로컬 Studio에서 확인할 수 있어요.</p>;
+  if (!rows.length) return <p className={styles.empty}>{label} 정보는 로컬 Studio에서 확인 가능</p>;
   return (
     <div className={styles.tableScroll} tabIndex={0} role="region" aria-label={label}>
       <table className={styles.table}>
@@ -63,7 +63,7 @@ function SheetConfig({ source, client, busy, onUpdated, notify }: {
     try {
       const { sheetSource } = await client.configureSheets({ spreadsheetId: form.spreadsheetId.trim(), gid: Number(form.gid), tab: form.tab.trim() });
       setForm({ ...sheetSource, gid: String(sheetSource.gid) });
-      notify('시트 원본 설정을 저장했어요.');
+      notify('시트 원본 설정 저장 완료');
       onUpdated();
     } catch (error) {
       notify(messageOf(error), 'danger');
@@ -125,7 +125,7 @@ function ReviewExplorer({ client, initial, revision }: { client: StudioClient | 
     <section className={styles.card}>
       <div className={styles.sectionHead}><div><h2>수집 검토 기록</h2><p>source-review.json</p></div></div>
       {listError && <p className={styles.notice} role="alert">{listError}</p>}
-      {!items.length && <p className={styles.empty}>{client ? '수집 검토 기록이 없어요.' : '로컬 Studio에서 수집 기록과 변경 내역을 확인할 수 있어요.'}</p>}
+      {!items.length && <p className={styles.empty}>{client ? '수집 검토 기록 없음' : '로컬 Studio에서 수집 기록과 변경 내역 확인 가능'}</p>}
       <div className={styles.reviewList}>
         {items.map((item) => {
           const expanded = folder === item.folder;
@@ -149,9 +149,9 @@ function ReviewExplorer({ client, initial, revision }: { client: StudioClient | 
                         <small>{[change.characterId, change.appearanceId, ...change.details.collections, ...change.details.fields].filter(Boolean).join(' · ')}</small>
                         {change.details.omittedEntities ? <small>외 {number(change.details.omittedEntities)}개</small> : null}
                       </li>
-                    ))}</ul> : <p>세부 변경 사항이 없어요.</p>}
+                    ))}</ul> : <p>세부 변경 사항 없음</p>}
                   </>
-                ) : <p role="status">변경 내역을 불러오는 중이에요.</p>)}
+                ) : <p role="status">변경 내역을 불러오는 중</p>)}
               </div>
             </div>
           );
@@ -196,14 +196,14 @@ export default function PipelineTab({ overview, client, activeJob, recentJobs, r
         </div>
         <div className={styles.stageDetail}>
           <div><h3>{stage.title}</h3><p>{stage.description}{freshnessByStage[selected] && ' · ' + formatTimestamp(freshnessByStage[selected])}</p>
-            {selected === 3 && <p>{exportStatus?.summaryText ?? '로컬 Studio에서 마지막 빌드를 확인할 수 있어요.'}</p>}
+            {selected === 3 && <p>{exportStatus?.summaryText ?? '로컬 Studio에서 마지막 빌드 확인 가능'}</p>}
           </div>
           <div className={styles.actions}>
             {stage.targets.map(([target, label]) => (
               <button type="button" key={target} className={styles.softButton} disabled={!client || busy} onClick={() => onRun(target)}><Play size={15} />{label}</button>
             ))}
             {selected === 3 && ['.\\mff.bat check --full', 'npm run build'].map((command) => (
-              <button type="button" key={command} className={styles.command} onClick={() => void copyText(command, '빌드 명령어를 복사했어요.', notify)}><code>{command}</code><Copy size={15} /></button>
+              <button type="button" key={command} className={styles.command} onClick={() => void copyText(command, '빌드 명령어 복사 완료', notify)}><code>{command}</code><Copy size={15} /></button>
             ))}
           </div>
         </div>

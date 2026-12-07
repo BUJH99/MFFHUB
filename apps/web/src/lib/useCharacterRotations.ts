@@ -54,7 +54,7 @@ export function useCharacterRotations(characterId: string, uniform: RotationAppe
         setStore(next);
         setReadError('');
       } catch {
-        setReadError('저장된 로테이션을 불러오지 못했습니다. 브라우저 저장 권한을 확인해주세요.');
+        setReadError('저장된 로테이션 불러오기 실패 · 브라우저 저장 권한 확인 필요');
       }
     };
     refreshSaved();
@@ -64,7 +64,7 @@ export function useCharacterRotations(characterId: string, uniform: RotationAppe
       setPending(restored);
       setSessionError('');
     } catch {
-      setSessionError('임시 입력을 불러오지 못했습니다. 새로 입력한 내용은 현재 화면에서 유지됩니다.');
+      setSessionError('임시 입력 불러오기 실패 · 새로 입력한 내용은 현재 화면에서 유지됨');
     }
     readyRef.current = true;
     setReady(true);
@@ -89,7 +89,7 @@ export function useCharacterRotations(characterId: string, uniform: RotationAppe
       else accountSessionStorage.removeItem(rotationDraftStorageKey);
       setSessionError('');
     } catch {
-      setSessionError('임시 저장을 사용할 수 없습니다. 입력은 현재 화면에 유지되지만 새로고침하면 사라질 수 있습니다.');
+      setSessionError('임시 저장 사용 불가 · 입력은 현재 화면에 유지되지만 새로고침하면 사라질 수 있음');
     }
   }, []);
 
@@ -121,7 +121,7 @@ export function useCharacterRotations(characterId: string, uniform: RotationAppe
       setFeedback((current) => ({ ...current, [key]: { error: '', status: '저장 완료' } }));
       return true;
     } catch (error) {
-      const message = error instanceof Error ? error.message : '로테이션을 저장하지 못했습니다. 입력한 내용은 유지됩니다.';
+      const message = error instanceof Error ? error.message : '로테이션 저장 실패 · 입력한 내용은 유지됨';
       setFeedback((current) => ({ ...current, [key]: { error: message, status: '저장되지 않음' } }));
       return false;
     }
@@ -140,7 +140,7 @@ export function useCharacterRotations(characterId: string, uniform: RotationAppe
   const draft = editing ? pending[key] : rotationDraft(entry);
   const dirty = editing && isRotationDraftChanged(draft, entry);
   const error = [feedback[key]?.error, readError, sessionError].filter(Boolean).join(' ');
-  const status = !ready ? '불러오는 중' : feedback[key]?.status || (editing ? dirty ? '저장 전 변경 사항' : '편집 중' : entry ? '저장된 기록' : '아직 등록된 기록이 없습니다');
+  const status = !ready ? '불러오는 중' : feedback[key]?.status || (editing ? dirty ? '저장 전 변경 사항' : '편집 중' : entry ? '저장된 기록' : '아직 등록된 기록 없음');
 
   return { entry, draft, editing, dirty, ready, error, status, startEditing, updateDraft, save, cancel };
 }

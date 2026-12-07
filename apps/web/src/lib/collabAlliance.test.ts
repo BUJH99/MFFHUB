@@ -222,6 +222,6 @@ describe('canonical collaborative alliance documents', () => {
     const view = allianceEntitiesToView('ABX', source);
     expect(view.roundIssueCounts[1]).toBe(6);
     expect(view.slotIssues['ABX:1:tagPlay:0'].some((issue) => issue.label === '회차 확인')).toBe(true);
-    expect(validateAllianceEntities(source).some((issue) => issue.includes('회차 조건을 등록해 주세요.'))).toBe(true);
+    expect(validateAllianceEntities(source).some((issue) => issue.includes('회차 조건 등록 필요'))).toBe(true);
   });
 });

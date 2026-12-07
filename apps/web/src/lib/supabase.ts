@@ -20,7 +20,7 @@ export const supabase = hasSupabaseConfig
   : null;
 
 export function createIsolatedSessionClient() {
-  if (!hasSupabaseConfig) throw new Error('로그인 서버에 연결할 수 없습니다.');
+  if (!hasSupabaseConfig) throw new Error('로그인 서버에 연결 불가');
   return createClient(supabaseUrl!, supabaseAnonKey!, {
     auth: {
       autoRefreshToken: false,

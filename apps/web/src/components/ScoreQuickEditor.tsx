@@ -53,7 +53,7 @@ export function ScoreQuickEditor({ date, today, entries, loading, error, userId,
   const submit = async () => {
     if (locked) return;
     const score = Number(field.score.replace(/,/g, '').trim());
-    if (!field.score.trim() || !Number.isSafeInteger(score) || score < 0) { setValidation('0 이상의 정수 점수를 입력하세요.'); return; }
+    if (!field.score.trim() || !Number.isSafeInteger(score) || score < 0) { setValidation('0 이상의 정수 점수 입력'); return; }
     setBusy(true); setValidation('');
     try {
       const complete = await onSave({ userId: userId ?? 'local-user', playerNickname: nickname, scoreDate: date, content, score,
@@ -84,6 +84,6 @@ export function ScoreQuickEditor({ date, today, entries, loading, error, userId,
       {validation ? <p role="alert" className={styles.error}>{validation}</p> : null}
       {error ? <p role="alert" className={styles.error}>{error}<button type="button" onClick={onRetry}>다시 불러오기</button></p> : null}
     </form>
-    {confirmDelete ? <ConfirmDialog titleId="score-delete-title" title={`${date} ${mode.label} 점수를 삭제할까요?`} description="해당 모드의 저장 점수와 팀 기록이 삭제됩니다. 다른 모드의 기록은 유지됩니다." confirmLabel="삭제" classNames={{ dialog: styles.confirm, actions: styles.confirmActions, cancel: styles.secondaryButton, confirm: styles.dangerButton, error: styles.error }} onConfirm={async () => { setBusy(true); const done = await onDelete(content); setBusy(false); if (done) { dirty.current = false; update({ score: '', memo: '', isPublic: false, teamSnapshot: undefined, legacyTeam: undefined }); setConfirmDelete(false); } }} onClose={() => { if (!busy) setConfirmDelete(false); }} /> : null}
+    {confirmDelete ? <ConfirmDialog titleId="score-delete-title" title={`${date} ${mode.label} 점수 삭제`} description="해당 모드의 저장 점수와 팀 기록이 삭제됨 · 다른 모드의 기록은 유지됨" confirmLabel="삭제" classNames={{ dialog: styles.confirm, actions: styles.confirmActions, cancel: styles.secondaryButton, confirm: styles.dangerButton, error: styles.error }} onConfirm={async () => { setBusy(true); const done = await onDelete(content); setBusy(false); if (done) { dirty.current = false; update({ score: '', memo: '', isPublic: false, teamSnapshot: undefined, legacyTeam: undefined }); setConfirmDelete(false); } }} onClose={() => { if (!busy) setConfirmDelete(false); }} /> : null}
   </aside>;
 }

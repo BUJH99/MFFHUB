@@ -7,9 +7,9 @@ import { scoreRangeError, type ScoreDateRange } from './scoreComparison';
 const columns = 'user_id,player_nickname,score_date,content,score,team,memo,is_public,updated_at';
 const pageSize = 500;
 function assertOwner(owner: AccountScope) {
-  if (!isCurrentAccountScope(owner)) throw new Error('계정이 변경되었습니다. 다시 불러와 주세요.');
+  if (!isCurrentAccountScope(owner)) throw new Error('계정 변경됨 · 다시 불러오기');
 }
-function message(error: { message?: string }) { return new Error(error.message ?? '점수 서버에 연결하지 못했습니다.'); }
+function message(error: { message?: string }) { return new Error(error.message ?? '점수 서버에 연결 실패'); }
 
 /** Explicit public/owner predicates also keep an admin's unrelated private rows out of rankings. */
 export async function fetchScoreEntries(range: ScoreDateRange, visibility: 'public' | 'own', owner = getAccountScope(), signal?: AbortSignal): Promise<ScoreEntry[]> {
@@ -41,14 +41,14 @@ export async function fetchScoreEntries(range: ScoreDateRange, visibility: 'publ
 
 export async function saveScoreEntry(entry: ScoreEntry, owner = getAccountScope()) {
   assertOwner(owner);
-  if (!Number.isSafeInteger(entry.score) || entry.score < 0) throw new Error('점수는 0 이상의 안전한 정수로 입력하세요.');
+  if (!Number.isSafeInteger(entry.score) || entry.score < 0) throw new Error('점수는 0 이상의 안전한 정수로 입력');
   if (!owner.userId) {
     const privateEntry = { ...entry, userId: 'local-user', isPublic: false };
     writeLocalEntries(mergeEntries(readLocalEntries(), [privateEntry]));
     return privateEntry;
   }
-  if (!supabase) throw new Error('점수 서버가 설정되지 않았습니다.');
-  if (entry.userId !== owner.userId) throw new Error('현재 계정의 점수만 저장할 수 있습니다.');
+  if (!supabase) throw new Error('점수 서버가 설정 안 됨');
+  if (entry.userId !== owner.userId) throw new Error('현재 계정의 점수만 저장 가능');
   const token = await getScopedAccessToken(owner);
   assertOwner(owner);
   const { error } = await supabase.from('user_score_entries').upsert({
@@ -63,7 +63,7 @@ export async function saveScoreEntry(entry: ScoreEntry, owner = getAccountScope(
 export async function deleteScoreEntry(date: string, content: ScoreEntry['content'], owner = getAccountScope()) {
   assertOwner(owner);
   if (!owner.userId) { writeLocalEntries(readLocalEntries().filter((entry) => entry.scoreDate !== date || entry.content !== content)); return; }
-  if (!supabase) throw new Error('점수 서버가 설정되지 않았습니다.');
+  if (!supabase) throw new Error('점수 서버가 설정 안 됨');
   const token = await getScopedAccessToken(owner);
   assertOwner(owner);
   const { error } = await supabase.from('user_score_entries').delete().eq('user_id', owner.userId).eq('score_date', date).eq('content', content)

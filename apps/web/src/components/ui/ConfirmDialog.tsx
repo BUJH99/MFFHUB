@@ -21,7 +21,7 @@ export function ConfirmDialog({ titleId, title, description, descriptionId, conf
   const [error, setError] = useState('');
   const confirm = () => {
     try { onConfirm(); onClose(); }
-    catch { setError('변경 내용을 저장하지 못했습니다. 다시 시도해주세요.'); }
+    catch { setError('변경 내용 저장 실패 · 다시 시도'); }
   };
   return (
     <dialog ref={dialogRef} className={classNames.dialog} aria-labelledby={titleId} aria-describedby={descriptionId}

@@ -33,7 +33,7 @@ export function useScoreData(range: ScoreDateRange, scoreDate: string) {
     void fetchScoreEntries({ start: scoreDate, end: scoreDate }, 'own', owner, controller.signal).then((data) => {
       if (!controller.signal.aborted && isCurrentAccountScope(owner)) setOwnDateEntries(data);
     }).catch((cause: unknown) => {
-      if (!controller.signal.aborted && isCurrentAccountScope(owner)) setEditorError(cause instanceof Error ? cause.message : '내 점수를 불러오지 못했습니다.');
+      if (!controller.signal.aborted && isCurrentAccountScope(owner)) setEditorError(cause instanceof Error ? cause.message : '내 점수 불러오기 실패');
     }).finally(() => { if (!controller.signal.aborted && isCurrentAccountScope(owner)) setEditorLoading(false); });
     return () => controller.abort();
   }, [owner, scoreDate, version]);
@@ -45,7 +45,7 @@ export function useScoreData(range: ScoreDateRange, scoreDate: string) {
     void Promise.all([fetchScoreEntries(range, 'public', owner, controller.signal), fetchScoreEntries(range, 'own', owner, controller.signal)]).then(([publicRows, ownRows]) => {
       if (!controller.signal.aborted && isCurrentAccountScope(owner)) setRankingEntries([...publicRows, ...ownRows]);
     }).catch((cause: unknown) => {
-      if (!controller.signal.aborted && isCurrentAccountScope(owner)) setError(cause instanceof Error ? cause.message : '랭킹을 불러오지 못했습니다.');
+      if (!controller.signal.aborted && isCurrentAccountScope(owner)) setError(cause instanceof Error ? cause.message : '랭킹 불러오기 실패');
     }).finally(() => { if (!controller.signal.aborted && isCurrentAccountScope(owner)) setLoading(false); });
     return () => controller.abort();
     // Date primitives keep filter objects from refetching on every render.

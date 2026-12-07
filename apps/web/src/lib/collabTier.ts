@@ -73,9 +73,9 @@ export function createTierSeed(mode: TierListMode): ContentEntity[] {
         payload: {
           type: 'tier-entry', characterId, appearanceId: appearance?.portraitId ?? '', tierId,
           combatType: appearance?.type && appearance.type !== 'Unknown' ? appearance.type : source.type,
-          position: (entryIndex + 1) * 1024, ctpId: defaultGearForEntry(editable, mode), note: duplicate > 1 ? '원본의 중복 항목입니다. 검토 후 유지하거나 삭제해 주세요.' : '', legacyKey,
+          position: (entryIndex + 1) * 1024, ctpId: defaultGearForEntry(editable, mode), note: duplicate > 1 ? '원본의 중복 항목 · 검토 후 유지하거나 삭제 필요' : '', legacyKey,
           sourceName: source.sourceName, sourceImageUrl: source.sourceImageUrl,
-          ...(!characterId || !appearance?.portraitId ? { unresolved: '원본 캐릭터 또는 유니폼의 고정 ID를 확인해 주세요.' } : {}),
+          ...(!characterId || !appearance?.portraitId ? { unresolved: '원본 캐릭터 또는 유니폼의 고정 ID 확인 필요' } : {}),
         } satisfies TierEntryPayload,
       });
     }
@@ -110,26 +110,26 @@ export function validateTierEntities(entities: ContentEntity[]): string[] {
   const ids = new Set<string>();
   const appearances = new Set<string>();
   for (const entity of active) {
-    if (ids.has(entity.id)) issues.push(`${entity.id}: 항목 ID가 중복되었습니다.`);
+    if (ids.has(entity.id)) issues.push(`${entity.id}: 항목 ID 중복됨`);
     ids.add(entity.id);
     const payload = entity.payload;
-    if (!Number.isFinite(payload.position)) issues.push(`${entity.id}: 순서 값이 올바르지 않습니다.`);
+    if (!Number.isFinite(payload.position)) issues.push(`${entity.id}: 순서 값 오류`);
     if (payload.type === 'tier-group') {
       const title = typeof payload.title === 'string' ? payload.title.trim() : '';
-      if (!title || titles.has(title)) issues.push(`${entity.id}: 티어 이름이 비어 있거나 중복되었습니다.`);
+      if (!title || titles.has(title)) issues.push(`${entity.id}: 티어 이름이 비어 있거나 중복됨`);
       titles.add(title);
     } else if (payload.type === 'tier-entry') {
       const character = charactersById.get(String(payload.characterId));
-      if (!character) issues.push(`${entity.id}: 캐릭터를 확인해 주세요.`);
-      if (!character?.uniforms.some((uniform) => uniform.portraitId && uniform.portraitId === payload.appearanceId)) issues.push(`${entity.id}: 유니폼을 선택해 주세요.`);
+      if (!character) issues.push(`${entity.id}: 캐릭터 확인 필요`);
+      if (!character?.uniforms.some((uniform) => uniform.portraitId && uniform.portraitId === payload.appearanceId)) issues.push(`${entity.id}: 유니폼 선택 필요`);
       // Support Meta is a separate assessment from the damage tiers: the same
       // appearance can legitimately occur in both, but not twice in one group.
       const identity = `${String(payload.tierId)}:${String(payload.characterId)}:${String(payload.appearanceId)}`;
-      if (payload.appearanceId && appearances.has(identity)) issues.push(`${entity.id}: 같은 티어에 캐릭터·유니폼이 중복되었습니다.`);
+      if (payload.appearanceId && appearances.has(identity)) issues.push(`${entity.id}: 같은 티어에 캐릭터·유니폼 중복됨`);
       appearances.add(identity);
-      if (!groups.has(String(payload.tierId))) issues.push(`${entity.id}: 소속 티어를 선택해 주세요.`);
-      if (!combatTypes.has(String(payload.combatType))) issues.push(`${entity.id}: 전투 타입이 올바르지 않습니다.`);
-      if (!gearIds.has(String(payload.ctpId))) issues.push(`${entity.id}: 추천 장비를 확인해 주세요.`);
+      if (!groups.has(String(payload.tierId))) issues.push(`${entity.id}: 소속 티어 선택 필요`);
+      if (!combatTypes.has(String(payload.combatType))) issues.push(`${entity.id}: 전투 타입 오류`);
+      if (!gearIds.has(String(payload.ctpId))) issues.push(`${entity.id}: 추천 장비 확인 필요`);
     } else issues.push(`${entity.id}: 지원하지 않는 티어 데이터입니다.`);
   }
   if (!groups.size) issues.push('하나 이상의 티어가 필요합니다.');
@@ -216,7 +216,7 @@ export function applyTierEditorState(entities: ContentEntity[], state: TierListE
     } else if (selected) {
       next.appearanceId = '';
       next.legacyUniformName = selected;
-      next.unresolved = '이전에 선택한 유니폼을 고정 ID로 변환하지 못했습니다.';
+      next.unresolved = '이전에 선택한 유니폼을 고정 ID로 변환 실패';
     }
     return { ...entity, payload: next };
   });

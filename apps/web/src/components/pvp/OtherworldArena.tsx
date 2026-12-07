@@ -54,14 +54,14 @@ export function OtherworldArena({ rows, options, restrictions, restrictedIds, on
       onRemoveRestriction(restriction.id);
       setError('');
     } catch {
-      setError('제한 목록을 저장하지 못했습니다.');
+      setError('제한 목록 저장 실패');
     }
   };
   const addRestriction = (option: CatalogCharacterPickerOption) => {
     const added = onAddRestriction(option);
     if (added) {
       setError('');
-      setNotice(`${option.displayName}을 제한 목록에 추가했습니다.`);
+      setNotice(`${option.displayName}을 제한 목록에 추가 완료`);
     }
     return added;
   };
@@ -84,7 +84,7 @@ export function OtherworldArena({ rows, options, restrictions, restrictedIds, on
         {activeRow ? <div className={`${styles.slotGrid} ${styles.fiveSlots}`} aria-label={activeGroupLabel} data-testid="otherworld-active-deck">
           {activeRow.members.map((slot) => <PvpSlotCard key={slot.slotKey} slot={slot} label={activeGroupLabel} type={memberType(slot)} showSlotNumber
             fallbackUrl={findPvpMemberOption(options, slot.member)?.imageUrl} restricted={isOtherworldSlotRestricted(slot, restrictedIds)} onOpen={() => openSlot(slot)} />)}
-        </div> : <p>등록된 덱이 없습니다.</p>}
+        </div> : <p>등록된 덱 없음</p>}
       </section>
       <aside className={`${styles.panel} ${styles.best}`} aria-labelledby="otherworld-best-title">
         <header className={styles.headingRow}><h2 id="otherworld-best-title">BEST</h2></header>
@@ -107,14 +107,14 @@ export function OtherworldArena({ rows, options, restrictions, restrictedIds, on
       slots={pickerRow.members} initialSlotKey={picker.slotKey} options={options} includeSavedUniform={false}
       restrictedIds={picker.rowIndex === 1 ? restrictedIds : noRestrictions} onClose={() => setPicker(null)}
       onSave={(slotKey, option, uniform) => {
-        if (picker.rowIndex === 1 && isPvpOptionRestricted(option, restrictedIds)) throw new Error('제한 캐릭터는 편성할 수 없습니다.');
+        if (picker.rowIndex === 1 && isPvpOptionRestricted(option, restrictedIds)) throw new Error('제한 캐릭터 편성 불가');
         onSaveMember(slotKey, option, uniform);
-        setNotice(`${option.displayName} · ${uniform.name}으로 편성을 변경했습니다.`);
+        setNotice(`${option.displayName} · ${uniform.name}으로 편성 변경 완료`);
       }} />}
     {picker?.mode === 'restriction' && <PvpCharacterPicker mode="restriction" context="Otherworld" options={options}
       restrictedIds={restrictedIds} onAdd={addRestriction} onClose={() => setPicker(null)} />}
     {confirmation && <ConfirmDialog titleId="otherworld-confirm-title" dismissOnBackdrop
-      title={confirmation.kind === 'row' ? '덱을 초기화할까요?' : '제한 목록을 비울까요?'}
+      title={confirmation.kind === 'row' ? '덱 초기화' : '제한 목록 비우기'}
       description={confirmation.kind === 'row' ? `${confirmation.label}을 기본 구성으로 되돌립니다.` : '등록한 제한 캐릭터를 모두 해제합니다.'}
       confirmLabel={confirmation.kind === 'row' ? '초기화' : '전체 해제'} classNames={pvpConfirmStyles}
       onClose={() => setConfirmation(null)} onConfirm={() => {

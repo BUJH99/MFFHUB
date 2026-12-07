@@ -311,7 +311,7 @@ export function AnalysisDashboard({
       {isCharacterView && charUnavailable ? (
         <div className={styles.errorBanner} role="alert">
           <Info size={18} aria-hidden="true" />
-          <p>저장 데이터를 읽지 못했습니다.</p>
+          <p>저장 데이터 읽기 실패</p>
           <button type="button" onClick={onRefresh}>
             다시 읽기
           </button>

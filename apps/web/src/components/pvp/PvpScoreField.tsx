@@ -62,6 +62,6 @@ export function PvpScoreField({ score, label = '현재 점수', hideLabel = fals
       <button type="button" aria-label="현재 점수 1 증가" disabled={disabled || invalid || parsed === Number.MAX_SAFE_INTEGER} onClick={() => step(1)}><Plus size={16} aria-hidden="true" /></button>
       <span id={`${id}-help`} className="sr-only">Enter를 누르거나 입력칸을 벗어나면 저장됩니다. 빈 값은 미입력으로 저장됩니다.</span>
     </div>
-    {showError && invalid && <p id={`${id}-error`} className={`${styles.error} ${styles.controlError}`} role="alert">0 이상의 정수를 입력해주세요.</p>}
+    {showError && invalid && <p id={`${id}-error`} className={`${styles.error} ${styles.controlError}`} role="alert">0 이상의 정수 입력 필요</p>}
   </>;
 }

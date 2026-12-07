@@ -35,7 +35,7 @@ const inputGroups: { title: string; description: string; icon: typeof Swords; fi
     ],
   },
   {
-    title: '지원 효과', description: '비교할 대상에게 적용되는 효과만 입력하세요.', icon: Users,
+    title: '지원 효과', description: '비교할 대상에게 적용되는 효과만 입력', icon: Users,
     fields: [
       { key: 'supportDamageVillain', label: '빌런 대상 피해', hint: '빌런 대상 피해량 증가' },
       { key: 'supportDamageHero', label: '영웅 대상 피해', hint: '영웅 대상 피해량 증가' },
@@ -43,7 +43,7 @@ const inputGroups: { title: string; description: string; icon: typeof Swords; fi
     ],
   },
   {
-    title: '데미지 배율', description: '장비와 스킬 효과를 바꾸며 차이를 확인하세요.', icon: Sparkles,
+    title: '데미지 배율', description: '장비와 스킬 효과를 바꾸며 차이 확인', icon: Sparkles,
     fields: [
       { key: 'pierce', label: '피어스', hint: '추가 관통 피해' },
       { key: 'chainHit', label: '체인 히트', hint: '연속 공격 피해량 증가' },
@@ -116,7 +116,7 @@ export function DamageCalculator() {
               </div>
             </fieldset>
           ))}
-          {!result ? <p id="damage-input-error" className={styles.error} role="alert">{inputsValid ? '계산 가능한 범위를 초과했습니다. 입력 수치를 줄여 주세요.' : '모든 항목에 0 이상의 유효한 숫자를 입력해 주세요.'}</p> : null}
+          {!result ? <p id="damage-input-error" className={styles.error} role="alert">{inputsValid ? '계산 가능한 범위 초과 · 입력 수치 축소 필요' : '모든 항목에 0 이상의 유효한 숫자 입력 필요'}</p> : null}
         </div>
 
         <aside className={styles.results} aria-label="데미지 계산 결과">
@@ -124,7 +124,7 @@ export function DamageCalculator() {
             <div className={styles.resultHeading}><ChartNoAxesCombined size={25} aria-hidden="true" /><div><h3>계산 결과</h3></div><span className={styles.liveBadge}>실시간</span></div>
             <div className={styles.resultMetrics} aria-live="polite" aria-atomic="true">
               <div className={styles.primaryMetric}><span>예상 데미지 · 근사값</span><strong data-testid="damage-expected">{result ? formatNumber.format(result.expected) : '—'}</strong><small>총 배율 <b>{result ? `×${result.totalMultiplier.toFixed(2)}` : '—'}</b></small></div>
-              <div className={styles.relativeMetric}><span>기준 대비</span><strong>{comparisonText}</strong><small>{baseline ? (baseline.expected === 0 && result && result.expected > 0 ? '기준이 0이면 비율 비교 불가' : '설정한 기준과 비교') : '아래에서 기준을 설정하세요'}</small></div>
+              <div className={styles.relativeMetric}><span>기준 대비</span><strong>{comparisonText}</strong><small>{baseline ? (baseline.expected === 0 && result && result.expected > 0 ? '기준이 0이면 비율 비교 불가' : '설정한 기준과 비교') : '아래에서 기준 설정'}</small></div>
             </div>
 
             <div className={styles.breakdown}>

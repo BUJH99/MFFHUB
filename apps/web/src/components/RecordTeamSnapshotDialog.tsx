@@ -183,7 +183,7 @@ export function RecordTeamSnapshotDialog({ date, content, characterIds, snapshot
       const next = await loadAllianceScoreSnapshot(date, content, teamKind, source);
       if (isCurrentAccountScope(owner)) setDraft(next);
     } catch (cause) {
-      if (isCurrentAccountScope(owner)) setError(cause instanceof Error ? cause.message : '조합을 불러오지 못했습니다.');
+      if (isCurrentAccountScope(owner)) setError(cause instanceof Error ? cause.message : '조합 불러오기 실패');
     } finally {
       if (isCurrentAccountScope(owner)) setBusy(null);
     }

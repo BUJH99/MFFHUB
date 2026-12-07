@@ -46,7 +46,7 @@ export default function AuthCompletionPage() {
       if (!verified.current) {
         const client = createIsolatedSessionClient();
         const { data, error: verificationError } = await client.auth.verifyOtp({ type: action.type, token_hash: action.tokenHash });
-        if (verificationError || !data.session) throw new Error('링크가 만료됐거나 이미 사용됐어요. 새 링크를 요청해 주세요.');
+        if (verificationError || !data.session) throw new Error('링크가 만료됐거나 이미 사용됨 · 새 링크 요청 필요');
         verified.current = client;
       }
       if (recovering) {
@@ -70,9 +70,9 @@ export default function AuthCompletionPage() {
     <main className={styles.completion}>
       <section className={styles.completionCard} aria-labelledby="auth-complete-title">
         <h1 id="auth-complete-title">{recovering ? '새 비밀번호 설정' : '가입 이메일 확인'}</h1>
-        {!ready ? <p role="status" className={styles.helpText}>링크를 확인하고 있어요.</p> : null}
-        {ready && !action ? <p role="alert" className={styles.helpText}>유효한 링크를 찾을 수 없어요. 받은 이메일의 링크를 다시 열어 주세요.</p> : null}
-        {done ? <p role="status" className={styles.helpText}>{recovering ? '비밀번호를 바꿨어요. 새 비밀번호로 로그인하세요.' : '이메일 인증이 끝났어요. 가입한 이메일로 로그인하세요.'}</p> : null}
+        {!ready ? <p role="status" className={styles.helpText}>링크 확인 중</p> : null}
+        {ready && !action ? <p role="alert" className={styles.helpText}>유효한 링크 없음 · 받은 이메일의 링크를 다시 열기</p> : null}
+        {done ? <p role="status" className={styles.helpText}>{recovering ? '비밀번호 변경 완료 · 새 비밀번호로 로그인' : '이메일 인증 완료 · 가입한 이메일로 로그인'}</p> : null}
         {action && !done ? (
           <form className={styles.form} onSubmit={submit}>
             {recovering ? <>
@@ -82,7 +82,7 @@ export default function AuthCompletionPage() {
               <label className={styles.fieldLabel}>새 비밀번호 확인
                 <span className={styles.inputFrame}><input className={styles.input} type="password" autoComplete="new-password" value={confirmation} onChange={event => setConfirmation(event.target.value)} required /></span>
               </label>
-            </> : <p className={styles.helpText}>이메일 인증을 마치려면 아래 버튼을 눌러 주세요.</p>}
+            </> : <p className={styles.helpText}>이메일 인증을 마치려면 아래 버튼 클릭</p>}
             <button type="submit" className={styles.submitButton} disabled={busy}>{busy ? '처리 중…' : recovering ? '비밀번호 변경' : '이메일 인증 완료'}</button>
           </form>
         ) : null}

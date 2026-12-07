@@ -384,7 +384,7 @@ export function EmblemInventorySection() {
       </div>
       <button type="button" className={accountPage.iconButton} disabled={!ready} aria-label="엠블럼 레벨 초기화" title="엠블럼 레벨 초기화" onClick={() => setDialog('reset')}><RotateCcw size={16} aria-hidden="true" /></button>
     </div>
-    {saveError ? <p className={styles.error} role="alert">엠블럼 레벨을 저장하지 못했습니다. 다시 시도해 주세요.</p> : null}
+    {saveError ? <p className={styles.error} role="alert">엠블럼 레벨 저장 실패 · 다시 시도</p> : null}
     <div className={styles.workspace} ref={workspaceRef}>
       <section className={`${accountPage.panel} ${styles.mainPanel}`} aria-labelledby="emblem-workspace-heading">
         <div className={accountPage.panelHeading}>
@@ -399,7 +399,7 @@ export function EmblemInventorySection() {
           {tab === item.id && item.id === 'catalog' && (filtered.length ? <ul className={styles.catalog}>
             {filtered.map(emblem => <EmblemCard key={emblem.id} emblem={emblem} level={levels?.[emblem.id] ?? 0} ready={ready} selected={emblem.id === selected?.id}
               onSelect={button => selectEmblem(emblem.id, button)} onToggle={() => changeLevel(emblem.id, previous => previous > 0 ? 0 : 1)} />)}
-          </ul> : <p className={styles.empty}>검색 조건에 맞는 엠블럼이 없습니다.</p>)}
+          </ul> : <p className={styles.empty}>검색 조건에 맞는 엠블럼 없음</p>)}
           {tab === item.id && item.id === 'rewards' && <CollectionRewards id={rewardCollection} summary={summary} onSelect={id => { setRewardCollection(id); setCollectionFilter(id); }} />}
           {tab === item.id && item.id === 'stats' && <StatSummary summary={summary} />}
         </div>)}
@@ -408,7 +408,7 @@ export function EmblemInventorySection() {
         {selected ? <EmblemInspector key={selected.id} emblem={selected} level={selectedLevel} ready={ready}
           onLevel={level => changeLevel(selected.id, () => level)} onToggle={() => changeLevel(selected.id, previous => previous > 0 ? 0 : 1)}
           onShowCatalog={showCatalog} onBreakdown={() => setDialog('breakdown')} /> : <>
-          <h2 id="emblem-inspector-title">엠블럼 상세</h2><p className={styles.note}>검색 조건을 바꾸면 엠블럼을 선택할 수 있습니다.</p>
+          <h2 id="emblem-inspector-title">엠블럼 상세</h2><p className={styles.note}>검색 조건을 바꾸면 엠블럼 선택 가능</p>
         </>}
       </aside>
     </div>

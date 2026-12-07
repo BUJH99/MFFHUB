@@ -44,7 +44,7 @@ function writeConnection(connection: AccountConnection) {
   try {
     window.sessionStorage.setItem(storageKey, JSON.stringify(connection));
   } catch {
-    throw new Error('이 브라우저 탭에서 계정 연결을 저장할 수 없습니다.');
+    throw new Error('이 브라우저 탭에서 계정 연결 저장 불가');
   }
 }
 
@@ -78,18 +78,18 @@ function saveAccount(session: Session, profile: SwitchProfile): SavedAccount {
 }
 
 async function sameSession(expected: Session) {
-  if (!supabase) throw new Error('로그인 서버에 연결할 수 없습니다.');
+  if (!supabase) throw new Error('로그인 서버에 연결 불가');
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
   const id = sessionId(expected);
   if (!id || data.session?.user.id !== expected.user.id || sessionId(data.session) !== id) {
-    throw new Error('로그인 상태가 바뀌었습니다. 다시 시도해주세요.');
+    throw new Error('로그인 상태가 변경됨 · 다시 시도');
   }
   return { session: data.session, id, client: supabase };
 }
 
 async function changeConnection(action: () => Promise<void>) {
-  if (changing) throw new Error('계정을 처리하고 있습니다. 잠시 뒤 다시 시도해주세요.');
+  if (changing) throw new Error('계정 처리 중 · 잠시 뒤 다시 시도');
   changing = true;
   try { await action(); } finally { changing = false; }
 }
@@ -98,22 +98,22 @@ export function connectAccount(expected: Session, identifier: string, password: 
   return changeConnection(async () => {
     const { session, id, client } = await sameSession(expected);
     const admin = await readAppProfile(session.user.id, client);
-    if (admin?.role !== 'admin') throw new Error('관리자만 계정을 연결할 수 있습니다.');
+    if (admin?.role !== 'admin') throw new Error('관리자만 계정 연결 가능');
     if (connectionFor(session, admin)) throw new Error('연결할 수 있는 일반 계정은 하나입니다.');
 
     const isolated = createIsolatedSessionClient();
     const email = signInEmail(identifier);
-    if (!email) throw new Error('아이디 또는 이메일을 확인해 주세요.');
+    if (!email) throw new Error('아이디 또는 이메일 확인 필요');
     let signedIn = false;
     let stored = false;
     try {
       const { data, error } = await isolated.auth.signInWithPassword({ email, password });
       if (error) throw error;
       const alternate = data.session;
-      if (!alternate || !sessionId(alternate)) throw new Error('연결할 계정의 로그인 상태를 확인하지 못했습니다.');
+      if (!alternate || !sessionId(alternate)) throw new Error('연결할 계정의 로그인 상태 확인 실패');
       signedIn = true;
       const profile = await readAppProfile(alternate.user.id, isolated);
-      if (profile?.role !== 'user' || profile.userId === admin.userId) throw new Error('일반 계정만 연결할 수 있습니다.');
+      if (profile?.role !== 'user' || profile.userId === admin.userId) throw new Error('일반 계정만 연결 가능');
       await sameSession(expected);
       writeConnection({ activeSessionId: id, alternate: saveAccount(alternate, profile) });
       stored = true;
@@ -129,7 +129,7 @@ export function switchConnectedAccount(expected: Session) {
     const { session, id, client } = await sameSession(expected);
     const active = await readAppProfile(session.user.id, client);
     const saved = active && connectionFor(session, active);
-    if (!active || !saved) throw new Error('이 탭에서 전환할 계정을 확인하지 못했습니다.');
+    if (!active || !saved) throw new Error('이 탭에서 전환할 계정 확인 실패');
 
     const isolated = createIsolatedSessionClient();
     try {
@@ -137,14 +137,14 @@ export function switchConnectedAccount(expected: Session) {
       const { data, error } = await isolated.auth.refreshSession({ refresh_token: saved.alternate.refresh_token });
       if (error?.code && expiredSessionCodes.has(error.code)) {
         clearAccountConnection();
-        throw new Error('연결된 계정의 로그인이 만료되었습니다. 해당 계정으로 다시 로그인해주세요.');
+        throw new Error('연결된 계정의 로그인 만료됨 · 해당 계정으로 다시 로그인 필요');
       }
       if (error) throw error;
       const target = data.session;
       const targetId = sessionId(target);
       if (!target || !targetId || target.user.id !== saved.alternate.profile.userId) {
         clearAccountConnection();
-        throw new Error('연결된 계정을 확인할 수 없습니다. 계정을 다시 연결해주세요.');
+        throw new Error('연결된 계정 확인 불가 · 계정 다시 연결 필요');
       }
 
       // Keep the rotated refresh token even if checking the profile or applying the switch fails.
@@ -154,7 +154,7 @@ export function switchConnectedAccount(expected: Session) {
       const targetProfile = await readAppProfile(target.user.id, isolated);
       if (targetProfile?.role !== saved.alternate.profile.role) {
         clearAccountConnection();
-        throw new Error('연결된 계정의 권한이 바뀌었습니다. 계정을 다시 연결해주세요.');
+        throw new Error('연결된 계정의 권한이 변경됨 · 계정 다시 연결 필요');
       }
 
       const current = await sameSession(expected);
@@ -164,7 +164,7 @@ export function switchConnectedAccount(expected: Session) {
         writeConnection({ activeSessionId: targetId, alternate: saveAccount(current.session, active) });
         const result = await client.auth.setSession({ access_token: target.access_token, refresh_token: target.refresh_token });
         if (result.error) throw result.error;
-        if (sessionId(result.data.session) !== targetId) throw new Error('계정 전환을 완료하지 못했습니다.');
+        if (sessionId(result.data.session) !== targetId) throw new Error('계정 전환 완료 실패');
       } catch (error) {
         if (readConnection()?.activeSessionId === targetId) writeConnection(refreshed);
         throw error;

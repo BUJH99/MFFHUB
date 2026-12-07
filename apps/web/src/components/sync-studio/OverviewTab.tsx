@@ -46,9 +46,9 @@ export default function OverviewTab({ overview, baseUrl, disabled, onRun, onAsse
             {connected ? { healthy: '정상', warning: '확인 필요', error: '오류 있음' }[health] : '저장된 스냅샷'}
           </Badge>
           <h2>{!connected ? '에셋과 데이터 상태를 한눈에' : {
-            healthy: '동기화 상태가 양호해요', warning: '확인할 항목이 있어요', error: '동기화 환경을 점검해 주세요',
+            healthy: '동기화 상태가 양호', warning: '확인할 항목 있음', error: '동기화 환경 점검 필요',
           }[health]}</h2>
-          <p>{latest ? <>최근 수집 {connected && <>{formatRelativeTime(latest)} · </>}{formatTimestamp(latest)}</> : '최근 수집 기록이 없어요.'}</p>
+          <p>{latest ? <>최근 수집 {connected && <>{formatRelativeTime(latest)} · </>}{formatTimestamp(latest)}</> : '최근 수집 기록 없음'}</p>
           <div className={styles.actions}>
             <button type="button" className={styles.primary} disabled={disabled} onClick={() => onRun('all')}><RefreshCw size={16} />전체 동기화</button>
             <button type="button" className={styles.secondary} disabled={disabled} onClick={() => onRun('sheets')}>시트 새로고침</button>
@@ -61,8 +61,8 @@ export default function OverviewTab({ overview, baseUrl, disabled, onRun, onAsse
       {!connected && (
         <aside className={styles.callout}>
           <span className={styles.iconTile} data-tone="blue"><Radio size={19} /></span>
-          <div><strong>읽기 전용으로 보고 있어요</strong><p>프로젝트 폴더에서 Studio를 실행하면 원본 비교와 동기화를 할 수 있어요.</p></div>
-          <button type="button" className={styles.command} onClick={() => void copyText(STUDIO_COMMAND, '실행 명령어를 복사했어요.', notify)}>
+          <div><strong>읽기 전용으로 보고 있음</strong><p>프로젝트 폴더에서 Studio를 실행하면 원본 비교와 동기화를 할 수 있음</p></div>
+          <button type="button" className={styles.command} onClick={() => void copyText(STUDIO_COMMAND, '실행 명령어 복사 완료', notify)}>
             <code>{STUDIO_COMMAND}</code><Copy size={15} aria-hidden="true" />
           </button>
         </aside>
@@ -162,7 +162,7 @@ export default function OverviewTab({ overview, baseUrl, disabled, onRun, onAsse
                 </li>
               ))}
             </ul>
-          ) : <p className={styles.empty}>적용된 오버라이드가 없어요.</p>}
+          ) : <p className={styles.empty}>적용된 오버라이드 없음</p>}
         </section>
         <section className={styles.card}>
           <div className={styles.sectionHead}><h2>최근 수집 검토 기록</h2><button type="button" className={styles.textButton} onClick={onPipeline}>파이프라인 <ArrowRight size={15} /></button></div>
@@ -175,7 +175,7 @@ export default function OverviewTab({ overview, baseUrl, disabled, onRun, onAsse
                 </li>
               ))}
             </ul>
-          ) : <p className={styles.empty}>{connected ? '최근 수집 기록이 없어요.' : '로컬 Studio에서 최근 수집 기록을 볼 수 있어요.'}</p>}
+          ) : <p className={styles.empty}>{connected ? '최근 수집 기록 없음' : '로컬 Studio에서 최근 수집 기록을 확인 가능'}</p>}
         </section>
       </div>
     </div>

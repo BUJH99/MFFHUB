@@ -149,9 +149,9 @@ function PublishOrPropose({ kind, workspace, personalEntities, personalBaseRelea
           ? <section className={styles.proposalPreview} tabIndex={0} aria-label="보낼 조합 변경 비교" data-collab-preview>
             <ContentChangesPreview base={workspace.serverEntities} changes={proposalChanges} beforeLabel="공용 추천" afterLabel="내 건의안" />
           </section>
-          : <p>{publish ? `${workspace.document.title}의 저장된 초안을 새 공용 버전으로 반영합니다. 개인 수정본은 유지됩니다.` : '나의 편집과 공용 추천의 차이를 발행자에게 보냅니다. 검토 전까지 공용 자료는 바뀌지 않습니다.'}</p>}
+          : <p>{publish ? `${workspace.document.title}의 저장된 초안을 새 공용 버전으로 반영 · 개인 수정본은 유지됨` : '나의 편집과 공용 추천의 차이 → 발행자 전송 · 검토 전까지 공용 자료는 변경 없음'}</p>}
         <label className={styles.field}>변경 이유와 요약
-          <textarea data-collab-message value={message} onChange={(event) => setMessage(event.target.value)} maxLength={1000} rows={4} required placeholder={publish ? '변경한 조합과 추천 기준을 간단히 적어 주세요.' : '어떤 변경을 추천하는지 이유를 적어 주세요.'} />
+          <textarea data-collab-message value={message} onChange={(event) => setMessage(event.target.value)} maxLength={1000} rows={4} required placeholder={publish ? '변경한 조합·추천 기준 간단히 입력' : '추천 변경 이유 입력'} />
         </label>
         {error ? <p role="alert" className={styles.error}>{error}</p> : null}
         <footer className={styles.dialogActions}>
@@ -219,8 +219,8 @@ export function CollaborationToolbar({ workspace, personalEntities, personalBase
         </div>}
         <div className={styles.actions}>
           {workspace.mode === 'draft' ? <>
-            <button type="button" disabled={hasUnappliedChanges || !workspace.dirty || workspace.saving || workspace.loading || workspace.offline || workspace.requiresCommandRetry} title={hasUnappliedChanges ? '회차 조건을 먼저 적용해 주세요.' : undefined} onClick={() => void run(() => workspace.saveDraft())}><Upload size={15} />초안 저장{workspace.dirty ? ` (${workspace.pendingChanges.length})` : ''}</button>
-            {!statusOnly && workspace.canPublish ? <button type="button" className={styles.primary} disabled={hasUnappliedChanges || workspace.dirty || workspace.saving || workspace.loading || workspace.validationIssues.length > 0 || workspace.serverEntities.length === 0} title={hasUnappliedChanges ? '회차 조건을 먼저 적용해 주세요.' : inlineValidation && workspace.validationIssues.length ? '캐릭터 옆 확인 표시를 검토한 뒤 발행할 수 있습니다.' : undefined} onClick={() => setPanel('publish')}><Send size={15} />발행</button> : null}
+            <button type="button" disabled={hasUnappliedChanges || !workspace.dirty || workspace.saving || workspace.loading || workspace.offline || workspace.requiresCommandRetry} title={hasUnappliedChanges ? '회차 조건 먼저 적용 필요' : undefined} onClick={() => void run(() => workspace.saveDraft())}><Upload size={15} />초안 저장{workspace.dirty ? ` (${workspace.pendingChanges.length})` : ''}</button>
+            {!statusOnly && workspace.canPublish ? <button type="button" className={styles.primary} disabled={hasUnappliedChanges || workspace.dirty || workspace.saving || workspace.loading || workspace.validationIssues.length > 0 || workspace.serverEntities.length === 0} title={hasUnappliedChanges ? '회차 조건 먼저 적용 필요' : inlineValidation && workspace.validationIssues.length ? '캐릭터 옆 확인 표시를 검토한 뒤 발행 가능' : undefined} onClick={() => setPanel('publish')}><Send size={15} />발행</button> : null}
           </> : null}
           {!statusOnly && workspace.mode !== 'draft' ? <button type="button" disabled={!signedIn || workspace.saving} title={!signedIn ? '로그인 후 요청' : undefined} onClick={() => setPanel('request')}>
             <Send size={15} />수정 요청{workspace.mode === 'personal' && proposalChanges.length ? <b className={styles.count}>{proposalChanges.length}</b> : null}</button> : null}
@@ -237,15 +237,15 @@ export function CollaborationToolbar({ workspace, personalEntities, personalBase
         {!inlineVersion ? <span>{workspace.mode === 'draft' ? `${roleLabels[workspace.role]} · 초안 ${workspace.document.draftRevision}${workspace.connected ? ' · 실시간 연결' : ''}` : workspace.release ? `버전 ${workspace.release.version} · ${new Date(workspace.release.createdAt).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })}` : '기본 자료'}<button type="button" disabled={workspace.loading || workspace.saving} onClick={() => void workspace.reload()}>새로고침</button></span> : null}
       </div> : null}
       {workspace.error || actionError ? <p role="alert" className={styles.error}><AlertCircle size={16} />{actionError || workspace.error}</p> : null}
-      {workspace.requiresSaveRetry ? <p className={styles.notice}>이전 저장의 결과를 아직 확인하지 못했습니다. 편집자 작업실에서 초안 저장을 다시 누르면 같은 요청을 확인하며, 확인 후 편집을 이어갈 수 있습니다.</p> : null}
-      {workspace.requiresCommandRetry ? <div className={styles.notice}>이전 작업의 결과를 아직 확인하지 못했습니다. 같은 요청을 다시 확인한 뒤 작업을 이어가세요.<button type="button" disabled={workspace.saving || workspace.loading} onClick={() => void run(workspace.retryCommand)}>작업 결과 다시 확인</button></div> : null}
-      {!workspace.hasPublished && !workspace.loading && (!compact || (workspace.isAdmin && workspace.document.draftRevision === 0)) ? <div className={styles.notice}>{!compact ? '첫 공용 버전이 아직 발행되지 않았습니다. 조회 화면은 기존 기본 자료를 표시합니다.' : null}
+      {workspace.requiresSaveRetry ? <p className={styles.notice}>이전 저장의 결과 확인 실패 · 편집자 작업실에서 초안 저장을 다시 누르면 같은 요청을 확인하며, 확인 후 편집을 이어갈 수 있음</p> : null}
+      {workspace.requiresCommandRetry ? <div className={styles.notice}>이전 작업의 결과 확인 실패 · 같은 요청을 다시 확인한 뒤 작업 계속<button type="button" disabled={workspace.saving || workspace.loading} onClick={() => void run(workspace.retryCommand)}>작업 결과 다시 확인</button></div> : null}
+      {!workspace.hasPublished && !workspace.loading && (!compact || (workspace.isAdmin && workspace.document.draftRevision === 0)) ? <div className={styles.notice}>{!compact ? '첫 공용 버전 미발행 · 조회 화면은 기존 기본 자료 표시' : null}
         {workspace.isAdmin && workspace.document.draftRevision === 0 ? <button type="button" disabled={workspace.saving} onClick={() => void run(workspace.initialize)}>기본 자료로 초안 만들기</button> : null}
       </div> : null}
-      {workspace.mode === 'draft' && !inlineValidation && workspace.validationIssues.length ? <details className={styles.validation}><summary>발행 전 확인할 항목 {workspace.validationIssues.length}개</summary><ul>{workspace.validationIssues.slice(0,60).map((issue,index) => <li key={`${index}:${issue}`}>{issue}</li>)}</ul>{workspace.validationIssues.length>60 ? <p>나머지 {workspace.validationIssues.length-60}개도 함께 확인해 주세요.</p> : null}</details> : null}
-      {workspace.mode === 'draft' && workspace.document.needsReview ? <p className={styles.notice}>원천 데이터 변경이 있습니다. 관리 → 원천 데이터에서 검토</p> : null}
+      {workspace.mode === 'draft' && !inlineValidation && workspace.validationIssues.length ? <details className={styles.validation}><summary>발행 전 확인할 항목 {workspace.validationIssues.length}개</summary><ul>{workspace.validationIssues.slice(0,60).map((issue,index) => <li key={`${index}:${issue}`}>{issue}</li>)}</ul>{workspace.validationIssues.length>60 ? <p>나머지 {workspace.validationIssues.length-60}개도 함께 확인 필요</p> : null}</details> : null}
+      {workspace.mode === 'draft' && workspace.document.needsReview ? <p className={styles.notice}>원천 데이터 변경 있음 · 관리 → 원천 데이터에서 검토</p> : null}
       {workspace.mode === 'draft' && (workspace.conflicts.length || workspace.hasRemoteUpdate) ? <div className={styles.conflict} role="alert">
-        <strong>다른 편집자의 변경이 있습니다.</strong><p>내 입력은 보관되어 있습니다. 최신 내용을 확인한 뒤 변경을 유지할지 선택해 주세요.</p>
+        <strong>다른 편집자의 변경 있음</strong><p>내 입력은 보관됨 · 최신 내용을 확인한 뒤 변경을 유지할지 선택 필요</p>
         {workspace.conflicts.filter((item) => item.current).map((item) => <p key={item.id}>{describeContentEntity(item.current?.payload)} · 서버 버전 {item.current?.version}</p>)}
         <div className={styles.actions}><button type="button" disabled={workspace.saving || workspace.requiresSaveRetry || workspace.requiresCommandRetry} onClick={() => void run(workspace.discardChanges)}>내 변경 취소 · 최신 내용 불러오기</button><button type="button" disabled={workspace.saving || workspace.requiresSaveRetry || workspace.requiresCommandRetry} onClick={() => void run(workspace.applyMineToLatest)}>내 변경 유지 · 최신 초안에 적용</button><button type="button" onClick={() => setPanel('manage')}>변경 이력 비교</button></div>
       </div> : null}

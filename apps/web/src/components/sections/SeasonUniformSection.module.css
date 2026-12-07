@@ -1,10 +1,4 @@
 .workspace { container: season-uniform / inline-size; min-width: 0; color: #172638; --uniform-line: #e3e9ee; }
-.summary { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 10px; padding: 12px 16px; border: 1px solid var(--uniform-line); border-radius: 12px; background: #fff; }
-.summary h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
-.summaryStats { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; font-size: 12px; }
-.summaryStats > span { padding: 5px 9px; border-radius: 8px; background: #f3f6f8; color: #475569; white-space: nowrap; }
-.summaryStats .ownedStat { background: #e9f5ee; color: #166448; }
-.summaryStats strong { font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; }
 
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
 .segment { display: inline-flex; padding: 3px; border-radius: 9px; background: #eef2f5; }
@@ -81,14 +75,6 @@
   .summaryStats { margin-left: 0; }
   .search { margin-left: 0; flex: 1 1 140px; }
 }
-.summary { padding: 18px 24px; }
-.summaryTitle { display: flex; align-items: center; gap: 13px; min-width: 0; }
-.summaryTitle > span { display: grid; flex: 0 0 46px; height: 46px; place-items: center; border-radius: 12px; background: #e8f3ee; color: #08694c; }
-.summary h2 { font-size: 30px; }
-.summaryStats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); flex: 1 1 395px; }
-.summaryStats > span, .summaryStats .ownedStat { padding: 2px 14px; border-inline-start: 1px solid #e0e5e9; border-radius: 0; background: none; }
-.summaryStats strong { display: block; font-size: 22px; }
-.summaryStats .ownedStat strong { display: inline-block; color: #08694c; }
 .seasonColumn { width: 78px; }
 .genderColumn { width: 39px; }
 .genderLabel { color: #5f6b78; font-size: 11px; font-weight: 750; background: #fafbfc; }
@@ -122,3 +108,9 @@
   .filters { gap: 5px; }
   .segment button, .chipToggle { padding-inline: 7px; font-size: 11px; }
 }
+
+.chipGroup { display: inline-flex; gap: 6px; }
+.upcomingCell { vertical-align: middle !important; }
+.upcomingCell > div { display: grid; place-items: center; gap: 2px; min-height: 96px; border: 1.5px dashed #cfd6dd; border-radius: 10px; background: #fafbfc; color: #8a94a1; }
+.upcomingCell strong { color: #3f4b59; font-size: 15px; font-weight: 850; }
+.upcomingCell span { font-size: 12px; font-weight: 750; }

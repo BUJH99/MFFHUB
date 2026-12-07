@@ -260,7 +260,7 @@ describe('quiet authentication tabs and form rendering without authentication', 
   });
 
   it.each([
-    ['로그인 완료', 'success'], ['아이디를 확인해주세요.', 'error'],
+    ['로그인 완료', 'success'], ['아이디 확인 필요', 'error'],
   ])('announces a meaningful %s status and hides it again when the draft changes', (status, kind) => {
     const screen = authScreen({ status });
     const message = screen.find((element) => element.props.role === 'status');
@@ -293,11 +293,11 @@ describe('quiet authentication tabs and form rendering without authentication', 
 
 describe('native authentication modal lifecycle', () => {
   it('opens modally, names its dialog, locks body scroll, and restores both scroll and previous focus on cleanup', () => {
-    const modal = mountHelper('ModalShell', { title: '로그인', subtitle: '내 데이터를 이어서 관리하세요.', onClose: vi.fn(), children: null }, { effects: true, previousOverflow: 'auto' });
+    const modal = mountHelper('ModalShell', { title: '로그인', subtitle: '내 데이터를 이어서 관리', onClose: vi.fn(), children: null }, { effects: true, previousOverflow: 'auto' });
     const dialog = modal.find((element) => element.type === 'dialog');
     expect(dialog.props).toMatchObject({ 'aria-modal': 'true', 'data-testid': 'auth-dialog' });
     expect(textContent(modal.find((element) => element.props.id === dialog.props['aria-labelledby']))).toBe('로그인');
-    expect(textContent(modal.find((element) => element.props.id === dialog.props['aria-describedby']))).toBe('내 데이터를 이어서 관리하세요.');
+    expect(textContent(modal.find((element) => element.props.id === dialog.props['aria-describedby']))).toBe('내 데이터를 이어서 관리');
     expect(modal.dialog.showModal).toHaveBeenCalledOnce();
     expect(modal.dialog.open).toBe(true);
     expect(modal.document.body.style.overflow).toBe('hidden');

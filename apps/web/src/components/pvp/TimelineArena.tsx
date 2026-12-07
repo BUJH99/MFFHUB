@@ -35,7 +35,7 @@ type Picker = { mode: 'deck'; target: TimelineDeckTarget; slotKey: string } | { 
 type Confirmation = { kind: 'slot'; slot: PvpDeckSlot } | { kind: 'deck' | 'best' };
 
 function TimelineConfirmDialog({ confirmation, onConfirm, onClose }: { confirmation: Confirmation; onConfirm: () => void; onClose: () => void }) {
-  const title = confirmation.kind === 'slot' ? `${confirmation.slot.slotIndex + 1}번 자리를 비울까요?` : confirmation.kind === 'deck' ? '타임라인 덱을 초기화할까요?' : 'BEST 덱을 초기화할까요?';
+  const title = confirmation.kind === 'slot' ? `${confirmation.slot.slotIndex + 1}번 자리 비우기` : confirmation.kind === 'deck' ? '타임라인 덱 초기화' : 'BEST 덱 초기화';
   const description = confirmation.kind === 'slot' ? `${confirmation.slot.member?.name ?? '캐릭터'}를 현재 편성에서 제외합니다.` : confirmation.kind === 'deck' ? '메인 덱을 기본 캐릭터와 유니폼으로 되돌립니다. BEST 덱과 제한 목록은 유지됩니다.' : 'BEST 세 자리를 비웁니다. 메인 덱과 제한 목록은 유지됩니다.';
   return <ConfirmDialog titleId="timeline-confirm-title" title={title} description={description}
     confirmLabel={confirmation.kind === 'slot' ? '비우기' : '초기화'}
@@ -61,7 +61,7 @@ export function TimelineArena({ slots, bestSlots, options, restrictions, restric
     setDateLabel(formatTimelineDate());
     const syncTier = () => {
       try { setTier(parseTimelineTier(accountStorage.getItem(timelineTierStorageKey))); }
-      catch { setError('타임라인 티어를 불러오지 못했습니다.'); }
+      catch { setError('타임라인 티어 불러오기 실패'); }
     };
     syncTier();
     return subscribeAccountData([timelineTierStorageKey], syncTier);
@@ -73,32 +73,32 @@ export function TimelineArena({ slots, bestSlots, options, restrictions, restric
       setTier(tier);
       setError('');
     } catch {
-      setError('타임라인 티어를 저장하지 못했습니다.');
+      setError('타임라인 티어 저장 실패');
     }
   };
 
   const openDeckPicker = (slotKey: string, target: TimelineDeckTarget = 'main') => { setError(''); setPicker({ mode: 'deck', target, slotKey }); };
   const openRestrictionPicker = () => { setError(''); setPicker({ mode: 'restriction' }); };
   const saveMember = (slotKey: string, option: CatalogCharacterPickerOption, uniform: CatalogUniform, target: TimelineDeckTarget = 'main') => {
-    if (isPvpOptionRestricted(option, restrictedIds)) throw new Error('이번 주 제한 캐릭터는 선택할 수 없습니다.');
+    if (isPvpOptionRestricted(option, restrictedIds)) throw new Error('이번 주 제한 캐릭터 선택 불가');
     (target === 'best' ? onSaveBestMember : onSaveMember)(slotKey, option, uniform);
     setError('');
-    setNotice(`${target === 'best' ? 'BEST 덱' : '메인 덱'}을 ${option.displayName}, ${uniform.name}으로 변경했습니다.`);
+    setNotice(`${target === 'best' ? 'BEST 덱' : '메인 덱'}을 ${option.displayName}, ${uniform.name}으로 변경 완료`);
   };
   const addRestriction = (option: CatalogCharacterPickerOption) => {
     if (isPvpOptionRestricted(option, restrictedIds)) return false;
     const saved = onAddRestriction(option);
-    if (saved) { setError(''); setNotice(`${option.displayName}을 제한 목록에 추가했습니다.`); }
+    if (saved) { setError(''); setNotice(`${option.displayName}을 제한 목록에 추가 완료`); }
     return saved;
   };
   const removeRestriction = (restriction: PvpRestrictionCharacter) => {
     try {
       onRemoveRestriction(restriction.id);
       setError('');
-      setNotice(`${restriction.name}의 제한을 해제했습니다.`);
+      setNotice(`${restriction.name}의 제한 해제 완료`);
       window.requestAnimationFrame(() => document.getElementById('timeline-restriction-add')?.focus());
     }
-    catch { setError('제한 목록을 저장하지 못했습니다. 브라우저 저장소를 확인해주세요.'); }
+    catch { setError('제한 목록 저장 실패 · 브라우저 저장소 확인 필요'); }
   };
 
   return <section aria-label="타임라인 편성 관리" data-testid="timeline-arena" data-pvp-tier={tier}>
@@ -135,7 +135,7 @@ export function TimelineArena({ slots, bestSlots, options, restrictions, restric
           <div className={styles.bestEmptyActions}>
             <button type="button" className={styles.primary} disabled={!deckSlots.some((slot) => slot.member)} onClick={() => {
               onCopyLineupToBest();
-              setNotice('메인 덱을 BEST 덱으로 복사했습니다.');
+              setNotice('메인 덱을 BEST 덱으로 복사 완료');
             }}><Copy size={16} aria-hidden="true" />Lineup 복사</button>
             <button id="timeline-best-pick" type="button" className={styles.action} onClick={() => openDeckPicker(bestDeckSlots[0].slotKey, 'best')}><Plus size={16} aria-hidden="true" />직접 선택</button>
           </div>
@@ -158,12 +158,12 @@ export function TimelineArena({ slots, bestSlots, options, restrictions, restric
         onRemoveMember(confirmation.slot.slotKey);
         const index = confirmation.slot.slotIndex;
         window.requestAnimationFrame(() => document.getElementById(`timeline-slot-${index}`)?.focus());
-        setNotice(`${index + 1}번 자리를 비웠습니다.`);
-      } else if (confirmation.kind === 'deck') { onResetDeck(); setNotice('타임라인 덱을 기본 구성으로 되돌렸습니다.'); }
+        setNotice(`${index + 1}번 자리 비움`);
+      } else if (confirmation.kind === 'deck') { onResetDeck(); setNotice('타임라인 덱을 기본 구성으로 되돌림'); }
       else if (confirmation.kind === 'best') {
         onResetBestDeck();
         window.requestAnimationFrame(() => document.getElementById('timeline-best-pick')?.focus());
-        setNotice('타임라인 BEST 덱을 비웠습니다.');
+        setNotice('타임라인 BEST 덱 비움');
       }
       setError('');
     }} /> : null}

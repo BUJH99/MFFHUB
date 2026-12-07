@@ -212,7 +212,7 @@ export function preferredOverrideTarget(asset: UnifiedAsset) {
 }
 
 export function makeApplyParams(asset: UnifiedAsset, destination: Pick<StudioApplyParams, 'replacesSource' | 'targetPublicUrl'>): StudioApplyParams {
-  if (!asset.sheet) throw new Error('시트 원본이 있는 에셋을 선택해 주세요.');
+  if (!asset.sheet) throw new Error('시트 원본이 있는 에셋 선택 필요');
   return {
     sheetPath: asset.sheet.path, sheetCell: asset.sheet.cell, category: asset.studioEdit?.originalCategory ?? asset.category,
     label: asset.title, characterId: asset.matchedCharacter?.id, sheetSha256: asset.sha256,

@@ -393,7 +393,7 @@ function AllianceBattleSheet({
     if (companionWorkspace.loading || (canEditCompanion && companionMode !== 'draft')) {
       ctpApplyBlocked = '다른 조합표의 초안을 불러오는 중입니다.';
     } else if (companionWorkspace.offline || (canEditCompanion && companionWorkspace.isReadOnly)) {
-      ctpApplyBlocked = '다른 조합표의 초안 상태를 확인한 뒤 다시 적용해 주세요.';
+      ctpApplyBlocked = '다른 조합표의 초안 상태를 확인한 뒤 다시 적용 필요';
     }
   }
 
@@ -480,7 +480,7 @@ function AllianceBattleSheet({
   const requestBlocked = !signedIn ? '로그인 후 요청' : workspace.offline ? '오프라인 · 연결 후 요청'
     : workspace.loading ? '공용 조합을 불러오는 중입니다.' : !workspace.hasPublished ? '첫 공용 발행 전 · 요청 불가'
     : hasNewPublishedVersion ? '내 조합이 이전 버전 기준 → 업데이트에서 가져온 뒤 요청'
-    : workspace.requiresCommandRetry ? '이전 요청의 결과를 먼저 확인해 주세요.' : undefined;
+    : workspace.requiresCommandRetry ? '이전 요청의 결과 먼저 확인 필요' : undefined;
   const adoptLatest = (entities: ContentEntity[], releaseId: string) => {
     if (!isCurrentAccountScope(accountScopeRef.current)) return;
     const nextStored: SheetCustomizations = { ...stored, documents: { ...stored.documents, [content]: { entities, baseReleaseId: releaseId } } };

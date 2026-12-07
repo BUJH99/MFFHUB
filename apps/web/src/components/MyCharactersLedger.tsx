@@ -143,7 +143,7 @@ export function MyCharactersLedger(props: Props) {
         </dl>
         <span className={`${styles.saveState} ${props.saveState === 'error' ? styles.saveError : ''}`} role="status">
           {props.saveState === 'saved' ? <Check size={14} /> : null}
-          {props.saveState === 'loading' ? '불러오는 중' : props.saveState === 'error' ? '저장 실패 · 다시 시도해 주세요' : '자동 저장'}
+          {props.saveState === 'loading' ? '불러오는 중' : props.saveState === 'error' ? '저장 실패 · 다시 시도' : '자동 저장'}
         </span>
       </header>
       <div className={styles.workspace}>
@@ -190,7 +190,7 @@ export function MyCharactersLedger(props: Props) {
                   <td><div className={styles.uruPips} data-testid={`my-ledger-uru-${row.character.id}`} aria-label={`우루 ${row.uru.equipped} / 20 · 오딘 ${row.uru.odin}개`}>{(row.uruSlots ?? []).map((slot, index) => { const option = uruOptionFor(slot); return option.iconSrc ? <Image key={index} src={option.iconSrc} alt="" title={option.name} width={17} height={17} unoptimized data-kind={option.kind} /> : <span key={index} aria-hidden="true" />; })}</div></td>
                   <td><div className={styles.uniform}>{row.uniform?.imageUrl ? <Image src={row.uniform.imageUrl} alt="" width={28} height={28} unoptimized /> : null}<span><span>{row.uniform?.baseCharacter ? '기본 외형' : row.uniform?.name ?? '기본 외형'}</span>{row.uniformRank ? <small>{row.uniformRank}</small> : null}</span></div></td>
                 </tr>
-              ))}{props.rows.length === 0 ? <tr><td colSpan={7} className={styles.empty}>검색 결과가 없습니다.<button type="button" onClick={() => { props.onQueryChange(''); props.onResetFilters(); }}>검색·필터 초기화</button></td></tr> : null}</tbody>
+              ))}{props.rows.length === 0 ? <tr><td colSpan={7} className={styles.empty}>검색 결과 없음<button type="button" onClick={() => { props.onQueryChange(''); props.onResetFilters(); }}>검색·필터 초기화</button></td></tr> : null}</tbody>
             </table>
           </div>
           <footer className={styles.pagination} data-testid="my-character-ledger-pagination">
@@ -203,7 +203,7 @@ export function MyCharactersLedger(props: Props) {
             <label>페이지당 <select aria-label="페이지당 캐릭터 수" value={props.pageSize} onChange={(event) => props.onPageSizeChange(Number(event.target.value))}>{[10, 20, 50].map((size) => <option key={size} value={size}>{size}명</option>)}</select></label>
           </footer>
         </div>
-        {!narrow ? <aside ref={desktopEditorRef} tabIndex={-1} className={styles.editor} aria-label="선택한 캐릭터 편집" data-testid="my-character-ledger-editor">{props.editor ?? <div className={styles.editorEmpty}><Gem size={28} /><p>목록에서 캐릭터를 선택하세요.</p></div>}</aside> : null}
+        {!narrow ? <aside ref={desktopEditorRef} tabIndex={-1} className={styles.editor} aria-label="선택한 캐릭터 편집" data-testid="my-character-ledger-editor">{props.editor ?? <div className={styles.editorEmpty}><Gem size={28} /><p>목록에서 캐릭터 선택</p></div>}</aside> : null}
       </div>
       {narrow ? <dialog ref={editorRef} className={styles.mobileEditor} aria-label={`${selectedRow?.character.name ?? '선택한 캐릭터'} 빌드 편집`} onCancel={(event) => { if (event.target === event.currentTarget) setMobileEditorOpen(false); }} onClose={(event) => { if (event.target === event.currentTarget) setMobileEditorOpen(false); }}>
         <button type="button" className={styles.closeEditor} aria-label="캐릭터 편집 닫기" onClick={() => setMobileEditorOpen(false)}><X size={19} /></button>

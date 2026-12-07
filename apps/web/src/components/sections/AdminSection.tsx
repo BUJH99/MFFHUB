@@ -91,7 +91,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
   const loadAdminData = useCallback(async () => {
     if (!hasSupabaseConfig || !supabase) {
       setState('blocked');
-      setStatus('Supabase 환경변수가 설정되어야 관리자 콘솔을 사용할 수 있습니다.');
+      setStatus('Supabase 환경변수가 설정되어야 관리자 콘솔 사용 가능');
       return;
     }
 
@@ -105,7 +105,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
         setState('blocked');
         setProfile(null);
         setProfiles([]);
-        setStatus('로그인 후 관리자 콘솔에 접근할 수 있습니다.');
+        setStatus('로그인 후 관리자 콘솔에 접근 가능');
         return;
       }
 
@@ -115,14 +115,14 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
       if (currentProfile.role !== 'admin') {
         setState('blocked');
         setProfiles([]);
-        setStatus('현재 계정은 관리자 권한이 없습니다.');
+        setStatus('현재 계정은 관리자 권한 없음');
         return;
       }
 
       const nextProfiles = await listAppProfiles();
       setProfiles(nextProfiles);
       setState('ready');
-      setStatus('관리자 콘솔이 준비되었습니다.');
+      setStatus('관리자 콘솔 준비됨');
     } catch (error) {
       setState('error');
       setStatus(formatAuthError(error));
@@ -156,7 +156,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
 
   const changeRole = async (target: AppProfile, role: AccountRole) => {
     if (!profile || target.userId === profile.userId) {
-      setStatus('내 계정 권한은 이 화면에서 변경할 수 없습니다.');
+      setStatus('내 계정 권한은 이 화면에서 변경 불가');
       return;
     }
 
@@ -165,7 +165,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
     try {
       const updated = await updateAppProfileRole(target.userId, role);
       setProfiles((current) => current.map((item) => (item.userId === updated.userId ? updated : item)));
-      setStatus(`${updated.loginId} 계정을 ${role === 'admin' ? '관리자' : '일반 사용자'}로 변경했습니다.`);
+      setStatus(`${updated.loginId} 계정을 ${role === 'admin' ? '관리자' : '일반 사용자'}로 변경 완료`);
     } catch (error) {
       setStatus(formatAuthError(error));
     } finally {
@@ -191,7 +191,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
             <AlertTriangle size={20} className="mt-0.5 shrink-0 text-amber-600" />
             <div>
               <p className="font-black">첫 관리자는 Supabase SQL Editor에서 승격해야 합니다.</p>
-              <p className="mt-1">앱에서는 권한을 자동 승격하지 않습니다. Supabase 대시보드에서 직접 `app_profiles.role`을 `admin`으로 변경하세요.</p>
+              <p className="mt-1">앱에서는 권한을 자동 승격하지 않음 · Supabase 대시보드에서 직접 `app_profiles.role`을 `admin`으로 변경</p>
             </div>
           </div>
         </section>
@@ -202,7 +202,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Current Account</p>
                 <h3 className="mt-2 text-xl font-black text-slate-950">{profile.loginId}</h3>
-                <p className="mt-1 text-sm font-bold text-slate-500">{profile.nickname} 계정의 role 값을 Supabase에서 직접 admin으로 바꾸세요.</p>
+                <p className="mt-1 text-sm font-bold text-slate-500">{profile.nickname} 계정 role 값 → Supabase에서 직접 admin 변경</p>
               </div>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <a
@@ -342,7 +342,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
                         disabled={busy || isCurrentUser}
                         onClick={() => void changeRole(item, nextRole)}
                         className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-black text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-300"
-                        title={isCurrentUser ? '내 계정 권한은 직접 변경할 수 없습니다.' : undefined}
+                        title={isCurrentUser ? '내 계정 권한은 직접 변경 불가' : undefined}
                       >
                         {busy ? <Loader2 size={15} className="animate-spin" /> : item.role === 'admin' ? <ShieldOff size={15} /> : <ShieldCheck size={15} />}
                         {item.role === 'admin' ? '일반 전환' : '관리자 승격'}
@@ -356,7 +356,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
         </div>
 
         {filteredProfiles.length === 0 ? (
-          <div className="p-8 text-center text-sm font-bold text-slate-500">검색 결과가 없습니다.</div>
+          <div className="p-8 text-center text-sm font-bold text-slate-500">검색 결과 없음</div>
         ) : null}
       </section>
     </div>

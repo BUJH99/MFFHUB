@@ -168,7 +168,7 @@ export function BoardSection() {
     const trimmedTitle = title.trim();
     const trimmedBody = body.trim();
     if (!trimmedTitle || !trimmedBody) {
-      setStatus('제목과 내용을 입력해주세요.');
+      setStatus('제목과 내용 입력 필요');
       return;
     }
 
@@ -310,7 +310,7 @@ export function BoardSection() {
         </div>
       </div>
       {status && !composerOpen ? <p className={styles.status} role="status">{status}</p> : null}
-      {loadFailed && pagePosts.length ? <p className={styles.status} role="status">게시글을 새로 불러오지 못했습니다.</p> : null}
+      {loadFailed && pagePosts.length ? <p className={styles.status} role="status">게시글을 새로 불러오기 실패</p> : null}
       <div className={styles.layout} data-reader={Boolean(reader && !compact)}>
         <div className={styles.listPane} aria-busy={loading}>
           <div className={styles.listHeading} aria-hidden="true"><span>분류</span><span>제목</span><span>작성자</span><span>작성일</span></div>
@@ -334,7 +334,7 @@ export function BoardSection() {
           ) : (
             <div className={styles.empty}>
               {!loading ? <Inbox size={23} aria-hidden="true" /> : null}
-              <p role="status">{loading ? '게시글을 불러오는 중입니다.' : loadFailed ? '게시글을 불러오지 못했습니다.' : filter !== 'all' || query.trim() || onlyMine ? '조건에 맞는 글이 없습니다.' : '아직 게시글이 없습니다.'}</p>
+              <p role="status">{loading ? '게시글을 불러오는 중' : loadFailed ? '게시글 불러오기 실패' : filter !== 'all' || query.trim() || onlyMine ? '조건에 맞는 글 없음' : '아직 게시글 없음'}</p>
             </div>
           )}
           {pageCount > 1 ? (
@@ -349,7 +349,7 @@ export function BoardSection() {
       </div>
       {compact && mobileReading && reader ? <MobileReader onClose={() => setMobileReading(false)}>{reader}</MobileReader> : null}
       {composerOpen ? <Composer category={category} title={title} body={body} busy={busy} status={status} onCategory={setCategory} onTitle={setTitle} onBody={setBody} onSubmit={() => void submitPost()} onClose={() => setComposerOpen(false)} /> : null}
-      {pendingDelete ? <ConfirmDialog titleId="board-delete-title" title="게시글을 삭제할까요?" description={`「${pendingDelete.title}」을 삭제하면 되돌릴 수 없습니다.`} confirmLabel="삭제" classNames={{ dialog: styles.confirmDialog, actions: styles.dialogActions, cancel: styles.secondary, confirm: styles.danger, error: styles.status }} onConfirm={() => void deletePost(pendingDelete)} onClose={() => setPendingDelete(null)} /> : null}
+      {pendingDelete ? <ConfirmDialog titleId="board-delete-title" title="게시글 삭제" description={`「${pendingDelete.title}」을 삭제하면 되돌릴 수 없음`} confirmLabel="삭제" classNames={{ dialog: styles.confirmDialog, actions: styles.dialogActions, cancel: styles.secondary, confirm: styles.danger, error: styles.status }} onConfirm={() => void deletePost(pendingDelete)} onClose={() => setPendingDelete(null)} /> : null}
     </section>
   );
 }

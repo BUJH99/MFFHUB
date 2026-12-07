@@ -65,22 +65,22 @@ export function WorldBossAccountHeader({ conquest, progressReady }: {
       valor: sanitizeWorldBossAccountValue(draft.valor),
     };
     if ((draft.raidLevel.trim() !== '' && next.raidLevel === '') || (draft.valor.trim() !== '' && next.valor === '')) {
-      setError('0 이상의 정수를 입력해주세요. 입력 가능한 최대 값은 999,999,999입니다.');
+      setError('0 이상의 정수 입력 필요 · 입력 가능한 최대 값은 999,999,999');
       return;
     }
     try {
       const latest = parseWorldBossAccountStats(accountStorage.getItem(worldBossAccountStatsStorageKey));
       if (latest.raidLevel !== editBaseline.current.raidLevel || latest.valor !== editBaseline.current.valor) {
         setStats(latest);
-        setError('다른 곳에서 수치가 변경되었습니다. 취소한 뒤 다시 열어 최신 값을 확인해주세요.');
+        setError('다른 곳에서 수치 변경됨 · 취소한 뒤 다시 열어 최신 값 확인 필요');
         return;
       }
       accountStorage.setItem(worldBossAccountStatsStorageKey, JSON.stringify(next));
       setStats(next);
-      setNotice('월드보스 계정 수치를 저장했습니다.');
+      setNotice('월드보스 계정 수치 저장 완료');
       closeEditor();
     } catch {
-      setError('브라우저에 저장하지 못했습니다. 저장소 사용 설정을 확인한 뒤 다시 시도해주세요.');
+      setError('브라우저에 저장 실패 · 저장소 사용 설정을 확인한 뒤 다시 시도');
     }
   };
 

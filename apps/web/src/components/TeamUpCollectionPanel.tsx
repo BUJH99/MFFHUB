@@ -154,6 +154,30 @@ function CollectionRail({ level }: { level: number }) {
   );
 }
 
+/** All-team option tally: how many collections picked each option, most-used first. */
+function OptionSummary({ collections, headingId }: { collections: EditableTeamUpCollection[]; headingId: string }) {
+  const counts = new Map<TeamUpOptionId, number>();
+  for (const row of collections) for (const optionId of row.selectedOptions.slice(0, row.optionLevel)) if (optionId) counts.set(optionId, (counts.get(optionId) ?? 0) + 1);
+  const unlocked = collections.reduce((sum, row) => sum + row.optionLevel, 0);
+  const selected = [...counts.values()].reduce((sum, value) => sum + value, 0);
+  const summary = teamUpOptionDefinitions.map((option, order) => ({ option, order, count: counts.get(option.id) ?? 0 }))
+    .sort((a, b) => b.count - a.count || a.order - b.order);
+  return (
+    <section className={`${accountPage.panel} ${styles.optionSummary}`} aria-labelledby={headingId}>
+      <div className={accountPage.panelHeading}>
+        <h2 id={headingId}>전체 옵션 요약</h2>
+        <span className={accountPage.badge}>선택 {selected} / {unlocked}</span>
+      </div>
+      <ul>{summary.map(({ option, count }) => (
+        <li key={option.id} data-empty={count === 0 || undefined} title={option.label}>
+          <div><span>{option.label}</span><strong>{count}<small>팀</small></strong></div>
+          <span className={styles.summaryBar} aria-hidden="true">{collections.map((row, index) => <i key={row.themeId} data-on={index < count || undefined} />)}</span>
+        </li>
+      ))}</ul>
+    </section>
+  );
+}
+
 function OptionCells({ collection }: { collection: EditableTeamUpCollection }) {
   return (
     <span className={styles.optionCells} aria-hidden="true">
@@ -246,6 +270,7 @@ export function TeamUpCollectionPanel({ collections, onCollectionLevelChange, on
         action={<button type="button" onClick={() => setDialog('guide')} aria-label="팀업 가이드" title="팀업 가이드"><CircleHelp size={16} aria-hidden="true" /></button>}
       />
       <div className={styles.layout}>
+        <div className={styles.mainColumn}>
         <section ref={overviewRef} className={`${accountPage.panel} ${styles.overview}`} aria-labelledby={`${id}-collections`}>
           <div className={accountPage.panelHeading}>
             <h2 id={`${id}-collections`}>팀 컬렉션</h2>
@@ -286,9 +311,11 @@ export function TeamUpCollectionPanel({ collections, onCollectionLevelChange, on
                 );
               })}
             </ol>
-            {!collections.length ? <p className={styles.emptyState}>표시할 팀 컬렉션이 없습니다.</p> : null}
+            {!collections.length ? <p className={styles.emptyState}>표시할 팀 컬렉션 없음</p> : null}
           </div>
         </section>
+        {!runway ? <OptionSummary collections={collections} headingId={`${id}-option-total`} /> : null}
+        </div>
         {collection && theme ? (
           <aside ref={inspectorRef} id={`${id}-inspector`} className={`${accountPage.panel} ${styles.inspector}`} tabIndex={-1} aria-labelledby={`${id}-inspector-title`}>
             <button type="button" className={styles.mobileBack} onClick={returnToTeams} aria-label="팀 컬렉션 목록으로 돌아가기"><ArrowLeft aria-hidden="true" />팀 목록</button>
@@ -376,11 +403,11 @@ export function TeamUpCollectionPanel({ collections, onCollectionLevelChange, on
             <div className={styles.guide}>
               <h4>컬렉션 레벨 · 0–18</h4><p>컬렉션 레벨에 따라 해당 팀 멤버의 모든 공격력과 관통 효과가 증가합니다. 아래 수치는 각 레벨의 누적 효과입니다.</p>
               <table className={styles.effectTable}><thead><tr><th>레벨</th><th>모든 공격력</th><th>관통</th></tr></thead><tbody>{teamUpLevelEffects.map((levelEffect) => <tr key={levelEffect.level}><th>Lv. {levelEffect.level}</th><td>+{levelEffect.allBasicAttack}%</td><td>+{levelEffect.pierce}%</td></tr>)}</tbody></table>
-              <h4>옵션 레벨 · 0–10</h4><p>컬렉션 레벨과 별도로 설정합니다. 옵션 레벨만큼 슬롯이 열리며, 각 슬롯에는 중복되지 않는 옵션 한 개를 선택할 수 있습니다. 옵션 레벨을 낮추면 잠기는 슬롯의 선택이 해제됩니다.</p>
+              <h4>옵션 레벨 · 0–10</h4><p>컬렉션 레벨과 별도로 설정 · 옵션 레벨만큼 슬롯이 열리며, 각 슬롯에는 중복되지 않는 옵션 한 개 선택 가능 · 옵션 레벨을 낮추면 잠기는 슬롯의 선택이 해제됨</p>
             </div>
           ) : (
             <div className={styles.guide}>
-              <p>해금된 슬롯에서 아래 옵션을 선택할 수 있습니다. 현재 화면은 옵션 종류를 기록하며, 개별 옵션의 상세 수치는 합산하지 않습니다.</p>
+              <p>해금된 슬롯에서 아래 옵션 선택 가능 · 현재 화면은 옵션 종류를 기록하며, 개별 옵션의 상세 수치는 합산하지 않음</p>
               <dl className={styles.optionDefinitions}>{teamUpOptionDefinitions.map((option) => <div key={option.id}><dt>{option.shortLabel}</dt><dd>{option.label}</dd></div>)}</dl>
               <p>컬렉션의 공격력·관통 보너스는 컬렉션 레벨을 기준으로 별도 계산됩니다.</p>
             </div>

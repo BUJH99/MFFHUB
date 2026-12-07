@@ -497,7 +497,7 @@ describe('CTP inventory chapter rendering and editing with actual handlers', () 
     panel.openReset();
     const dialog = panel.find((element) => element.type === 'dialog');
     expect(dialog.props).toMatchObject({ 'aria-labelledby': 'ctp-reset-title', 'aria-describedby': 'ctp-reset-description' });
-    expect(textContent(panel.find((element) => element.props.id === 'ctp-reset-description'))).toContain('되돌릴 수 없습니다');
+    expect(textContent(panel.find((element) => element.props.id === 'ctp-reset-description'))).toContain('되돌릴 수 없음');
     expect(panel.find((element) => element.type === 'button' && textContent(element) === '취소').props.autoFocus).toBe(true);
     let prevented = false;
     panel.invoke(dialog, 'onCancel', { preventDefault: () => { prevented = true; } });
@@ -558,7 +558,7 @@ describe('CTP inventory persistence and hydration safeguards', () => {
     expect(panel.gradeTotals()).toEqual([0, 0, 0]);
     panel.change('4');
     expect(panel.input().props.value).toBe(4);
-    expect(textContent(panel.find((element) => element.props.role === 'alert'))).toContain('수량을 저장하지 못했습니다');
+    expect(textContent(panel.find((element) => element.props.role === 'alert'))).toContain('수량 저장 실패');
     expect(panel.stored()).toBeNull();
   });
 

@@ -44,12 +44,12 @@ const text = (value: unknown, fallback = '—') => typeof value === 'string' && 
 const dateLabel = (value: string) => { const date = new Date(value); return Number.isNaN(date.valueOf()) ? '시간 확인 필요' : new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(date); };
 
 export function parseReviewUpload(source: string): ReviewUpload {
-  if (new TextEncoder().encode(source).length > 2_000_000) throw new Error('검토 파일은 2MB 이하로 가져와 주세요.');
+  if (new TextEncoder().encode(source).length > 2_000_000) throw new Error('검토 파일 2MB 이하만 가능');
   let parsed: Record<string, unknown>;
-  try { parsed = record(JSON.parse(source)); } catch { throw new Error('검토 파일을 읽을 수 없습니다. JSON 파일을 확인해 주세요.'); }
+  try { parsed = record(JSON.parse(source)); } catch { throw new Error('검토 파일 읽기 불가 · JSON 파일 확인 필요'); }
   if (parsed.schemaVersion !== 1 || !['thanosvibs', 'worldboss'].includes(String(parsed.source)) || !['succeeded', 'failed'].includes(String(parsed.status))
     || typeof parsed.summary !== 'string' || !parsed.summary.trim() || parsed.summary.length > 2000 || !Array.isArray(parsed.changes) || parsed.changes.length > 2000) {
-    throw new Error('지원하는 수집 검토 파일이 아닙니다. 수집 실행으로 생성된 source-review.json을 선택해 주세요.');
+    throw new Error('지원하는 수집 검토 파일 아님 · 수집 실행으로 생성된 source-review.json 선택 필요');
   }
   const changes = parsed.changes.map((value) => {
     const change = record(value);
@@ -57,7 +57,7 @@ export function parseReviewUpload(source: string): ReviewUpload {
       || (change.characterId != null && (typeof change.characterId !== 'string' || change.characterId.length > 200))
       || (change.appearanceId != null && (typeof change.appearanceId !== 'string' || change.appearanceId.length > 200))
       || (change.details != null && (typeof change.details !== 'object' || Array.isArray(change.details)))) {
-      throw new Error('변경 항목의 형식이 올바르지 않습니다. 검토 파일을 다시 생성해 주세요.');
+      throw new Error('변경 항목의 형식 오류 · 검토 파일 다시 생성 필요');
     }
     return { kind: String(change.kind), ...(typeof change.characterId === 'string' ? { characterId: change.characterId } : {}), ...(typeof change.appearanceId === 'string' ? { appearanceId: change.appearanceId } : {}), ...(change.details ? { details: record(change.details) } : {}) };
   });
@@ -97,11 +97,11 @@ function PayloadSummary({ payload, entities, empty }: { payload?: ContentPayload
     const condition = record(payload.condition);
     return <dl className={styles.values}><div><dt>입장 제한</dt><dd>{(Array.isArray(condition.restrictions) ? condition.restrictions : []).map((value) => restrictionLabels[String(value)] ?? String(value)).join(' · ') || '조건 확인 필요'}</dd></div><div><dt>대응 효과</dt><dd>{(Array.isArray(condition.cancelEffects) ? condition.cancelEffects : []).map((value) => cancelEffectLabels[String(value)] ?? String(value)).join(' · ') || '없음'}</dd></div>{Array.isArray(condition.requiredTags) && condition.requiredTags.length ? <div><dt>필요 특성</dt><dd>{condition.requiredTags.join(' · ')}</dd></div> : null}</dl>;
   }
-  return <p>세부 자료가 변경되었습니다.</p>;
+  return <p>세부 자료 변경됨</p>;
 }
 
 export function ContentChangesPreview({
-  base, changes, empty = '변경된 항목이 없습니다.', beforeLabel = '이전 내용', afterLabel = '변경된 내용',
+  base, changes, empty = '변경된 항목 없음', beforeLabel = '이전 내용', afterLabel = '변경된 내용',
 }: { base: ContentEntity[]; changes: ContentChange[]; empty?: string; beforeLabel?: string; afterLabel?: string }) {
   const [showAll, setShowAll] = useState(false);
   const before = useMemo(() => new Map(base.map((entity) => [entity.id, entity])), [base]);
@@ -211,9 +211,9 @@ export function CollaborationManager({ workspace, onClose, inline = false, initi
       setData(management.value); setSelectedRelease((current) => management.value.releases.some((release) => release.id === current) ? current : management.value.releases[0]?.id ?? '');
     } else setError(contentError(management.reason));
     if (accounts.status === 'fulfilled') setProfiles(accounts.value);
-    else setError('회원 목록을 불러오지 못했어요.');
+    else setError('회원 목록 불러오기 실패');
     if (draft.status === 'fulfilled') { setDraftEntities(draft.value.entities); setDraftReady(true); }
-    else { setDraftReady(false); setError('최신 초안을 불러오지 못했어요.'); }
+    else { setDraftReady(false); setError('최신 초안 불러오기 실패'); }
     setLoading(false);
   }, [documentId, isAdmin]);
 
@@ -261,7 +261,7 @@ export function CollaborationManager({ workspace, onClose, inline = false, initi
   const memberName = (userId?: string | null) => !userId ? '기본 자료' : profilesById.get(userId)?.nickname ?? data.members.find((member) => member.userId === userId)?.nickname ?? '편집자';
   const readUpload = async (file?: File) => {
     if (!file) return; const captured = context(); const request = ++uploadSequence.current; setError('');
-    try { if (file.size > 2_000_000) throw new Error('검토 파일은 2MB 이하로 가져와 주세요.'); const parsed = parseReviewUpload(await file.text()); if (active(captured) && request === uploadSequence.current) { setUpload(parsed); setFileName(file.name); } }
+    try { if (file.size > 2_000_000) throw new Error('검토 파일 2MB 이하만 가능'); const parsed = parseReviewUpload(await file.text()); if (active(captured) && request === uploadSequence.current) { setUpload(parsed); setFileName(file.name); } }
     catch (cause) { if (active(captured) && request === uploadSequence.current) { setUpload(null); setFileName(''); setError(contentError(cause)); } }
   };
   const review = (target: ContentProposal, status: 'accepted' | 'rejected') => action(status === 'accepted' ? '제안 반영' : '제안 반려', () => workspaceRef.current.execute('review_proposal', { proposalId: target.id, status, message: reviewMessage }), () => setReviewMessage(''));
@@ -292,10 +292,10 @@ export function CollaborationManager({ workspace, onClose, inline = false, initi
         <div className={styles.feedback} aria-live="polite">
           {busy ? <p className={styles.status}><RefreshCw size={14} className={styles.spinning} />{busy} 중</p> : notice ? <p className={styles.status}><Check size={14} />{notice}</p> : null}
           {error ? <p role="alert" className={styles.error}>{error}</p> : null}
-          {workspace.dirty ? <p className={styles.warning}>초안 저장 후 이용할 수 있어요.</p> : workspace.offline ? <p className={styles.warning}>오프라인 · 연결을 확인해 주세요.</p> : null}
+          {workspace.dirty ? <p className={styles.warning}>초안 저장 후 이용 가능</p> : workspace.offline ? <p className={styles.warning}>오프라인 · 연결 확인 필요</p> : null}
         </div>
         {confirmClose ? <section className={styles.closePrompt}>
-          <h3>작성을 그만둘까요?</h3>
+          <h3>작성 중단</h3>
           <p>작성 중인 내용이 사라져요.</p>
           <div className={styles.actions}>
             <button type="button" className={styles.secondary} onClick={() => setConfirmClose(false)} autoFocus>계속 작성</button>
@@ -333,7 +333,7 @@ export function CollaborationManager({ workspace, onClose, inline = false, initi
                 <ContentChangesPreview key={release.id} base={previousEntities} changes={releasedChanges}
                   beforeLabel={previousRelease ? 'v' + previousRelease.version : '이전 편성'} afterLabel={'v' + release.version} />
               </>}
-            </> : !loading ? <p className={styles.empty}>발행 버전이 없어요.</p> : null}
+            </> : !loading ? <p className={styles.empty}>발행 버전 없음</p> : null}
             {data.events.length > 0 && <details className={styles.disclosure}>
               <summary><History size={17} aria-hidden="true" />작업 기록 <span className={styles.counter}>{data.events.length}</span><ChevronDown size={15} aria-hidden="true" /></summary>
               <ul className={styles.activity}>
@@ -358,7 +358,7 @@ export function CollaborationManager({ workspace, onClose, inline = false, initi
                     onClick={() => void action('권한 회수', () => workspaceRef.current.execute('member', { userId: member.userId, role: null }))}>회수</button>}
                 </li>;
               })}
-            </ul> : !loading ? <p className={styles.empty}>지정된 편집자가 없어요.</p> : null}
+            </ul> : !loading ? <p className={styles.empty}>지정된 편집자 없음</p> : null}
             {isAdmin && <>
               <details className={styles.disclosure}>
                 <summary><Plus size={17} aria-hidden="true" />멤버 추가 <ChevronDown size={15} aria-hidden="true" /></summary>
@@ -476,7 +476,7 @@ export function CollaborationManager({ workspace, onClose, inline = false, initi
                 <button type="button" className={styles.secondary} disabled={blocked} onClick={() => void markReviewed(run)}><Check size={15} aria-hidden="true" />검토 완료</button>
               </div>}
             </article>)}
-            {!data.sourceRuns.length && !loading && <p className={styles.empty}>수집 내역이 없어요.</p>}
+            {!data.sourceRuns.length && !loading && <p className={styles.empty}>수집 내역 없음</p>}
           </>}
         </section>}
         {reviewableProposal && <footer className={styles.reviewActions} aria-label="제안 검토 작업">

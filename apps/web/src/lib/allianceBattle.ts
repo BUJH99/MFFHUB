@@ -290,7 +290,7 @@ export const monthlyAllianceBattleCalendar = buildMonthlyAllianceBattleCalendar(
 
 function challengeNote(condition: AllianceBattleCondition, day: AllianceBattleCalendarDay) {
   if (condition.content === 'ABX') {
-    return `${condition.label} ABX. ${day.isResetDay ? '리셋데이라 2회 입장 구간입니다. ' : ''}Rage/Competition 세팅과 캔슬 가능 스킬 보유 여부를 같이 확인하세요.`;
+    return `${condition.label} ABX. ${day.isResetDay ? '리셋데이라 2회 입장 구간 ' : ''}Rage/Competition 세팅과 캔슬 가능 스킬 보유 여부를 같이 확인`;
   }
   return `${condition.label} ABL. ${day.isResetDay ? '리셋데이라 2회 입장 구간입니다. ' : ''}Legend 점수는 생존, 캔슬 안정성, 팀업 컬렉션 대상 여부를 같이 봅니다.`;
 }

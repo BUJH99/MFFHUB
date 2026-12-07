@@ -105,7 +105,7 @@ function ArtifactRegistration({ builds, onClose, onSave }: {
         <CardSelect label="등록 등급" value={String(grade)} options={gradeOptionsFor(grade)} variant="quality" portalContainer={dialogRef} renderOptionLabel={renderGradeLabel}
           onChange={(value) => setGrade(Number(value))} />
       </div> : null}
-      {saveError ? <p className={styles.error} role="alert">기록을 저장하지 못했습니다. 다시 시도해 주세요.</p> : null}
+      {saveError ? <p className={styles.error} role="alert">기록 저장 실패 · 다시 시도</p> : null}
       <div className={styles.editorActions}>
         <button className={styles.secondaryButton} type="button" onClick={onClose}>취소</button>
         <button className={styles.primaryButton} type="submit" disabled={!entry}>저장</button>
@@ -262,7 +262,7 @@ export function ArtifactInventorySection() {
       </div>
       <button type="button" className={styles.primaryButton} disabled={!ready} onClick={() => setRegistering(true)}><Plus size={16} aria-hidden="true" />등록</button>
     </div>
-    {inlineSaveError ? <p className={styles.error} role="alert">변경 내용을 저장하지 못했습니다. 다시 시도해 주세요.</p> : null}
+    {inlineSaveError ? <p className={styles.error} role="alert">변경 내용 저장 실패 · 다시 시도</p> : null}
     <div className={styles.workspace}>
       <section className={`${accountPage.panel} ${styles.results}`} aria-labelledby="artifact-list-title">
         <div className={accountPage.panelHeading}>
@@ -305,7 +305,7 @@ export function ArtifactInventorySection() {
             })}
           </tbody>
         </table>
-        {!visible.length ? <p className={styles.empty}>검색 결과가 없습니다.</p> : null}
+        {!visible.length ? <p className={styles.empty}>검색 결과 없음</p> : null}
         <nav className={styles.pagination} aria-label="아티팩트 결과 페이지">
           <button type="button" className={styles.iconButton} aria-label="이전 페이지" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}><ChevronLeft size={16} aria-hidden="true" /></button>
           <span aria-live="polite">{currentPage + 1} / {pageCount}</span>
@@ -329,7 +329,7 @@ export function ArtifactInventorySection() {
         <section className={styles.effects} aria-labelledby="artifact-effects-title">
           <h3 id="artifact-effects-title">{selected.artifact.skill}{recordedGrade ? <ArtifactGrade grade={recordedGrade} /> : <span className={styles.effectReference}>{previewGrade}성 기준</span>}</h3>
           {effects.length ? <ul>{effects.map((effect, index) => <li key={index}>{effect.replace(/^•\s*/, '')}</li>)}</ul>
-            : <p>이 등급의 효과 정보가 없습니다.</p>}
+            : <p>이 등급의 효과 정보 없음</p>}
         </section>
       </aside> : null}
     </div>

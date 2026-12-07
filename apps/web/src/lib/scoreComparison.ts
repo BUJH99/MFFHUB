@@ -28,9 +28,9 @@ export function scoreWeekRange(date: string): ScoreDateRange {
   return { start, end: shiftScoreDate(start, 6) };
 }
 export function scoreRangeError(range: ScoreDateRange) {
-  if (!isScoreDate(range.start) || !isScoreDate(range.end)) return '시작일과 종료일을 선택하세요.';
-  if (range.start > range.end) return '종료일은 시작일 이후로 선택하세요.';
-  if ((Date.parse(range.end) - Date.parse(range.start)) / 86_400_000 > 365) return '한 번에 최대 366일을 비교할 수 있습니다.';
+  if (!isScoreDate(range.start) || !isScoreDate(range.end)) return '시작일과 종료일 선택';
+  if (range.start > range.end) return '종료일은 시작일 이후로 선택';
+  if ((Date.parse(range.end) - Date.parse(range.start)) / 86_400_000 > 365) return '한 번에 최대 366일 비교 가능';
   return null;
 }
 

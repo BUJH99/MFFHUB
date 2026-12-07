@@ -80,7 +80,7 @@ export function TierUpdatesPanel({ releases, proposals = [], error }: { releases
       </li>)}</ol> : <p className={styles.versionEmpty}>{releases ? '발행 기록 없음' : '불러오는 중'}</p>}
     </section>
     {release ? <section className={styles.versionCard}><h3>v{release.version} <small>{dateLabel(release.createdAt)}</small></h3>
-      {notices.length ? <p className={styles.versionCheck} role="status"><Check size={14} aria-hidden="true" />내 요청 {notices.length}건이 v{release.version}에 반영되었습니다.</p> : null}
+      {notices.length ? <p className={styles.versionCheck} role="status"><Check size={14} aria-hidden="true" />내 요청 {notices.length}건이 v{release.version}에 반영됨</p> : null}
       <p className={styles.versionNotes}>{release.summary}</p>
       {changes ? <><TierChangeCounts changes={changes} /><TierChangedRows changes={changes} before={before} after={after} /></>
         : <p className={styles.versionEmpty}>이전 버전 기록 없음</p>}

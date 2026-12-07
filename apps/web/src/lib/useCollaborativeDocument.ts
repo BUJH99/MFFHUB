@@ -74,7 +74,7 @@ export function useCollaborativeDocument(
       if (changes.length || operation) accountStorage.setItem(draftKey, JSON.stringify({ changes, pendingSave: operation } satisfies SavedDraft));
       else accountStorage.removeItem(draftKey);
       return true;
-    } catch { setError('이 브라우저에 임시 편집을 보관할 수 없습니다. 저장 공간과 권한을 확인하고 화면을 유지해 주세요.'); return false; }
+    } catch { setError('이 브라우저에 임시 편집 보관 불가 · 저장 공간과 권한을 확인하고 화면 유지 필요'); return false; }
   }, [captureOwner, draftKey, ownsOperation]);
 
   const reload = useCallback(async (force = false) => {
@@ -102,7 +102,7 @@ export function useCollaborativeDocument(
       if (readMode === 'published') {
         setPublished(next);
       }
-      setStatus(readMode === 'draft' ? pendingRef.current.length ? '저장하지 않은 변경이 있습니다.' : '서버 초안과 동기화되었습니다.' : next.release ? `공용 버전 ${next.release.version}` : '기본 자료 · 아직 공용 발행본이 없습니다.');
+      setStatus(readMode === 'draft' ? pendingRef.current.length ? '저장하지 않은 변경 있음' : '서버 초안과 동기화됨' : next.release ? `공용 버전 ${next.release.version}` : '기본 자료 · 아직 공용 발행본 없음');
     } catch (cause) {
       if (!ownsOperation(owner) || requestId !== requestRef.current) return;
       const accessDenied = isPermissionRejection(cause);
@@ -122,7 +122,7 @@ export function useCollaborativeDocument(
         setStatus(cached?.release || snapshotRef.current?.release ? '서버 연결 대기 · 저장된 공용 추천 사용 중' : '서버 연결 대기 · 기본 추천 사용 중');
       } else {
         setError(contentError(cause));
-        setStatus('최신 상태를 확인할 수 없습니다.');
+        setStatus('최신 상태 확인 불가');
       }
     } finally {
       if (ownsOperation(owner) && requestId === requestRef.current) setLoading(false);
@@ -223,21 +223,21 @@ export function useCollaborativeDocument(
     const staged = stageContentChanges(snapshotRef.current.entities, pendingRef.current, changes);
     pendingSaveRef.current = null;
     pendingRef.current = staged; setPending(staged);
-    setConflicts([]); setError(''); setStatus(staged.length ? '저장하지 않은 변경이 있습니다.' : '서버 초안과 동기화되었습니다.');
+    setConflicts([]); setError(''); setStatus(staged.length ? '저장하지 않은 변경 있음' : '서버 초안과 동기화됨');
     persistPending(staged, null);
   }, [canEdit, captureOwner, ownsOperation, persistPending]);
 
   const save = useCallback(async (changes: ContentChange[], summary = '자료 수정') => {
     const owner = captureOwner();
     if (!ownsOperation(owner) || !changes.length || saveLock.current || commandRequestRef.current || !canEdit || modeRef.current !== 'draft') return false;
-    saveLock.current = true; setSaving(true); setError(''); setStatus('초안을 저장하고 있습니다.');
+    saveLock.current = true; setSaving(true); setError(''); setStatus('초안 저장 중');
     const replaying = Boolean(pendingSaveRef.current);
     const operation = pendingSaveRef.current ?? { requestId: crypto.randomUUID(), changes, expectedRevision: snapshotRef.current?.document.draftRevision ?? 0, summary };
     pendingSaveRef.current = operation;
     if (!persistPending(changes, operation, owner)) {
       if (!replaying) pendingSaveRef.current = null;
       saveLock.current = false; setSaving(false);
-      setStatus('재시도 정보를 보관하지 못해 서버 요청을 보내지 않았습니다. 브라우저 저장 공간을 확인해 주세요.');
+      setStatus('재시도 정보를 보관하지 못해 서버 요청을 보내지 않았습니다. 브라우저 저장 공간 확인 필요');
       return false;
     }
     try {
@@ -247,14 +247,14 @@ export function useCollaborativeDocument(
         pendingSaveRef.current = null;
         persistPending(changes, null, owner, operation.requestId);
         setConflicts(result.conflicts?.length ? result.conflicts : [{ id: '__document__' }]);
-        setHasRemoteUpdate(true); setStatus('다른 편집자의 변경을 확인해 주세요.');
+        setHasRemoteUpdate(true); setStatus('다른 편집자의 변경 확인 필요');
         return false;
       }
       setPending([]); pendingRef.current = []; pendingSaveRef.current = null;
       persistPending([], null, owner, operation.requestId); setConflicts([]);
       await reload(true);
       if (!ownsOperation(owner)) return false;
-      setStatus('초안이 서버에 저장되었습니다.');
+      setStatus('초안이 서버에 저장됨');
       return true;
     } catch (cause) {
       if (ownsOperation(owner)) {
@@ -264,7 +264,7 @@ export function useCollaborativeDocument(
         if (isPermissionRejection(cause)) await reload(true);
         if (!ownsOperation(owner)) return false;
         setError(contentError(cause));
-        setStatus(pendingSaveRef.current ? '저장 결과를 확인하지 못했습니다. 같은 요청의 결과를 다시 확인한 뒤 편집을 이어가세요.' : '저장하지 못했습니다. 입력 내용은 유지됩니다.');
+        setStatus(pendingSaveRef.current ? '저장 결과 확인 실패 · 같은 요청의 결과를 다시 확인한 뒤 편집 계속' : '저장 실패 · 입력 내용은 유지됨');
       }
       return false;
     } finally {
@@ -275,7 +275,7 @@ export function useCollaborativeDocument(
   const saveDraft = useCallback((summary?: string) => save(pendingRef.current, summary), [save]);
   const discardChanges = useCallback(async () => {
     if (!ownsOperation(captureOwner()) || saveLock.current) return;
-    if (pendingSaveRef.current || commandRequestRef.current) throw new Error('먼저 결과를 확인하지 못한 저장 요청을 다시 확인해 주세요.');
+    if (pendingSaveRef.current || commandRequestRef.current) throw new Error('먼저 결과를 확인하지 못한 저장 요청 다시 확인 필요');
     setPending([]); pendingRef.current = []; pendingSaveRef.current = null;
     setConflicts([]); persistPending([], null); await reload(true);
   }, [captureOwner, ownsOperation, persistPending, reload]);
@@ -283,26 +283,26 @@ export function useCollaborativeDocument(
   const applyMineToLatest = useCallback(async () => {
     const owner = captureOwner();
     if (!ownsOperation(owner) || saveLock.current) return;
-    if (pendingSaveRef.current || commandRequestRef.current) throw new Error('먼저 결과를 확인하지 못한 저장 요청을 다시 확인해 주세요.');
+    if (pendingSaveRef.current || commandRequestRef.current) throw new Error('먼저 결과를 확인하지 못한 저장 요청 다시 확인 필요');
     try {
       const storedBeforeRead = accountStorage.getItem(draftKey);
       const latest = await readContent(documentId, 'draft');
       if (!ownsOperation(owner)) return;
-      if (accountStorage.getItem(draftKey) !== storedBeforeRead) throw new Error('자료를 불러오는 동안 임시 편집이 바뀌었습니다. 현재 내용을 확인한 뒤 다시 적용해 주세요.');
+      if (accountStorage.getItem(draftKey) !== storedBeforeRead) throw new Error('자료를 불러오는 동안 임시 편집이 변경됨 · 현재 내용을 확인한 뒤 다시 적용 필요');
       const versions = new Map(latest.entities.map((entity) => [entity.id, entity.version]));
       const rebased = pendingRef.current.map((change) => ({ ...change, expectedVersion: versions.get(change.id) ?? 0 }));
       snapshotRef.current = latest; setSnapshot(latest);
       pendingRef.current = rebased; setPending(rebased); pendingSaveRef.current = null;
       setConflicts([]); setHasRemoteUpdate(false); persistPending(rebased, null, owner);
-      setStatus('최신 초안에 내 변경을 다시 적용했습니다. 내용을 확인한 뒤 저장해 주세요.');
+      setStatus('최신 초안에 내 변경을 다시 적용 완료 · 내용을 확인한 뒤 저장 필요');
     } catch (cause) { if (ownsOperation(owner)) setError(contentError(cause)); }
   }, [captureOwner, documentId, draftKey, ownsOperation, persistPending]);
 
   const execute = useCallback(async (operation: string, payload: Record<string, unknown>) => {
     const owner = captureOwner();
-    if (!ownsOperation(owner)) throw new Error('화면 또는 계정이 변경되었습니다.');
-    if (saveLock.current) throw new Error('진행 중인 작업이 끝난 뒤 다시 시도해 주세요.');
-    if (pendingSaveRef.current) throw new Error('먼저 결과를 확인하지 못한 초안 저장을 다시 확인해 주세요.');
+    if (!ownsOperation(owner)) throw new Error('화면 또는 계정 변경됨');
+    if (saveLock.current) throw new Error('진행 중인 작업이 끝난 뒤 다시 시도');
+    if (pendingSaveRef.current) throw new Error('먼저 결과를 확인하지 못한 초안 저장 다시 확인 필요');
     const replaying = Boolean(commandRequestRef.current);
     saveLock.current = true; setSaving(true); setError('');
     let request: PendingCommand | null = null;
@@ -314,17 +314,17 @@ export function useCollaborativeDocument(
     };
     try {
       const signature = stableContentJson({ documentId, operation, payload });
-      if (commandRequestRef.current && commandRequestRef.current.signature !== signature) throw new Error('이전 작업의 결과가 아직 확인되지 않았습니다. 작업 결과 다시 확인을 먼저 눌러 주세요.');
+      if (commandRequestRef.current && commandRequestRef.current.signature !== signature) throw new Error('이전 작업의 결과가 아직 확인 안 됨 · 작업 결과 다시 확인 먼저 클릭');
       request = commandRequestRef.current ?? { signature, requestId: crypto.randomUUID(), operation, payload };
       // Do not issue a command whose retry identity cannot survive a reload.
       accountStorage.setItem(commandKey, JSON.stringify(request));
       commandRequestRef.current = request; setPendingCommand(request);
       const result = await commandContent(documentId, operation, payload, request.requestId);
-      if (!ownsOperation(owner)) throw new Error('화면 또는 계정이 변경되었습니다.');
+      if (!ownsOperation(owner)) throw new Error('화면 또는 계정 변경됨');
       clearRequest();
-      if (result.status === 'conflict') throw new Error('자료가 먼저 변경되었습니다. 최신 내용을 불러온 뒤 다시 시도해 주세요.');
+      if (result.status === 'conflict') throw new Error('자료가 먼저 변경됨 · 최신 내용을 불러온 뒤 다시 시도');
       await reload(true);
-      if (!ownsOperation(owner)) throw new Error('화면 또는 계정이 변경되었습니다.');
+      if (!ownsOperation(owner)) throw new Error('화면 또는 계정 변경됨');
       return result;
     } catch (cause) {
       if (ownsOperation(owner)) {
@@ -352,28 +352,28 @@ export function useCollaborativeDocument(
   }, [captureOwner, execute, ownsOperation, setMode]);
   const publish = useCallback(async (summary: string, notifyRequesters?: boolean) => {
     const owner = captureOwner();
-    if (pendingRef.current.length) throw new Error('먼저 초안 변경을 저장해 주세요.');
+    if (pendingRef.current.length) throw new Error('먼저 초안 변경 저장 필요');
     await execute('publish', { expectedRevision: snapshotRef.current?.document.draftRevision ?? 0, summary, ...(notifyRequesters ? { notifyRequesters } : {}) });
-    if (ownsOperation(owner)) setStatus('새 공용 버전이 발행되었습니다.');
+    if (ownsOperation(owner)) setStatus('새 공용 버전 발행됨');
   }, [captureOwner, execute, ownsOperation]);
   const restore = useCallback(async (releaseId: string, summary: string) => {
     const owner = captureOwner();
-    if (pendingRef.current.length) throw new Error('저장하지 않은 변경을 먼저 정리해 주세요.');
+    if (pendingRef.current.length) throw new Error('저장하지 않은 변경 먼저 정리 필요');
     await execute('restore', { releaseId, expectedRevision: snapshotRef.current?.document.draftRevision ?? 0, summary });
-    if (ownsOperation(owner)) { setMode('draft'); setStatus('이전 내용을 새 초안으로 복원했습니다. 검토 후 발행해 주세요.'); }
+    if (ownsOperation(owner)) { setMode('draft'); setStatus('이전 내용을 새 초안으로 복원 완료 · 검토 후 발행 필요'); }
   }, [captureOwner, execute, ownsOperation, setMode]);
   const submitProposal = useCallback(async (message: string, proposedEntities?: ContentEntity[], baseReleaseId?: string | null) => {
     const owner = captureOwner();
-    if (!ownsOperation(owner)) throw new Error('자료 화면 또는 계정이 변경되었습니다.');
+    if (!ownsOperation(owner)) throw new Error('자료 화면 또는 계정 변경됨');
     const base = published ?? (modeRef.current === 'published' ? snapshotRef.current : null);
     const latest = await readContent(documentId, 'published');
-    if (!ownsOperation(owner)) throw new Error('자료 화면 또는 계정이 변경되었습니다.');
+    if (!ownsOperation(owner)) throw new Error('자료 화면 또는 계정 변경됨');
     const expectedReleaseId = baseReleaseId === undefined ? base?.release?.id : baseReleaseId;
-    if (!latest.release || latest.release.id !== expectedReleaseId) throw new Error('공용 추천이 갱신되었습니다. 개인 수정본을 최신 공용 버전과 비교한 뒤 다시 제안해 주세요.');
+    if (!latest.release || latest.release.id !== expectedReleaseId) throw new Error('공용 추천 갱신됨 · 개인 수정본을 최신 공용 버전과 비교한 뒤 다시 제안 필요');
     const changes = proposedEntities ? diffContentEntities(latest.entities, proposedEntities) : [];
-    if (!changes.length) throw new Error('공용 추천과 다른 변경 내용이 없습니다.');
+    if (!changes.length) throw new Error('공용 추천과 다른 변경 내용 없음');
     await execute('propose', { message, changes, expectedRevision: latest.document.draftRevision });
-    if (ownsOperation(owner)) setStatus('수정 제안이 전달되었습니다.');
+    if (ownsOperation(owner)) setStatus('수정 제안 전달됨');
   }, [captureOwner, documentId, execute, ownsOperation, published]);
 
   const serverEntities = snapshot?.entities ?? emptyEntities;

@@ -77,7 +77,7 @@ describe('character guide catalogue interactions', () => {
     view.click('캡틴');
     expect(view.effects()).toEqual([]);
     view.click('아티팩트');
-    expect(view.text()).toContain('등록된 전용 아티팩트가 없어요');
+    expect(view.text()).toContain('등록된 전용 아티팩트 없음');
     view.click('내 캐릭터 관리');
     expect(view.navigate).toHaveBeenCalledWith('myCharacters');
   });

@@ -203,12 +203,12 @@ export function AnalysisRecords({
 
       {unavailable ? (
         <p className={styles.recordWarning} role="alert">
-          점수 저장 데이터를 읽지 못했습니다.
+          점수 저장 데이터 읽기 실패
         </p>
       ) : null}
       {current.from && current.to && current.from > current.to ? (
         <p className={styles.recordWarning} role="alert">
-          시작일은 종료일보다 늦을 수 없습니다.
+          시작일은 종료일보다 늦을 수 없음
         </p>
       ) : null}
 

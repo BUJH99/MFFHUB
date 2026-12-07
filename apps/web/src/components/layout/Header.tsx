@@ -242,7 +242,7 @@ function SettingsPanel({
   };
 
   const clearAppData = () => {
-    if (!window.confirm('현재 계정의 MFF Data Hub 저장 데이터를 초기화할까요? 다른 계정과 게스트 원본은 유지됩니다.')) return;
+    if (!window.confirm('현재 계정의 MFF Data Hub 저장 데이터 초기화 · 다른 계정과 게스트 원본은 유지됨')) return;
     const keys = Object.keys(collectAppStorage());
     keys.forEach((key) => accountStorage.removeItem(key));
     notifyPersonalDataHydrated(keys);
@@ -252,7 +252,7 @@ function SettingsPanel({
   };
 
   const deleteStorageItem = (key: string) => {
-    if (!window.confirm(`${storageDisplayName(key)} 데이터를 삭제할까요?`)) return;
+    if (!window.confirm(`${storageDisplayName(key)} 데이터 삭제`)) return;
     accountStorage.removeItem(key);
     notifyPersonalDataHydrated([key]);
     if (key === uiPreferenceStorageKey) onUpdatePreferences(defaultUiPreferences);
@@ -514,7 +514,7 @@ function SearchPanel({ onSelect, onClose }: { onSelect?: (section: Section) => v
             <span><strong>{label}</strong><small>{sectionGroup(target)}</small></span>
             <ChevronRight size={16} aria-hidden="true" />
           </button>
-        )) : <p className={styles.searchEmpty}>일치하는 메뉴가 없습니다. 다른 이름으로 검색해 주세요.</p>}
+        )) : <p className={styles.searchEmpty}>일치하는 메뉴 없음 · 다른 이름으로 검색 필요</p>}
       </div>
     </ModalShell>
   );

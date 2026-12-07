@@ -57,7 +57,7 @@ export function isPersonalStorageKey(key: string) {
 
 function assertLogicalKey(key: string) {
   if (isAuthStorageKey(key) || [valuePrefix, metaPrefix, removedPrefix].some((prefix) => key.startsWith(prefix))) {
-    throw new Error('계정 저장소 내부 키는 가져올 수 없습니다.');
+    throw new Error('계정 저장소 내부 키는 가져올 수 없음');
   }
 }
 
@@ -131,7 +131,7 @@ export function restoreAccountFallbacks(owner = scope) {
     try { currentMeta = JSON.parse(target?.getItem(metaKey(key, owner)) ?? '{}'); } catch { /* No valid pending primary metadata. */ }
     const unchanged = baseline.known && baseline.raw === currentRaw && baseline.removed === currentRemoved;
     if (!unchanged && (currentMeta.dirty || currentMeta.pending) && (currentRaw !== raw || currentRemoved)) {
-      const error = new Error('다른 탭에 미전송 변경이 있습니다. 해당 탭의 동기화를 마친 뒤 다시 확인해주세요. 두 변경 내용은 그대로 보관 중입니다.');
+      const error = new Error('다른 탭에 미전송 변경 있음 · 해당 탭의 동기화를 마친 뒤 다시 확인 필요 · 두 변경 내용은 그대로 보관 중');
       error.name = 'AccountStorageDraftConflictError';
       throw error;
     }
@@ -163,7 +163,7 @@ function updateScopedFallbacks(key: string, raw: string | null, owner: AccountSc
 export function applyAccountServerValue(key: string, raw: string | null, version: number, owner: AccountScope) {
   if (!isCurrentAccountScope(owner)) return false;
   if (readAccountFallbackValue(key, owner) !== null) {
-    throw new Error('브라우저 임시 저장 내용을 먼저 복구해야 합니다. 저장 권한과 남은 공간을 확인해주세요.');
+    throw new Error('브라우저 임시 저장 내용을 먼저 복구 필요 · 저장 권한과 남은 공간 확인 필요');
   }
   const target = storage();
   if (!target) return false;

@@ -66,11 +66,11 @@ function ImageExportDialog({ current, today, mode, stored, teamKind, offline, re
         Promise.all(contents.map((content) => content === current.content ? current : readAllianceUsageSource(content, mode, stored, offline))),
         import('@/lib/allianceBattleImage'),
       ]);
-      if (!isCurrentAccountScope(owner)) throw new Error('계정이 변경되었습니다. 다시 시도해 주세요.');
+      if (!isCurrentAccountScope(owner)) throw new Error('계정 변경됨 · 다시 시도');
       flushSync(() => setCaptureSources(sources));
-      if (!captureRef.current) throw new Error('추출할 조합표를 준비하지 못했습니다.');
+      if (!captureRef.current) throw new Error('추출할 조합표 준비 실패');
       const image = await renderAllianceBattleImage(captureRef.current);
-      if (!isCurrentAccountScope(owner)) throw new Error('계정이 변경되었습니다. 다시 시도해 주세요.');
+      if (!isCurrentAccountScope(owner)) throw new Error('계정 변경됨 · 다시 시도');
       downloadBlob(`MFF-${contents.join('-')}-${play.file}-${today}.png`, image);
       onClose();
     } catch (cause) {

@@ -42,7 +42,7 @@ export function normalizeLoginId(loginId: string) {
 export function validateLoginId(loginId: string) {
   const normalized = normalizeLoginId(loginId);
   if (!loginIdPattern.test(normalized)) {
-    return '아이디는 영문/숫자로 시작하고 3~32자 영문, 숫자, _, - 만 사용할 수 있습니다.';
+    return '아이디는 영문/숫자로 시작하고 3~32자 영문, 숫자, _, - 만 사용 가능';
   }
   return null;
 }
@@ -59,7 +59,7 @@ export function normalizeAuthEmail(email: string) {
 export function validateContactEmail(email: string) {
   const normalized = normalizeAuthEmail(email);
   if (normalized.length > 254 || !emailPattern.test(normalized) || normalized.split('@')[1] === authEmailDomain) {
-    return '받을 수 있는 이메일 주소를 입력해 주세요.';
+    return '받을 수 있는 이메일 주소 입력 필요';
   }
   return null;
 }
@@ -71,14 +71,14 @@ export function signInEmail(identifier: string) {
 }
 
 export function validateSignupCode(code: string) {
-  return /^[a-f0-9]{32}$/i.test(code.trim()) ? null : '관리자가 발급한 초대 코드를 입력해 주세요.';
+  return /^[a-f0-9]{32}$/i.test(code.trim()) ? null : '관리자가 발급한 초대 코드 입력 필요';
 }
 
 export function formatAuthError(error: unknown) {
   const { code, message = String(error) } = (typeof error === 'object' && error !== null ? error : {}) as {code?: string; message?: string};
-  if (code === 'invalid_credentials' || message.includes('Invalid login credentials')) return '아이디·이메일과 비밀번호를 확인해 주세요.';
-  if (code === 'email_not_confirmed') return '받은 이메일의 가입 확인 링크를 먼저 열어 주세요.';
-  if (code === 'over_email_send_rate_limit') return '메일 전송 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.';
+  if (code === 'invalid_credentials' || message.includes('Invalid login credentials')) return '아이디·이메일과 비밀번호 확인 필요';
+  if (code === 'email_not_confirmed') return '받은 이메일의 가입 확인 링크 먼저 열기';
+  if (code === 'over_email_send_rate_limit') return '메일 전송 한도에 도달 완료 · 잠시 후 다시 시도';
   if (message.includes('User already registered')) return '이미 사용 중인 아이디입니다.';
   if (message.includes('Password should be at least')) return '비밀번호는 6자 이상이어야 합니다.';
   return message;
@@ -89,13 +89,13 @@ export function loginIdToAuthEmail(loginId: string) {
 }
 
 export async function createSignupInvite(email: string) {
-  if (!supabase) throw new Error('로그인 서버에 연결할 수 없습니다.');
+  if (!supabase) throw new Error('로그인 서버에 연결 불가');
   const validation = validateContactEmail(email);
   if (validation) throw new Error(validation);
   const { data, error } = await supabase.rpc('create_signup_invite', { p_email: normalizeAuthEmail(email) });
   if (error) throw error;
   if (!data || typeof data.email !== 'string' || typeof data.code !== 'string' || typeof data.expiresAt !== 'string') {
-    throw new Error('초대 코드를 확인할 수 없습니다.');
+    throw new Error('초대 코드 확인 불가');
   }
   return { email: data.email as string, code: data.code as string, expiresAt: data.expiresAt as string };
 }

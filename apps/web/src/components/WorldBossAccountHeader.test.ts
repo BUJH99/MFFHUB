@@ -295,7 +295,7 @@ describe('WorldBossAccountHeader hydration and editing safety', () => {
     expect(saveSource.indexOf('closeEditor()')).toBeGreaterThan(updateIndex);
     const failureSource = saveSource.slice(saveSource.indexOf('catch'));
     expect(failureSource).toContain('setError(');
-    expect(failureSource).toContain('브라우저에 저장하지 못했습니다.');
+    expect(failureSource).toContain('브라우저에 저장 실패');
     expect(failureSource).not.toContain('setStats(');
     expect(failureSource).not.toContain('closeEditor()');
   });
@@ -318,7 +318,7 @@ describe('WorldBossAccountHeader hydration and editing safety', () => {
     expect(conflictSource).toContain('latest.raidLevel !== editBaseline.current.raidLevel');
     expect(conflictSource).toContain('latest.valor !== editBaseline.current.valor');
     expect(conflictSource).toContain('setStats(latest)');
-    expect(conflictSource).toContain('다른 곳에서 수치가 변경되었습니다.');
+    expect(conflictSource).toContain('다른 곳에서 수치 변경됨');
     expect(conflictSource).toContain('return;');
   });
 
@@ -349,7 +349,7 @@ describe('WorldBossAccountHeader stale draft protection with actual handlers', (
     expect(header.stored()).toEqual({ raidLevel: '50', valor: '200' });
     expect(header.summary().primary.value).toBe('50');
     expect(header.summary().secondary[1].value).toBe('200');
-    expect(header.error()).toContain('다른 곳에서 수치가 변경되었습니다.');
+    expect(header.error()).toContain('다른 곳에서 수치 변경됨');
 
     header.cancel();
     header.open();
@@ -370,6 +370,6 @@ describe('WorldBossAccountHeader stale draft protection with actual handlers', (
     expect(header.writes).toHaveLength(0);
     expect(header.stored()).toEqual({ raidLevel: '42', valor: '300' });
     expect(header.summary().secondary[1].value).toBe('300');
-    expect(header.error()).toContain('다른 곳에서 수치가 변경되었습니다.');
+    expect(header.error()).toContain('다른 곳에서 수치 변경됨');
   });
 });

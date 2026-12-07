@@ -32,7 +32,7 @@ describe('score entry date editing', () => {
   it('puts the ranking before the compact editor and only accepts the scheduled mode on an Infinity day', () => {
     const html = renderToStaticMarkup(createElement(UserScoreSection));
     expect(html.indexOf('data-testid="score-ranking-board"')).toBeLessThan(html.indexOf('id="score-entry-form"'));
-    for (const label of ['사용자 랭킹', '점수 차이', '내 기록 불러오기', '일간', '주간', '28일', '저장하고 비교']) expect(html).toContain(label);
+    for (const label of ['사용자 랭킹', '1위와 차이', '기간 이동', '닉네임 검색', '점수 입력', '내 기록 불러오기', '일간', '주간', '28일', '저장하고 비교']) expect(html).toContain(label);
     expect(html).not.toContain('달성률');
     expect(html).toContain('type="submit"');
     expect(html).toContain('aria-busy="true"');

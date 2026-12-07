@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Copy, Eraser, Gem, Pencil, Plus } from 'lucide-react';
+import { Copy, Eraser, Gem, MousePointerClick, Pencil, Plus, WandSparkles } from 'lucide-react';
 import { catalogCharacters, type CatalogCharacter } from '@mff-data-hub/data';
 import Image from '@/components/ui/MffImage';
 import { countEquippedUru } from '@/lib/myCharacterLedger';
@@ -71,7 +71,8 @@ function UruDialog({ character, initialSlot, slots, onClose, onApply }: {
         })}</div>
         <div className={styles.slotActions}>
           <span>{selected + 1}번 · {uruOptionFor(draft[selected]).label}</span>
-          <button type="button" onClick={() => { setBrush(undefined); applyToSlot('none'); }}><Eraser size={15} aria-hidden="true" />비우기</button>
+          <button type="button" disabled={!brush || !draft.includes('none')} onClick={() => { if (brush) setDraft((current) => current.map((value) => value === 'none' ? brush : value)); }}><WandSparkles size={15} aria-hidden="true" />빈 칸 → {brush ? uruOptionFor(brush).label : '우루'}</button>
+          <button type="button" onClick={() => { setBrush(undefined); applyToSlot('none'); }}><Eraser size={15} aria-hidden="true" />선택 비우기</button>
           {brush ? <button type="button" onClick={() => setBrush(undefined)}>선택 모드</button> : null}
         </div>
         <label className={styles.copy}><Copy size={15} aria-hidden="true" />다른 캐릭터에서 복사
@@ -88,7 +89,7 @@ function UruDialog({ character, initialSlot, slots, onClose, onApply }: {
         ))}</div>
       </section>
       <div className={styles.palette}>
-        <section><h4>일반 우루</h4><div className={styles.normalChoices}>{picker(normalChoices)}</div></section>
+        <section><h4>일반 우루<span className={styles.hint}><MousePointerClick size={13} aria-hidden="true" />선택 → 칸 클릭</span></h4><div className={styles.normalChoices}>{picker(normalChoices)}</div></section>
         <section><h4>오딘의 축복 <small>{odinChoices.length}종</small></h4><div className={styles.odinChoices}>{picker(odinChoices)}</div></section>
         <section><h4>합계</h4><ul className={styles.totals}>{countUruStats(draft).map(({ stat, label, count: total }) => <li key={stat}><span>{label}</span><strong>{total}</strong></li>)}</ul></section>
       </div>

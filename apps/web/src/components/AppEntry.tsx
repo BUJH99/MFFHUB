@@ -9,7 +9,7 @@ import { retryAccountSession, usePersonalDataScope } from '@/lib/personalDataSco
 const AppShell = dynamic(() => import('@/components/AppShell').then((module) => module.AppShell), {
   loading: () => (
     <div role="status" className="flex min-h-dvh items-center justify-center bg-white text-sm text-emerald-800">
-      MFF DATA HUB를 준비하고 있어요…
+      MFF DATA HUB 준비 중…
     </div>
   ),
 });
@@ -43,7 +43,7 @@ export function AppEntry() {
   return entered ? (
     scope.ready ? <div ref={workspaceRef}><AppShell key={`${scope.userId ?? 'guest'}:${scope.generation}`} /></div> : (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-white p-6 text-center text-emerald-900">
-        <p role="status">{scope.error ?? '내 계정 데이터를 준비하고 있어요…'}</p>
+        <p role="status">{scope.error ?? '내 계정 데이터 준비 중…'}</p>
         {scope.error ? <button type="button" className="rounded border border-emerald-300 px-4 py-2" onClick={() => void retryAccountSession()}>다시 시도</button> : null}
       </main>
     )

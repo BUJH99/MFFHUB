@@ -128,9 +128,9 @@ export function captureAllianceScoreSnapshot(options: {
   const roundNo = getAllianceBattleRoundForDate(options.recordDate).round;
   const team = options.entities.find((entity) => !entity.deleted && entity.payload.type === 'battle-team' && entity.payload.roundNo === roundNo && entity.payload.teamKind === options.teamKind)?.payload as BattleTeamPayload | undefined;
   const condition = options.entities.find((entity) => !entity.deleted && entity.payload.type === 'battle-condition' && entity.payload.roundNo === roundNo)?.payload;
-  if (!team || !Array.isArray(team.members)) throw new Error('선택한 날짜·방식의 3인 조합이 없습니다. 팀 상세에서 직접 기록해 주세요.');
+  if (!team || !Array.isArray(team.members)) throw new Error('선택한 날짜·방식의 3인 조합 없음 · 팀 상세에서 직접 기록 필요');
   const sourceContent = (condition?.condition as Record<string, unknown> | undefined)?.content;
-  if (sourceContent !== options.content) throw new Error('선택한 날짜의 콘텐츠와 조합표 회차가 일치하지 않습니다. 날짜·모드를 확인해 주세요.');
+  if (sourceContent !== options.content) throw new Error('선택한 날짜의 콘텐츠와 조합표 회차가 일치하지 않음 · 날짜·모드 확인 필요');
   const snapshot: ScoreTeamSnapshot = {
     schemaVersion: 1, recordDate: options.recordDate, content: options.content, capturedAt: options.capturedAt ?? new Date().toISOString(), source: options.source,
     documentId: options.content === 'ABL' ? 'alliance-abl' : 'alliance-abx', releaseId: options.releaseId ?? null, releaseVersion: options.releaseVersion ?? null,

@@ -328,7 +328,7 @@ function SidebarPanel({ section, selectSection, showCloseButton, onMobileClose }
               <Check size={14} aria-hidden="true" />
               <span>{saveState === 'saved' ? '저장됨' : '저장'}</span>
             </button>
-            <span role="status" className={styles.saveStatus}>{saveState === 'saved' ? '계정 정보를 저장했습니다.' : ''}</span>
+            <span role="status" className={styles.saveStatus}>{saveState === 'saved' ? '계정 정보 저장 완료' : ''}</span>
           </form>
         ) : null}
       </section>

@@ -2,7 +2,7 @@
 
 import Image from '@/components/ui/MffImage';
 import { defaultRangeExtractor, useVirtualizer, type Range } from '@tanstack/react-virtual';
-import { BarChart3, ChevronDown, Columns3, History, RotateCcw, Rows3, Search, Settings2 } from 'lucide-react';
+import { BarChart3, ChevronDown, Columns3, GripVertical, History, RotateCcw, Rows3, Search, Settings2 } from 'lucide-react';
 import {
   closestCenter,
   pointerWithin,
@@ -51,6 +51,7 @@ import { getAccountScope, isCurrentAccountScope, subscribeScopedAccountData } fr
 import { TierCharacterCard, TierDragOverlayCard, TierSortableGrid } from './TierListCards';
 import { detailWidth, TierEntryDetails, type TierCharacterChoice } from './TierEntryDetails';
 import { makeTierNote, TierChangeCounts, TierNextDetails, TierNextSummary, TierRequestDialog, TierUpdatesPanel, useTierHistory } from './TierVersionPanels';
+import { TierImageExport } from './TierImageExport';
 import styles from './TierListSection.module.css';
 import {
   type TierGearId,
@@ -619,6 +620,12 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
           <CollaborationToolbar workspace={workspace} personalEntities={personalEntities} personalBaseReleaseId={editorState.baseReleaseId} compact inlineVersion inlineNavigation
             afterModeTabs={personal ? <button className={styles.resetVersion} type="button" disabled={readOnly} onClick={() => setResetOpen(true)}>현재 공용 기준으로 초기화</button> : undefined} />
         </div> : null}
+        {showBoard && !drafting ? <TierImageExport title={`${modeLabel} ${support ? '' : view === 'all' ? '통합 ' : '타입별 '}티어표`}
+          meta={`${personal ? '내 티어' : currentRelease ? `공용 v${currentRelease.version}` : '공용'} · ${new Date().toLocaleDateString('ko-KR')}`}
+          fileName={`MFF-tier-${mode}${support ? '' : `-${view}`}`}
+          columns={support ? ['PVE', 'PVP'] : visibleColumns.map((column) => column === 'all' ? '전체 캐릭터' : typeLabels[column])}
+          rows={boardRows.map((row) => ({ id: row.id, title: row.title, tone: tierTone(row.title), cells: row.cells.map((cell) => cell.segments.flatMap((segment) => segment.entries)
+            .map((entry) => ({ key: entry.key, name: entry.displayName, imageUrl: entry.imageUrl }))) }))} /> : null}
       </div>
       {screen === 'updates' ? <TierUpdatesPanel releases={history?.releases} proposals={history?.proposals} error={history?.error} /> : null}
       {screen === 'admin' && workspace.canEdit ? <div className={styles.adminTabs} role="group" aria-label="티어리스트 관리">
@@ -638,7 +645,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
         <CollaborationToolbar workspace={workspace} compact statusOnly inlineValidation />
       </> : null}
       {showBoard ? <>
-      {hasNewPublishedVersion ? <p role="status" className="border-l-2 border-emerald-700 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">새 공용 버전이 있습니다. 내 편집은 기존 기준을 유지합니다. 공용 보기에서 변경 내용을 확인할 수 있습니다.</p> : null}
+      {hasNewPublishedVersion ? <p role="status" className="border-l-2 border-emerald-700 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">새 공용 버전 있음 · 내 편집은 기존 기준 유지 · 공용 보기에서 변경 내용 확인 가능</p> : null}
 
       {workspace.mode === 'draft' && !readOnly ? <details className="rounded border border-slate-200 bg-white p-3 text-sm">
         <summary className="cursor-pointer font-semibold text-emerald-800">{support ? '캐릭터 추가' : '티어·캐릭터 추가'}</summary>
@@ -669,6 +676,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
           <button type="button" role="switch" aria-checked={ownedOnly} className={styles.switch} onClick={() => setOwnedOnly((value) => !value)}><span aria-hidden="true" />보유만</button>
           {currentRelease && releaseChanges.size > 0 && !drafting ? <button type="button" role="switch" aria-checked={changedOnly} className={styles.switch} onClick={() => { setChangedOnly((value) => !value); setSelectedEntryKey(null); }}><span aria-hidden="true" />v{currentRelease.version} 변경만</button> : null}
           {tierFilter !== 'ALL' || query || typeFilter !== 'ALL' || ownedOnly || changedOnly ? <button type="button" className={styles.resetButton} aria-label="검색·필터 초기화" title="검색·필터 초기화" onClick={() => { setQuery(''); setTypeFilter('ALL'); setTierFilter('ALL'); setOwnedOnly(false); setChangedOnly(false); }}><RotateCcw size={16} aria-hidden="true" /></button> : null}
+          {drafting && !readOnly ? <span className={styles.dragHint}><GripVertical size={14} aria-hidden="true" />끌어서 이동 · 눌러서 상세</span> : null}
           <span className={styles.tierStats}><b>{visibleCount}</b>명</span>
         </div>
       <span className="sr-only" role="status">{visibleCount}명 표시</span>
@@ -718,6 +726,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
                 <div key={cell.context ?? cell.segments[0].column} className={styles.typeCell}
                   data-support-context={cell.context} data-type={cell.segments[0].column}
                   data-empty={cell.segments.every((segment) => !segment.entries.length) ? 'true' : undefined}>
+                  {support ? <span className={styles.cellChip} data-context={cell.context}>{cell.context === 'shared' ? 'PVE·PVP 공통' : `${cell.context} ${row.title.replace(/-Tier$/i, '')}`} · {cell.segments.reduce((sum, segment) => sum + segment.entries.length, 0)}</span> : null}
                   {cell.segments.map(({ column, entries }) => (
                     <div key={column} className={support ? styles.supportSegment : styles.boardSegment}>
                       {column !== 'all' && (support || (compactBoard && !singleColumn)) ? <div className={styles.compactTypeHeading}>
@@ -756,7 +765,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
 
       {visibleCount === 0 && (!support || normalizedQuery || typeFilter !== 'ALL') ? (
         <section className={styles.emptyState}>
-          <Search size={24} aria-hidden="true" /><h3>검색 결과 없음</h3><p>다른 이름이나 필터로 다시 검색해 보세요.</p>
+          <Search size={24} aria-hidden="true" /><h3>검색 결과 없음</h3><p>다른 이름·필터로 다시 검색</p>
         </section>
       ) : null}
       {!inlineDetails ? detail : null}

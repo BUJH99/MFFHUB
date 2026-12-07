@@ -115,7 +115,7 @@ describe('redesigned gameplay-connected analysis screen', () => {
 
     const failed = renderToStaticMarkup(createElement(AnalysisDashboard, { dataset, status: 'unavailable' }));
     expect(failed).toContain('role="alert"');
-    expect(failed).toContain('저장 데이터를 읽지 못했습니다.');
+    expect(failed).toContain('저장 데이터 읽기 실패');
 
     const recordsWithCharError = renderToStaticMarkup(
       createElement(AnalysisDashboard, {
@@ -125,7 +125,7 @@ describe('redesigned gameplay-connected analysis screen', () => {
         sessionState: { ...defaultAnalysisSessionState, view: 'records' },
       }),
     );
-    expect(recordsWithCharError).not.toContain('저장 데이터를 읽지 못했습니다.');
+    expect(recordsWithCharError).not.toContain('저장 데이터 읽기 실패');
     expect(recordsWithCharError).toContain('analysis-saved-score-records');
   });
 

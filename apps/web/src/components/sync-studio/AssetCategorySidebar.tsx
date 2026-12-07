@@ -58,7 +58,7 @@ export default function AssetCategorySidebar({ active, subcategory, counts, subc
     </button>
     {moving && <div className={styles.categoryMoveHint} role="status">
       <strong title={moving.title}>{moving.title}</strong>
-      <span>{dragAsset ? '옮길 분류에 놓으세요' : '옮길 분류를 선택하세요'}</span>
+      <span>{dragAsset ? '옮길 분류에 놓기' : '옮길 분류 선택'}</span>
       {moveAsset && !dragAsset && <button type="button" className={styles.textButton} onClick={onCancel}>이동 취소</button>}
     </div>}
     <div id="studio-categories" ref={list} role="group" aria-label={moving ? '옮길 분류' : '분류 목록'} className={styles.categoryList} data-open={open || !!moving}>

@@ -285,7 +285,7 @@ describe('account settings compare-and-swap synchronization', () => {
     accountStorage.setItem(cardsKey, '[1]');
     writeAccountMetadata(cardsKey, { baseVersion: 1, dirty: true, conflict: { version: 3, raw: '[3]' } });
     const test = setup();
-    await expect(test.controller.resolveConflict(cardsKey, 'local', 2)).rejects.toThrow('다시 바뀌었습니다');
+    await expect(test.controller.resolveConflict(cardsKey, 'local', 2)).rejects.toThrow('다시 변경됨');
     expect(test.save).not.toHaveBeenCalled();
     expect(readAccountMetadata(cardsKey).conflict?.version).toBe(3);
     expect(accountStorage.getItem(cardsKey)).toBe('[1]');
@@ -301,7 +301,7 @@ describe('account settings compare-and-swap synchronization', () => {
     local.setItem(getAccountStorageKey(cardsKey), '[2]');
 
     await expect(test.controller.resolveConflict(cardsKey, choice, displayed.serverVersion, displayed.local))
-      .rejects.toThrow('이 브라우저의 값이 다시 바뀌었습니다');
+      .rejects.toThrow('이 브라우저의 값다시 변경됨');
 
     expect(test.save).not.toHaveBeenCalled();
     expect(accountStorage.getItem(cardsKey)).toBe('[2]');
@@ -314,7 +314,7 @@ describe('account settings compare-and-swap synchronization', () => {
     const test = setup();
     local.setItem(getAccountStorageKey(cardsKey), '[2]');
 
-    await expect(test.controller.resolveConflict(cardsKey, 'server', 3, null)).rejects.toThrow('이 브라우저의 값이 다시 바뀌었습니다');
+    await expect(test.controller.resolveConflict(cardsKey, 'server', 3, null)).rejects.toThrow('이 브라우저의 값다시 변경됨');
 
     expect(accountStorage.getItem(cardsKey)).toBe('[2]');
     expect(test.save).not.toHaveBeenCalled();

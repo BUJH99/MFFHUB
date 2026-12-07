@@ -5,6 +5,7 @@ import { accountStorage, subscribeAccountData } from '@/lib/accountStorage';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Image from '@/components/ui/MffImage';
 import { Check, Search, Shirt } from 'lucide-react';
+import { PageHero } from '@/components/ui/PageHero';
 import styles from './SeasonUniformSection.module.css';
 
 const years = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030] as const;
@@ -214,6 +215,13 @@ const pveCells = recommendedCells(pveRecommendations);
 const pvpKeys = new Set(pvpCells.map((cell) => cell.key));
 const pveKeys = new Set(pveCells.map((cell) => cell.key));
 
+/** Current-year season that has not opened yet and has no registered uniform. */
+function isUpcoming(season: SeasonName, now = new Date()) {
+  const year = now.getFullYear();
+  return shownYears.some((value) => value === year) && now.getMonth() + 1 <= seasonMonths[season]
+    && !cells.some((cell) => cell.season === season && cell.year === year);
+}
+
 function nextSeason(now = new Date()) {
   const month = now.getMonth() + 1;
   const found = (Object.entries(seasonMonths) as [SeasonName, number][]).find(([, value]) => value >= month);
@@ -248,7 +256,9 @@ function SeasonMatrix({ ownedUniformKeys, onToggleOwned, filter }: OwnershipCont
         return <tbody key={season.name}>{season.rows.map(({ gender }, index) => <tr key={gender}>
           {index === 0 ? <th scope="rowgroup" rowSpan={season.rows.length} className={styles.seasonLabel} data-season={season.name}><strong>{season.name}</strong><small>{seasonCells.filter((cell) => ownedUniformKeys.has(cell.key)).length}/{seasonCells.length}</small></th> : null}
           <th scope="row" className={styles.genderLabel}>{gender}</th>
-          {shownYears.map((year) => <td key={year}><div className={styles.cellStack}>
+          {shownYears.map((year) => year === new Date().getFullYear() && isUpcoming(season.name) ? index === 0
+            ? <td key={year} rowSpan={season.rows.length} className={styles.upcomingCell}><div aria-label={`${year} ${season.name} 공개 예정`}><strong>{seasonMonths[season.name]}월</strong><span>공개 예정</span></div></td> : null
+            : <td key={year}><div className={styles.cellStack}>
             {seasonCells.filter((cell) => cell.year === year && cell.gender === gender).map((cell) => <UniformTile key={cell.key} cell={cell} owned={ownedUniformKeys.has(cell.key)} dim={!cellVisible(cell, ownedUniformKeys.has(cell.key), filter)} onToggleOwned={onToggleOwned} />)}
           </div></td>)}
         </tr>)}</tbody>;
@@ -264,8 +274,7 @@ function CompactSeasonList({ ownedUniformKeys, onToggleOwned, filter, season }: 
   return <div className={styles.compactSeasons} data-testid="season-uniform-mobile">
     <section className={styles.tablePanel} aria-label={`${season} 시즌 유니폼`}>
       <div className={styles.compactYearHeader}><span>연도</span><span>여성</span><span>남성</span></div>
-      {shownYears.some((year) => year === latest) && !years.some((year) => year === latest) && new Date().getMonth() + 1 <= seasonMonths[season]
-        ? <div className={styles.compactYear}><span>{latest}</span><p className={styles.upcomingSeason}>{seasonMonths[season]}월 시즌 유니폼 미등록</p></div> : null}
+      {isUpcoming(season) ? <div className={styles.compactYear}><span>{latest}</span><p className={styles.upcomingSeason}>{seasonMonths[season]}월 공개 예정</p></div> : null}
       {years.map((year) => {
         const visible = seasonCells.filter((cell) => cell.year === year && cellVisible(cell, ownedUniformKeys.has(cell.key), filter));
         if (!visible.length) return null;
@@ -357,26 +366,25 @@ export function SeasonUniformSection() {
 
   return (
     <section ref={sectionRef} className={styles.workspace} data-compact={compact || undefined} aria-labelledby="season-uniform-title" data-testid="season-uniform-page">
-      <header className={styles.summary}>
-        <div className={styles.summaryTitle}><span><Shirt size={23} aria-hidden="true" /></span><h2 id="season-uniform-title">시즌 유니폼</h2></div>
-        <div className={styles.summaryStats}>
-          <span className={styles.ownedStat}>보유 <strong>{ownedUniformCount}</strong> / {totalUniforms}</span>
-          <span>추천 미보유 <strong>{recommendedMissing}</strong></span>
-          <span>다음 시즌 <strong>{nextSeason()}</strong></span>
-        </div>
-      </header>
+      <PageHero icon={<Shirt />} title="시즌 유니폼" titleId="season-uniform-title" metrics={[
+        { label: '보유', value: ownedUniformCount, unit: `/ ${totalUniforms}`, tone: 'accent' },
+        { label: '추천 미보유', value: recommendedMissing, tone: recommendedMissing ? 'danger' : undefined },
+        { label: '다음 시즌', value: nextSeason() },
+      ]} />
       {compact ? <nav className={styles.seasonTabs} aria-label="시즌">{seasonUniforms.map(({ name }) => {
         const entries = cells.filter((cell) => cell.season === name);
         return <button key={name} type="button" aria-pressed={season === name} onClick={() => setSeason(name)}>
           {name}<small>{entries.filter((cell) => ownedUniformKeys.has(cell.key)).length}/{entries.length}</small>
         </button>;
       })}</nav> : null}
-      <div className={styles.filters} role="group" aria-label="시즌 유니폼 필터">
-        <div className={styles.segment}>{([['all', `전체 ${totalUniforms}`], ['owned', `보유 ${ownedUniformCount}`], ['missing', `미보유 ${totalUniforms - ownedUniformCount}`]] as const).map(([value, label]) =>
+      <div className={styles.filters}>
+        <div className={styles.segment} role="group" aria-label="보유 필터">{([['all', `전체 ${totalUniforms}`], ['owned', `보유 ${ownedUniformCount}`], ['missing', `미보유 ${totalUniforms - ownedUniformCount}`]] as const).map(([value, label]) =>
           <button type="button" key={value} aria-pressed={filter.owned === value} onClick={() => setFilter((current) => ({ ...current, owned: value }))}>{label}</button>)}</div>
+        <div className={styles.chipGroup} role="group" aria-label="추천 표시">
         <button type="button" className={styles.chipToggle} data-tag="pvp" aria-pressed={filter.pvp} onClick={() => setFilter((current) => ({ ...current, pvp: !current.pvp }))}>PVP 추천</button>
         <button type="button" className={styles.chipToggle} data-tag="pve" aria-pressed={filter.pve} onClick={() => setFilter((current) => ({ ...current, pve: !current.pve }))}>PVE 추천</button>
-        <label className={styles.search}><Search size={15} aria-hidden="true" /><input value={filter.query} placeholder="캐릭터" aria-label="시즌 유니폼 캐릭터 검색" onChange={(event) => { const query = event.currentTarget.value; setFilter((current) => ({ ...current, query })); }} /></label>
+        </div>
+        <label className={styles.search}><Search size={15} aria-hidden="true" /><input value={filter.query} placeholder="캐릭터 검색" aria-label="시즌 유니폼 캐릭터 검색" onChange={(event) => { const query = event.currentTarget.value; setFilter((current) => ({ ...current, query })); }} /></label>
       </div>
 
       <div className={styles.layout}>

@@ -58,7 +58,7 @@ export default function SyncStudio() {
         setInspected(asset);
         setInspectForEditing(edit);
       }
-      else notify('연결된 에셋을 찾을 수 없어요.', 'danger');
+      else notify('연결된 에셋 없음', 'danger');
     } catch (error) {
       if (!request.signal.aborted) notify(messageOf(error), 'danger');
     } finally {
@@ -111,7 +111,7 @@ export default function SyncStudio() {
     setRevertPending(true);
     try {
       await client.revert(sourceKey);
-      notify('기본 에셋으로 복원했어요.');
+      notify('기본 에셋으로 복원 완료');
       refreshData();
     } catch (error) {
       notify(messageOf(error), 'danger');
@@ -148,7 +148,7 @@ export default function SyncStudio() {
           </div>
           <div className={styles.headerActions}>
             <button type="button" className={styles.primary} disabled={busy}
-              onClick={() => client ? runJob('all') : void copyText(STUDIO_COMMAND, 'Studio 실행 명령어를 복사했어요.', notify)}
+              onClick={() => client ? runJob('all') : void copyText(STUDIO_COMMAND, 'Studio 실행 명령어 복사 완료', notify)}
               title={client ? undefined : 'Studio 실행 명령어 복사'}>
               <RefreshCw size={16} aria-hidden="true" /><span>전체 동기화</span>
             </button>
@@ -193,7 +193,7 @@ export default function SyncStudio() {
           setAdding(false);
           setQuery({ category: asset.category, origin: 'all', sort: 'recent', page: 1, pageSize: 48 });
           refreshData();
-          notify('에셋을 추가했어요.');
+          notify('에셋 추가 완료');
         }} />}
       {!inspected && notification}
     </div>

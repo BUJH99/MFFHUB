@@ -34,7 +34,7 @@ function RotationField({ label, id, value, example, editing, optional, onChange 
         placeholder={`예: ${example}`} spellCheck={false} autoComplete="off" className={styles.sequenceInput} />
       <div className={styles.inputMeta}><span>{value.length} / {rotationTextLimits.normalRotation}</span></div>
     </> : value ? <p className={styles.savedSequence}>{value}</p> : null}
-    {editing || value.trim() ? <div className={styles.preview}><span className={styles.previewLabel}>스킬 순서 미리보기</span><RotationFlow value={value} /></div> : <p className={styles.notSet}>아직 작성하지 않았습니다.</p>}
+    {editing || value.trim() ? <div className={styles.preview}><span className={styles.previewLabel}>스킬 순서 미리보기</span><RotationFlow value={value} /></div> : <p className={styles.notSet}>아직 작성 전</p>}
   </div>;
 }
 
@@ -57,7 +57,7 @@ export function SkillRotationPanel({ character, uniform, active }: { character: 
     </header>
     {!editor.ready ? <p className={styles.loading} role="status">저장한 로테이션을 불러오는 중입니다.</p> : <>
       <div className={styles.stateRow}>
-        <span className={styles.state} data-dirty={editor.dirty} role="status">{editor.dirty ? <><i />저장하지 않은 변경사항</> : editor.editing ? <><Pencil size={13} />편집 중</> : editor.entry ? <><Check size={14} />저장됨{savedAt ? ` · ${savedAt}` : ''}</> : '아직 저장한 로테이션이 없습니다.'}</span>
+        <span className={styles.state} data-dirty={editor.dirty} role="status">{editor.dirty ? <><i />저장하지 않은 변경사항</> : editor.editing ? <><Pencil size={13} />편집 중</> : editor.entry ? <><Check size={14} />저장됨{savedAt ? ` · ${savedAt}` : ''}</> : '아직 저장한 로테이션 없음'}</span>
         {!editor.editing && hasContent ? <button type="button" data-edit-action onClick={startEditing} className={styles.editButton}><Pencil size={15} />편집</button> : null}
       </div>
       {editor.editing || hasContent ? <form onSubmit={(event) => { event.preventDefault(); if (editor.save()) returnToReading(); }}>
@@ -65,7 +65,7 @@ export function SkillRotationPanel({ character, uniform, active }: { character: 
         <RotationField id="rotation-enhanced" label="강화 로테이션" value={editor.draft.enhancedRotation} example="3c 5dc 6" editing={editor.editing} optional onChange={(enhancedRotation) => editor.updateDraft({ enhancedRotation })} />
         <div className={styles.notes}>
           <label htmlFor={editor.editing ? 'rotation-notes' : undefined}>타이밍 메모<span>선택</span></label>
-          {editor.editing ? <><textarea id="rotation-notes" value={editor.draft.timingNotes} onChange={(event) => editor.updateDraft({ timingNotes: event.currentTarget.value })} maxLength={rotationTextLimits.timingNotes} placeholder="예: 5번 스킬의 연출을 확인한 뒤 다음 스킬 사용" rows={3} /><div className={styles.noteCount}>{editor.draft.timingNotes.length} / {rotationTextLimits.timingNotes}</div></> : <p className={styles.savedNotes}>{editor.draft.timingNotes || '작성한 타이밍 메모가 없습니다.'}</p>}
+          {editor.editing ? <><textarea id="rotation-notes" value={editor.draft.timingNotes} onChange={(event) => editor.updateDraft({ timingNotes: event.currentTarget.value })} maxLength={rotationTextLimits.timingNotes} placeholder="예: 5번 스킬의 연출을 확인한 뒤 다음 스킬 사용" rows={3} /><div className={styles.noteCount}>{editor.draft.timingNotes.length} / {rotationTextLimits.timingNotes}</div></> : <p className={styles.savedNotes}>{editor.draft.timingNotes || '작성한 타이밍 메모 없음'}</p>}
         </div>
         {editor.error ? <p className={styles.error} role="alert">{editor.error}</p> : null}
         <footer className={styles.footer}>{editor.editing ? <div className={styles.actions}><button type="button" className={styles.cancel} onClick={() => { editor.cancel(); returnToReading(); }}>취소</button><button type="submit" className={styles.save}><Save size={16} />로테이션 저장</button></div> : <span className={styles.status} role="status">{editor.status}</span>}</footer>

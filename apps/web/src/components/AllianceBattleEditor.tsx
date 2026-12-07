@@ -62,11 +62,11 @@ export function AllianceBattleEditor({ content, today, round, onRoundChange, tea
       </section>
       <section className={styles.teamSection} aria-label={`${round}회차 ${usageTeamLabels[teamKind]} 조합 편집`}>
         <div className={styles.sectionTitle}><span>2</span><h3>조합 편집</h3><small>{usageTeamLabels[teamKind]}</small></div>
-        {hasTeam ? children : <div className={styles.emptyTeam}><p>{hasCondition ? '등록된 조합이 없습니다.' : '회차 조건을 적용한 뒤 조합을 추가할 수 있습니다.'}</p><button type="button" className={styles.primary} disabled={disabled || !hasCondition} onClick={onAddTeam}><Plus size={16} />3인 조합 추가</button></div>}
-        <footer className={styles.maintenance}>{hasTeam ? <button type="button" disabled={disabled} onClick={() => setDeletion('team')}><Trash2 size={13} />이 조합 삭제</button> : null}<button type="button" disabled={disabled || !hasCondition || hasTeamsInRound} title={hasTeamsInRound ? '이 회차의 태그플·솔딜 조합을 모두 삭제하면 조건도 삭제할 수 있습니다.' : undefined} onClick={() => setDeletion('condition')}>비어 있는 회차 조건 삭제</button></footer>
+        {hasTeam ? children : <div className={styles.emptyTeam}><p>{hasCondition ? '등록된 조합 없음' : '회차 조건을 적용한 뒤 조합 추가 가능'}</p><button type="button" className={styles.primary} disabled={disabled || !hasCondition} onClick={onAddTeam}><Plus size={16} />3인 조합 추가</button></div>}
+        <footer className={styles.maintenance}>{hasTeam ? <button type="button" disabled={disabled} onClick={() => setDeletion('team')}><Trash2 size={13} />이 조합 삭제</button> : null}<button type="button" disabled={disabled || !hasCondition || hasTeamsInRound} title={hasTeamsInRound ? '이 회차의 태그플·솔딜 조합을 모두 삭제하면 조건도 삭제 가능' : undefined} onClick={() => setDeletion('condition')}>비어 있는 회차 조건 삭제</button></footer>
       </section>
     </div>
-    {pendingRound !== null ? <ConfirmDialog titleId="alliance-round-change-title" title="적용 전 변경이 있습니다" description={`조건 변경을 취소하고 ${pendingRound}회차로 이동합니다.`} confirmLabel="변경 취소 후 이동" onClose={() => setPendingRound(null)} onConfirm={() => onRoundChange(pendingRound)} classNames={dialogClasses} /> : null}
+    {pendingRound !== null ? <ConfirmDialog titleId="alliance-round-change-title" title="적용 전 변경 있음" description={`조건 변경을 취소하고 ${pendingRound}회차로 이동`} confirmLabel="변경 취소 후 이동" onClose={() => setPendingRound(null)} onConfirm={() => onRoundChange(pendingRound)} classNames={dialogClasses} /> : null}
     {deletion ? <ConfirmDialog titleId="alliance-editor-delete-title" title={deletion === 'team' ? `${round}회차 ${usageTeamLabels[teamKind]} 조합 삭제` : `${round}회차 조건 삭제`} description={deletion === 'team' ? '선택한 3인 조합을 공동 초안에서 삭제합니다.' : '조합이 없는 이 회차의 입장 조건과 해제 효과를 공동 초안에서 삭제합니다.'} confirmLabel="초안에서 삭제" onClose={() => setDeletion(null)} onConfirm={deletion === 'team' ? onDeleteTeam : onDeleteCondition} classNames={dialogClasses} /> : null}
   </section>;
 }

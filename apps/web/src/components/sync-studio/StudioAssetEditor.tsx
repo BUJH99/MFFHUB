@@ -24,7 +24,7 @@ function encodeImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result).split(',', 2)[1]);
-    reader.onerror = () => reject(new Error('이미지 파일을 읽을 수 없어요.'));
+    reader.onerror = () => reject(new Error('이미지 파일 읽기 불가'));
     reader.readAsDataURL(file);
   });
 }
@@ -71,12 +71,12 @@ export function StudioAssetEditor({ client, asset, initialCategory = 'items', bu
   function pickImage(next: File | undefined) {
     if (!next) return;
     if (next.size > STUDIO_IMAGE_MAX_BYTES || next.size === 0) {
-      setFileError('8MB 이하의 이미지 파일을 선택해 주세요.');
+      setFileError('8MB 이하의 이미지 파일 선택 필요');
       setFile(undefined);
       return;
     }
     if (next.type && !['image/png', 'image/jpeg', 'image/webp'].includes(next.type)) {
-      setFileError('PNG, JPEG 또는 WebP 이미지를 선택해 주세요.');
+      setFileError('PNG, JPEG 또는 WebP 이미지 선택 필요');
       setFile(undefined);
       return;
     }
@@ -166,7 +166,7 @@ export function StudioAssetEditor({ client, asset, initialCategory = 'items', bu
             <span>사진 파일</span>
             <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" disabled={pending}
               onChange={(event) => pickImage(event.target.files?.[0])} />
-            <small>{resetImage ? '저장하면 원본 이미지가 표시돼요.' : 'PNG, JPEG, WebP · 최대 8MB'}</small>
+            <small>{resetImage ? '저장하면 원본 이미지가 표시됨' : 'PNG, JPEG, WebP · 최대 8MB'}</small>
           </label>
           <div className={styles.actions}>
             {(file || fileError) && <button type="button" className={styles.textButton} disabled={pending} onClick={() => {

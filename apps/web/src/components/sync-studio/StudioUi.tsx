@@ -56,6 +56,6 @@ export async function copyText(value: string, message: string, notify: Notify) {
     await navigator.clipboard.writeText(value);
     notify(message);
   } catch {
-    notify('클립보드에 복사할 수 없어요.', 'danger');
+    notify('클립보드에 복사 불가', 'danger');
   }
 }

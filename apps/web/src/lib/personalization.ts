@@ -67,24 +67,24 @@ function publishState(next: PersonalSyncState) { state = next; for (const listen
 
 function rawFromSettings(settings: unknown): string | null {
   if (!settings || typeof settings !== 'object' || Array.isArray(settings) || !('raw' in settings)) {
-    throw new Error('서버 데이터 형식을 확인할 수 없어 기존 값을 유지했습니다.');
+    throw new Error('서버 데이터 형식을 확인할 수 없어 기존 값 유지 완료');
   }
   const raw = (settings as { raw: unknown }).raw;
-  if (raw !== null && typeof raw !== 'string') throw new Error('서버 데이터 형식이 올바르지 않습니다.');
+  if (raw !== null && typeof raw !== 'string') throw new Error('서버 데이터 형식 오류');
   return raw;
 }
 function checkedVersion(version: number) {
   const number = Number(version);
-  if (!Number.isSafeInteger(number) || number < 0) throw new Error('서버 버전을 확인할 수 없습니다.');
+  if (!Number.isSafeInteger(number) || number < 0) throw new Error('서버 버전 확인 불가');
   return number;
 }
 function messageForError(error: unknown) {
   const message = error instanceof Error ? error.message : typeof error === 'object' && error && 'message' in error ? String(error.message) : String(error);
   if (error instanceof Error && error.name === 'AccountStorageDraftConflictError') return message;
-  if (/quota|브라우저 임시 저장|저장 권한|저장 공간/i.test(message)) return '브라우저 저장 공간이 부족하거나 저장 권한이 없습니다. 임시 저장 내용은 보관 중이며, 공간과 권한을 확인한 뒤 다시 시도해주세요.';
-  if (/jwt|token.*expired|session.*expired|not authenticated/i.test(message)) return '로그인 세션이 만료되었습니다. 다시 로그인하면 저장을 이어갑니다.';
+  if (/quota|브라우저 임시 저장|저장 권한|저장 공간/i.test(message)) return '브라우저 저장 공간이 부족하거나 저장 권한 없음 · 임시 저장 내용은 보관 중이며, 공간과 권한을 확인한 뒤 다시 시도';
+  if (/jwt|token.*expired|session.*expired|not authenticated/i.test(message)) return '로그인 세션 만료됨 · 다시 로그인하면 저장을 이어갑니다.';
   if (/function.*does not exist|schema cache|PGRST202|column.*version/i.test(message)) return '서버 동기화 준비가 필요합니다. 변경 내용은 이 계정의 브라우저에 보관 중입니다.';
-  return '동기화에 연결하지 못했습니다. 변경 내용은 이 계정의 브라우저에 보관 중입니다.';
+  return '동기화에 연결 실패 · 변경 내용은 이 계정의 브라우저에 보관 중';
 }
 export function notifyPersonalDataHydrated(keys: string[], owner = getAccountScope()) {
   if (!keys.length || !isCurrentAccountScope(owner) || typeof window === 'undefined') return;
@@ -124,13 +124,13 @@ export class PersonalSyncController {
           local: accountStorage.getItem(key), server: meta.conflict.raw, serverVersion: meta.conflict.version });
       }
     } catch {
-      phase = 'error'; message = '브라우저 저장소에 접근하지 못했습니다. 저장 권한과 남은 공간을 확인해주세요.';
+      phase = 'error'; message = '브라우저 저장소에 접근 실패 · 저장 권한과 남은 공간 확인 필요';
     }
     const effective = conflicts.length && phase !== 'loading' && phase !== 'saving' ? 'conflict' : phase;
     this.onState({ phase: effective, userId: this.owner.userId, pendingCount, conflicts, lastSyncedAt: this.lastSyncedAt,
-      message: message ?? (effective === 'conflict' ? '다른 곳에서 수정된 항목이 있습니다. 사용할 값을 선택해주세요.'
-        : phase === 'saving' ? '변경 내용을 저장하고 있습니다.' : phase === 'loading' ? '내 계정 데이터를 불러오고 있습니다.'
-          : pendingCount ? '변경 내용이 브라우저에 저장되었습니다. 서버 저장을 기다리고 있습니다.' : '내 계정 데이터가 동기화되었습니다.') });
+      message: message ?? (effective === 'conflict' ? '다른 곳에서 수정된 항목 있음 · 사용할 값 선택 필요'
+        : phase === 'saving' ? '변경 내용 저장 중' : phase === 'loading' ? '내 계정 데이터를 불러오고 있음'
+          : pendingCount ? '변경 내용이 브라우저에 저장됨 · 서버 저장을 기다리고 있음' : '내 계정 데이터 동기화됨') });
   }
   private schedule() {
     if (this.timer) clearTimeout(this.timer);
@@ -215,7 +215,7 @@ export class PersonalSyncController {
           const dirty = accountStorage.getItem(key) !== operation.raw;
           writeAccountMetadata(key, { baseVersion: version, dirty }, this.owner);
           if (dirty) this.requested = true;
-        } else { throw new Error('서버 저장 결과를 확인할 수 없습니다.'); }
+        } else { throw new Error('서버 저장 결과 확인 불가'); }
       }
       // An idempotent replay can acknowledge an older version than the current server value.
       // Reconcile before reporting ready; dirty edits made during the request stay protected.
@@ -234,11 +234,11 @@ export class PersonalSyncController {
     if (!meta.conflict) return;
     if (expectedServerVersion !== undefined && meta.conflict.version !== expectedServerVersion) {
       this.emit('conflict');
-      throw new Error('비교 중 서버 값이 다시 바뀌었습니다. 갱신된 내용을 확인하고 선택해주세요.');
+      throw new Error('비교 중 서버 값다시 변경됨 · 갱신된 내용을 확인하고 선택 필요');
     }
     if (expectedLocalRaw !== undefined && accountStorage.getItem(key) !== expectedLocalRaw) {
       this.emit('conflict');
-      throw new Error('비교 중 이 브라우저의 값이 다시 바뀌었습니다. 갱신된 내용을 확인하고 선택해주세요.');
+      throw new Error('비교 중 이 브라우저의 값다시 변경됨 · 갱신된 내용을 확인하고 선택 필요');
     }
     if (choice === 'server') {
       applyAccountServerValue(key, meta.conflict.raw, meta.conflict.version, this.owner);
@@ -281,7 +281,7 @@ export function previewGuestImport() {
 }
 export async function importGuestData(keys: string[], overwriteExisting = false) {
   const owner = getAccountScope();
-  if (!owner.userId) throw new Error('로그인한 계정으로 가져올 수 있습니다.');
+  if (!owner.userId) throw new Error('로그인한 계정으로 가져올 수 있음');
   const selected = new Set(keys);
   const imported: string[] = [];
   for (const item of previewGuestImport()) {

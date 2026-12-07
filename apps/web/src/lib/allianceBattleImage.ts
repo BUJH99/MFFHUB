@@ -21,6 +21,6 @@ export async function renderAllianceBattleImage(sheet: HTMLElement) {
     includeStyleProperties: tableStyles,
     preferredFontFormat: 'woff2',
   });
-  if (!image) throw new Error('PNG 파일을 만들지 못했습니다.');
+  if (!image) throw new Error('PNG 파일 생성 실패');
   return image;
 }

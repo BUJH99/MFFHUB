@@ -64,7 +64,7 @@ export default function DiagnosticsTab({ client, overview, activeJob, recentJobs
           </button>
         </div>
         {checkError && <p className={styles.notice} role="alert">{checkError}</p>}
-        {!client && <p className={styles.empty}>로컬 Studio를 실행하면 환경 점검 결과를 볼 수 있어요.</p>}
+        {!client && <p className={styles.empty}>로컬 Studio를 실행하면 환경 점검 결과를 확인 가능</p>}
         {client && (
           <div className={styles.doctorGrid} aria-busy={loading}>
             {checks.map((check) => {
@@ -95,13 +95,13 @@ export default function DiagnosticsTab({ client, overview, activeJob, recentJobs
               ))}
             </ul>
           )}
-          {!client && <p className={styles.empty}>로컬 Studio에서 최신 에셋 품질 검사를 확인할 수 있어요.</p>}
-          {client && !overview.warnings.length && !overview.assetQualityFailures.length && <p className={styles.empty}>확인할 품질 경고가 없어요.</p>}
+          {!client && <p className={styles.empty}>로컬 Studio에서 최신 에셋 품질 검사 확인 가능</p>}
+          {client && !overview.warnings.length && !overview.assetQualityFailures.length && <p className={styles.empty}>확인할 품질 경고 없음</p>}
         </div>
       </section>
 
       <section className={styles.card}>
-        <div className={styles.sectionHead}><div><h2>작업 로그</h2><p>{activeJob ? JOB_LABELS[activeJob.name] + ' 실행 중' : '현재 실행 중인 작업이 없어요.'}</p></div>
+        <div className={styles.sectionHead}><div><h2>작업 로그</h2><p>{activeJob ? JOB_LABELS[activeJob.name] + ' 실행 중' : '현재 실행 중인 작업 없음'}</p></div>
           {activeJob && <button type="button" className={styles.dangerButton} disabled={jobCommand} onClick={onCancel}><Square size={15} />작업 중단</button>}
         </div>
         <div className={styles.jobChips} role="group" aria-label="작업 로그 선택">
@@ -119,11 +119,11 @@ export default function DiagnosticsTab({ client, overview, activeJob, recentJobs
             <span><Terminal size={17} />{selected ? JOB_LABELS[selected.name] : 'Studio 로그'}</span>
             {selected && <JobStatus status={selected.status} />}
           </div>
-          <pre ref={terminal} tabIndex={0} aria-label="작업 로그 출력">{logText || selected?.error || (client ? '표시할 로그가 없어요.' : 'Studio 연결을 기다리는 중이에요.')}{logText && selected?.error ? '\n' + selected.error : ''}</pre>
+          <pre ref={terminal} tabIndex={0} aria-label="작업 로그 출력">{logText || selected?.error || (client ? '표시할 로그 없음' : 'Studio 연결을 기다리는 중')}{logText && selected?.error ? '\n' + selected.error : ''}</pre>
           <div className={styles.consoleActions}>
             <label><input type="checkbox" checked={autoScroll} onChange={(event) => setAutoScroll(event.target.checked)} />자동 스크롤</label>
             <button type="button" className={styles.consoleButton} disabled={!logText && !selected?.error}
-              onClick={() => void copyText([logText, selected?.error].filter(Boolean).join('\n'), '작업 로그를 복사했어요.', notify)}><Copy size={15} />로그 복사</button>
+              onClick={() => void copyText([logText, selected?.error].filter(Boolean).join('\n'), '작업 로그 복사 완료', notify)}><Copy size={15} />로그 복사</button>
           </div>
         </div>
       </section>

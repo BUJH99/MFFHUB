@@ -12,7 +12,18 @@
   gap: 1rem;
 }
 
+.mainColumn { display: grid; gap: 1rem; min-width: 0; }
 .overview { scroll-margin-top: 140px; }
+.optionSummary ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.optionSummary li { padding: 10px 12px; border: 1px solid #e9edf1; border-radius: 10px; }
+.optionSummary li[data-empty] { opacity: .5; }
+.optionSummary li > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.optionSummary li > div > span { min-width: 0; overflow: hidden; font-size: 0.8125rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.optionSummary strong { flex: 0 0 auto; font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.optionSummary strong small { margin-left: 1px; color: #8a94a1; font-size: 0.75rem; font-weight: 650; }
+.summaryBar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; margin-top: 8px; }
+.summaryBar i { height: 4px; border-radius: 2px; background: #e9edf1; }
+.summaryBar i[data-on] { background: var(--mff-accent, #08694c); }
 .tabs { margin-left: auto; }
 .listPanel { min-width: 0; }
 
@@ -590,6 +601,7 @@
 }
 
 @container teamup-runway (max-width: 680px) {
+  .optionSummary ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .layout { --row-columns: 5rem 3.25rem minmax(0, 1fr); }
   .columnHeader > span:nth-child(2), .rowHeroes { display: none; }
   .axis small { display: none; }

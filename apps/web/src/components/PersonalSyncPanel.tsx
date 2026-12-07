@@ -51,13 +51,13 @@ export function PersonalSyncPanel() {
       const items = previewGuestImport();
       setGuestItems(items);
       setSelected(items.filter((item) => !item.hasAccountValue).map((item) => item.storageKey));
-      setFeedback(items.length ? '' : '가져올 수 있는 게스트 데이터가 없습니다.');
-    } catch { setFeedback('게스트 데이터를 읽지 못했습니다. 브라우저 저장 권한을 확인해주세요.'); }
+      setFeedback(items.length ? '' : '가져올 수 있는 게스트 데이터 없음');
+    } catch { setFeedback('게스트 데이터 읽기 실패 · 브라우저 저장 권한 확인 필요'); }
   };
   const run = async (action: () => Promise<unknown>) => {
     setWorking(true); setFeedback('');
     try { await action(); }
-    catch (error) { setFeedback(error instanceof Error ? error.message : '작업을 마치지 못했습니다. 다시 시도해주세요.'); }
+    catch (error) { setFeedback(error instanceof Error ? error.message : '작업 실패 · 다시 시도'); }
     finally { setWorking(false); }
   };
 
@@ -71,7 +71,7 @@ export function PersonalSyncPanel() {
         <span>{state.pendingCount ? `저장 대기 ${state.pendingCount}개` : '저장 대기 없음'}{state.lastSyncedAt ? ` · 마지막 확인 ${new Date(state.lastSyncedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}` : ''}</span>
         <button type="button" className={styles.secondary} onClick={() => void run(retryPersonalSync)} disabled={busy}><RefreshCw size={15} aria-hidden="true" /> 다시 확인</button>
       </div>
-      {state.phase === 'expired' ? <p className={styles.note}>계정 버튼에서 로그아웃한 뒤 다시 로그인해주세요. 이 계정의 미전송 내용은 브라우저에 유지됩니다.</p> : null}
+      {state.phase === 'expired' ? <p className={styles.note}>계정 버튼에서 로그아웃한 뒤 다시 로그인 필요 · 이 계정의 미전송 내용은 브라우저에 유지됨</p> : null}
       {state.conflicts.map((conflict) => <article key={conflict.storageKey} className={styles.conflict}>
         <div className={styles.conflictHeading}><h5>{conflict.label}</h5><span>다른 기기에서 변경됨</span></div>
         <details>
@@ -102,12 +102,12 @@ export function PersonalSyncPanel() {
           <label className={styles.overwrite}><input type="checkbox" checked={overwrite} disabled={busy} onChange={(event) => setOverwrite(event.currentTarget.checked)} />현재 계정에 값이 있는 항목도 선택해서 덮어쓰기</label>
           <button type="button" className={styles.primary} disabled={busy || !selectedKeys.length} onClick={() => void run(async () => {
             const count = await importGuestData(selectedKeys, overwrite);
-            setFeedback(`${count}개 항목을 현재 계정으로 가져왔습니다.`);
+            setFeedback(`${count}개 항목을 현재 계정으로 가져오기 완료`);
             setGuestItems(null); setSelected([]); setOverwrite(false);
           })}>{selectedKeys.length}개 항목 가져오기</button>
         </> : null}
       </div>
-    </> : <p className={styles.note}>로그인하면 계정별 데이터가 분리되며, 이 브라우저의 게스트 내용은 자동으로 가져오지 않습니다. 로그인 후 가져올 항목을 직접 선택할 수 있습니다.</p>}
+    </> : <p className={styles.note}>로그인하면 계정별 데이터가 분리되며, 이 브라우저의 게스트 내용은 자동으로 가져오지 않음 · 로그인 후 가져올 항목을 직접 선택 가능</p>}
     {feedback ? <p className={styles.feedback} role="status">{feedback}</p> : null}
   </section>;
 }

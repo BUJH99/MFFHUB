@@ -188,7 +188,7 @@ export function TeamUpOptionPicker({ themeName, optionIndex, selectedOptions, on
               );
             })}
           </div>
-          {!choices.length ? <p className={styles.empty} role="status">검색 결과가 없습니다.</p> : null}
+          {!choices.length ? <p className={styles.empty} role="status">검색 결과 없음</p> : null}
           <span className={styles.srOnly} role="status" aria-live="polite">{query && choices.length ? `${choices.length}개 옵션, 선택 가능 ${choices.filter((choice) => !isTeamUpChoiceDisabled(choice)).length}개` : ''}</span>
         </div>,
         document.body,

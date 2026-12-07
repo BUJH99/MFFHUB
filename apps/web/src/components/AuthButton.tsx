@@ -184,7 +184,7 @@ function AccountSwitchPanel({ session, profile, busy, setBusy, setStatus, onSwit
 
   const addAccount = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const validation = signInEmail(loginId) ? validatePassword(password) : '아이디 또는 이메일을 확인해 주세요.';
+    const validation = signInEmail(loginId) ? validatePassword(password) : '아이디 또는 이메일 확인 필요';
     if (validation) { setStatus(validation); return; }
     setBusy(true);
     setStatus('준비됨');
@@ -331,7 +331,7 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
     const email = signInEmail(draft.loginId);
     const passwordError = validatePassword(draft.password);
     if (!email || passwordError) {
-      setStatus(!email ? '아이디 또는 이메일을 확인해 주세요.' : passwordError ?? '비밀번호를 확인해 주세요.');
+      setStatus(!email ? '아이디 또는 이메일 확인 필요' : passwordError ?? '비밀번호 확인 필요');
       return;
     }
 
@@ -367,7 +367,7 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
     const nickname = draft.nickname.trim();
     const validation = emailError ?? loginError ?? passwordError ?? signupCodeError;
     if (validation || !nickname || nickname.length > 40) {
-      setStatus(validation ?? '닉네임은 1~40자로 입력해 주세요.');
+      setStatus(validation ?? '닉네임은 1~40자로 입력 필요');
       return;
     }
 
@@ -387,11 +387,11 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
         },
       });
       if (error) throw error;
-      setStatus('가입 요청 완료. 받은 이메일의 가입 확인 링크를 열어 주세요.');
+      setStatus('가입 요청 완료 · 받은 이메일의 가입 확인 링크 열기');
       setDraft((current) => ({ ...current, password: '', signupCode: '' }));
     } catch (error) {
       const code = (error as {code?: string} | null)?.code;
-      setStatus(code === 'unexpected_failure' ? '초대 코드와 이메일, 사용하려는 아이디를 확인해 주세요.' : formatAuthError(error));
+      setStatus(code === 'unexpected_failure' ? '초대 코드와 이메일, 사용하려는 아이디 확인 필요' : formatAuthError(error));
     } finally {
       setBusy(false);
     }
@@ -409,7 +409,7 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
         redirectTo: new URL(authCompletionPath, window.location.origin).href,
       });
       if (error && error.code !== 'user_not_found') throw error;
-      setStatus('전송 요청 완료. 가입된 주소라면 비밀번호 재설정 이메일을 받을 수 있어요.');
+      setStatus('전송 요청 완료 · 가입된 주소라면 비밀번호 재설정 이메일 수신 가능');
     } catch (error) {
       setStatus(formatAuthError(error));
     } finally {
@@ -430,7 +430,7 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
         options: { emailRedirectTo: new URL(authCompletionPath, window.location.origin).href },
       });
       if (error && error.code !== 'user_not_found') throw error;
-      setStatus('전송 요청 완료. 가입 확인이 남아 있는 주소라면 이메일을 받을 수 있어요.');
+      setStatus('전송 요청 완료 · 가입 확인이 남아 있는 주소라면 이메일 수신 가능');
     } catch (error) {
       setStatus(formatAuthError(error));
     } finally {
@@ -445,7 +445,7 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
     const nickname = draft.nickname.trim();
     const password = draft.newPassword.trim();
     if (!nickname) {
-      setStatus('닉네임을 입력해주세요.');
+      setStatus('닉네임 입력 필요');
       return;
     }
     if (password) {
@@ -500,10 +500,10 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
   const roleLabel = profile?.role === 'admin' ? '관리자' : '일반';
   const statusKind = status.includes('완료') ? 'success' : 'error';
   const title = signedIn ? '내 계정' : mode === 'signup' ? '회원가입' : mode === 'recover' ? '비밀번호 재설정' : '로그인';
-  const subtitle = signedIn ? '계정 정보와 개인 데이터를 관리하세요.'
-    : mode === 'signup' ? '초대받은 이메일을 인증하면 가입이 완료돼요.'
+  const subtitle = signedIn ? '계정 정보와 개인 데이터 관리'
+    : mode === 'signup' ? '초대받은 이메일을 인증하면 가입 완료'
     : mode === 'recover' ? '가입할 때 사용한 이메일로 링크를 보내 드려요.'
-    : '로그인하고 내 데이터를 이어서 관리하세요.';
+    : '로그인하고 내 데이터를 이어서 관리';
 
   return (
     <>
@@ -596,7 +596,7 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
             <form onSubmit={submitRecovery} className={styles.form} aria-busy={busy}>
               <Field icon={<Mail size={22} strokeWidth={1.7} />} label="가입 이메일" type="email" value={draft.email} onChange={(value) => updateDraft({ email: value })} autoComplete="email" />
               <AuthSubmitButton busy={busy} icon={<Mail size={21} />}>재설정 링크 받기</AuthSubmitButton>
-              <p className={styles.helpText}>이메일 없이 만든 기존 계정은 관리자에게 복구를 요청해 주세요.</p>
+              <p className={styles.helpText}>이메일 없이 만든 기존 계정은 관리자에게 복구 요청 필요</p>
               <button className={styles.textAction} type="button" onClick={() => openAuth('login')} disabled={busy}>로그인으로 돌아가기</button>
             </form>
           ) : null}

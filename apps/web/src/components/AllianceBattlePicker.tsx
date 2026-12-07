@@ -89,7 +89,7 @@ function CharacterPickerContent({ picker, options, onSelect, onSelectCharacterOn
       <div className={styles.currentCharacterInfo}>
         <span className={styles.srOnly}>현재 캐릭터</span>
         <h3>{picker.member.name}</h3>
-        <p>{picker.member.uniformName ?? currentUniform?.name ?? '캐릭터를 선택하세요'}</p>
+        <p>{picker.member.uniformName ?? currentUniform?.name ?? '캐릭터 선택'}</p>
       </div>
       {picker.member.id && picker.member.ctp === allianceNoCtpId ? <CircleOff className={styles.currentEquipment} role="img" aria-label="CTP 없음" /> : null}
       {picker.member.id && picker.member.ctp && picker.member.ctp !== allianceNoCtpId ? <Image className={styles.currentEquipment} src={allianceUsageEquipmentIcon(picker.member.ctp)} alt={allianceUsageEquipmentLabel(picker.member.ctp)} width={23} height={30} unoptimized /> : null}
@@ -142,14 +142,14 @@ function CharacterPickerContent({ picker, options, onSelect, onSelectCharacterOn
           </div>;
         })}
       </div>
-      {!visible.length ? <div className={styles.emptyState}><SearchX size={28} aria-hidden="true" /><strong>검색 결과가 없습니다</strong><span>캐릭터 이름을 다시 확인해 주세요.</span><button type="button" onClick={() => setQuery('')}>전체 후보 보기</button></div> : null}
+      {!visible.length ? <div className={styles.emptyState}><SearchX size={28} aria-hidden="true" /><strong>검색 결과 없음</strong><span>캐릭터 이름 다시 확인 필요</span><button type="button" onClick={() => setQuery('')}>전체 후보 보기</button></div> : null}
     </div>
     <footer className={styles.characterFooter}>
       <div className={styles.characterChange} data-testid="alliance-character-change-summary">
         <div className={styles.compactIdentity}>{picker.member.id ? <Image src={picker.member.portraitUrl} alt="" width={42} height={42} unoptimized /> : null}<strong>{picker.member.name}</strong></div>
         <ArrowRight size={20} aria-hidden="true" />
         <div className={styles.compactIdentity}>
-          {pending ? <><Image src={pending.portraitUrl} alt="" width={42} height={42} unoptimized /><div><strong>{pending.name}</strong><span>{pending.uniformName}</span></div></> : characterOnly ? <><Image src={characterOnly.portraitUrl} alt="" width={42} height={42} unoptimized /><div><strong>{characterOnly.name}</strong><span>유니폼 미기록</span></div></> : <span className={styles.summaryEmpty}>{onSelectCharacterOnly ? '캐릭터를 선택하세요' : <>유니폼을<br />선택하세요</>}</span>}
+          {pending ? <><Image src={pending.portraitUrl} alt="" width={42} height={42} unoptimized /><div><strong>{pending.name}</strong><span>{pending.uniformName}</span></div></> : characterOnly ? <><Image src={characterOnly.portraitUrl} alt="" width={42} height={42} unoptimized /><div><strong>{characterOnly.name}</strong><span>유니폼 미기록</span></div></> : <span className={styles.summaryEmpty}>{onSelectCharacterOnly ? '캐릭터 선택' : <>유니폼을<br />선택</>}</span>}
         </div>
       </div>
       <button type="button" className={styles.applyButton} disabled={!changed && !characterOnly} onClick={() => {
@@ -167,7 +167,7 @@ function CtpSummary({ label, value }: { label: string; value?: string }) {
     {value ? <div className={`${styles.summaryIdentity} ${styles.equipmentIdentity}`}>
       {noCtp ? <span className={styles.emptyEquipment}><CircleOff size={21} aria-hidden="true" /></span> : <Image src={allianceUsageEquipmentIcon(value)} alt="" width={42} height={48} unoptimized />}
       <div><strong>{allianceUsageEquipmentLabel(value)}</strong>{!noCtp && <span>{definition?.name ?? value}</span>}</div>
-    </div> : <p className={styles.summaryEmpty}>장비를 선택하세요</p>}
+    </div> : <p className={styles.summaryEmpty}>장비 선택</p>}
   </div>;
 }
 
@@ -183,7 +183,7 @@ function CtpPickerContent({ picker, role, onSelect, onClose, ctpApplyBlocked }: 
   const noCtpSelected = selectedId === allianceNoCtpId;
   const selectedValue = noCtpSelected ? allianceNoCtpId : selected?.name;
   const changed = Boolean(selectedValue && selectedId !== currentId);
-  const applyLabel = noCtpSelected ? 'CTP 없음 적용' : selected ? equipmentChangeLabel(selected.koreanName) : 'CTP를 선택하세요';
+  const applyLabel = noCtpSelected ? 'CTP 없음 적용' : selected ? equipmentChangeLabel(selected.koreanName) : 'CTP 선택';
 
   return <>
     <div className={styles.currentMember}>

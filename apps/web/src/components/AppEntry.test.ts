@@ -178,7 +178,7 @@ describe('reused splash authentication', () => {
     await view.submit();
     expect(onSignedIn).not.toHaveBeenCalled();
     expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: 'test@example.test', password: 'test-password' });
-    expect(textContent(view.find((element) => element.props.role === 'status'))).toContain('아이디·이메일과 비밀번호를 확인해 주세요.');
+    expect(textContent(view.find((element) => element.props.role === 'status'))).toContain('아이디·이메일과 비밀번호 확인 필요');
     expect(view.elements().some((element) => element.type === 'form')).toBe(true);
   });
 

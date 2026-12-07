@@ -145,7 +145,7 @@ export function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor
                   {selected ? <span className={styles.detailUniformCheck}><Check size={9} strokeWidth={3} aria-hidden="true" /></span> : null}
                 </button>;
               })}
-            </div> : <p className={styles.detailEmptyUniforms}>선택할 수 있는 유니폼이 없습니다.</p>}
+            </div> : <p className={styles.detailEmptyUniforms}>선택할 수 있는 유니폼 없음</p>}
           </section>
           {inline ? <section className={styles.detailTier}><h5>추천 CTP</h5>
             {readOnly ? <span className={styles.recommendedGear}><Image src={gear.iconSrc} alt="" width={26} height={26} unoptimized />{gear.label}</span>

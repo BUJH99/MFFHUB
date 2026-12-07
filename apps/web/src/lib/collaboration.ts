@@ -3,7 +3,7 @@ import { accountStorage, getAccountScope, isCurrentAccountScope } from './accoun
 import { getScopedAccessToken } from './personalDataScope';
 import type { ContentChange, ContentCommandResult, ContentEntity, ContentManagement, ContentSnapshot } from './collaborationTypes';
 
-const unconfiguredServerMessage = '공동 편집 서버가 설정되지 않았습니다.';
+const unconfiguredServerMessage = '공동 편집 서버가 설정 안 됨';
 const publishedCacheKey = (documentId: string) => `mff-data-hub:collab-cache:v1:${documentId}`;
 let supportsConditionalRead = true;
 
@@ -94,11 +94,11 @@ export function isContentConnectionError(error: unknown) {
 export function contentError(error: unknown): string {
   const value = error as { message?: string; code?: string };
   const message = contentErrorMessage(error);
-  if (value?.code === 'PGRST202' || message.includes('schema cache')) return '공동 편집 서버 설정을 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.';
-  if (value?.code === '42501' || /permission|access denied|sign in required/i.test(message)) return '이 작업의 권한이 없거나 로그인이 만료되었습니다. 계정과 편집 권한을 확인해 주세요.';
-  if (message !== unconfiguredServerMessage && isContentConnectionError(error)) return '서버에 연결하지 못했습니다. 입력 내용은 유지됩니다. 연결 후 다시 저장해 주세요.';
-  if (/unresolved|appearance/i.test(message)) return `캐릭터 또는 유니폼 연결을 확인해 주세요. ${message}`;
-  if (/duplicate|restriction|invalid|missing/i.test(message)) return `자료 검증을 통과하지 못했습니다. ${message}`;
+  if (value?.code === 'PGRST202' || message.includes('schema cache')) return '공동 편집 서버 설정 확인 불가 · 잠시 후 다시 시도';
+  if (value?.code === '42501' || /permission|access denied|sign in required/i.test(message)) return '이 작업의 권한이 없거나 로그인 만료됨 · 계정과 편집 권한 확인 필요';
+  if (message !== unconfiguredServerMessage && isContentConnectionError(error)) return '서버에 연결 실패 · 입력 내용은 유지됨 · 연결 후 다시 저장 필요';
+  if (/unresolved|appearance/i.test(message)) return `캐릭터 또는 유니폼 연결 확인 필요 ${message}`;
+  if (/duplicate|restriction|invalid|missing/i.test(message)) return `자료 검증 통과 실패 ${message}`;
   return message;
 }
 
@@ -106,12 +106,12 @@ async function rpc<T>(name: string, params: Record<string, unknown>, authenticat
   if (!supabase) throw new Error(unconfiguredServerMessage);
   const scope = getAccountScope();
   const token = scope.userId ? await getScopedAccessToken(scope) : null;
-  if (authenticated && !token) throw new Error('로그인 후 사용할 수 있습니다.');
-  if (!isCurrentAccountScope(scope)) throw new Error('계정이 변경되었습니다. 다시 시도해 주세요.');
+  if (authenticated && !token) throw new Error('로그인 후 사용 가능');
+  if (!isCurrentAccountScope(scope)) throw new Error('계정 변경됨 · 다시 시도');
   let request = supabase.rpc(name, params);
   if (token) request = request.setHeader('Authorization', `Bearer ${token}`);
   const { data, error } = await request;
-  if (!isCurrentAccountScope(scope)) throw new Error('계정이 변경되었습니다. 다시 시도해 주세요.');
+  if (!isCurrentAccountScope(scope)) throw new Error('계정 변경됨 · 다시 시도');
   if (error) throw error;
   return data as T;
 }
@@ -131,7 +131,7 @@ export async function readContent(documentId: string, mode: 'published' | 'draft
         const code = (error as {code?: string} | null)?.code;
         if (code !== 'PGRST202' && code !== '42883') throw error;
         supportsConditionalRead = false;
-        if (!isCurrentAccountScope(owner)) throw new Error('계정이 변경되었습니다. 다시 시도해 주세요.');
+        if (!isCurrentAccountScope(owner)) throw new Error('계정 변경됨 · 다시 시도');
       }
     }
     response ??= await rpc<ContentSnapshot>('collab_read', { p_document_id: documentId, p_mode: mode }, mode === 'draft');
@@ -141,14 +141,14 @@ export async function readContent(documentId: string, mode: 'published' | 'draft
     }
     throw error;
   }
-  if (!isCurrentAccountScope(owner)) throw new Error('계정이 변경되었습니다. 다시 시도해 주세요.');
-  if (!response?.document || response.document.id !== documentId) throw new Error('서버 자료 형식이 올바르지 않습니다.');
+  if (!isCurrentAccountScope(owner)) throw new Error('계정 변경됨 · 다시 시도');
+  if (!response?.document || response.document.id !== documentId) throw new Error('서버 자료 형식 오류');
   if (response.entities === null && cached?.release && response.release?.id === cached.release.id) {
     const snapshot = { ...response, entities: cached.entities };
     if (snapshot.document.visibility !== 'public') cachePublishedContent(snapshot);
     return snapshot;
   }
-  if (!Array.isArray(response.entities)) throw new Error('서버 자료 형식이 올바르지 않습니다.');
+  if (!Array.isArray(response.entities)) throw new Error('서버 자료 형식 오류');
   const snapshot = response as ContentSnapshot;
   if (mode === 'published' && (snapshot.release || cached)) cachePublishedContent(snapshot);
   return snapshot;

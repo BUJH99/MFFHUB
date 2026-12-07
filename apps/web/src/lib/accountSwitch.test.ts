@@ -111,7 +111,7 @@ describe('administrator account switching', () => {
     await connectAccount(adminSession, 'user', 'known-password');
     sdk.refresh.mockResolvedValue(response(userSession));
     sdk.readProfile.mockResolvedValueOnce(admin).mockResolvedValueOnce({ ...user, role: 'admin' });
-    await expect(switchConnectedAccount(adminSession)).rejects.toThrow('권한이 바뀌었습니다');
+    await expect(switchConnectedAccount(adminSession)).rejects.toThrow('권한이 변경됨');
     expect(sdk.setSession).not.toHaveBeenCalled();
 
     await connectAccount(adminSession, 'user', 'known-password');

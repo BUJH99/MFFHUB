@@ -18,7 +18,7 @@ function assetToken(value?: string) {
   return value?.split(/[\\/]/).pop()?.replace(/\.[a-z0-9]+$/i, '').toLowerCase();
 }
 
-function releaseScore(uniform: CatalogUniform) {
+export function uniformReleaseScore(uniform: CatalogUniform) {
   const release = uniform.release ?? '';
   const update = /Update\s+(\d+(?:\.\d+)*)([a-z])?/i.exec(release);
   if (update) {
@@ -39,7 +39,7 @@ export function getLatestUniform(character: CatalogCharacter, uniforms: readonly
   if (currentUniform) return currentUniform;
 
   return uniforms
-    .map((uniform) => ({ uniform, score: releaseScore(uniform) }))
+    .map((uniform) => ({ uniform, score: uniformReleaseScore(uniform) }))
     .sort((left, right) => right.score - left.score)[0]?.uniform;
 }
 

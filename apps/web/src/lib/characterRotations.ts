@@ -23,7 +23,7 @@ export type CharacterRotationEntry = RotationDraft & {
 export type CharacterRotationStore = Record<string, CharacterRotationEntry>;
 type RotationAppearance = Pick<CatalogUniform, 'name' | 'portraitId' | 'baseCharacter'>;
 const draftFields = Object.keys(rotationTextLimits) as Array<keyof RotationDraft>;
-const malformedStorageMessage = '저장된 로테이션 데이터의 형식을 확인해주세요. 기존 내용을 보호하기 위해 저장하지 않았습니다.';
+const malformedStorageMessage = '저장된 로테이션 데이터의 형식 확인 필요 · 기존 내용 보호 위해 저장 안 함';
 
 function normalizedName(name: string) {
   return name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
@@ -32,12 +32,12 @@ function normalizedName(name: string) {
 /** Portrait identity survives catalogue reordering and renamed uniforms; base forms use a fixed sentinel. */
 export function rotationKey(characterId: string, uniform: RotationAppearance) {
   const id = characterId.trim();
-  if (!id) throw new Error('캐릭터 정보가 올바르지 않습니다.');
+  if (!id) throw new Error('캐릭터 정보 오류');
   if (uniform.baseCharacter) return JSON.stringify([id, 'base']);
   const portraitId = uniform.portraitId?.trim();
   if (portraitId) return JSON.stringify([id, 'portrait', portraitId]);
   const name = normalizedName(uniform.name);
-  if (!name) throw new Error('유니폼 정보가 올바르지 않습니다.');
+  if (!name) throw new Error('유니폼 정보 오류');
   // A JSON tuple avoids collisions between delimiters and user/source-provided names.
   return JSON.stringify([id, 'name', name]);
 }
@@ -117,10 +117,10 @@ function isLosslessEntry(key: string, value: unknown) {
 }
 
 function readStoreForSave(): CharacterRotationStore {
-  if (typeof window === 'undefined') throw new Error('로테이션은 브라우저에서 저장할 수 있습니다.');
+  if (typeof window === 'undefined') throw new Error('로테이션은 브라우저에서 저장 가능');
   let raw: string | null;
   try { raw = accountStorage.getItem(rotationStorageKey); }
-  catch { throw new Error('기존 로테이션을 읽을 수 없어 저장하지 않았습니다. 브라우저 저장 권한을 확인해주세요.'); }
+  catch { throw new Error('기존 로테이션을 읽을 수 없어 저장하지 않았습니다. 브라우저 저장 권한 확인 필요'); }
   if (raw === null) return {};
   let parsed: unknown;
   try { parsed = JSON.parse(raw); }
@@ -132,9 +132,9 @@ function readStoreForSave(): CharacterRotationStore {
 
 /** Called only by explicit Save. Reading the latest store preserves unrelated edits from other tabs. */
 export function saveCharacterRotation(characterId: string, uniform: RotationAppearance, draft: RotationDraft): CharacterRotationStore {
-  if (!uniform.name.trim()) throw new Error('유니폼 정보가 올바르지 않습니다.');
+  if (!uniform.name.trim()) throw new Error('유니폼 정보 오류');
   if (draftFields.some((field) => typeof draft[field] !== 'string' || draft[field].length > rotationTextLimits[field])) {
-    throw new Error('일반·강화 로테이션은 각각 200자, 타이밍 메모는 2,000자까지 입력할 수 있습니다.');
+    throw new Error('일반·강화 로테이션은 각각 200자, 타이밍 메모는 2,000자까지 입력 가능');
   }
   const key = rotationKey(characterId, uniform);
   const current = readStoreForSave();
@@ -152,6 +152,6 @@ export function saveCharacterRotation(characterId: string, uniform: RotationAppe
     delete next[rotationKey(characterId, { name: prior.uniformName })];
   }
   try { accountStorage.setItem(rotationStorageKey, JSON.stringify(next)); }
-  catch { throw new Error('로테이션을 저장하지 못했습니다. 브라우저 저장 공간과 권한을 확인해주세요.'); }
+  catch { throw new Error('로테이션 저장 실패 · 브라우저 저장 공간과 권한 확인 필요'); }
   return next;
 }

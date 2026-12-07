@@ -34,7 +34,7 @@ function RelatedAssetSection({ title, assets, baseUrl, backdrop, compact, disabl
           <ChevronRight size={14} aria-hidden="true" />
         </button>
       </li>)}
-    </ul> : <p className={styles.muted}>등록된 {title} 항목이 없어요.</p>}
+    </ul> : <p className={styles.muted}>등록된 {title} 항목 없음</p>}
   </section>;
 }
 

@@ -101,7 +101,7 @@ export function AllianceBattleUsage({ content, today, entities, mode, stored, te
         if (disposed || request !== sequence || !isCurrentAccountScope(owner)) return;
         setCompanion({ owner, source }); setError('');
       } catch (cause) {
-        if (!disposed && request === sequence && isCurrentAccountScope(owner)) { setCompanion(null); setError(`${companionContent} ${modeLabels[mode]}을 불러오지 못했습니다. ${contentError(cause)}`); }
+        if (!disposed && request === sequence && isCurrentAccountScope(owner)) { setCompanion(null); setError(`${companionContent} ${modeLabels[mode]} 불러오기 실패 ${contentError(cause)}`); }
       } finally { if (!disposed && request === sequence && isCurrentAccountScope(owner)) setLoading(false); }
     };
     void refresh();
@@ -150,9 +150,9 @@ export function AllianceBattleUsage({ content, today, entities, mode, stored, te
     flushSync(() => setCapture({ scope: effectiveScope, date: today, teamKind, summary }));
     try {
       const { renderAllianceBattleImage } = await import('@/lib/allianceBattleImage');
-      if (!captureRef.current) throw new Error('추출할 사용 순위표를 준비하지 못했습니다.');
+      if (!captureRef.current) throw new Error('추출할 사용 순위표 준비 실패');
       const image = await renderAllianceBattleImage(captureRef.current);
-      if (!isCurrentAccountScope(owner)) throw new Error('계정이 변경되었습니다. 다시 시도해 주세요.');
+      if (!isCurrentAccountScope(owner)) throw new Error('계정 변경됨 · 다시 시도');
       downloadBlob(`${filename}.png`, image);
     } catch (cause) {
       setExportError(contentError(cause));

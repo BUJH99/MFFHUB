@@ -15,7 +15,7 @@ describe('saved score team display', () => {
   });
   it('does not invite edits in a read-only ranking with no attached team', () => {
     const html = renderToStaticMarkup(createElement(ScoreTeamPreview));
-    expect(html).toContain('저장된 조합이 없습니다.');
+    expect(html).toContain('저장된 조합 없음');
     expect(html).not.toContain('<button');
   });
 });

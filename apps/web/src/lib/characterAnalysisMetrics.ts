@@ -138,12 +138,12 @@ export function setupChecks(rows: readonly AnalysisRow[]) {
   return [
     { key: 't4-gear', label: 'T4 · CTP 대신 오벨리스크/미장착', detail: '세팅 현황 확인용이며 CTP가 반드시 필요한 캐릭터라는 뜻은 아닙니다.', ids: rows.filter(row => row.build.tier === 'T4' && (row.gear.kind === 'obelisk' || row.gear.kind === 'empty')).map(row => row.id) },
     { key: 'gear-unknown', label: '특수장비 미입력·분류 미확인', detail: '종류를 판단할 수 없어 장착률 계산에서 제외됩니다.', ids: rows.filter(row => !knownGear(row)).map(row => row.id) },
-    { key: 'artifact-missing', label: '아티팩트 별 수 미입력', detail: '전용 아티팩트의 보유 여부는 별 수만으로 확인하지 않습니다.', ids: rows.filter(row => row.build.artifactStars === null).map(row => row.id) },
-    { key: 'uniform-rank', label: '보유 유니폼 등급 미입력', detail: '보유로 저장했지만 유효한 등급이 없는 유니폼이 있습니다.', ids: rows.filter(row => row.uniforms.some(item => item.owned === true && item.rank === null)).map(row => row.id) },
-    { key: 'uniform-selected', label: '선택 외형과 보유 표시 불일치', detail: '미보유 유니폼을 선택했거나 카탈로그에서 외형을 찾지 못했습니다.', ids: rows.filter(row => row.issues.some(issue => issue.startsWith('uniform:'))).map(row => row.id) },
-    { key: 'uru-partial', label: '우루 전체 슬롯 확인 필요', detail: '일부 슬롯이나 이전 형식만 있어 전체 장착률을 확정할 수 없습니다.', ids: rows.filter(row => row.uru.knownSlots < 20).map(row => row.id) },
-    { key: 'elite-level', label: '엘리트장비 개방 후 레벨 미입력', detail: '개방 상태와 장비 레벨을 함께 확인하세요.', ids: rows.filter(row => row.build.eliteGearUnlocked === true && row.build.eliteGearLevel === null).map(row => row.id) },
-    { key: 'invalid', label: '형식·범위 확인이 필요한 저장값', detail: '잘못된 값을 자동으로 0이나 최대치로 바꾸지 않았습니다.', ids: rows.filter(row => row.issues.some(issue => issue.endsWith(':invalid') || issue === 'ctp:unrecognized')).map(row => row.id) },
+    { key: 'artifact-missing', label: '아티팩트 별 수 미입력', detail: '전용 아티팩트의 보유 여부는 별 수만으로 확인하지 않음', ids: rows.filter(row => row.build.artifactStars === null).map(row => row.id) },
+    { key: 'uniform-rank', label: '보유 유니폼 등급 미입력', detail: '보유로 저장했지만 유효한 등급이 없는 유니폼 있음', ids: rows.filter(row => row.uniforms.some(item => item.owned === true && item.rank === null)).map(row => row.id) },
+    { key: 'uniform-selected', label: '선택 외형과 보유 표시 불일치', detail: '미보유 유니폼을 선택했거나 카탈로그에서 외형을 찾지 못 완료', ids: rows.filter(row => row.issues.some(issue => issue.startsWith('uniform:'))).map(row => row.id) },
+    { key: 'uru-partial', label: '우루 전체 슬롯 확인 필요', detail: '일부 슬롯이나 이전 형식만 있어 전체 장착률 확정 불가', ids: rows.filter(row => row.uru.knownSlots < 20).map(row => row.id) },
+    { key: 'elite-level', label: '엘리트장비 개방 후 레벨 미입력', detail: '개방 상태와 장비 레벨을 함께 확인', ids: rows.filter(row => row.build.eliteGearUnlocked === true && row.build.eliteGearLevel === null).map(row => row.id) },
+    { key: 'invalid', label: '형식·범위 확인이 필요한 저장값', detail: '잘못된 값은 0·최대치로 자동 변경 안 함', ids: rows.filter(row => row.issues.some(issue => issue.endsWith(':invalid') || issue === 'ctp:unrecognized')).map(row => row.id) },
   ];
 }
 

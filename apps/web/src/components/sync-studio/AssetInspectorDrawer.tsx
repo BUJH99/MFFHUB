@@ -138,7 +138,7 @@ function ApplyPanel({ asset, client, selectedSource, busy, onApplied, notify }: 
       void client.targets(query.trim() ? { q: query.trim() } : { category: sourceCategory }, controller.signal).then((items) => {
         if (controller.signal.aborted) return;
         setTargets(items);
-        setTargetStatus(items.length ? '' : '일치하는 앱 에셋이 없어요.');
+        setTargetStatus(items.length ? '' : '일치하는 앱 에셋 없음');
       }).catch((error: unknown) => {
         if (!controller.signal.aborted) {
           setTargets([]);
@@ -164,7 +164,7 @@ function ApplyPanel({ asset, client, selectedSource, busy, onApplied, notify }: 
         sheetId: asset.id, url: result.publicUrl, promotion,
         override: entry && result.overrideKey ? { sourceKey: result.overrideKey, entry } : undefined,
       });
-      notify('앱에 에셋을 적용했어요.');
+      notify('앱에 에셋 적용 완료');
     } catch (error) {
       notify(messageOf(error), 'danger');
     } finally {
@@ -206,7 +206,7 @@ function ApplyPanel({ asset, client, selectedSource, busy, onApplied, notify }: 
         <label className={styles.field}>
           <span>등록할 파일 이름</span>
           <input required value={slug} placeholder="파일 이름" disabled={!client || applying} onChange={(event) => setSlug(event.target.value)} />
-          <small><code>{path ?? '파일 이름을 입력해 주세요.'}</code></small>
+          <small><code>{path ?? '파일 이름 입력 필요'}</code></small>
         </label>
       )}
       <button type="submit" className={styles.primary} disabled={!client || busy || applying || (mode === 'replace' ? !target : !path)}>
@@ -345,7 +345,7 @@ function AssetInspectorContent({ asset: initial, client, sheetSource, revision, 
       <div className={styles.drawerBody}>
         {editing && client ? <>
           <StudioAssetEditor client={client} asset={asset} busy={busy} onCancel={closeEditor} onSaving={onSaving}
-            onSave={(updated) => { setAsset(updated); closeEditor(); onUpdated(); notify('에셋 변경을 저장했어요.'); }} />
+            onSave={(updated) => { setAsset(updated); closeEditor(); onUpdated(); notify('에셋 변경 저장 완료'); }} />
           {asset.relatedAssets && <RelatedCatalogAssets compact related={asset.relatedAssets} baseUrl={client.baseUrl}
             disabled={saving} onNavigate={(id) => onNavigate(id, true)} />}
         </> : <>
@@ -369,7 +369,7 @@ function AssetInspectorContent({ asset: initial, client, sheetSource, revision, 
         {asset.studioEdit?.originalCategory && <button type="button" className={styles.textButton}
           onClick={() => onViewCategory(asset.category)}>{CATEGORY_LABELS[asset.category]} 분류에서 보기 <ArrowUpRight size={15} aria-hidden="true" /></button>}
         {(sourcePath || originalDownload || cell) && <div className={styles.actions}>
-          {sourcePath && <button type="button" className={styles.secondary} onClick={() => void copyText(sourcePath, '경로를 복사했어요.', notify)}><Copy size={16} />경로 복사</button>}
+          {sourcePath && <button type="button" className={styles.secondary} onClick={() => void copyText(sourcePath, '경로 복사 완료', notify)}><Copy size={16} />경로 복사</button>}
           {originalDownload && <a className={styles.secondary} href={originalDownload} download target="_blank" rel="noreferrer"><Download size={16} />원본 다운로드</a>}
           {cell && <a className={styles.secondary} href={sheet?.placements.find((item) => item.cell === cell)?.url ?? sheetLink(sheetSource, cell)}
             target="_blank" rel="noreferrer">Google Sheets 셀 열기 <ArrowUpRight size={16} /></a>}

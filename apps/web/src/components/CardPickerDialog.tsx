@@ -160,7 +160,7 @@ function CardComparisonPanel({ card, options, variant, changedFixed = [], change
             </details>
           ) : null}
         </>
-      ) : <p className={styles.noSelection}>{variant === 'current' ? '현재 장착된 카드가 없습니다.' : '아래 목록에서 교체할 카드를 선택하세요.'}</p>}
+      ) : <p className={styles.noSelection}>{variant === 'current' ? '현재 장착된 카드 없음' : '아래 목록에서 교체할 카드 선택'}</p>}
     </section>
   );
 }
@@ -297,8 +297,8 @@ export function CardPickerDialog({ slotIndex, currentCard, currentSlot, equipped
             }) : (
               <div className={styles.emptyState}>
                 <SearchX size={28} strokeWidth={1.5} aria-hidden="true" />
-                <strong>조건에 맞는 카드가 없습니다</strong>
-                <p>검색어나 장착 상태를 바꿔보세요.</p>
+                <strong>조건에 맞는 카드 없음</strong>
+                <p>검색어·장착 상태 변경</p>
                 <button type="button" onClick={resetSearch}>검색 · 필터 초기화</button>
               </div>
             )}

@@ -17,7 +17,7 @@ describe('collaboration management review input', () => {
   });
 
   it('accepts failed runs with zero gameplay changes for operational review', () => {
-    expect(parseReviewUpload(JSON.stringify({ ...source, status: 'failed', changes: [], summary: '원천 데이터 요청에 실패했습니다.' }))).toMatchObject({ status: 'failed', changes: [] });
+    expect(parseReviewUpload(JSON.stringify({ ...source, status: 'failed', changes: [], summary: '원천 데이터 요청 실패' }))).toMatchObject({ status: 'failed', changes: [] });
   });
 
   it('rejects unsupported sources, versions, statuses and missing summaries', () => {

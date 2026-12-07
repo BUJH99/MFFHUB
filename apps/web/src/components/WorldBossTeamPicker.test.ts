@@ -337,7 +337,7 @@ describe('WorldBossTeamPicker browsing and accessible dialog contract', () => {
     expect(picker.characters()).toHaveLength(48);
     picker.search('찾을 수 없는 이름');
     expect(picker.characters()).toHaveLength(0);
-    expect(textContent(picker.find((element) => element.props.className === 'emptySearch'))).toContain('검색 결과가 없습니다');
+    expect(textContent(picker.find((element) => element.props.className === 'emptySearch'))).toContain('검색 결과 없음');
   });
 
   it('shows character information below the uniform choices without changing the draft', () => {
@@ -371,7 +371,7 @@ describe('WorldBossTeamPicker browsing and accessible dialog contract', () => {
     expect(textContent(picker.find((element) => element.props.id === 'world-boss-set-picker-title'))).toBe(boss.name);
     expect(textContent(dialog)).toContain('난이도');
     expect(textContent(picker.find((element) => element.props.id === 'world-boss-catalog-heading'))).toBe('캐릭터 선택');
-    expect(textContent(dialog)).not.toContain('팀에 추가할 캐릭터를 검색하고 유니폼을 선택하세요.');
+    expect(textContent(dialog)).not.toContain('팀에 추가할 캐릭터를 검색하고 유니폼 선택');
     let prevented = false;
     picker.invoke(dialog, 'onCancel', { preventDefault: () => { prevented = true; } });
     expect(prevented).toBe(true);

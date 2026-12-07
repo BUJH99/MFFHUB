@@ -72,12 +72,12 @@ describe('per-appearance character rotations', () => {
     const mixed = JSON.stringify({ ...valid, malformed: { unexpected: 'must not disappear' } });
     accountStorage.setItem(rotationStorageKey, mixed);
     expect(readCharacterRotations()).toEqual(valid);
-    expect(() => saveCharacterRotation('luna', uniformB, firstDraft)).toThrow('기존 내용을 보호');
+    expect(() => saveCharacterRotation('luna', uniformB, firstDraft)).toThrow('기존 내용 보호');
     expect(accountStorage.getItem(rotationStorageKey)).toBe(mixed);
     for (const raw of ['{', '[]', 'null', '"invalid"', '']) {
       accountStorage.setItem(rotationStorageKey, raw);
       expect(readCharacterRotations()).toEqual({});
-      expect(() => saveCharacterRotation('luna', uniformA, firstDraft)).toThrow('기존 내용을 보호');
+      expect(() => saveCharacterRotation('luna', uniformA, firstDraft)).toThrow('기존 내용 보호');
       expect(accountStorage.getItem(rotationStorageKey)).toBe(raw);
     }
   });
@@ -93,14 +93,14 @@ describe('per-appearance character rotations', () => {
     const key = rotationKey('luna', uniformA);
     accountStorage.setItem(rotationStorageKey, JSON.stringify({ [key]: { ...saved[key], timingNotes: 'x'.repeat(2001) } }));
     expect(readCharacterRotations()[key].timingNotes).toHaveLength(2000);
-    expect(() => saveCharacterRotation('luna', uniformB, firstDraft)).toThrow('기존 내용을 보호');
+    expect(() => saveCharacterRotation('luna', uniformB, firstDraft)).toThrow('기존 내용 보호');
   });
 
   it('does not report a save when storage reads or writes are blocked', () => {
     const saved = saveCharacterRotation('luna', uniformA, firstDraft);
     const storage = window.localStorage;
     vi.spyOn(storage, 'setItem').mockImplementation(() => { throw new Error('QuotaExceededError'); });
-    expect(() => saveCharacterRotation('luna', uniformA, rotationDraft())).toThrow('저장하지 못했습니다');
+    expect(() => saveCharacterRotation('luna', uniformA, rotationDraft())).toThrow('저장 실패');
     expect(readCharacterRotations()).toEqual(saved);
     vi.spyOn(storage, 'getItem').mockImplementation(() => { throw new Error('SecurityError'); });
     expect(readCharacterRotations()).toEqual({});

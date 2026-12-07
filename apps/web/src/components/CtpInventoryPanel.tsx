@@ -224,7 +224,7 @@ export function CtpInventoryPanel() {
         </button>
       </div>
       {!ready ? <p className={styles.notice} role="status">저장된 수량을 불러오는 중입니다.</p> : null}
-      {saveError ? <p className={styles.error} role="alert">수량을 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요. 새로고침하면 변경 사항이 사라질 수 있습니다.</p> : null}
+      {saveError ? <p className={styles.error} role="alert">수량 저장 실패 · 브라우저 저장 공간 확인 필요 · 새로고침하면 변경 사항이 사라질 수 있음</p> : null}
       {isFiltered ? <p className={styles.resultStatus} role="status">검색 결과 {resultCount}종</p> : null}
 
       <div className={styles.columns}>
@@ -264,7 +264,7 @@ export function CtpInventoryPanel() {
                   </ul>
                 </section>
               ))}
-              {groups.length === 0 ? <div className={styles.empty}><Search size={22} aria-hidden="true" /><p>일치하는 CTP가 없습니다.</p><button type="button" onClick={clearFilters}>검색 및 필터 초기화</button></div> : null}
+              {groups.length === 0 ? <div className={styles.empty}><Search size={22} aria-hidden="true" /><p>일치하는 CTP 없음</p><button type="button" onClick={clearFilters}>검색 및 필터 초기화</button></div> : null}
             </div>
           </section>
         ))}
@@ -273,12 +273,12 @@ export function CtpInventoryPanel() {
       {resetOpen ? (
         <ConfirmDialog
           titleId="ctp-reset-title"
-          title="CTP 수량을 모두 초기화할까요?"
+          title="CTP 수량을 모두 초기화"
           descriptionId="ctp-reset-description"
-          description="검색·필터와 관계없이 전체 14종의 일반·강력·찬란 수량을 모두 0으로 변경합니다. 초기화한 수량은 되돌릴 수 없습니다."
+          description="검색·필터와 관계없이 전체 14종의 일반·강력·찬란 수량을 모두 0으로 변경 · 초기화한 수량은 되돌릴 수 없음"
           confirmLabel="전체 수량 초기화"
           classNames={{ dialog: styles.dialog, actions: styles.dialogActions, cancel: '', confirm: styles.confirmReset, error: styles.dialogError }}
-          onConfirm={() => { resetInventory(); setStatus('전체 CTP 수량을 0으로 초기화했습니다.'); }}
+          onConfirm={() => { resetInventory(); setStatus('전체 CTP 수량을 0으로 초기화 완료'); }}
           onClose={closeReset}
         />
       ) : null}

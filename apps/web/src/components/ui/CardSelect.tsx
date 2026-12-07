@@ -350,7 +350,7 @@ export function CardSelect({ label, value, options, onChange, variant = 'inline'
                 <span className={styles.checkSlot}>{option.value === value ? <Check size={15} strokeWidth={2.1} aria-hidden="true" /> : null}</span>
               </div>
             ))}
-            {filtered.length === 0 ? <div className={styles.empty} role="status">일치하는 옵션이 없습니다.</div> : null}
+            {filtered.length === 0 ? <div className={styles.empty} role="status">일치하는 옵션 없음</div> : null}
           </div>
         </div>, portalContainer?.current ?? document.body,
       ) : null}

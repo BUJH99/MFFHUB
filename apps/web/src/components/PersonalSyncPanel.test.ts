@@ -44,7 +44,7 @@ describe('personal data status and explicit recovery controls', () => {
     expect(view.text()).toContain('현재 계정에 값 있음');
     await view.invoke(view.button('1개 항목 가져오기'), 'onClick');
     expect(mock.importGuest).toHaveBeenCalledWith(['cards'], false);
-    expect(view.text()).toContain('1개 항목을 현재 계정으로 가져왔습니다.');
+    expect(view.text()).toContain('1개 항목을 현재 계정으로 가져오기 완료');
   });
 
   it('shows both conflicting values and sends the user’s chosen resolution only when clicked', async () => {
@@ -61,7 +61,7 @@ describe('personal data status and explicit recovery controls', () => {
 
   it('shows the recompare request when the displayed local snapshot was changed in another tab', async () => {
     mock.state = { ...mock.state, phase: 'conflict', conflicts: [{ storageKey: 'cards', label: '카드', local: null, server: '[2]', serverVersion: 3 }] };
-    const message = '비교 중 이 브라우저의 값이 다시 바뀌었습니다. 갱신된 내용을 확인하고 선택해주세요.';
+    const message = '비교 중 이 브라우저의 값다시 변경됨 · 갱신된 내용을 확인하고 선택 필요';
     mock.resolve.mockRejectedValueOnce(new Error(message));
     const view = panel();
 
@@ -78,7 +78,7 @@ describe('personal data status and explicit recovery controls', () => {
     expect(mock.retry).toHaveBeenCalledOnce();
     mock.state = { ...mock.state, phase: 'guest', userId: null };
     view.render();
-    expect(view.text()).toContain('자동으로 가져오지 않습니다');
+    expect(view.text()).toContain('자동으로 가져오지 않음');
     expect(() => view.button('항목 확인')).toThrow();
   });
 });

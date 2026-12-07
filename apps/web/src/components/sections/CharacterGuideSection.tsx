@@ -100,7 +100,7 @@ export function GuideAttributeIcon({ src }: { src: string }) {
 
 export function GuideEffectGroup({ title, rows, tone }: { title: string; rows?: string[]; tone: string }) {
   return <section className={styles.effectGroup} data-tone={tone}><h4><span />{title}</h4>
-    {rows?.length ? rows.map((row, index) => { const effect = catalogEffectParts(row); return <div key={index} className={styles.skill}><strong>{effect.name}</strong>{effect.details.map((detail, detailIndex) => <p key={detailIndex}>{detail}</p>)}</div>; }) : <p className={styles.noEffect}>이 외형에 등록된 효과가 없습니다.</p>}
+    {rows?.length ? rows.map((row, index) => { const effect = catalogEffectParts(row); return <div key={index} className={styles.skill}><strong>{effect.name}</strong>{effect.details.map((detail, detailIndex) => <p key={detailIndex}>{detail}</p>)}</div>; }) : <p className={styles.noEffect}>이 외형에 등록된 효과 없음</p>}
   </section>;
 }
 
@@ -137,7 +137,7 @@ export function CharacterGuideSection({ onNavigate }: { onNavigate?: (section: '
         <div className={styles.listTools}><span>{query || combatType !== 'all' ? '검색 결과' : '캐릭터 목록'} <strong>{filtered.length}</strong></span></div>
         <div className={styles.characterList}>{visible.map((character) => <button type="button" key={character.id} className={styles.characterRow} aria-pressed={selected?.id === character.id} onClick={() => selectCharacter(character)}>
           <Image src={character.imageUrl} alt="" width={48} height={48} unoptimized onError={portraitFallback} /><span><strong>{character.name}</strong><small>{combatTypes.find((item) => item.value === character.type)?.label ?? '타입 미등록'}<i />유니폼 {character.uniforms.filter((entry) => !entry.baseCharacter).length}</small></span><ArrowRight size={14} />
-        </button>)}{!visible.length ? <div className={styles.searchEmpty}><Search size={25} /><strong>검색 결과가 없어요</strong></div> : null}</div>
+        </button>)}{!visible.length ? <div className={styles.searchEmpty}><Search size={25} /><strong>검색 결과 없음</strong></div> : null}</div>
         <nav className={styles.pagination} aria-label="가이드 캐릭터 페이지"><span>{currentPage + 1} / {pageCount}</span><div><button type="button" aria-label="이전 캐릭터 목록" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}><ChevronLeft size={17} /></button><button type="button" aria-label="다음 캐릭터 목록" disabled={currentPage >= pageCount - 1} onClick={() => setPage(currentPage + 1)}><ChevronRight size={17} /></button></div></nav>
       </aside>
       {selected ? <div className={styles.detail}>
@@ -171,10 +171,10 @@ export function CharacterGuideSection({ onNavigate }: { onNavigate?: (section: '
         {tab === 'artifact' ? <div className={styles.tabPanel} data-testid="guide-artifact">{selected.artifact ? <>
           <div className={styles.artifactHeading}>{selected.artifact.imageUrl ? <Image src={selected.artifact.imageUrl} alt="" width={76} height={76} unoptimized onError={portraitFallback} /> : <Sparkles size={40} />}<div><h4>{selected.artifact.name}</h4><p>{selected.artifact.skill}</p></div></div>
           <div className={styles.artifactToolbar}><span>효과 미리보기</span><div role="group" aria-label="가이드 아티팩트 성급">{catalogArtifactStars.map((value) => <button type="button" key={value} aria-pressed={star === value} onClick={() => setStar(value)}>{value}성</button>)}</div></div>
-          <div className={styles.artifactEffects}>{artifactEffects.length ? artifactEffects.map((effect, index) => <p key={`${star}:${index}`}>{effect}</p>) : <p>해당 성급의 효과가 등록되어 있지 않습니다.</p>}</div>
-        </> : <div className={styles.searchEmpty}><Sparkles size={28} /><strong>등록된 전용 아티팩트가 없어요</strong></div>}</div> : null}
+          <div className={styles.artifactEffects}>{artifactEffects.length ? artifactEffects.map((effect, index) => <p key={`${star}:${index}`}>{effect}</p>) : <p>해당 성급의 효과가 미등록</p>}</div>
+        </> : <div className={styles.searchEmpty}><Sparkles size={28} /><strong>등록된 전용 아티팩트 없음</strong></div>}</div> : null}
         <footer className={styles.detailFooter}>{onNavigate ? <div><button type="button" onClick={() => onNavigate('db')}>전체 DB 보기<ArrowRight size={13} /></button><button type="button" onClick={() => onNavigate('myCharacters')}>내 캐릭터 관리<ArrowRight size={13} /></button></div> : null}</footer>
-      </div> : <div className={styles.searchEmpty}>표시할 캐릭터 정보가 없습니다.</div>}
+      </div> : <div className={styles.searchEmpty}>표시할 캐릭터 정보 없음</div>}
     </div>
   </section>;
 }

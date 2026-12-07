@@ -494,7 +494,7 @@ function MyCharacterLedgerEditor({ character, build, selectedUniformIndex, onBui
     <footer className={ledgerStyles.editorFooter}>
       <button type="button" disabled={!hasChanges} onClick={() => onBuildChange(baseline)}>변경 되돌리기</button>
       <button type="button" onClick={() => { if (onSave()) setBaseline(build); }}>저장하기</button>
-      {saveState === 'error' ? <p role="alert">저장하지 못했습니다. 저장하기로 다시 시도해 주세요.</p> : null}
+      {saveState === 'error' ? <p role="alert">저장 실패 · 저장하기로 다시 시도</p> : null}
     </footer>
     {uniformPickerOpen ? <CharacterEditorDialog label={`${character.name} 유니폼 관리`} onClose={() => setUniformPickerOpen(false)} testId={`my-character-uniform-dialog-${character.id}`}>
       <UniformOwnershipPanel character={character} selectedUniformIndex={selectedUniformIndex} build={build} onSelectUniform={onSelectUniform} onOwnedUniformsChange={(ownedUniforms) => onBuildChange({ ownedUniforms })} onUniformRanksChange={(uniformRanks) => onBuildChange({ uniformRanks })} />

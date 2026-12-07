@@ -129,7 +129,7 @@ async function readInitialSession(run: number) {
     acceptSession(result.data.session, run);
   } catch {
     if (run === lifecycle && initializedGeneration === null && pendingGeneration === null) {
-      publish({ ...getAccountScope(), ready: false, error: '로그인 상태를 확인하지 못했습니다. 연결을 확인한 뒤 다시 시도해주세요.' });
+      publish({ ...getAccountScope(), ready: false, error: '로그인 상태 확인 실패 · 연결을 확인한 뒤 다시 시도' });
     }
   } finally { if (timeout) clearTimeout(timeout); }
 }

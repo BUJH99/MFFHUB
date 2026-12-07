@@ -169,7 +169,7 @@ describe('TeamUpCollectionPanel runway interaction contract', () => {
     expect(source).toContain('<TeamUpOptionPicker');
     expect(source).toContain('selectedOptions.slice(0, collection.optionLevel).filter(Boolean).length');
     expect(source).not.toContain('<select');
-    expect(source).toContain('개별 옵션의 상세 수치는 합산하지 않습니다');
+    expect(source).toContain('개별 옵션의 상세 수치는 합산하지 않음');
     expect(teamUpOptionDefinitions).toHaveLength(13);
     const initial = createDefaultTeamUpCollections();
     const unlocked = updateTeamUpOptionLevel(initial, 0, 10);

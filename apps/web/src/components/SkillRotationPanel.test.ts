@@ -83,7 +83,7 @@ describe('SkillRotationPanel editor wiring', () => {
   it('begins empty without inserting example rotations and opens the editor only on request', () => {
     const editor = createEditor();
     const view = panel(editor);
-    expect(view.text()).toContain('아직 저장한 로테이션이 없습니다.');
+    expect(view.text()).toContain('아직 저장한 로테이션 없음');
     expect(view.text()).toContain(uniform.name);
     expect(view.controls()).toEqual([]);
     expect(view.text()).not.toContain('3c');

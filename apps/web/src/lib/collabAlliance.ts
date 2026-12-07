@@ -65,7 +65,7 @@ export function allianceMemberPayload(member: SheetMember | null, role: UsageRol
     characterId: character?.id ?? '', appearanceId: appearance?.portraitId ?? '', ctpId: normalizeAllianceCtp(member?.ctp ?? 'Rage'), role,
     ctpGrade: parseCtpName(member?.ctp)?.grade ?? 'normal',
     legacyName: member?.name, legacyPortraitUrl: member?.portraitUrl,
-    ...(!character || !appearance?.portraitId ? { unresolved: '캐릭터와 유니폼을 확인해 주세요.' } : {}),
+    ...(!character || !appearance?.portraitId ? { unresolved: '캐릭터와 유니폼 확인 필요' } : {}),
   };
 }
 
@@ -138,7 +138,7 @@ export function allianceEntitiesToView(content: ScheduleContent, entities: Conte
       const member = team.members[index];
       const characterId = allianceCatalogId(member?.characterId ?? '');
       const warnings = getAllianceMemberIssues(member, conditions.get(team.roundNo), Boolean(characterId && seenCharacters.has(characterId)));
-      if (!conditions.has(team.roundNo)) warnings.push({ label: '회차 확인', message: '회차 조건을 등록해 주세요.', detail: '편집자 작업실에서 이 회차의 입장 조건을 등록해 주세요.' });
+      if (!conditions.has(team.roundNo)) warnings.push({ label: '회차 확인', message: '회차 조건 등록 필요', detail: '편집자 작업실에서 이 회차의 입장 조건 등록 필요' });
       if (characterId) seenCharacters.add(characterId);
       if (warnings.length) {
         slotIssues[makeSlotKey(content, team.roundNo, team.teamKind, index)] = warnings;
@@ -208,17 +208,17 @@ export function resolveAllianceReadEntities(content: ScheduleContent, base: Cont
 }
 
 export function getAllianceMemberIssues(value: unknown, condition?: AllianceBattleCondition, duplicate = false): AllianceMemberIssue[] {
-  if (!isBattleMember(value)) return [{ label: '슬롯 확인', message: '팀원 데이터 형식을 확인해 주세요.', detail: '이 슬롯의 캐릭터를 다시 선택해 주세요.' }];
+  if (!isBattleMember(value)) return [{ label: '슬롯 확인', message: '팀원 데이터 형식 확인 필요', detail: '이 슬롯의 캐릭터 다시 선택 필요' }];
   const character = byCharacterId.get(allianceCatalogId(value.characterId));
   const appearance = character?.uniforms.find((uniform) => uniform.portraitId === value.appearanceId && Boolean(value.appearanceId));
   const warnings: AllianceMemberIssue[] = [];
-  if (!character || !appearance) warnings.push({ label: !value.characterId ? '캐릭터 선택' : '외형 확인', message: '캐릭터·유니폼을 확인해 주세요.', detail: !value.characterId ? '이 슬롯에 캐릭터를 선택해 주세요.' : '선택된 캐릭터의 외형을 다시 확인해 주세요.' });
-  if (duplicate) warnings.push({ label: '중복 편성', message: '같은 캐릭터가 중복 편성되었습니다.', detail: '한 조합에 같은 캐릭터를 두 번 배치할 수 없습니다.' });
-  if (!ctpIds.has(value.ctpId)) warnings.push({ label: 'CTP 확인', message: 'CTP를 확인해 주세요.', detail: '사용할 CTP를 다시 선택해 주세요.' });
-  if (!['dealer', 'buffer'].includes(value.role)) warnings.push({ label: '역할 확인', message: '역할을 확인해 주세요.', detail: '딜러 또는 버퍼 역할을 선택해 주세요.' });
+  if (!character || !appearance) warnings.push({ label: !value.characterId ? '캐릭터 선택' : '외형 확인', message: '캐릭터·유니폼 확인 필요', detail: !value.characterId ? '이 슬롯에 캐릭터 선택 필요' : '선택된 캐릭터의 외형 다시 확인 필요' });
+  if (duplicate) warnings.push({ label: '중복 편성', message: '같은 캐릭터가 중복 편성됨', detail: '한 조합에 같은 캐릭터를 두 번 배치 불가' });
+  if (!ctpIds.has(value.ctpId)) warnings.push({ label: 'CTP 확인', message: 'CTP 확인 필요', detail: '사용할 CTP 다시 선택 필요' });
+  if (!['dealer', 'buffer'].includes(value.role)) warnings.push({ label: '역할 확인', message: '역할 확인 필요', detail: '딜러 또는 버퍼 역할 선택 필요' });
   if (character && appearance && condition && !appearanceMeetsAllianceCondition(appearance, character, condition)) {
     const required = condition.restrictions.filter((item) => item !== 'No Restrictions').map((item) => restrictionLabels[item] ?? item);
-    warnings.push({ label: '조건 확인', message: '선택한 유니폼이 회차 조건과 맞지 않습니다.', detail: `이 회차의 ${required.join(' · ') || '입장'} 조건에 맞는 캐릭터와 외형을 선택해 주세요.` });
+    warnings.push({ label: '조건 확인', message: '선택한 유니폼이 회차 조건과 맞지 않음', detail: `이 회차의 ${required.join(' · ') || '입장'} 조건에 맞는 캐릭터와 외형 선택 필요` });
   }
   return warnings;
 }
@@ -232,8 +232,8 @@ export function validateAllianceEntities(entities: ContentEntity[]): string[] {
     const round = Number(entity.payload.roundNo);
     if (!Number.isInteger(round) || round < 1 || round > 28) issues.push(`${entity.id}: 회차는 1~28이어야 합니다.`);
     if (entity.payload.type !== 'battle-condition') continue;
-    if (!isCondition(entity.payload.condition)) { issues.push(`${entity.id}: 회차 조건이 올바르지 않습니다.`); continue; }
-    if (conditions.has(round)) issues.push(`${round}회차 조건이 중복되었습니다.`);
+    if (!isCondition(entity.payload.condition)) { issues.push(`${entity.id}: 회차 조건 오류`); continue; }
+    if (conditions.has(round)) issues.push(`${round}회차 조건 중복됨`);
     const condition = entity.payload.condition;
     if (condition.restrictions.some((restriction) => !(restriction in restrictionLabels))) issues.push(`${round}회차: 알 수 없는 입장 조건입니다.`);
     conditions.set(round, condition);
@@ -243,12 +243,12 @@ export function validateAllianceEntities(entities: ContentEntity[]): string[] {
     if (entity.payload.type !== 'battle-team') { issues.push(`${entity.id}: 지원하지 않는 조합표 데이터입니다.`); continue; }
     const team = entity.payload as BattleTeamPayload;
     const key = `${team.roundNo}:${team.teamKind}`;
-    if (teamKeys.has(key)) issues.push(`${key}: 같은 회차·조합의 팀이 중복되었습니다.`);
+    if (teamKeys.has(key)) issues.push(`${key}: 같은 회차·조합의 팀 중복됨`);
     teamKeys.add(key);
-    if (!['tagPlay', 'soloDeal'].includes(team.teamKind)) issues.push(`${entity.id}: 조합 유형이 올바르지 않습니다.`);
-    if (!Array.isArray(team.members) || team.members.length !== 3) { issues.push(`${key}: 3인 팀을 구성해 주세요.`); continue; }
+    if (!['tagPlay', 'soloDeal'].includes(team.teamKind)) issues.push(`${entity.id}: 조합 유형 오류`);
+    if (!Array.isArray(team.members) || team.members.length !== 3) { issues.push(`${key}: 3인 팀 구성 필요`); continue; }
     const condition = conditions.get(team.roundNo);
-    if (!condition) issues.push(`${key}: 회차 조건을 등록해 주세요.`);
+    if (!condition) issues.push(`${key}: 회차 조건 등록 필요`);
     const characterIds = new Set<string>();
     for (const [index, member] of team.members.entries()) {
       const characterId = allianceCatalogId(member?.characterId ?? '');
