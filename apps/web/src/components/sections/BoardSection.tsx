@@ -37,7 +37,7 @@ function Composer({ category, title, body, busy, status, onCategory, onTitle, on
   return <dialog ref={dialogRef} className={styles.composer} aria-labelledby="board-compose-heading"
     onCancel={(event) => { event.preventDefault(); if (!busy) onClose(); }}>
     <div className={styles.dialogHeading}><h2 id="board-compose-heading">글쓰기</h2><button type="button" aria-label="글쓰기 닫기" disabled={busy} onClick={onClose}><X size={20} aria-hidden="true" /></button></div>
-    {!hasSupabaseConfig ? <p className={styles.localNote}>이 브라우저에만 저장됩니다.</p> : null}
+    {!hasSupabaseConfig ? <p className={styles.localNote}>이 브라우저에만 저장</p> : null}
     <form onSubmit={(event) => { event.preventDefault(); onSubmit(); }}>
       <label>분류<select value={category} onChange={(event) => onCategory(normalizeCategory(event.currentTarget.value))} disabled={busy}>{categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
       <label>제목<input id="board-post-title" value={title} onChange={(event) => onTitle(event.currentTarget.value)} disabled={busy} required /></label>
@@ -177,7 +177,7 @@ export function BoardSection() {
       let submittedPostId: string | null = null;
       if (supabase) {
         const { data: userData } = await supabase.auth.getUser();
-        if (!userData.user) throw new Error('로그인이 필요합니다.');
+        if (!userData.user) throw new Error('로그인 필요');
         if (!isCurrentAccountScope(owner) || userData.user.id !== owner.userId) return;
         const userId = userData.user.id;
         const token = await getScopedAccessToken(owner);
@@ -236,7 +236,7 @@ export function BoardSection() {
     try {
       if (supabase) {
         const { data: userData } = await supabase.auth.getUser();
-        if (!userData.user) throw new Error('로그인이 필요합니다.');
+        if (!userData.user) throw new Error('로그인 필요');
         if (!isCurrentAccountScope(owner) || userData.user.id !== owner.userId) return;
         const token = await getScopedAccessToken(owner);
 

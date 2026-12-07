@@ -92,7 +92,7 @@ describe('human-readable collaboration review', () => {
     for (const label of ['이전 내용', '변경된 내용', '컴뱃', '영웅', '블래스트', '빌런', '침묵', '화상', '새로 추가되는 항목']) expect(html).toContain(label);
     expect(html).not.toContain('&quot;restrictions&quot;');
     const deletion = renderToStaticMarkup(createElement(ContentChangesPreview, { base, changes: [{ id: 'condition1', expectedVersion: 3, payload: null }] }));
-    expect(deletion).toContain('이 항목을 삭제합니다.');
+    expect(deletion).toContain('이 항목 삭제');
   });
 
   it('escapes user-provided review text and bounds the initial long comparison', () => {

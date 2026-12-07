@@ -267,7 +267,7 @@ export function CardPickerDialog({ slotIndex, currentCard, currentSlot, equipped
             <span>카드 {results.cards.length}개</span>
             <button type="button" onClick={() => comparisonRef.current?.scrollIntoView({ block: 'start' })}>선택 카드 비교<ChevronRight size={12} aria-hidden="true" /></button>
           </div>
-          <p className={styles.srOnly} id="card-picker-keyboard-hint">방향키로 카드를 이동하고 Enter 또는 Space로 비교할 카드를 선택합니다. 교체 버튼을 눌러야 변경됩니다.</p>
+          <p className={styles.srOnly} id="card-picker-keyboard-hint">방향키로 카드 이동 · Enter/Space로 비교 카드 선택 · 교체 버튼 클릭 시 변경</p>
           <div ref={gridRef} className={styles.cardGrid} onKeyDown={moveGridFocus} aria-describedby="card-picker-keyboard-hint" aria-busy={query !== deferredQuery}>
             {results.cards.length ? results.cards.map((card) => {
               const selected = card.id === selectedCardId;

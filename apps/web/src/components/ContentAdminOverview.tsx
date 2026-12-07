@@ -14,7 +14,7 @@ export function ContentAdminOverview() {
   const workspace = useCollaborativeDocument(documentId, seed, document.kind === 'tier' ? validateTierEntities : validateAllianceEntities);
   return <section className="rounded-lg border border-emerald-100 bg-white p-5">
     <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-      <div><h2 className="text-xl font-bold text-slate-950">공용 자료 관리</h2><p className="mt-1 text-sm text-slate-500">자료별 편집 권한, 발행 이력, 수정 제안과 원천 데이터 검토를 관리합니다.</p></div>
+      <div><h2 className="text-xl font-bold text-slate-950">공용 자료 관리</h2><p className="mt-1 text-sm text-slate-500">자료별 편집 권한·발행 이력·수정 제안·원천 데이터 검토 관리</p></div>
       <label className="flex items-center gap-2 text-sm text-slate-600">관리할 자료<select className="min-h-10 rounded-md border border-slate-200 bg-white px-3" value={documentId} disabled={workspace.saving} onChange={(event) => setDocumentId(event.target.value as ContentDocumentId)}>{Object.entries(contentDocuments).map(([id,item]) => <option key={id} value={id}>{item.title}</option>)}</select></label>
     </div>
     <CollaborationToolbar workspace={workspace} />

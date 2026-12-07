@@ -27,7 +27,7 @@ type InputDraft = Record<InputKey, string>;
 type DamageResult = ReturnType<typeof calcDamage>;
 const inputGroups: { title: string; description: string; icon: typeof Swords; fields: { key: InputKey; label: string; hint: string }[] }[] = [
   {
-    title: '공격 정보', description: '기본 공격력에 계정과 리더 효과를 더합니다.', icon: Swords,
+    title: '공격 정보', description: '기본 공격력 + 계정·리더 효과', icon: Swords,
     fields: [
       { key: 'baseAttack', label: '기본 공격력', hint: '캐릭터의 기본 공격 수치' },
       { key: 'cardAttack', label: '계정 공격 보정', hint: '카드 · X-소드 등 공격력 증가' },
@@ -88,7 +88,7 @@ export function DamageCalculator() {
             <h2 id="damage-calculator-heading">데미지 계산기</h2>
           </div>
         </div>
-        <button type="button" className={workspace.secondaryButton} title="입력값을 기본값으로 되돌리고 비교 기준을 지웁니다." onClick={() => { setDraft(initialDraft()); setBaseline(null); }}>
+        <button type="button" className={workspace.secondaryButton} title="입력값 기본값 복원 · 비교 기준 삭제" onClick={() => { setDraft(initialDraft()); setBaseline(null); }}>
           <RotateCcw size={16} aria-hidden="true" /> 전체 초기화
         </button>
       </header>
@@ -137,7 +137,7 @@ export function DamageCalculator() {
           <section className={styles.comparison} aria-labelledby="damage-comparison-heading">
             <div className={styles.comparisonHeading}><div><h3 id="damage-comparison-heading"><Scale size={20} aria-hidden="true" /> 비교 기준</h3></div></div>
             <button type="button" className={`${workspace.button} ${styles.baselineButton}`} disabled={!result} onClick={() => { if (result) setBaseline({ ...result }); }}><Check size={16} aria-hidden="true" />{baseline ? '현재 값으로 기준 갱신' : '현재 값을 비교 기준으로 설정'}</button>
-            {baseline ? <div className={styles.comparisonMetrics} aria-live="polite"><div><span>기준 데미지</span><strong data-testid="damage-baseline">{formatNumber.format(baseline.expected)}</strong></div><div><span>데미지 차이</span><strong className={difference !== null && difference < 0 ? styles.decrease : styles.increase} data-testid="damage-difference">{difference === null ? '—' : `${difference > 0 ? '+' : ''}${formatNumber.format(difference)}`}</strong><small>{!result ? '입력값 확인 필요' : percentage !== null ? comparisonText : '기준이 0이면 비율 비교 불가'}</small></div></div> : <div className={styles.baselineEmpty}><span className={styles.baselineDash}>—</span><p>비교 기준을 설정하면<br />변경 전후의 데미지 차이가 표시됩니다.</p></div>}
+            {baseline ? <div className={styles.comparisonMetrics} aria-live="polite"><div><span>기준 데미지</span><strong data-testid="damage-baseline">{formatNumber.format(baseline.expected)}</strong></div><div><span>데미지 차이</span><strong className={difference !== null && difference < 0 ? styles.decrease : styles.increase} data-testid="damage-difference">{difference === null ? '—' : `${difference > 0 ? '+' : ''}${formatNumber.format(difference)}`}</strong><small>{!result ? '입력값 확인 필요' : percentage !== null ? comparisonText : '기준이 0이면 비율 비교 불가'}</small></div></div> : <div className={styles.baselineEmpty}><span className={styles.baselineDash}>—</span><p>비교 기준을 설정하면<br />변경 전후 데미지 차이 표시</p></div>}
           </section>
 
         </aside>

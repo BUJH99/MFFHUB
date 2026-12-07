@@ -170,7 +170,7 @@ describe('SkillRotationPanel editor wiring', () => {
     const hidden = panel(createEditor({ editing: true }), { active: false });
     expect(hidden.find((element) => element.props['data-testid'] === 'skill-rotation-panel').props.hidden).toBe(true);
     const loading = panel(createEditor({ ready: false }));
-    expect(loading.text()).toContain('저장한 로테이션을 불러오는 중입니다.');
+    expect(loading.text()).toContain('저장한 로테이션 불러오는 중');
     expect(loading.controls()).toEqual([]);
     expect(elementTree(loading.tree).filter((element) => element.type === 'button')).toEqual([]);
   });

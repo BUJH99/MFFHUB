@@ -401,7 +401,7 @@ export function TeamUpCollectionPanel({ collections, onCollectionLevelChange, on
         <TeamUpDialog title={dialog === 'guide' ? '팀업 가이드' : '팀업 옵션 효과'} onClose={() => setDialog(null)}>
           {dialog === 'guide' ? (
             <div className={styles.guide}>
-              <h4>컬렉션 레벨 · 0–18</h4><p>컬렉션 레벨에 따라 해당 팀 멤버의 모든 공격력과 관통 효과가 증가합니다. 아래 수치는 각 레벨의 누적 효과입니다.</p>
+              <h4>컬렉션 레벨 · 0–18</h4><p>컬렉션 레벨 → 해당 팀 멤버 모든 공격력·관통 효과 증가 · 아래 수치 = 레벨별 누적 효과</p>
               <table className={styles.effectTable}><thead><tr><th>레벨</th><th>모든 공격력</th><th>관통</th></tr></thead><tbody>{teamUpLevelEffects.map((levelEffect) => <tr key={levelEffect.level}><th>Lv. {levelEffect.level}</th><td>+{levelEffect.allBasicAttack}%</td><td>+{levelEffect.pierce}%</td></tr>)}</tbody></table>
               <h4>옵션 레벨 · 0–10</h4><p>컬렉션 레벨과 별도로 설정 · 옵션 레벨만큼 슬롯이 열리며, 각 슬롯에는 중복되지 않는 옵션 한 개 선택 가능 · 옵션 레벨을 낮추면 잠기는 슬롯의 선택이 해제됨</p>
             </div>
@@ -409,7 +409,7 @@ export function TeamUpCollectionPanel({ collections, onCollectionLevelChange, on
             <div className={styles.guide}>
               <p>해금된 슬롯에서 아래 옵션 선택 가능 · 현재 화면은 옵션 종류를 기록하며, 개별 옵션의 상세 수치는 합산하지 않음</p>
               <dl className={styles.optionDefinitions}>{teamUpOptionDefinitions.map((option) => <div key={option.id}><dt>{option.shortLabel}</dt><dd>{option.label}</dd></div>)}</dl>
-              <p>컬렉션의 공격력·관통 보너스는 컬렉션 레벨을 기준으로 별도 계산됩니다.</p>
+              <p>공격력·관통 보너스는 컬렉션 레벨 기준 별도 계산</p>
             </div>
           )}
         </TeamUpDialog>

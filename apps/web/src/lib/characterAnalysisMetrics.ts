@@ -136,8 +136,8 @@ export const fieldCoverage = [
 
 export function setupChecks(rows: readonly AnalysisRow[]) {
   return [
-    { key: 't4-gear', label: 'T4 · CTP 대신 오벨리스크/미장착', detail: '세팅 현황 확인용이며 CTP가 반드시 필요한 캐릭터라는 뜻은 아닙니다.', ids: rows.filter(row => row.build.tier === 'T4' && (row.gear.kind === 'obelisk' || row.gear.kind === 'empty')).map(row => row.id) },
-    { key: 'gear-unknown', label: '특수장비 미입력·분류 미확인', detail: '종류를 판단할 수 없어 장착률 계산에서 제외됩니다.', ids: rows.filter(row => !knownGear(row)).map(row => row.id) },
+    { key: 't4-gear', label: 'T4 · CTP 대신 오벨리스크/미장착', detail: '세팅 현황 확인용 · CTP 필수 캐릭터라는 뜻 아님', ids: rows.filter(row => row.build.tier === 'T4' && (row.gear.kind === 'obelisk' || row.gear.kind === 'empty')).map(row => row.id) },
+    { key: 'gear-unknown', label: '특수장비 미입력·분류 미확인', detail: '종류 판단 불가 → 장착률 계산 제외', ids: rows.filter(row => !knownGear(row)).map(row => row.id) },
     { key: 'artifact-missing', label: '아티팩트 별 수 미입력', detail: '전용 아티팩트의 보유 여부는 별 수만으로 확인하지 않음', ids: rows.filter(row => row.build.artifactStars === null).map(row => row.id) },
     { key: 'uniform-rank', label: '보유 유니폼 등급 미입력', detail: '보유로 저장했지만 유효한 등급이 없는 유니폼 있음', ids: rows.filter(row => row.uniforms.some(item => item.owned === true && item.rank === null)).map(row => row.id) },
     { key: 'uniform-selected', label: '선택 외형과 보유 표시 불일치', detail: '미보유 유니폼을 선택했거나 카탈로그에서 외형을 찾지 못 완료', ids: rows.filter(row => row.issues.some(issue => issue.startsWith('uniform:'))).map(row => row.id) },

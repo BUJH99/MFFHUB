@@ -115,7 +115,7 @@ export function OtherworldArena({ rows, options, restrictions, restrictedIds, on
       restrictedIds={restrictedIds} onAdd={addRestriction} onClose={() => setPicker(null)} />}
     {confirmation && <ConfirmDialog titleId="otherworld-confirm-title" dismissOnBackdrop
       title={confirmation.kind === 'row' ? '덱 초기화' : '제한 목록 비우기'}
-      description={confirmation.kind === 'row' ? `${confirmation.label}을 기본 구성으로 되돌립니다.` : '등록한 제한 캐릭터를 모두 해제합니다.'}
+      description={confirmation.kind === 'row' ? `${confirmation.label} 기본 구성으로 복원` : '등록한 제한 캐릭터 모두 해제'}
       confirmLabel={confirmation.kind === 'row' ? '초기화' : '전체 해제'} classNames={pvpConfirmStyles}
       onClose={() => setConfirmation(null)} onConfirm={() => {
         if (confirmation.kind === 'row') onResetRow(confirmation.rowIndex);

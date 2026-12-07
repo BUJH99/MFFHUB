@@ -48,7 +48,7 @@ export function validateLoginId(loginId: string) {
 }
 
 export function validatePassword(password: string) {
-  if (password.length < 6) return '비밀번호는 6자 이상이어야 합니다.';
+  if (password.length < 6) return '비밀번호 6자 이상 필요';
   return null;
 }
 
@@ -79,8 +79,8 @@ export function formatAuthError(error: unknown) {
   if (code === 'invalid_credentials' || message.includes('Invalid login credentials')) return '아이디·이메일과 비밀번호 확인 필요';
   if (code === 'email_not_confirmed') return '받은 이메일의 가입 확인 링크 먼저 열기';
   if (code === 'over_email_send_rate_limit') return '메일 전송 한도에 도달 완료 · 잠시 후 다시 시도';
-  if (message.includes('User already registered')) return '이미 사용 중인 아이디입니다.';
-  if (message.includes('Password should be at least')) return '비밀번호는 6자 이상이어야 합니다.';
+  if (message.includes('User already registered')) return '이미 사용 중인 아이디';
+  if (message.includes('Password should be at least')) return '비밀번호 6자 이상 필요';
   return message;
 }
 

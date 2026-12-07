@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleHelp, Minus, Plus, RotateCcw, Search, X } from 'lucide-react';
+import { Check, CircleHelp, Minus, Plus, RotateCcw, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { emblemCatalog, emblemCollections, emblemLevelTable, type Emblem, type EmblemCollectionId } from '@mff-data-hub/data';
 import { AccountSectionHeader } from '@/components/AccountSectionHeader';
@@ -38,7 +38,7 @@ const searchText = new Map(emblemCatalog.map(emblem => [emblem.id, normalizeSear
 ].join(' '))]));
 const rarityOptions = [{ value: '', label: '전체 등급' }, ...Object.entries(emblemRarityLabels).map(([value, label]) => ({ value, label }))];
 const modeOptions = [{ value: '', label: '전체 모드' }, ...modeFilterOrder.map(value => ({ value, label: emblemModeLabels[value] }))];
-const ownershipOptions = [{ value: '', label: '전체 보유' }, { value: 'owned', label: '보유' }, { value: 'missing', label: '미보유' }];
+const ownershipOptions = [{ value: '', label: '전체 보유' }, { value: 'owned', label: '보유' }, { value: 'missing', label: '미보유' }] as const;
 const categoryOptions = [{ value: '', label: '전체 유형' }, ...Object.entries(emblemBuffCategoryLabels).map(([value, label]) => ({ value, label }))];
 const materialLabels = { data: '엠블럼 데이터', kits: '강화 키트', gold: '골드' } as const;
 
@@ -62,27 +62,27 @@ function EmblemCard({ emblem, level, selected, ready, onSelect, onToggle }: {
   emblem: Emblem; level: number; selected: boolean; ready: boolean; onSelect: (button: HTMLButtonElement) => void; onToggle: () => void;
 }) {
   const owned = level > 0;
-  return <li className={styles.card} data-selected={selected}>
+  return <li className={styles.card} data-selected={selected} data-owned={owned}>
     <button type="button" className={styles.cardSelect} onClick={event => onSelect(event.currentTarget)} aria-pressed={selected}
       aria-label={`${emblem.nameKo} (${emblem.nameEn}) 상세 보기`} aria-controls="emblem-inspector" data-emblem-id={emblem.id}>
-      <span className={styles.chips}>
-        <Rarity rarity={emblem.rarity} />
-        <span className={styles.chip} data-accent={emblem.modeScope === 'all'}>{emblem.modeScope === 'timeline' ? '타임라인' : emblemModeLabels[emblem.modeScope]}</span>
-      </span>
       <span className={styles.medallionTile} data-rarity={emblem.rarity} data-owned={owned}>
         <MffImage className={styles.medallion} src={emblem.imageUrl} alt="" width={68} height={68} unoptimized />
-        <span className={styles.cardLevel}>Lv.{level}{owned ? <span className={styles.stars}> ★{getEmblemStars(level)}</span> : null}</span>
       </span>
-      <span className={styles.cardName}><strong>{emblem.nameKo}</strong><small lang="en">{emblem.nameEn}</small></span>
-      <span className={styles.cardEffect}>
-        <span>{emblem.buffKo}</span>
-        {owned ? <strong className={styles.value}>{formatStat(getEmblemStatValue(emblem, level))}</strong>
-          : <small>Lv.1 {formatStat(emblem.levels[0])} · 최대 {formatStat(getEmblemStatValue(emblem, emblemMaxLevel))}</small>}
+      <span className={styles.cardBody}>
+        <span className={styles.cardName}><strong>{emblem.nameKo}</strong><small lang="en">{emblem.nameEn}</small></span>
+        <span className={styles.cardEffect}><span>{emblem.buffKo}</span>
+          {owned ? <strong className={styles.value}>{formatStat(getEmblemStatValue(emblem, level))}</strong>
+            : <small>최대 {formatStat(getEmblemStatValue(emblem, emblemMaxLevel))}</small>}</span>
+        <span className={styles.cardMeta}>
+          <Rarity rarity={emblem.rarity} />
+          <span className={styles.chip} data-accent={emblem.modeScope === 'all'}>{emblem.modeScope === 'timeline' ? '타임라인' : emblemModeLabels[emblem.modeScope]}</span>
+          <span className={styles.cardLevel} data-owned={owned}>{owned ? <>Lv.{level}<b className={styles.stars}>★{getEmblemStars(level)}</b></> : '미보유'}</span>
+        </span>
       </span>
     </button>
-    <button type="button" className={styles.ownership} disabled={!ready} aria-pressed={owned}
+    <button type="button" className={styles.ownToggle} disabled={!ready} aria-pressed={owned} title={owned ? '보유 해제' : '보유로 표시'}
       aria-label={`${emblem.nameKo} (${emblem.nameEn}) 보유 여부`} onClick={event => { event.stopPropagation(); onToggle(); }}>
-      {owned ? '보유' : '미보유'}
+      <Check size={14} strokeWidth={3} aria-hidden="true" />
     </button>
   </li>;
 }
@@ -141,7 +141,7 @@ function StatSummary({ summary }: { summary: Summary }) {
     {modeOrder.map(mode => <section key={mode} className={styles.box} data-highlight={mode === 'all'} aria-labelledby={`emblem-stats-${mode}`}>
       <h3 id={`emblem-stats-${mode}`}>{emblemModeLabels[mode]} 적용{mode === 'all' ? ' (신화)' : ''}</h3>
       {mode === 'world-boss' ? <>
-        <p className={styles.note}>월드 보스 전용과 모든 모드 효과를 합산한 수치입니다.</p>
+        <p className={styles.note}>월드 보스 전용 + 모든 모드 효과 합산</p>
         <StatRows rows={summary.worldBossCombinedStats} />
         <details className={styles.dedicatedStats}><summary>월드 보스 전용 수치</summary><StatRows rows={summary.statsByMode[mode]} /></details>
       </> : <StatRows rows={summary.statsByMode[mode]} />}
@@ -167,9 +167,9 @@ function EmblemDialog({ title, children, onClose }: { title: string; children: R
 function UpgradeGuide({ onClose }: { onClose: () => void }) {
   return <EmblemDialog title="엠블럼 강화 가이드" onClose={onClose}>
     <ul className={styles.mechanics}>
-      <li>Lv.1부터 효과가 활성화되며 Lv.20·30·40·50·60에서 별이 하나씩 늘어납니다.</li>
-      <li>신화 엠블럼은 모든 모드에 적용됩니다. 같은 효과는 해당 모드 안에서 합산됩니다.</li>
-      <li>컬렉션에 속한 엠블럼의 별을 모으면 패시브 보상 단계와 별 수 해금 보상이 열립니다.</li>
+      <li>Lv.1 효과 활성 · Lv.20·30·40·50·60마다 별 +1</li>
+      <li>신화 엠블럼 → 모든 모드 적용 · 같은 효과는 모드별 합산</li>
+      <li>컬렉션 엠블럼 별 누적 → 패시브 보상 단계·별 수 해금 보상 오픈</li>
     </ul>
     <table className={`${styles.table} ${styles.numericTable}`}>
       <caption>Lv.1~60 단계별 강화 비용</caption>
@@ -361,12 +361,11 @@ export function EmblemInventorySection() {
         const name = emblemCollectionLabels[id];
         return <div className={styles.collectionCard} key={id} data-active={collectionFilter === id}>
           <button type="button" aria-pressed={collectionFilter === id} onClick={() => selectCollection(id)}>
-            <strong>{name}</strong>
-            <span className={styles.chip}>{collection ? emblemModeLabels[collection.modeScope] : '월드 보스 · 모든 모드'}</span>
-            <span className={styles.collectionCounts}><span>보유 {progress.ownedCount}/{progress.totalCount}</span><b className={styles.stars}>★{progress.stars}/{progress.maxStars}</b></span>
-            <span className={styles.collectionFooter}>{collection ? `패시브 Lv.${progress.activePassiveLevel}` : '드롭 전용'}</span>
+            <span className={styles.collectionHead}><strong>{name}</strong><span className={styles.chip}>{collection ? emblemModeLabels[collection.modeScope] : '월드 보스 · 모든 모드'}</span></span>
+            <span className={styles.collectionStars}><b className={styles.stars}>★{progress.stars}</b><small>/ {progress.maxStars}</small></span>
+            <Progress value={progress.stars} max={progress.maxStars} label={`${name} 컬렉션 별`} />
+            <span className={styles.collectionCounts}><span>보유 {progress.ownedCount}/{progress.totalCount}</span><span>{collection ? `패시브 Lv.${progress.activePassiveLevel}` : '드롭 전용'}</span></span>
           </button>
-          <Progress value={progress.stars} max={progress.maxStars} label={`${name} 컬렉션 별`} />
         </div>;
       })}
     </div>
@@ -376,10 +375,14 @@ export function EmblemInventorySection() {
         <input ref={searchRef} type="search" value={query} placeholder="이름(한·영)·버프·획득처 검색" aria-label="이름(한·영)·버프·획득처 검색" onChange={event => { setQuery(event.currentTarget.value); setTab('catalog'); }} />
         {query ? <button type="button" className={accountPage.iconButton} aria-label="검색어 지우기" onClick={() => { setQuery(''); searchRef.current?.focus(); }}><X size={15} aria-hidden="true" /></button> : null}
       </div>
+      <div className={`${accountPage.segmented} ${styles.ownSegment}`} role="group" aria-label="보유 필터">
+        {ownershipOptions.map(option => <button key={option.value} type="button" aria-pressed={ownership === option.value} onClick={() => { setOwnership(option.value); setTab('catalog'); }}>
+          {option.value ? option.label : '전체'}<small>{option.value === 'owned' ? summary.ownedCount : option.value === 'missing' ? emblemCatalog.length - summary.ownedCount : emblemCatalog.length}</small>
+        </button>)}
+      </div>
       <div className={styles.filters}>
         <CardSelect label="등급 필터" value={rarity} options={rarityOptions} onChange={value => { setRarity(value); setTab('catalog'); }} />
         <CardSelect label="적용 모드 필터" value={mode} options={modeOptions} onChange={value => { setMode(value); setTab('catalog'); }} />
-        <CardSelect label="보유 필터" value={ownership} options={ownershipOptions} onChange={value => { setOwnership(value); setTab('catalog'); }} />
         <CardSelect label="유형 필터" value={category} options={categoryOptions} onChange={value => { setCategory(value); setTab('catalog'); }} />
       </div>
       <button type="button" className={accountPage.iconButton} disabled={!ready} aria-label="엠블럼 레벨 초기화" title="엠블럼 레벨 초기화" onClick={() => setDialog('reset')}><RotateCcw size={16} aria-hidden="true" /></button>
@@ -417,7 +420,7 @@ export function EmblemInventorySection() {
       <StatTable emblem={selected} levels={emblemLevelTable.map(row => row.level)} currentLevel={selectedLevel} label="엠블럼 전체 레벨 수치" />
     </EmblemDialog> : null}
     {dialog === 'reset' ? <ConfirmDialog titleId="emblem-reset-title" title="엠블럼 레벨 초기화"
-      description="이 계정의 모든 엠블럼 레벨을 0으로 초기화합니다." descriptionId="emblem-reset-description" dismissOnBackdrop
+      description="이 계정의 모든 엠블럼 레벨 → 0" descriptionId="emblem-reset-description" dismissOnBackdrop
       classNames={{ dialog: styles.dialog, actions: styles.dialogActions, cancel: styles.textButton, confirm: styles.confirm, error: styles.error }}
       onConfirm={() => persist(() => ({}))} onClose={() => setDialog(null)} /> : null}
   </section>;

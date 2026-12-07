@@ -525,8 +525,8 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
             <div className={styles.configurationNotice} role="status">
               <AlertTriangle size={20} aria-hidden="true" />
               <div>
-                <strong>Supabase 환경변수가 필요합니다.</strong>
-                <p>`.env.local`에 URL과 anon key를 넣으면 로그인, 회원가입, 개인 데이터 저장이 활성화됩니다.</p>
+                <strong>Supabase 환경변수 필요</strong>
+                <p>`.env.local`에 URL·anon key 입력 → 로그인·회원가입·개인 데이터 저장 활성화</p>
               </div>
             </div>
           ) : null}

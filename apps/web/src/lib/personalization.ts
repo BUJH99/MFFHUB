@@ -58,7 +58,7 @@ export type PersonalSyncState = {
   lastSyncedAt: string | null;
 };
 
-let state: PersonalSyncState = { phase: 'guest', userId: null, pendingCount: 0, conflicts: [], message: '게스트 데이터는 이 브라우저에 보관됩니다.', lastSyncedAt: null };
+let state: PersonalSyncState = { phase: 'guest', userId: null, pendingCount: 0, conflicts: [], message: '게스트 데이터 → 이 브라우저에 보관', lastSyncedAt: null };
 const stateListeners = new Set<() => void>();
 let currentController: PersonalSyncController | null = null;
 export function getPersonalSyncState() { return state; }
@@ -82,8 +82,8 @@ function messageForError(error: unknown) {
   const message = error instanceof Error ? error.message : typeof error === 'object' && error && 'message' in error ? String(error.message) : String(error);
   if (error instanceof Error && error.name === 'AccountStorageDraftConflictError') return message;
   if (/quota|브라우저 임시 저장|저장 권한|저장 공간/i.test(message)) return '브라우저 저장 공간이 부족하거나 저장 권한 없음 · 임시 저장 내용은 보관 중이며, 공간과 권한을 확인한 뒤 다시 시도';
-  if (/jwt|token.*expired|session.*expired|not authenticated/i.test(message)) return '로그인 세션 만료됨 · 다시 로그인하면 저장을 이어갑니다.';
-  if (/function.*does not exist|schema cache|PGRST202|column.*version/i.test(message)) return '서버 동기화 준비가 필요합니다. 변경 내용은 이 계정의 브라우저에 보관 중입니다.';
+  if (/jwt|token.*expired|session.*expired|not authenticated/i.test(message)) return '로그인 세션 만료됨 · 다시 로그인 시 저장 재개';
+  if (/function.*does not exist|schema cache|PGRST202|column.*version/i.test(message)) return '서버 동기화 준비 필요 · 변경 내용 → 이 계정 브라우저에 보관 중';
   return '동기화에 연결 실패 · 변경 내용은 이 계정의 브라우저에 보관 중';
 }
 export function notifyPersonalDataHydrated(keys: string[], owner = getAccountScope()) {
@@ -184,7 +184,7 @@ export class PersonalSyncController {
   private async run(refresh: boolean) {
     try {
       restoreAccountFallbacks(this.owner);
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) { this.emit('offline', '오프라인입니다. 연결되면 이 계정의 변경 내용을 다시 저장합니다.'); return; }
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) { this.emit('offline', '오프라인 → 연결 시 이 계정 변경 내용 다시 저장'); return; }
       if (refresh) await this.refreshFromServer();
       let replayAcknowledged = false;
       for (const key of this.keys()) {
@@ -256,7 +256,7 @@ export function startPersonalSync(transport: PersonalSyncTransport, owner = getA
   currentController?.stop();
   if (!owner.userId) {
     currentController = null;
-    publishState({ phase: 'guest', userId: null, pendingCount: 0, conflicts: [], message: '게스트 데이터는 이 브라우저에 보관됩니다.', lastSyncedAt: null });
+    publishState({ phase: 'guest', userId: null, pendingCount: 0, conflicts: [], message: '게스트 데이터 → 이 브라우저에 보관', lastSyncedAt: null });
     return null;
   }
   const controller = new PersonalSyncController(transport, owner);

@@ -99,7 +99,7 @@ export function connectAccount(expected: Session, identifier: string, password: 
     const { session, id, client } = await sameSession(expected);
     const admin = await readAppProfile(session.user.id, client);
     if (admin?.role !== 'admin') throw new Error('관리자만 계정 연결 가능');
-    if (connectionFor(session, admin)) throw new Error('연결할 수 있는 일반 계정은 하나입니다.');
+    if (connectionFor(session, admin)) throw new Error('연결 가능한 일반 계정 1개');
 
     const isolated = createIsolatedSessionClient();
     const email = signInEmail(identifier);

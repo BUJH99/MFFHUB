@@ -284,7 +284,7 @@ describe('quiet authentication tabs and form rendering without authentication', 
 
   it('retains the configuration notice and suppresses unavailable forms without Supabase configuration', () => {
     const screen = authScreen({ configured: false });
-    expect(textContent(screen.find((element) => element.props.role === 'status'))).toContain('Supabase 환경변수가 필요합니다.');
+    expect(textContent(screen.find((element) => element.props.role === 'status'))).toContain('Supabase 환경변수 필요');
     expect(screen.elements().filter((element) => element.type === 'form')).toHaveLength(0);
     expect(screen.elements().some((element) => element.type === screen.helpers.AuthTabs)).toBe(false);
     expect(screen.forbiddenAuthCall).not.toHaveBeenCalled();

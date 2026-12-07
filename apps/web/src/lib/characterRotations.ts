@@ -120,7 +120,7 @@ function readStoreForSave(): CharacterRotationStore {
   if (typeof window === 'undefined') throw new Error('로테이션은 브라우저에서 저장 가능');
   let raw: string | null;
   try { raw = accountStorage.getItem(rotationStorageKey); }
-  catch { throw new Error('기존 로테이션을 읽을 수 없어 저장하지 않았습니다. 브라우저 저장 권한 확인 필요'); }
+  catch { throw new Error('기존 로테이션 읽기 불가 → 저장 안 함 · 브라우저 저장 권한 확인 필요'); }
   if (raw === null) return {};
   let parsed: unknown;
   try { parsed = JSON.parse(raw); }

@@ -4,16 +4,15 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ArrowDownToLine, ChevronLeft, ChevronRight, FilePenLine, MessageSquareText, RefreshCw, Search, Trophy, X } from 'lucide-react';
 import Image from '@/components/ui/MffImage';
 import { getAccountScope, isCurrentAccountScope, accountStorage } from '@/lib/accountStorage';
-import { getKstDateKey } from '@/lib/allianceBattle';
+import { getKstDateKey, getRestrictionIcons } from '@/lib/allianceBattle';
 import { pveWeeklyModes, type PveWeeklyContent } from '@/lib/scoreDisplay';
 import { formatScore, mergeEntries, type ScoreEntry } from '@/lib/userScores';
 import { buildScoreRankings, formatScoreDifference, isScoreDate, recordsToScoreEntries, scoreConditionFor, scoreConditionKey, scoreConditionOptions, scoreConditionsForDate, scoreRangeError, scoreWeekRange, shiftScoreDate, type ScoreDateRange, type ScoreModeFilter, type ScoreRanking, type ScoreRankingView } from '@/lib/scoreComparison';
 import { createManualTeamSnapshot, createRecord, readStoredRecords, recordScoreStorageKey, withRecordTeamSnapshot } from '@/lib/scoreRecords';
 import { deleteScoreEntry, saveScoreEntry } from '@/lib/scoreData';
 import { useScoreData } from '@/lib/useScoreData';
-import { useModalDialog } from '@/lib/useModalDialog';
+import { isDialogBackdropClick, useModalDialog } from '@/lib/useModalDialog';
 import { ScoreQuickEditor } from '@/components/ScoreQuickEditor';
-import { ScoreConditionChips, ScoreTeamPreview } from '@/components/ScoreTeamControls';
 import { PageHero } from '@/components/ui/PageHero';
 import styles from './UserScoreSection.module.css';
 
@@ -22,42 +21,70 @@ const avatarTone = (name: string) => avatarTones[[...name].reduce((sum, char) =>
 
 export { scoreDraftForDate } from '@/components/ScoreQuickEditor';
 
+const modeTone: Record<PveWeeklyContent, string> = { ABX: 'abx', ABL: 'abl', 'Infinity Challenge': 'ic' };
+const modeName = (content: PveWeeklyContent) => content === 'Infinity Challenge' ? '인피니티' : pveWeeklyModes.find((mode) => mode.content === content)?.label ?? content;
+const weekdayOf = (value: string) => ['일', '월', '화', '수', '목', '금', '토'][new Date(`${value}T00:00:00Z`).getUTCDay()];
+const shortDate = (value: string) => `${value.slice(5).replace('-', '.')} ${weekdayOf(value)}`;
+const friendlyError = (message: string) => /failed to fetch|network|load failed/i.test(message) ? '랭킹 서버 연결 실패' : message;
+
+function RankBadge({ rank }: { rank: number }) {
+  return rank <= 3 ? <span className={styles.medal} data-rank={rank} aria-label={`${rank}위`}>{rank}</span> : <span className={styles.rankNo}>{rank}위</span>;
+}
+
+function DetailHead({ row, titleId, onClose }: { row: ScoreRanking; titleId: string; onClose: () => void }) {
+  return <header className={styles.detailHead}>
+    <span className={styles.avatar} data-size="lg" data-tone={avatarTone(row.playerNickname)} aria-hidden="true">{row.playerNickname.trim().charAt(0).toUpperCase() || '?'}</span>
+    <div><h3 id={titleId}>{row.playerNickname}{row.isMine ? <small>나</small> : null}</h3><span><RankBadge rank={row.rank} /><strong>{formatScore(row.total)}</strong></span></div>
+    <button type="button" className={styles.ghostIcon} aria-label="랭킹 기록 닫기" onClick={onClose}><X size={18} /></button>
+  </header>;
+}
+
+function DetailEntry({ entry, showDate, showScore, onApply }: { entry: ScoreEntry; showDate?: boolean; showScore?: boolean; onApply?: (entry: ScoreEntry) => void }) {
+  const content = entry.content as PveWeeklyContent;
+  const members = (entry.teamSnapshot?.members ?? []).filter((member): member is NonNullable<typeof member> => Boolean(member));
+  const condition = scoreConditionFor(entry.scoreDate, content, entry.teamSnapshot);
+  return <section className={styles.detailEntry}>
+    <div className={styles.detailMeta}>
+      <span className={styles.modeBadge} data-mode={modeTone[content]}>{modeName(content)}</span>
+      {condition ? <span className={styles.condIcons}>{getRestrictionIcons(condition).map((icon) => <Image key={`${icon.kind}-${icon.key}`} src={icon.src} alt={icon.label} title={icon.label} width={22} height={22} unoptimized />)}</span> : null}
+      {showDate ? <span className={styles.detailDate}>{shortDate(entry.scoreDate)}</span> : null}
+      {showScore ? <strong className={styles.detailScore}>{formatScore(entry.score)}</strong>
+        : entry.teamSnapshot?.releaseVersion ? <span className={styles.metaChip}>공용 v{entry.teamSnapshot.releaseVersion} 기준</span> : null}
+    </div>
+    {members.length ? <ul className={styles.detailTeam}>{members.map((member, index) => <li key={`${member.characterId}-${index}`}>
+      <Image src={member.portraitUrl} alt="" width={56} height={56} unoptimized /><span>{member.characterName}</span>
+    </li>)}</ul> : <p className={styles.detailEmpty}>팀 상세 없음</p>}
+    {entry.memo ? <p className={styles.detailMemo}><MessageSquareText size={15} aria-hidden="true" />{entry.memo}</p> : null}
+    {onApply && members.length ? <button className={styles.applyTeam} type="button" onClick={() => onApply(entry)}><ArrowDownToLine size={16} aria-hidden="true" />이 팀 → 내 기록에 적용</button> : null}
+  </section>;
+}
+
 function RankingDetail({ row, onClose }: { row: ScoreRanking; onClose: () => void }) {
   const dialogRef = useModalDialog();
-  return <dialog ref={dialogRef} className={styles.detailDialog} aria-labelledby="score-ranking-detail-title" onCancel={(event) => { event.preventDefault(); onClose(); }}>
-    <header><div><p>{row.rank}위 · {formatScore(row.total)}점</p><h3 id="score-ranking-detail-title">{row.playerNickname}의 비교 기록</h3></div><button type="button" onClick={onClose} aria-label="랭킹 기록 닫기"><X size={21} /></button></header>
-    <div className={styles.detailBody}>{row.entries.map((entry) => <article key={`${entry.scoreDate}-${entry.content}`}>
-      <div className={styles.detailLine}><strong>{entry.scoreDate} · {pveWeeklyModes.find((mode) => mode.content === entry.content)?.label}</strong><b>{formatScore(entry.score)}점</b></div>
-      <ScoreConditionChips condition={scoreConditionFor(entry.scoreDate, entry.content, entry.teamSnapshot)} />
-      {entry.memo ? <p className={styles.detailMemo}>{entry.memo}</p> : null}
-      {entry.teamSnapshot ? <ScoreTeamPreview snapshot={entry.teamSnapshot} compact /> : <p className={styles.note}>첨부한 팀 상세 없음</p>}
-      {entry.teamSnapshot?.releaseVersion ? <p className={styles.note}>저장한 공용 기준 v{entry.teamSnapshot.releaseVersion}</p> : null}
-    </article>)}</div>
+  const entries = [...row.entries].sort((a, b) => b.scoreDate.localeCompare(a.scoreDate) || a.content.localeCompare(b.content));
+  return <dialog ref={dialogRef} className={styles.detailDialog} aria-labelledby="score-ranking-detail-title" onCancel={(event) => { event.preventDefault(); onClose(); }}
+    onClick={(event) => { if (isDialogBackdropClick(event)) onClose(); }}>
+    <DetailHead row={row} titleId="score-ranking-detail-title" onClose={onClose} />
+    <div className={styles.detailBody}>{entries.map((entry) => <DetailEntry key={`${entry.scoreDate}-${entry.content}`} entry={entry} showDate showScore />)}</div>
   </dialog>;
 }
 
 function RankingTeam({ entry }: { entry?: ScoreEntry }) {
   const members = entry?.teamSnapshot?.members ?? [];
   return members.some(Boolean) ? <span className={styles.rankTeam} title={entry?.content}>{members.map((member, index) => (
-    member ? <Image key={index} src={member.portraitUrl} alt={member.characterName} title={member.characterName} width={30} height={30} unoptimized /> : null
+    member ? <Image key={index} src={member.portraitUrl} alt={member.characterName} title={member.characterName} width={36} height={36} unoptimized /> : null
   ))}</span> : <span className={styles.rankMissing}>—</span>;
 }
 
 function RankingDayDetail({ row, mine, onClose, onApply }: { row: ScoreRanking; mine?: ScoreRanking; onClose: () => void; onApply: (entry: ScoreEntry) => void }) {
   const detail = useRef<HTMLElement>(null);
   useEffect(() => { if (window.matchMedia('(max-width: 920px)').matches) detail.current?.focus(); }, [row.userId]);
-  return <aside ref={detail} tabIndex={-1} className={styles.dayDetail} aria-label={`${row.playerNickname} 기록 상세`}>
-    <header><span className={styles.avatar} data-tone={avatarTone(row.playerNickname)} aria-hidden="true">{row.playerNickname.charAt(0)}</span>
-      <div><h3>{row.playerNickname}</h3><span>{row.rank}위 · {formatScore(row.total)}점</span></div>
-      <button type="button" className={styles.iconButton} aria-label="랭킹 기록 닫기" onClick={onClose}><X size={18} /></button></header>
-    {row.entries.map((entry) => <section key={`${entry.scoreDate}-${entry.content}`} className={styles.dayEntry}>
-      <div><strong>{pveWeeklyModes.find((item) => item.content === entry.content)?.label}</strong><span>{entry.teamSnapshot?.releaseVersion ? `공용 v${entry.teamSnapshot.releaseVersion} 기준` : entry.scoreDate}</span></div>
-      <ScoreConditionChips condition={scoreConditionFor(entry.scoreDate, entry.content, entry.teamSnapshot)} />
-      {entry.teamSnapshot?.members.some(Boolean) ? <ScoreTeamPreview snapshot={entry.teamSnapshot} compact showAppearance /> : <p>첨부한 팀 상세 없음</p>}
-      {entry.memo ? <p>{entry.memo}</p> : null}
-      {entry.teamSnapshot?.members.some(Boolean) && !row.isMine ? <button className={styles.applyTeam} type="button" onClick={() => onApply(entry)}><ArrowDownToLine size={15} aria-hidden="true" />이 팀 → 내 기록에 적용</button> : null}
-    </section>)}
-    <dl className={styles.detailComparison}><div><dt>내 점수</dt><dd>{mine ? formatScore(mine.total) : '—'}</dd></div><div><dt>차이</dt><dd>{mine ? formatScoreDifference(mine.total - row.total) : '—'}</dd></div></dl>
+  const difference = mine ? mine.total - row.total : undefined;
+  return <aside ref={detail} tabIndex={-1} className={styles.dayDetail} aria-labelledby="score-day-detail-title">
+    <DetailHead row={row} titleId="score-day-detail-title" onClose={onClose} />
+    {row.entries.map((entry) => <DetailEntry key={`${entry.scoreDate}-${entry.content}`} entry={entry} showScore={row.entries.length > 1} onApply={row.isMine ? undefined : onApply} />)}
+    {!row.isMine ? <dl className={styles.detailComparison}><div><dt>내 점수</dt><dd>{mine ? formatScore(mine.total) : '—'}</dd></div>
+      <div><dt>차이</dt><dd data-sign={difference === undefined || difference === 0 ? undefined : difference > 0 ? 'up' : 'down'}>{difference === undefined ? '—' : formatScoreDifference(difference)}</dd></div></dl> : null}
   </aside>;
 }
 
@@ -89,6 +116,9 @@ export function UserScoreSection({ compareDate, onCompareHandled, onTeamApplied 
   const [statusError, setStatusError] = useState(false);
   const [detail, setDetail] = useState<ScoreRanking | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const editorRef = useRef<HTMLDialogElement>(null);
+  const openEditor = () => { const dialog = editorRef.current; if (dialog && !dialog.open) dialog.showModal(); };
+  const closeEditor = () => editorRef.current?.close();
   const pickerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!pickerOpen) return;
@@ -205,8 +235,7 @@ export function UserScoreSection({ compareDate, onCompareHandled, onTeamApplied 
 
   const ahead = mine && mine.rank > 1 ? [...rankings].reverse().find((row) => row.total > mine.total) : undefined;
   const rangeDays = Math.round((Date.parse(effectiveRange.end) - Date.parse(effectiveRange.start)) / 86_400_000) + 1;
-  const weekday = (value: string) => ['일', '월', '화', '수', '목', '금', '토'][new Date(`${value}T00:00:00Z`).getUTCDay()];
-  const periodLabel = view === 'date' ? `${date.slice(5).replace('-', '.')} ${weekday(date)}` : `${range.start.slice(5).replace('-', '.')} – ${range.end.slice(5).replace('-', '.')}`;
+  const periodLabel = view === 'date' ? shortDate(date) : `${range.start.slice(5).replace('-', '.')} – ${range.end.slice(5).replace('-', '.')}`;
   const columnStyle = { '--rank-cols': dayLayout ? '56px minmax(0, 1.2fr) 150px 120px 40px'
     : `56px minmax(0, 1.3fr) ${displayModes.map(() => 'minmax(0, .9fr)').join(' ')} minmax(0, 1.5fr) 110px` } as CSSProperties;
   return <section className={styles.page} data-testid="user-score-section">
@@ -244,7 +273,7 @@ export function UserScoreSection({ compareDate, onCompareHandled, onTeamApplied 
           </div>
           <div className={styles.rankTools}>
             <label className={styles.rankSearch}><Search size={16} aria-hidden="true" /><input type="search" aria-label="닉네임 검색" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="닉네임 검색" /></label>
-            <button type="button" className={styles.outlineButton} onClick={() => document.getElementById('score-entry-form')?.scrollIntoView({ block: 'center' })}><FilePenLine size={15} aria-hidden="true" />점수 입력</button>
+            <button type="button" className={styles.outlineButton} aria-haspopup="dialog" onClick={openEditor}><FilePenLine size={15} aria-hidden="true" />점수 입력</button>
           </div>
         </div>
         <div className={styles.subBar}>
@@ -256,7 +285,7 @@ export function UserScoreSection({ compareDate, onCompareHandled, onTeamApplied 
         {view === 'condition' ? <label className={styles.conditionSelect}><span>같은 조건의 개인 최고점</span><select aria-label="랭킹 참가 조건" value={selectedConditionKey} onChange={(event) => { setConditionKey(event.target.value); setPage(1); }}>{conditionOptions.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label> : null}
         <div className={styles.rankingBody} data-detail={dayLayout && Boolean(activeDetail) || undefined}>
         <div className={styles.rankingRows}>
-        {data.error ? <p role="alert" className={styles.error}>{data.error}<button type="button" onClick={data.refresh}>다시 시도</button></p> : null}
+        {data.error ? <p role="alert" className={styles.error}>{friendlyError(data.error)}<button type="button" onClick={data.refresh}>다시 시도</button></p> : null}
         <section className={styles.rankList} aria-label={dayLayout ? `${content === 'all' ? '합계' : content} 일간 랭킹` : `${period === '28' ? '28일' : '주간'} 합계 랭킹`} aria-busy={data.loading} data-day={dayLayout || undefined} style={columnStyle}>
           <div className={styles.rankHead} aria-hidden="true"><span>순위</span><span>닉네임</span>
             {dayLayout ? <span>팀</span> : displayModes.map((mode) => <span key={mode.content} data-num>{mode.content === 'Infinity Challenge' ? '인피니티' : mode.label}</span>)}
@@ -276,6 +305,7 @@ export function UserScoreSection({ compareDate, onCompareHandled, onTeamApplied 
                 : <span className={styles.dayCount}>{row.recordDays}일</span>}
             </button></li>;
           })}</ol>
+          {data.loading && !rows.length ? <div className={styles.loadingRows} aria-hidden="true">{Array.from({ length: 5 }, (_, index) => <span key={index} />)}</div> : null}
           {!rows.length && !data.loading && !data.error ? <div className={styles.empty}><Trophy size={29} /><strong>{query ? '검색 결과 없음' : '비교할 점수 없음'}</strong></div> : null}
         </section>
         {pageCount > 1 ? <div className={styles.tableFooter}><nav className={styles.pagination} aria-label="랭킹 페이지"><button type="button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)} aria-label="랭킹 이전 페이지"><ChevronLeft size={15} /></button><span>{currentPage} / {pageCount}</span><button type="button" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)} aria-label="랭킹 다음 페이지"><ChevronRight size={15} /></button></nav></div> : null}
@@ -284,7 +314,11 @@ export function UserScoreSection({ compareDate, onCompareHandled, onTeamApplied 
         </div>
         {status ? <p role={statusError ? "alert" : "status"} className={styles.status} data-error={statusError}>{status}</p> : null}
       </section>
-      <ScoreQuickEditor key={scoreDate} date={scoreDate} today={today} entries={data.ownDateEntries} loading={data.editorLoading} error={data.editorError} userId={data.owner.userId} nickname={nickname} imported={editorImport} onDateChange={(value) => { setScoreDate(value); if (view === 'date') setDate(value); }} onSave={save} onDelete={remove} onRetry={data.refresh} />
+      <dialog ref={editorRef} className={styles.editorDialog} aria-labelledby="score-editor-title" onClick={(event) => { if (isDialogBackdropClick(event)) closeEditor(); }}>
+        <header><h3 id="score-editor-title"><FilePenLine size={18} aria-hidden="true" />점수 입력</h3><button type="button" className={styles.ghostIcon} aria-label="점수 입력 닫기" onClick={closeEditor}><X size={18} /></button></header>
+        <ScoreQuickEditor key={scoreDate} date={scoreDate} today={today} entries={data.ownDateEntries} loading={data.editorLoading} error={data.editorError} userId={data.owner.userId} nickname={nickname} imported={editorImport} onDateChange={(value) => { setScoreDate(value); if (view === 'date') setDate(value); }}
+          onSave={async (entry) => { const ok = await save(entry); if (ok) closeEditor(); return ok; }} onDelete={remove} onRetry={data.refresh} />
+      </dialog>
     </div>
     {!dayLayout && activeDetail ? <RankingDetail row={activeDetail} onClose={() => setDetail(null)} /> : null}
   </section>;

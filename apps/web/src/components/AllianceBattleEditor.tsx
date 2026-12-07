@@ -67,6 +67,6 @@ export function AllianceBattleEditor({ content, today, round, onRoundChange, tea
       </section>
     </div>
     {pendingRound !== null ? <ConfirmDialog titleId="alliance-round-change-title" title="적용 전 변경 있음" description={`조건 변경을 취소하고 ${pendingRound}회차로 이동`} confirmLabel="변경 취소 후 이동" onClose={() => setPendingRound(null)} onConfirm={() => onRoundChange(pendingRound)} classNames={dialogClasses} /> : null}
-    {deletion ? <ConfirmDialog titleId="alliance-editor-delete-title" title={deletion === 'team' ? `${round}회차 ${usageTeamLabels[teamKind]} 조합 삭제` : `${round}회차 조건 삭제`} description={deletion === 'team' ? '선택한 3인 조합을 공동 초안에서 삭제합니다.' : '조합이 없는 이 회차의 입장 조건과 해제 효과를 공동 초안에서 삭제합니다.'} confirmLabel="초안에서 삭제" onClose={() => setDeletion(null)} onConfirm={deletion === 'team' ? onDeleteTeam : onDeleteCondition} classNames={dialogClasses} /> : null}
+    {deletion ? <ConfirmDialog titleId="alliance-editor-delete-title" title={deletion === 'team' ? `${round}회차 ${usageTeamLabels[teamKind]} 조합 삭제` : `${round}회차 조건 삭제`} description={deletion === 'team' ? '선택한 3인 조합 → 공동 초안에서 삭제' : '조합 없는 이 회차의 입장 조건·해제 효과 → 공동 초안에서 삭제'} confirmLabel="초안에서 삭제" onClose={() => setDeletion(null)} onConfirm={deletion === 'team' ? onDeleteTeam : onDeleteCondition} classNames={dialogClasses} /> : null}
   </section>;
 }

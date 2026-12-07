@@ -292,7 +292,7 @@ function challengeNote(condition: AllianceBattleCondition, day: AllianceBattleCa
   if (condition.content === 'ABX') {
     return `${condition.label} ABX. ${day.isResetDay ? '리셋데이라 2회 입장 구간 ' : ''}Rage/Competition 세팅과 캔슬 가능 스킬 보유 여부를 같이 확인`;
   }
-  return `${condition.label} ABL. ${day.isResetDay ? '리셋데이라 2회 입장 구간입니다. ' : ''}Legend 점수는 생존, 캔슬 안정성, 팀업 컬렉션 대상 여부를 같이 봅니다.`;
+  return `${condition.label} ABL. ${day.isResetDay ? '리셋데이 · 2회 입장 구간 ' : ''}Legend 점수 기준: 생존·캔슬 안정성·팀업 컬렉션 대상 여부`;
 }
 
 export function toChallengeRule(day: AllianceBattleCalendarDay, condition: AllianceBattleCondition): ChallengeRule {

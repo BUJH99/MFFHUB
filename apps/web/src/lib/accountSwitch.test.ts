@@ -64,7 +64,7 @@ describe('administrator account switching', () => {
     expect(getConnectedAccount(adminSession, admin)).toEqual(user);
     expect(window.sessionStorage.length).toBe(1);
     expect(isPersonalStorageKey(window.sessionStorage.key(0)!)).toBe(false);
-    await expect(connectAccount(adminSession, 'other', 'ignored')).rejects.toThrow('하나');
+    await expect(connectAccount(adminSession, 'other', 'ignored')).rejects.toThrow('일반 계정 1개');
     expect(sdk.signIn).toHaveBeenCalledTimes(2);
   });
 

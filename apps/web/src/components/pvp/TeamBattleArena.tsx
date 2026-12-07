@@ -97,7 +97,7 @@ function TeamSortableRow({ as: Row, teamKey, name, index, count, onMove, childre
 function ResetDialog({ kind, onConfirm, onClose }: { kind: 'deck' | 'restrictions'; onConfirm: () => void; onClose: () => void }) {
   return <ConfirmDialog titleId="tba-reset-title"
     title={kind === 'deck' ? 'Lineup 초기화' : '제한 목록 비우기'}
-    description={kind === 'deck' ? 'Lineup의 5개 팀 캐릭터와 유니폼을 기본 편성으로 되돌립니다.' : '직접 등록한 팀배아 제한 캐릭터만 모두 해제합니다. 편성된 캐릭터는 유지됩니다.'}
+    description={kind === 'deck' ? 'Lineup의 5개 팀 캐릭터·유니폼 → 기본 편성 복원' : '직접 등록한 팀배아 제한 캐릭터만 모두 해제 · 편성된 캐릭터 유지'}
     classNames={pvpConfirmStyles}
     onConfirm={onConfirm} onClose={onClose} />;
 }
@@ -167,7 +167,7 @@ export function TeamBattleArena({ rows, bestRows, options, restrictions, restric
   </form>;
   const saveMember = (slotKey: string, option: CatalogCharacterPickerOption, uniform: CatalogUniform) => {
     if (isPvpOptionRestricted(option, restrictedIds)) throw new Error('제한 캐릭터 편성 불가');
-    if (isTeamBattleOptionUsed(option, pickerSlots, slotKey)) throw new Error('이미 다른 자리에 편성된 캐릭터입니다.');
+    if (isTeamBattleOptionUsed(option, pickerSlots, slotKey)) throw new Error('이미 다른 자리에 편성된 캐릭터');
     onSaveMember(slotKey, option, uniform);
     setNotice(`${option.displayName} · ${uniform.name}으로 편성 변경 완료`);
   };

@@ -85,7 +85,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
   const [profile, setProfile] = useState<AppProfile | null>(null);
   const [profiles, setProfiles] = useState<AppProfile[]>([]);
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState('관리자 권한을 확인하는 중입니다.');
+  const [status, setStatus] = useState('관리자 권한 확인 중');
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
 
   const loadAdminData = useCallback(async () => {
@@ -96,7 +96,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
     }
 
     setState('loading');
-    setStatus('관리자 권한을 확인하는 중입니다.');
+    setStatus('관리자 권한 확인 중');
 
     try {
       const { data, error } = await supabase.auth.getSession();
@@ -161,7 +161,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
     }
 
     setBusyUserId(target.userId);
-    setStatus(`${target.loginId} 권한을 변경하는 중입니다.`);
+    setStatus(`${target.loginId} 권한 변경 중`);
     try {
       const updated = await updateAppProfileRole(target.userId, role);
       setProfiles((current) => current.map((item) => (item.userId === updated.userId ? updated : item)));
@@ -190,7 +190,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
           <div className="flex items-start gap-3">
             <AlertTriangle size={20} className="mt-0.5 shrink-0 text-amber-600" />
             <div>
-              <p className="font-black">첫 관리자는 Supabase SQL Editor에서 승격해야 합니다.</p>
+              <p className="font-black">첫 관리자 → Supabase SQL Editor에서 승격 필요</p>
               <p className="mt-1">앱에서는 권한을 자동 승격하지 않음 · Supabase 대시보드에서 직접 `app_profiles.role`을 `admin`으로 변경</p>
             </div>
           </div>
@@ -248,7 +248,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
               Admin Console
             </p>
             <h1 className="mt-2 text-3xl font-black text-slate-950">관리자 전용 페이지</h1>
-            <p className="mt-2 text-sm font-bold text-slate-500">사용자 계정과 관리자 권한을 한 곳에서 관리합니다.</p>
+            <p className="mt-2 text-sm font-bold text-slate-500">사용자 계정·관리자 권한 관리</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {standalone ? (

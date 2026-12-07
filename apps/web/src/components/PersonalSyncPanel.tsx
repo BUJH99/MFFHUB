@@ -88,7 +88,7 @@ export function PersonalSyncPanel() {
         </div>
       </article>)}
       <div className={styles.guest}>
-        <div className={styles.guestHeading}><div><h5>게스트 데이터 가져오기</h5><p>이 브라우저에서 로그인 전에 사용한 항목을 선택해 현재 계정에 복사합니다. 게스트 원본은 유지됩니다.</p></div>
+        <div className={styles.guestHeading}><div><h5>게스트 데이터 가져오기</h5><p>로그인 전 이 브라우저에서 쓴 항목 선택 → 현재 계정에 복사 · 게스트 원본 유지</p></div>
           <button type="button" className={styles.secondary} onClick={inspectGuest} disabled={busy}>항목 확인</button></div>
         {guestItems?.length ? <>
           <fieldset className={styles.guestList}><legend className="sr-only">가져올 게스트 항목</legend>{guestItems.map((item) => <label key={item.storageKey}>

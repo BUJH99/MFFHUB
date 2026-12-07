@@ -130,9 +130,9 @@ export function validateTierEntities(entities: ContentEntity[]): string[] {
       if (!groups.has(String(payload.tierId))) issues.push(`${entity.id}: 소속 티어 선택 필요`);
       if (!combatTypes.has(String(payload.combatType))) issues.push(`${entity.id}: 전투 타입 오류`);
       if (!gearIds.has(String(payload.ctpId))) issues.push(`${entity.id}: 추천 장비 확인 필요`);
-    } else issues.push(`${entity.id}: 지원하지 않는 티어 데이터입니다.`);
+    } else issues.push(`${entity.id}: 지원하지 않는 티어 데이터`);
   }
-  if (!groups.size) issues.push('하나 이상의 티어가 필요합니다.');
+  if (!groups.size) issues.push('티어 1개 이상 필요');
   return issues;
 }
 

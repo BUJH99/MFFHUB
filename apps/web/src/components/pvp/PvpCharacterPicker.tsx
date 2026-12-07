@@ -119,7 +119,7 @@ export function PvpCharacterPicker(props: Props) {
     if (!restriction || blocked(option)) return;
     try {
       if (restriction.onAdd(option)) onClose();
-      else setError('이미 제한 목록에 등록된 캐릭터입니다.');
+      else setError('이미 제한 목록에 등록된 캐릭터');
     } catch {
       setError('제한 캐릭터 저장 실패 · 다시 시도');
     }

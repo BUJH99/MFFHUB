@@ -36,7 +36,7 @@ type Confirmation = { kind: 'slot'; slot: PvpDeckSlot } | { kind: 'deck' | 'best
 
 function TimelineConfirmDialog({ confirmation, onConfirm, onClose }: { confirmation: Confirmation; onConfirm: () => void; onClose: () => void }) {
   const title = confirmation.kind === 'slot' ? `${confirmation.slot.slotIndex + 1}번 자리 비우기` : confirmation.kind === 'deck' ? '타임라인 덱 초기화' : 'BEST 덱 초기화';
-  const description = confirmation.kind === 'slot' ? `${confirmation.slot.member?.name ?? '캐릭터'}를 현재 편성에서 제외합니다.` : confirmation.kind === 'deck' ? '메인 덱을 기본 캐릭터와 유니폼으로 되돌립니다. BEST 덱과 제한 목록은 유지됩니다.' : 'BEST 세 자리를 비웁니다. 메인 덱과 제한 목록은 유지됩니다.';
+  const description = confirmation.kind === 'slot' ? `${confirmation.slot.member?.name ?? '캐릭터'} 현재 편성에서 제외` : confirmation.kind === 'deck' ? '메인 덱 → 기본 캐릭터·유니폼 복원 · BEST 덱·제한 목록 유지' : 'BEST 세 자리 비우기 · 메인 덱·제한 목록 유지';
   return <ConfirmDialog titleId="timeline-confirm-title" title={title} description={description}
     confirmLabel={confirmation.kind === 'slot' ? '비우기' : '초기화'}
     classNames={pvpConfirmStyles}

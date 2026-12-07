@@ -55,7 +55,7 @@ export function SkillRotationPanel({ character, uniform, active }: { character: 
       <div className={styles.title}><FilePenLine size={24} aria-hidden="true" /><div><h4 id="rotation-heading">나의 스킬 로테이션</h4></div></div>
       <div className={styles.context}><span className={styles.uniform}>{appearanceName}</span></div>
     </header>
-    {!editor.ready ? <p className={styles.loading} role="status">저장한 로테이션을 불러오는 중입니다.</p> : <>
+    {!editor.ready ? <p className={styles.loading} role="status">저장한 로테이션 불러오는 중</p> : <>
       <div className={styles.stateRow}>
         <span className={styles.state} data-dirty={editor.dirty} role="status">{editor.dirty ? <><i />저장하지 않은 변경사항</> : editor.editing ? <><Pencil size={13} />편집 중</> : editor.entry ? <><Check size={14} />저장됨{savedAt ? ` · ${savedAt}` : ''}</> : '아직 저장한 로테이션 없음'}</span>
         {!editor.editing && hasContent ? <button type="button" data-edit-action onClick={startEditing} className={styles.editButton}><Pencil size={15} />편집</button> : null}

@@ -391,7 +391,7 @@ function AllianceBattleSheet({
   let ctpApplyBlocked: string | undefined;
   if (workspace.mode === 'draft') {
     if (companionWorkspace.loading || (canEditCompanion && companionMode !== 'draft')) {
-      ctpApplyBlocked = '다른 조합표의 초안을 불러오는 중입니다.';
+      ctpApplyBlocked = '다른 조합표 초안 불러오는 중';
     } else if (companionWorkspace.offline || (canEditCompanion && companionWorkspace.isReadOnly)) {
       ctpApplyBlocked = '다른 조합표의 초안 상태를 확인한 뒤 다시 적용 필요';
     }
@@ -478,7 +478,7 @@ function AllianceBattleSheet({
   const dayOf = (round: number) => calendar.find((day) => day.round === round);
   const personalBase = stored.documents?.[content]?.baseReleaseId;
   const requestBlocked = !signedIn ? '로그인 후 요청' : workspace.offline ? '오프라인 · 연결 후 요청'
-    : workspace.loading ? '공용 조합을 불러오는 중입니다.' : !workspace.hasPublished ? '첫 공용 발행 전 · 요청 불가'
+    : workspace.loading ? '공용 조합 불러오는 중' : !workspace.hasPublished ? '첫 공용 발행 전 · 요청 불가'
     : hasNewPublishedVersion ? '내 조합이 이전 버전 기준 → 업데이트에서 가져온 뒤 요청'
     : workspace.requiresCommandRetry ? '이전 요청의 결과 먼저 확인 필요' : undefined;
   const adoptLatest = (entities: ContentEntity[], releaseId: string) => {
@@ -583,7 +583,7 @@ function AllianceBattleSheet({
         <AllianceAdminView content={content} workspace={workspace} baseCalendar={baseCalendar} dayOf={dayOf} onEditDraft={editDraft} onRequestReviewed={requestUpdated} hasUnappliedChanges={workspace.mode === 'draft' && conditionDirty} />
       </div> : null}
       <AllianceBattlePicker picker={activePicker} role={picker ? roleOverrides[picker.slotKey] ?? 'buffer' : 'buffer'} onSelectCharacter={selectCharacter} onSelectCtp={selectCtp} ctpApplyBlocked={ctpApplyBlocked} onClose={() => setPicker(null)} />
-      {resetOpen ? <ConfirmDialog titleId="alliance-reset-title" title={`${content} 개인 조합 초기화`} description="이 모드의 개인 조합을 현재 공용 기준표로 바꿉니다. 다른 모드의 개인 조합은 유지됩니다." confirmLabel="공용 기준으로 초기화" onClose={() => setResetOpen(false)} onConfirm={() => commitEntities(publishedEntities, true)} classNames={{ dialog: 'w-[min(420px,calc(100%-32px))] rounded-xl border border-slate-200 bg-white p-6 backdrop:bg-black/40', actions: 'mt-5 flex justify-end gap-2', cancel: 'rounded border px-4 py-2', confirm: 'rounded bg-emerald-800 px-4 py-2 text-white', error: 'mt-3 text-sm text-red-700' }} /> : null}
+      {resetOpen ? <ConfirmDialog titleId="alliance-reset-title" title={`${content} 개인 조합 초기화`} description="이 모드의 개인 조합 → 현재 공용 기준표로 교체 · 다른 모드 개인 조합 유지" confirmLabel="공용 기준으로 초기화" onClose={() => setResetOpen(false)} onConfirm={() => commitEntities(publishedEntities, true)} classNames={{ dialog: 'w-[min(420px,calc(100%-32px))] rounded-xl border border-slate-200 bg-white p-6 backdrop:bg-black/40', actions: 'mt-5 flex justify-end gap-2', cancel: 'rounded border px-4 py-2', confirm: 'rounded bg-emerald-800 px-4 py-2 text-white', error: 'mt-3 text-sm text-red-700' }} /> : null}
     </section>
   );
 }

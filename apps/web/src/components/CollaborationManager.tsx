@@ -123,7 +123,7 @@ export function ContentChangesPreview({
           ? <AllianceTeamComparison before={previous} after={change.payload} beforeLabel={beforeLabel} afterLabel={afterLabel} />
           : <div className={styles.diffColumns}>
             <section><h4>{beforeLabel}</h4><PayloadSummary payload={previous} entities={base} empty="새로 추가되는 항목" /></section>
-            <section><h4>{afterLabel}</h4><PayloadSummary payload={change.payload} entities={proposed} empty="이 항목을 삭제합니다." /></section>
+            <section><h4>{afterLabel}</h4><PayloadSummary payload={change.payload} entities={proposed} empty="이 항목 삭제" /></section>
           </div>}
       </article>
     );

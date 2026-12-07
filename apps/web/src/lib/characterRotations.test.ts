@@ -104,7 +104,7 @@ describe('per-appearance character rotations', () => {
     expect(readCharacterRotations()).toEqual(saved);
     vi.spyOn(storage, 'getItem').mockImplementation(() => { throw new Error('SecurityError'); });
     expect(readCharacterRotations()).toEqual({});
-    expect(() => saveCharacterRotation('luna', uniformA, firstDraft)).toThrow('기존 로테이션을 읽을 수 없어');
+    expect(() => saveCharacterRotation('luna', uniformA, firstDraft)).toThrow('기존 로테이션 읽기 불가');
     vi.stubGlobal('window', undefined);
     expect(readCharacterRotations()).toEqual({});
     expect(() => saveCharacterRotation('luna', uniformA, firstDraft)).toThrow('브라우저');

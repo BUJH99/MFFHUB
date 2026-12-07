@@ -769,7 +769,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
         </section>
       ) : null}
       {!inlineDetails ? detail : null}
-      {resetOpen ? <ConfirmDialog titleId={`tier-reset-${mode}`} title={`${modeLabel} 개인 티어 초기화`} description="이 모드의 개인 편집을 현재 공용 기준표로 바꿉니다. 다른 모드의 개인 편집은 유지됩니다." confirmLabel="공용 기준으로 초기화" onClose={() => setResetOpen(false)} onConfirm={() => commitEntities(workspace.entities, true)} classNames={{ dialog: 'w-[min(420px,calc(100%-32px))] rounded-xl border border-slate-200 bg-white p-6 backdrop:bg-black/40', actions: 'mt-5 flex justify-end gap-2', cancel: 'rounded border px-4 py-2', confirm: 'rounded bg-emerald-800 px-4 py-2 text-white', error: 'mt-3 text-sm text-red-700' }} /> : null}
+      {resetOpen ? <ConfirmDialog titleId={`tier-reset-${mode}`} title={`${modeLabel} 개인 티어 초기화`} description="이 모드의 개인 편집 → 현재 공용 기준표로 교체 · 다른 모드 개인 편집 유지" confirmLabel="공용 기준으로 초기화" onClose={() => setResetOpen(false)} onConfirm={() => commitEntities(workspace.entities, true)} classNames={{ dialog: 'w-[min(420px,calc(100%-32px))] rounded-xl border border-slate-200 bg-white p-6 backdrop:bg-black/40', actions: 'mt-5 flex justify-end gap-2', cancel: 'rounded border px-4 py-2', confirm: 'rounded bg-emerald-800 px-4 py-2 text-white', error: 'mt-3 text-sm text-red-700' }} /> : null}
       </> : null}
       {requestEntry ? <TierRequestDialog workspace={workspace} entry={requestEntry} rows={rows} entities={workspace.entities} onClose={() => setRequestEntry(null)} /> : null}
     </section>

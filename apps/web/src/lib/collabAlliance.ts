@@ -230,17 +230,17 @@ export function validateAllianceEntities(entities: ContentEntity[]): string[] {
   const conditions = new Map<number, AllianceBattleCondition>();
   for (const entity of active) {
     const round = Number(entity.payload.roundNo);
-    if (!Number.isInteger(round) || round < 1 || round > 28) issues.push(`${entity.id}: 회차는 1~28이어야 합니다.`);
+    if (!Number.isInteger(round) || round < 1 || round > 28) issues.push(`${entity.id}: 회차 범위 1~28`);
     if (entity.payload.type !== 'battle-condition') continue;
     if (!isCondition(entity.payload.condition)) { issues.push(`${entity.id}: 회차 조건 오류`); continue; }
     if (conditions.has(round)) issues.push(`${round}회차 조건 중복됨`);
     const condition = entity.payload.condition;
-    if (condition.restrictions.some((restriction) => !(restriction in restrictionLabels))) issues.push(`${round}회차: 알 수 없는 입장 조건입니다.`);
+    if (condition.restrictions.some((restriction) => !(restriction in restrictionLabels))) issues.push(`${round}회차: 알 수 없는 입장 조건`);
     conditions.set(round, condition);
   }
   for (const entity of active) {
     if (entity.payload.type === 'battle-condition') continue;
-    if (entity.payload.type !== 'battle-team') { issues.push(`${entity.id}: 지원하지 않는 조합표 데이터입니다.`); continue; }
+    if (entity.payload.type !== 'battle-team') { issues.push(`${entity.id}: 지원하지 않는 조합표 데이터`); continue; }
     const team = entity.payload as BattleTeamPayload;
     const key = `${team.roundNo}:${team.teamKind}`;
     if (teamKeys.has(key)) issues.push(`${key}: 같은 회차·조합의 팀 중복됨`);

@@ -30,7 +30,7 @@ export function useCollaborativeDocument(
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [status, setStatus] = useState('공용 자료를 불러오는 중입니다.');
+  const [status, setStatus] = useState('공용 자료 불러오는 중');
   const [pending, setPending] = useState<ContentChange[]>([]);
   const [conflicts, setConflicts] = useState<ContentConflict[]>([]);
   const [connected, setConnected] = useState(false);
@@ -162,7 +162,7 @@ export function useCollaborativeDocument(
       if (refreshTimer !== undefined || document.visibilityState !== 'visible') return;
       refreshTimer = window.setTimeout(() => { refreshTimer = undefined; refresh(); }, 120);
     };
-    const markOffline = () => { setOffline(true); setConnected(false); setStatus('오프라인 · 입력 내용이 유지됩니다.'); };
+    const markOffline = () => { setOffline(true); setConnected(false); setStatus('오프라인 · 입력 내용 유지'); };
     window.addEventListener('focus', scheduleRefresh);
     window.addEventListener('online', scheduleRefresh);
     window.addEventListener('offline', markOffline);
@@ -237,7 +237,7 @@ export function useCollaborativeDocument(
     if (!persistPending(changes, operation, owner)) {
       if (!replaying) pendingSaveRef.current = null;
       saveLock.current = false; setSaving(false);
-      setStatus('재시도 정보를 보관하지 못해 서버 요청을 보내지 않았습니다. 브라우저 저장 공간 확인 필요');
+      setStatus('재시도 정보 보관 실패 → 서버 요청 안 보냄 · 브라우저 저장 공간 확인 필요');
       return false;
     }
     try {

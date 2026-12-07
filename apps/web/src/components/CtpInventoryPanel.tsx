@@ -223,7 +223,7 @@ export function CtpInventoryPanel() {
           <RotateCcw size={16} aria-hidden="true" />
         </button>
       </div>
-      {!ready ? <p className={styles.notice} role="status">저장된 수량을 불러오는 중입니다.</p> : null}
+      {!ready ? <p className={styles.notice} role="status">저장된 수량 불러오는 중</p> : null}
       {saveError ? <p className={styles.error} role="alert">수량 저장 실패 · 브라우저 저장 공간 확인 필요 · 새로고침하면 변경 사항이 사라질 수 있음</p> : null}
       {isFiltered ? <p className={styles.resultStatus} role="status">검색 결과 {resultCount}종</p> : null}
 
