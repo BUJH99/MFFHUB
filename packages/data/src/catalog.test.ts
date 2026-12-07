@@ -7,6 +7,7 @@ import {
   slugify,
 } from './catalog';
 import syncedPayload from '../generated/thanosvibs.json';
+import studioImages from '../generated/studio-catalog-images.json';
 
 type NormalizedAppearancePayload = {
   appearanceAbilities: Array<{
@@ -27,6 +28,7 @@ type NormalizedAppearancePayload = {
 };
 
 const normalizedPayload = syncedPayload as unknown as typeof syncedPayload & NormalizedAppearancePayload;
+const unnamedPortraits = new Set(syncedPayload.attributes.filter((row) => 'namePending' in row && row.namePending).map((row) => row.portraitId));
 
 function catalogAppearanceByPortrait(portraitId: string) {
   return catalogCharacters
@@ -57,10 +59,11 @@ describe('catalog source layering', () => {
 
     const appearances = catalogCharacters.flatMap((character) => character.uniforms);
     expect(appearances).toHaveLength(syncedPayload.attributes.length);
-    expect(appearances.every((appearance) => appearance.leader?.length)).toBe(true);
-    expect(appearances.every((appearance) => appearance.passive?.length)).toBe(true);
+    const published = appearances.filter((appearance) => !appearance.portraitId || !unnamedPortraits.has(appearance.portraitId));
+    expect(published.every((appearance) => appearance.leader?.length)).toBe(true);
+    expect(published.every((appearance) => appearance.passive?.length)).toBe(true);
     expect(appearances.filter((appearance) => appearance.baseCharacter).every((appearance) => appearance.uniformEffect?.length === 0)).toBe(true);
-    expect(appearances.filter((appearance) => !appearance.baseCharacter).every((appearance) => appearance.uniformEffect?.length)).toBe(true);
+    expect(published.filter((appearance) => !appearance.baseCharacter).every((appearance) => appearance.uniformEffect?.length)).toBe(true);
   });
 
   it('keeps synced uniform core attributes available for image and icon switching', () => {
@@ -159,13 +162,51 @@ describe('catalog source layering', () => {
     for (const attribute of syncedPayload.attributes) {
       const character = catalogCharacters.find((row) => row.id === attribute.characterId);
       const matchingForms = character?.uniforms.filter(
-        (uniform) => slugify(uniform.name) === slugify(attribute.uniform ?? 'Modern'),
+        (uniform) => uniform.portraitId === attribute.portraitId,
       ) ?? [];
       expect(matchingForms, `${attribute.character} ${attribute.uniform} appearance`).toHaveLength(1);
-      expect(matchingForms[0]?.portraitId, `${attribute.character} ${attribute.uniform} portrait`).toBe(attribute.portraitId);
+      expect(matchingForms[0]).toMatchObject({ name: attribute.uniform, baseCharacter: attribute.baseCharacter,
+        imageUrl: attribute.localPortraitUrl, sourceImageUrl: attribute.portraitUrl });
     }
 
     expect(catalogCharacters.flatMap((character) => character.uniforms)).toHaveLength(syncedPayload.attributes.length);
+  });
+
+  it('projects every catalog entity to Studio once with the correct character and source image', () => {
+    expect(new Set(studioImages.map((row) => row.id)).size).toBe(studioImages.length);
+    const studioOwners = studioImages.filter((row) => row.kind === 'portrait').map((row) => row.character.id);
+    expect(studioOwners.sort()).toEqual(syncedPayload.characters.map((row) => row.id).sort());
+    const sourceUniforms = new Map(syncedPayload.uniforms.map((row) => [row.portraitId, row]));
+    expect(sourceUniforms.size).toBe(syncedPayload.attributes.length - syncedPayload.characters.length);
+    for (const row of syncedPayload.attributes.filter((row) => !row.baseCharacter)) {
+      expect(sourceUniforms.get(row.portraitId)).toMatchObject({
+        characterId: row.characterId, name: row.uniform, imageUrl: row.portraitUrl, localImageUrl: row.localPortraitUrl,
+      });
+    }
+    const studioUniforms = new Map(studioImages.filter((row) => row.kind === 'uniform').map((row) => [row.entityId, row]));
+    expect(studioUniforms.size).toBe(syncedPayload.attributes.length);
+    for (const row of syncedPayload.attributes) {
+      expect(studioUniforms.get(row.portraitId)).toMatchObject({
+        title: row.uniform, character: { id: row.characterId },
+        sources: expect.arrayContaining([new URL(row.portraitUrl).pathname]),
+        localSources: expect.arrayContaining([row.localPortraitUrl]),
+      });
+    }
+    const studioArtifacts = studioImages.filter((row) => row.kind === 'artifact');
+    expect(studioArtifacts).toHaveLength(syncedPayload.artifacts.length);
+    const artifactsByCharacter = new Map(syncedPayload.artifacts.map((row) => [row.characterId, row]));
+    expect(artifactsByCharacter.size).toBe(syncedPayload.artifacts.length);
+    for (const character of catalogCharacters) {
+      const row = artifactsByCharacter.get(character.id);
+      if (!row) {
+        expect(character.artifact).toBeUndefined();
+        continue;
+      }
+      expect(character.artifact).toMatchObject({ name: row.name, imageUrl: row.localImageUrl, sourceImageUrl: row.imageUrl });
+      expect(studioArtifacts.filter((asset) => asset.character.id === character.id)).toMatchObject([{
+        title: row.name, sources: [new URL(row.imageUrl).pathname], localSources: [row.localImageUrl],
+      }]);
+    }
   });
 
   it('covers every portrait and preserves every normalized ability/effect in its selected form', () => {
@@ -174,7 +215,8 @@ describe('catalog source layering', () => {
     expect(new Set(portraitIds).size).toBe(portraitIds.length);
     expect(normalizedPayload.appearanceAbilityCoverage).toHaveLength(portraitIds.length * 3);
     expect(normalizedPayload.appearanceAbilityCoverage.every(
-      (row) => row.status === 'complete' || row.status === 'not_applicable',
+      (row) => row.status === 'complete' || row.status === 'not_applicable'
+        || (row.status === 'missing' && unnamedPortraits.has(row.portraitId)),
     )).toBe(true);
     expect(normalizedPayload.appearanceAbilityCoverage.filter((row) => row.status === 'not_applicable')).toHaveLength(
       syncedPayload.attributes.filter((attribute) => attribute.baseCharacter).length,

@@ -1,0 +1,3287 @@
+{
+  "schemaVersion": 1,
+  "sheetSource": {
+    "spreadsheetId": "1nqXDG-uy3-3NBiEa7Y0gxQs4tEAgY6m-PQXOU7lsaqc",
+    "gid": 403000142,
+    "tab": "이미지"
+  },
+  "overrides": {},
+  "promoted": [],
+  "reviewed": {
+    "sheetSource": {
+      "spreadsheetId": "1nqXDG-uy3-3NBiEa7Y0gxQs4tEAgY6m-PQXOU7lsaqc",
+      "gid": 403000142,
+      "tab": "이미지"
+    },
+    "assets": [
+      {
+        "id": "combat",
+        "category": "character-types",
+        "nameKo": "컴뱃",
+        "nameEn": "Combat",
+        "sources": [
+          "/images/attributes/combat.png"
+        ],
+        "sheet": {
+          "cell": "A1",
+          "sha256": "a9bb7ffa1e267e04c49a3b06a843cd7bfdd45dd533435d9b1d7bfe2a10e878af"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/character-types/combat.png",
+          "sha256": "a9bb7ffa1e267e04c49a3b06a843cd7bfdd45dd533435d9b1d7bfe2a10e878af"
+        }
+      },
+      {
+        "id": "speed",
+        "category": "character-types",
+        "nameKo": "스피드",
+        "nameEn": "Speed",
+        "sources": [
+          "/images/attributes/speed.png"
+        ],
+        "sheet": {
+          "cell": "T11",
+          "sha256": "a5dd4a80563a76ef9fddc097567b8b0d8f6797d96a6f3db76e8dda9c020f9823"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/character-types/speed.png",
+          "sha256": "a5dd4a80563a76ef9fddc097567b8b0d8f6797d96a6f3db76e8dda9c020f9823"
+        }
+      },
+      {
+        "id": "blast",
+        "category": "character-types",
+        "nameKo": "블래스트",
+        "nameEn": "Blast",
+        "sources": [
+          "/images/attributes/blast.png"
+        ],
+        "sheet": {
+          "cell": "T13",
+          "sha256": "1758fed21a05e3f824f9fbf167055d13418f0b9776e11ce615d4c6edd188d984"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/character-types/blast.png",
+          "sha256": "1758fed21a05e3f824f9fbf167055d13418f0b9776e11ce615d4c6edd188d984"
+        }
+      },
+      {
+        "id": "universal",
+        "category": "character-types",
+        "nameKo": "유니버셜",
+        "nameEn": "Universal",
+        "sources": [
+          "/images/attributes/universal.png"
+        ],
+        "sheet": {
+          "cell": "T23",
+          "sha256": "c0a053b56a464b0b5f6a2ff39b2ee092e9bdef587e7189fe27667f631c46451f"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/character-types/universal.png",
+          "sha256": "c0a053b56a464b0b5f6a2ff39b2ee092e9bdef587e7189fe27667f631c46451f"
+        }
+      },
+      {
+        "id": "rise-of-the-x-men",
+        "category": "epic-quests",
+        "nameKo": "라이즈 오브 더 엑스맨",
+        "nameEn": "Rise of the X-Men",
+        "sheet": {
+          "cell": "B618",
+          "sha256": "738854fb97a19c1978a7ba909626b3898b58e431d486c510e40913c9c708f040"
+        }
+      },
+      {
+        "id": "x-force-quest",
+        "category": "epic-quests",
+        "nameKo": "엑스 포스",
+        "nameEn": "X-Force",
+        "sheet": {
+          "cell": "C618",
+          "sha256": "7c5bd33578a5d4d031da8d204a4bec52c6ac0ae097db47927f8533f58c867f6e"
+        }
+      },
+      {
+        "id": "first-family",
+        "category": "epic-quests",
+        "nameKo": "퍼스트 패밀리",
+        "nameEn": "First Family",
+        "sheet": {
+          "cell": "D618",
+          "sha256": "ab72f13fd9dcb6735d33737e627739050616e3e6c8f940bfa3edf4246c7f7cab"
+        }
+      },
+      {
+        "id": "the-galactic-imperative",
+        "category": "epic-quests",
+        "nameKo": "은하계 비상사태",
+        "nameEn": "The Galactic Imperative",
+        "sheet": {
+          "cell": "E618",
+          "sha256": "c02b9f21cfe4fee17a98ac44ecfe2964384d75d483c4b68efa0f0ba644f15c6b"
+        }
+      },
+      {
+        "id": "dark-reign",
+        "category": "epic-quests",
+        "nameKo": "다크 레인",
+        "nameEn": "Dark Reign",
+        "sheet": {
+          "cell": "F618",
+          "sha256": "bb93609229d400aa9f4a9b69c9352e44f87f509eb3e2bca95ecd5a87a469237d"
+        }
+      },
+      {
+        "id": "the-fate-of-mankind",
+        "category": "epic-quests",
+        "nameKo": "인류의 운명",
+        "nameEn": "The Fate of Mankind",
+        "sheet": {
+          "cell": "G618",
+          "sha256": "b21b1a7e38c489ec5d83a5b3b14e533ef4e8ad2c02c9999409691e62334c5065"
+        }
+      },
+      {
+        "id": "goblin-queen",
+        "category": "epic-quests",
+        "nameKo": "고블린 퀸",
+        "nameEn": "Goblin Queen",
+        "sheet": {
+          "cell": "H618",
+          "sha256": "f91dbb1a7490c59bcdd27a0827eb02eabdb01e243476537c193b897a2395392b"
+        }
+      },
+      {
+        "id": "immortals-of-olympus",
+        "category": "epic-quests",
+        "nameKo": "올림포스의 불멸자",
+        "nameEn": "Immortals of Olympus",
+        "sheet": {
+          "cell": "I618",
+          "sha256": "bc85c7e8f01cfbc0d48f229c4362c4fb8b628aec8d2bec4635d9b45d71a3971f"
+        }
+      },
+      {
+        "id": "midnight-suns",
+        "category": "team-ups",
+        "nameKo": "미드나잇 선즈",
+        "nameEn": "Midnight Suns",
+        "sources": [
+          "/mff-assets/teamups/midnight-suns.svg"
+        ],
+        "sheet": {
+          "cell": "B641",
+          "sha256": "4758073de480da06e00e3c526d3c2bd83f1ff3f312d6b9210f6503aec63283e0"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/team-ups/midnight-suns.png",
+          "sha256": "4758073de480da06e00e3c526d3c2bd83f1ff3f312d6b9210f6503aec63283e0"
+        }
+      },
+      {
+        "id": "sinister-six",
+        "category": "team-ups",
+        "nameKo": "시니스터 식스",
+        "nameEn": "Sinister Six",
+        "sources": [
+          "/mff-assets/teamups/sinister-six.svg"
+        ],
+        "sheet": {
+          "cell": "C641",
+          "sha256": "e0c41440e5a41c942d4447ffd581169bd71835fff2d36d41da4f4b7d941c1338"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/team-ups/sinister-six.png",
+          "sha256": "e0c41440e5a41c942d4447ffd581169bd71835fff2d36d41da4f4b7d941c1338"
+        }
+      },
+      {
+        "id": "x-force",
+        "category": "team-ups",
+        "nameKo": "엑스 포스",
+        "nameEn": "X-Force",
+        "sources": [
+          "/mff-assets/teamups/x-force.svg"
+        ],
+        "sheet": {
+          "cell": "D641",
+          "sha256": "8295a6fe5d0c747184c32c3f862ee3fbc0ae0038d9905282b0417a215f59a132"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/team-ups/x-force.png",
+          "sha256": "8295a6fe5d0c747184c32c3f862ee3fbc0ae0038d9905282b0417a215f59a132"
+        }
+      },
+      {
+        "id": "guardians",
+        "category": "team-ups",
+        "nameKo": "가디언즈 오브 갤럭시",
+        "nameEn": "Guardians of the Galaxy",
+        "sources": [
+          "/mff-assets/teamups/guardians.svg"
+        ],
+        "sheet": {
+          "cell": "E641",
+          "sha256": "3f6aa311c735f32ccc9427c7533b04da86f522b5c6b288eb5ed9853bdcaf5194"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/team-ups/guardians.png",
+          "sha256": "3f6aa311c735f32ccc9427c7533b04da86f522b5c6b288eb5ed9853bdcaf5194"
+        }
+      },
+      {
+        "id": "avengers",
+        "category": "team-ups",
+        "nameKo": "어벤져스",
+        "nameEn": "The Avengers",
+        "sources": [
+          "/mff-assets/teamups/avengers.svg"
+        ],
+        "sheet": {
+          "cell": "F641",
+          "sha256": "c39cc86bbab4c9a6f3d93d666f455ff6b7a985ccfed80ef67aec9bfdf0766da6"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/team-ups/avengers.png",
+          "sha256": "c39cc86bbab4c9a6f3d93d666f455ff6b7a985ccfed80ef67aec9bfdf0766da6"
+        }
+      },
+      {
+        "id": "symbiote",
+        "category": "team-ups",
+        "nameKo": "심비오트",
+        "nameEn": "Symbiote",
+        "sources": [
+          "/mff-assets/teamups/symbiote.svg"
+        ],
+        "sheet": {
+          "cell": "G641",
+          "sha256": "425103fa3d950797cb5fed60940d3202efa23c1a0f8336f4c6c93213a003e96b"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/team-ups/symbiote.png",
+          "sha256": "425103fa3d950797cb5fed60940d3202efa23c1a0f8336f4c6c93213a003e96b"
+        }
+      },
+      {
+        "id": "defenders",
+        "category": "team-ups",
+        "nameKo": "디펜더스",
+        "nameEn": "Defenders",
+        "sources": [
+          "/mff-assets/teamups/defenders.svg"
+        ],
+        "sheet": {
+          "cell": "H641",
+          "sha256": "25c0d5ed42e229b0be261e2befa17f56d56c450b325b6543eb7068122ee67d2e"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/team-ups/defenders.png",
+          "sha256": "25c0d5ed42e229b0be261e2befa17f56d56c450b325b6543eb7068122ee67d2e"
+        }
+      },
+      {
+        "id": "fantastic-four",
+        "category": "team-ups",
+        "nameKo": "판타스틱 포",
+        "nameEn": "Fantastic Four",
+        "sources": [
+          "/mff-assets/teamups/fantastic-four.svg"
+        ]
+      },
+      {
+        "id": "enchanted-uru-chest-x10-ticket",
+        "category": "odins-blessings",
+        "nameKo": "강화 우루 상자 티켓 X 10",
+        "nameEn": "Enchanted Uru Chest x10 Ticket",
+        "sheet": {
+          "cell": "B624",
+          "sha256": "f30583443c45cc66272a8b5cd4e39d3adda9cfdc4ee5ad399aea85b81f39d0cd"
+        }
+      },
+      {
+        "id": "uru-physical-attack",
+        "category": "odins-blessings",
+        "nameKo": "물리 공격력 우루",
+        "nameEn": "Physical Attack Uru",
+        "sources": [
+          "/mff-assets/items/uru_physical_attack.png"
+        ]
+      },
+      {
+        "id": "uru-energy-attack",
+        "category": "odins-blessings",
+        "nameKo": "에너지 공격력 우루",
+        "nameEn": "Energy Attack Uru",
+        "sources": [
+          "/mff-assets/items/uru_energy_attack.png"
+        ]
+      },
+      {
+        "id": "uru-hp",
+        "category": "odins-blessings",
+        "nameKo": "HP 우루",
+        "nameEn": "HP Uru",
+        "sources": [
+          "/mff-assets/items/uru_hp.png"
+        ]
+      },
+      {
+        "id": "uru-critical-rate",
+        "category": "odins-blessings",
+        "nameKo": "치명타율 우루",
+        "nameEn": "Critical Rate Uru",
+        "sources": [
+          "/mff-assets/items/uru_critical_rate.png"
+        ]
+      },
+      {
+        "id": "uru-critical-damage",
+        "category": "odins-blessings",
+        "nameKo": "치명타 피해율 우루",
+        "nameEn": "Critical Damage Uru",
+        "sources": [
+          "/mff-assets/items/uru_critical_damage.png"
+        ]
+      },
+      {
+        "id": "uru-ignore-defense",
+        "category": "odins-blessings",
+        "nameKo": "방어 무시 우루",
+        "nameEn": "Ignore Defense Uru",
+        "sources": [
+          "/mff-assets/items/uru_ignore_defense.png"
+        ]
+      },
+      {
+        "id": "uru-skill-cooldown",
+        "category": "odins-blessings",
+        "nameKo": "스킬 재사용 대기시간 감소 우루",
+        "nameEn": "Skill Cooldown Uru",
+        "sources": [
+          "/mff-assets/items/uru_skill_cooldown.png"
+        ]
+      },
+      {
+        "id": "uru-attack-speed",
+        "category": "odins-blessings",
+        "nameKo": "공격 속도 우루",
+        "nameEn": "Attack Speed Uru",
+        "sources": [
+          "/mff-assets/items/uru_attack_speed.png"
+        ]
+      },
+      {
+        "id": "uru-dodge",
+        "category": "odins-blessings",
+        "nameKo": "회피율 우루",
+        "nameEn": "Dodge Uru",
+        "sources": [
+          "/mff-assets/items/uru_dodge.png"
+        ]
+      },
+      {
+        "id": "odin-amplify",
+        "category": "odins-blessings",
+        "nameKo": "오딘의 축복: 증폭",
+        "nameEn": "Odin's Blessing: Amplify",
+        "sources": [
+          "/mff-assets/items/uru_amplify.png"
+        ]
+      },
+      {
+        "id": "odin-balance",
+        "category": "odins-blessings",
+        "nameKo": "오딘의 축복: 균형",
+        "nameEn": "Odin's Blessing: Balance",
+        "sources": [
+          "/mff-assets/items/uru_balance.png"
+        ],
+        "sheet": {
+          "cell": "C624",
+          "sha256": "688918c19615e93563c8216a6f032cdfb5c1350ee87eeea74e5f16b94534b64d"
+        }
+      },
+      {
+        "id": "odin-focus",
+        "category": "odins-blessings",
+        "nameKo": "오딘의 축복: 집중",
+        "nameEn": "Odin's Blessing: Focus",
+        "sources": [
+          "/mff-assets/items/uru_focus.png"
+        ]
+      },
+      {
+        "id": "odin-fortitude",
+        "category": "odins-blessings",
+        "nameKo": "오딘의 축복: 불굴",
+        "nameEn": "Odin's Blessing: Fortitude",
+        "sources": [
+          "/mff-assets/items/uru_fortitude.png"
+        ]
+      },
+      {
+        "id": "odin-heal",
+        "category": "odins-blessings",
+        "nameKo": "오딘의 축복: 치유",
+        "nameEn": "Odin's Blessing: Heal",
+        "sources": [
+          "/mff-assets/items/uru_heal.png"
+        ]
+      },
+      {
+        "id": "odin-insight",
+        "category": "odins-blessings",
+        "nameKo": "오딘의 축복: 통찰",
+        "nameEn": "Odin's Blessing: Insight",
+        "sources": [
+          "/mff-assets/items/uru_insight.png"
+        ]
+      },
+      {
+        "id": "odin-magic",
+        "category": "odins-blessings",
+        "nameKo": "오딘의 축복: 마법",
+        "nameEn": "Odin's Blessing: Magic",
+        "sources": [
+          "/mff-assets/items/uru_magic.png"
+        ]
+      },
+      {
+        "id": "odin-resist",
+        "category": "odins-blessings",
+        "nameKo": "오딘의 축복: 저항",
+        "nameEn": "Odin's Blessing: Resist",
+        "sources": [
+          "/mff-assets/items/uru_resist.png"
+        ]
+      },
+      {
+        "id": "odin-steel",
+        "category": "odins-blessings",
+        "nameKo": "오딘의 축복: 강철",
+        "nameEn": "Odin's Blessing: Steel",
+        "sources": [
+          "/mff-assets/items/uru_steel.png"
+        ]
+      },
+      {
+        "id": "odin-strike",
+        "category": "odins-blessings",
+        "nameKo": "오딘의 축복: 타격",
+        "nameEn": "Odin's Blessing: Strike",
+        "sources": [
+          "/mff-assets/items/uru_strike.png"
+        ]
+      },
+      {
+        "id": "odin-toughness",
+        "category": "odins-blessings",
+        "nameKo": "오딘의 축복: 강인함",
+        "nameEn": "Odin's Blessing: Toughness",
+        "sources": [
+          "/mff-assets/items/uru_toughness.png"
+        ]
+      },
+      {
+        "id": "odin-will",
+        "category": "odins-blessings",
+        "nameKo": "오딘의 축복: 의지",
+        "nameEn": "Odin's Blessing: Will",
+        "sources": [
+          "/mff-assets/items/uru_will.png"
+        ]
+      },
+      {
+        "id": "odin-flame",
+        "category": "odins-blessings",
+        "nameKo": "오딘의 축복: 화염",
+        "nameEn": "Odin's Blessing: Flame",
+        "sources": [
+          "/mff-assets/items/uru_flame.png"
+        ]
+      },
+      {
+        "id": "odin-chill",
+        "category": "odins-blessings",
+        "nameKo": "오딘의 축복: 냉기",
+        "nameEn": "Odin's Blessing: Chill",
+        "sources": [
+          "/mff-assets/items/uru_chill.png"
+        ]
+      },
+      {
+        "id": "odin-lightning",
+        "category": "odins-blessings",
+        "nameKo": "오딘의 축복: 번개",
+        "nameEn": "Odin's Blessing: Lightning",
+        "sources": [
+          "/mff-assets/items/uru_lightning.png"
+        ],
+        "sheet": {
+          "cell": "D624",
+          "sha256": "4cde3bbab32e0d844aa4092612053fb839aab2cd0c33cddf94eea4a0dc0b443c"
+        }
+      },
+      {
+        "id": "odin-poison",
+        "category": "odins-blessings",
+        "nameKo": "오딘의 축복: 독",
+        "nameEn": "Odin's Blessing: Poison",
+        "sources": [
+          "/mff-assets/items/uru_poison.png"
+        ]
+      },
+      {
+        "id": "odin-mind",
+        "category": "odins-blessings",
+        "nameKo": "오딘의 축복: 정신",
+        "nameEn": "Odin's Blessing: Mind",
+        "sources": [
+          "/mff-assets/items/uru_mind.png"
+        ]
+      },
+      {
+        "id": "ctp-veteran",
+        "category": "ctp",
+        "nameKo": "역전의 C.T.P.",
+        "nameEn": "C.T.P. of Veteran",
+        "sheet": {
+          "cell": "P622",
+          "sha256": "7e63a811f15fb777173e1a61325464f71ac35add14a91bf124a7e96524ce5e1f"
+        }
+      },
+      {
+        "id": "custom-gear-chest-x10-ticket",
+        "category": "ctp",
+        "nameKo": "특수장비 상자 티켓 X 10",
+        "nameEn": "Custom Gear Chest x10 Ticket",
+        "sheet": {
+          "cell": "B622",
+          "sha256": "2ede4c233651233621a5d5cb516a954a64b02116c3d2750e259748524da4b127"
+        }
+      },
+      {
+        "id": "ctp-insight",
+        "category": "ctp",
+        "nameKo": "통찰의 C.T.P.",
+        "nameEn": "C.T.P. of Insight",
+        "sources": [
+          "/images/items/ctp_insight.png"
+        ],
+        "sheet": {
+          "cell": "C622",
+          "sha256": "4e38d756d192ca6c5a9a81a2b719140f99896042f88003ffae88cf8008c71afe"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/ctp/ctp-insight.png",
+          "sha256": "4e38d756d192ca6c5a9a81a2b719140f99896042f88003ffae88cf8008c71afe"
+        }
+      },
+      {
+        "id": "ctp-liberation",
+        "category": "ctp",
+        "nameKo": "해방의 C.T.P.",
+        "nameEn": "C.T.P. of Liberation",
+        "sources": [
+          "/images/items/ctp_liberation.png"
+        ],
+        "sheet": {
+          "cell": "D622",
+          "sha256": "855d4080374fe64e2466b201d125a6dff059b45d69dda8cf32278278bdab46eb"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/ctp/ctp-liberation.png",
+          "sha256": "855d4080374fe64e2466b201d125a6dff059b45d69dda8cf32278278bdab46eb"
+        }
+      },
+      {
+        "id": "ctp-ascent",
+        "category": "ctp",
+        "nameKo": "도약의 C.T.P.",
+        "nameEn": "C.T.P. of Ascent",
+        "sources": [
+          "/mff-assets/items/ctp_ascent.png"
+        ],
+        "sheet": {
+          "cell": "E622",
+          "sha256": "27a24effc8a89e0661304cc0a0fa8b0fa27dda7e89af70c4524e1b19939b94b0"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/items/ctp_ascent.png",
+          "sha256": "a04b02bdb1285ae0afd71d73dfd309954ddb47f515c9d6069093c20c4f4fd0ee"
+        }
+      },
+      {
+        "id": "ctp-rage",
+        "category": "ctp",
+        "nameKo": "분노의 C.T.P.",
+        "nameEn": "C.T.P. of Rage",
+        "sources": [
+          "/images/items/ctp_rage.png"
+        ],
+        "sheet": {
+          "cell": "F622",
+          "sha256": "1ddbae162ceb6aa1b6b62a4a1ee3f34b430f4cca4e7906b85a366a66df2ee8e4"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/ctp/ctp-rage.png",
+          "sha256": "1ddbae162ceb6aa1b6b62a4a1ee3f34b430f4cca4e7906b85a366a66df2ee8e4"
+        }
+      },
+      {
+        "id": "ctp-competition",
+        "category": "ctp",
+        "nameKo": "경쟁의 C.T.P.",
+        "nameEn": "C.T.P. of Competition",
+        "sources": [
+          "/images/items/ctp_competition.png"
+        ],
+        "sheet": {
+          "cell": "G622",
+          "sha256": "6143f25dea4f90a14aec90e1360ed16afa93d509f699f3cf4d4bf901114412e5"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/ctp/ctp-competition.png",
+          "sha256": "6143f25dea4f90a14aec90e1360ed16afa93d509f699f3cf4d4bf901114412e5"
+        }
+      },
+      {
+        "id": "ctp-judgement",
+        "category": "ctp",
+        "nameKo": "심판의 C.T.P.",
+        "nameEn": "C.T.P. of Judgement",
+        "sources": [
+          "/images/items/ctp_judgement.png"
+        ],
+        "sheet": {
+          "cell": "H622",
+          "sha256": "b39419aee2c4941e6e8a6bc3f4bc57e786ba85ff7ffa0d1f4643087837c01ffa"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/ctp/ctp-judgement.png",
+          "sha256": "b39419aee2c4941e6e8a6bc3f4bc57e786ba85ff7ffa0d1f4643087837c01ffa"
+        }
+      },
+      {
+        "id": "ctp-energy",
+        "category": "ctp",
+        "nameKo": "격동의 C.T.P.",
+        "nameEn": "C.T.P. of Energy",
+        "sources": [
+          "/images/items/ctp_energy.png"
+        ],
+        "sheet": {
+          "cell": "I622",
+          "sha256": "04a86aeeafd944ba024fc1f430a4378aaaef5a5e7077c850f499ee20cd06cad0"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/ctp/ctp-energy.png",
+          "sha256": "04a86aeeafd944ba024fc1f430a4378aaaef5a5e7077c850f499ee20cd06cad0"
+        }
+      },
+      {
+        "id": "ctp-conquest",
+        "category": "ctp",
+        "nameKo": "극복의 C.T.P.",
+        "nameEn": "C.T.P. of Conquest",
+        "sources": [
+          "/images/items/ctp_conquest.png"
+        ],
+        "sheet": {
+          "cell": "J622",
+          "sha256": "afb5909313562be3b2be6be440f5db737f9911c6a2e78adf1a08a9b6093ab711"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/ctp/ctp-conquest.png",
+          "sha256": "afb5909313562be3b2be6be440f5db737f9911c6a2e78adf1a08a9b6093ab711"
+        }
+      },
+      {
+        "id": "ctp-greed",
+        "category": "ctp",
+        "nameKo": "탐욕의 C.T.P.",
+        "nameEn": "C.T.P. of Greed",
+        "sources": [
+          "/images/items/ctp_greed.png"
+        ],
+        "sheet": {
+          "cell": "K622",
+          "sha256": "843f4d664ad92d1561c610a9fe906a64ee2d07d3e2f172c3e099056be4fb7764"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/ctp/ctp-greed.png",
+          "sha256": "843f4d664ad92d1561c610a9fe906a64ee2d07d3e2f172c3e099056be4fb7764"
+        }
+      },
+      {
+        "id": "ctp-authority",
+        "category": "ctp",
+        "nameKo": "권능의 C.T.P.",
+        "nameEn": "C.T.P. of Authority",
+        "sources": [
+          "/images/items/ctp_authority.png"
+        ],
+        "sheet": {
+          "cell": "L622",
+          "sha256": "044cbdf18faa8e213c62d5435019aa1b367b187909bee38c12624c6a566334dc"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/ctp/ctp-authority.png",
+          "sha256": "044cbdf18faa8e213c62d5435019aa1b367b187909bee38c12624c6a566334dc"
+        }
+      },
+      {
+        "id": "ctp-refinement",
+        "category": "ctp",
+        "nameKo": "제련의 C.T.P.",
+        "nameEn": "C.T.P. of Refinement",
+        "sources": [
+          "/images/items/ctp_refinement.png"
+        ],
+        "sheet": {
+          "cell": "M622",
+          "sha256": "19b3b2c901dbff428306519a45eb06c061faea03753157b8329076953bf7f1c5"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/ctp/ctp-refinement.png",
+          "sha256": "19b3b2c901dbff428306519a45eb06c061faea03753157b8329076953bf7f1c5"
+        }
+      },
+      {
+        "id": "ctp-regeneration",
+        "category": "ctp",
+        "nameKo": "재생의 C.T.P.",
+        "nameEn": "C.T.P. of Regeneration",
+        "sources": [
+          "/images/items/ctp_regeneration.png"
+        ],
+        "sheet": {
+          "cell": "N622",
+          "sha256": "35fbcfe32e141ceaae9c5d3b47b0559d4d36b7b782791428297ce9a3c469937d"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/ctp/ctp-regeneration.png",
+          "sha256": "35fbcfe32e141ceaae9c5d3b47b0559d4d36b7b782791428297ce9a3c469937d"
+        }
+      },
+      {
+        "id": "ctp-destruction",
+        "category": "ctp",
+        "nameKo": "파괴의 C.T.P.",
+        "nameEn": "C.T.P. of Destruction",
+        "sources": [
+          "/images/items/ctp_destruction.png"
+        ],
+        "sheet": {
+          "cell": "O622",
+          "sha256": "b82bb334a10cb4d2ba548ae074d75fef310a9c3305ff06417e6c6f375a8546f2"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/ctp/ctp-destruction.png",
+          "sha256": "b82bb334a10cb4d2ba548ae074d75fef310a9c3305ff06417e6c6f375a8546f2"
+        }
+      },
+      {
+        "id": "ctp-patience",
+        "category": "ctp",
+        "nameKo": "인내의 C.T.P.",
+        "nameEn": "C.T.P. of Patience",
+        "sources": [
+          "/images/items/ctp_patience.png"
+        ],
+        "sheet": {
+          "cell": "Q622",
+          "sha256": "c7ba62173e0b9d2d0e7e06a0b0caa8592d23c29030bfe7c16c5c3e11aa06d2a9"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/ctp/ctp-patience.png",
+          "sha256": "c7ba62173e0b9d2d0e7e06a0b0caa8592d23c29030bfe7c16c5c3e11aa06d2a9"
+        }
+      },
+      {
+        "id": "ctp-transcendence",
+        "category": "ctp",
+        "nameKo": "초월의 C.T.P.",
+        "nameEn": "C.T.P. of Transcendence",
+        "sources": [
+          "/images/items/ctp_transcendence.png"
+        ],
+        "sheet": {
+          "cell": "R622",
+          "sha256": "417f0a4f7013af0644ee4f199ebf4c73aafa035cdc6891c1a5751772729dd718"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/ctp/ctp-transcendence.png",
+          "sha256": "417f0a4f7013af0644ee4f199ebf4c73aafa035cdc6891c1a5751772729dd718"
+        }
+      },
+      {
+        "id": "odins-blessing-selector",
+        "category": "odins-blessings",
+        "nameKo": "오딘의 축복 선택권",
+        "nameEn": "Selector: Odin's Blessing",
+        "sheet": {
+          "cell": "X628",
+          "sha256": "ce3c2318444c0cc9b79e11099a144f3396dde722e64d326756a685056cdb71f0"
+        }
+      },
+      {
+        "id": "selector-4-star-artifact",
+        "category": "items",
+        "nameKo": "★4 아티팩트 선택권",
+        "nameEn": "Selector: 4★ Artifact",
+        "sheet": {
+          "cell": "I628",
+          "sha256": "41b7952045ec59e3400a157b1e898af847dc7a35b3636f3269d976943c438069"
+        }
+      },
+      {
+        "id": "selector-5-star-artifact",
+        "category": "items",
+        "nameKo": "★5 아티팩트 선택권",
+        "nameEn": "Selector: 5★ Artifact",
+        "sheet": {
+          "cell": "J628",
+          "sha256": "01afbe7a0cb6e2be9e1ff7fa111992f8d7fed0872ddb7c24bec23da5b1c3f082"
+        }
+      },
+      {
+        "id": "selector-6-star-artifact",
+        "category": "items",
+        "nameKo": "★6 아티팩트 선택권",
+        "nameEn": "Selector: 6★ Artifact",
+        "sources": [
+          "/mff-assets/items/artifact-selector.png",
+          "/mff-assets/sheets/items/k628.png"
+        ],
+        "sheet": {
+          "cell": "K628",
+          "sha256": "e26bf5aad2f2bc27e0a92e06bbad94c12d5b3d6d6abae65d5289cc497be3d431"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/items/selector-6-star-artifact.png",
+          "sha256": "e26bf5aad2f2bc27e0a92e06bbad94c12d5b3d6d6abae65d5289cc497be3d431"
+        }
+      },
+      {
+        "id": "selector-plus6-sword-of-the-unknown",
+        "category": "items",
+        "nameKo": "+6 미지의 소드 선택권",
+        "nameEn": "Selector: +6 Sword of the Unknown",
+        "sources": [
+          "/mff-assets/items/unknown-sword-selector.webp",
+          "/mff-assets/sheets/items/m628.png"
+        ],
+        "sheet": {
+          "cell": "M628",
+          "sha256": "c9f1d245588a5ce57d6f4054b561842fb73428f683ed18b82f51f0da122ca004"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/items/selector-plus6-sword-of-the-unknown.png",
+          "sha256": "c9f1d245588a5ce57d6f4054b561842fb73428f683ed18b82f51f0da122ca004"
+        }
+      },
+      {
+        "id": "premium-hero-chest-x10-ticket",
+        "category": "items",
+        "nameKo": "프리미엄 영웅 상자 X 10 티켓",
+        "nameEn": "Premium Hero Chest ×10 Ticket",
+        "sheet": {
+          "cell": "B628",
+          "sha256": "9dcc0e6d6033be926b4c646066cfd941e100c329e074fe2efdc3ab76d3250e03"
+        }
+      },
+      {
+        "id": "biometrics-selector",
+        "category": "items",
+        "nameKo": "선택권 : 생체 데이터",
+        "nameEn": "Selector: Biometrics",
+        "sheet": {
+          "cell": "D628",
+          "sha256": "eabd48cdac8b7c135242bc2e8f2ba85b7b3221fa6e1436ea600b073ed3f1aa69"
+        }
+      },
+      {
+        "id": "x-gene-selector",
+        "category": "items",
+        "nameKo": "선택권 : X-유전자",
+        "nameEn": "Selector: X-Gene",
+        "sheet": {
+          "cell": "E628",
+          "sha256": "cb6df6970704d9a6b527a4e8e717639ab2a37ec5980db32f351f667d495206c8"
+        }
+      },
+      {
+        "id": "tier-2-hero-selector",
+        "category": "items",
+        "nameKo": "선택권 : 티어-2 영웅",
+        "nameEn": "Selector: Tier-2 Hero",
+        "sheet": {
+          "cell": "F628",
+          "sha256": "4a7f2046155a6ae3417095bcd0f7506d9935cccc498e019789815263abcde2c6"
+        }
+      },
+      {
+        "id": "premium-tier-2-hero-selector",
+        "category": "items",
+        "nameKo": "선택권 : 프리미엄 티어-2 영웅",
+        "nameEn": "Selector: Premium Tier-2 Hero",
+        "sheet": {
+          "cell": "G628",
+          "sha256": "66a18704e878d6fbaf97da9c4d5c177df36a66269a95d34f682303b966b698e9"
+        }
+      },
+      {
+        "id": "tier-4-hero-selector",
+        "category": "items",
+        "nameKo": "선택권 : 티어-4 영웅",
+        "nameEn": "Selector: Tier-4 Hero",
+        "sheet": {
+          "cell": "H628",
+          "sha256": "77dd35f3cefccbe76abfbf0b69a1d3d45b17af29903e2f1a1c462d72ebad565c"
+        }
+      },
+      {
+        "id": "artifact-of-change",
+        "category": "items",
+        "nameKo": "변경의 아티팩트",
+        "nameEn": "Artifact of Change",
+        "sheet": {
+          "cell": "L628",
+          "sha256": "3a67247450c88561c5a1f177d8ba7695464659926caa9c6ff01cc7b5d61f8963"
+        }
+      },
+      {
+        "id": "rank-4-advanced-type-enhancement-ticket",
+        "category": "items",
+        "nameKo": "4단계 고급 타입 강화권",
+        "nameEn": "Rank 4 Advanced Type Enhancement Ticket",
+        "sheet": {
+          "cell": "N628",
+          "sha256": "d6dc05da589eda5cbaa887b6c007687d889885f9bbb6a5c8e2f24f99f9934bd3"
+        }
+      },
+      {
+        "id": "mythic-uniform-upgrade-ticket",
+        "category": "items",
+        "nameKo": "유니폼 고급 강화권 : 신화",
+        "nameEn": "Mythic Uniform Upgrade Ticket",
+        "sheet": {
+          "cell": "O628",
+          "sha256": "77791a87d1b65231345b36ee0978d8dfad4684f743ca407681b88fdd3703ffcf"
+        }
+      },
+      {
+        "id": "advanced-potential-enhancement-ticket",
+        "category": "items",
+        "nameKo": "고급 잠재력 강화권",
+        "nameEn": "Advanced Potential Enhancement Ticket",
+        "sheet": {
+          "cell": "P628",
+          "sha256": "ab6d85246dd1ae8ac65787e289c00476529d932ca313870263f255dbe802bf2e"
+        }
+      },
+      {
+        "id": "titans-record-selector",
+        "category": "items",
+        "nameKo": "선택권 : 타이탄의 기록",
+        "nameEn": "Selector: Titan's Record",
+        "sheet": {
+          "cell": "Q628",
+          "sha256": "6803fb553e5173159f9b9416c5e2e271830429750068c22ba73e08b76ff267cc"
+        }
+      },
+      {
+        "id": "book-of-vishanti-selector",
+        "category": "items",
+        "nameKo": "선택권 : 비샨티의 책",
+        "nameEn": "Selector: Book of Vishanti",
+        "sheet": {
+          "cell": "R628",
+          "sha256": "1572d6e715b4d2354ddc6b1883eacd409b6df4f1b5218d25828cc277263c418b"
+        }
+      },
+      {
+        "id": "ctp-selector-normal",
+        "category": "ctp",
+        "nameKo": "C.T.P 선택권",
+        "nameEn": "Selector: C.T.P.",
+        "sheet": {
+          "cell": "T628",
+          "sha256": "608cd25019abf99272cb50d417c62cb5649ef1044508966126eec3b88d2fb428",
+          "slug": "ctp-selector-normal"
+        },
+        "sources": [
+          "/mff-assets/items/ctp-selector-normal.jpg",
+          "/mff-assets/sheets/items/selector-ctp.png"
+        ],
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/ctp/ctp-selector-normal.png",
+          "sha256": "608cd25019abf99272cb50d417c62cb5649ef1044508966126eec3b88d2fb428"
+        }
+      },
+      {
+        "id": "ctp-selector-mighty",
+        "category": "ctp",
+        "nameEn": "ctp-selector-mighty",
+        "sheet": {
+          "cell": "U628",
+          "sha256": "097f88baaa68e46bc934ffef2f985ba530d0b37a0a48d91da25459637bc8ef03",
+          "slug": "ctp-selector-mighty"
+        },
+        "sources": [
+          "/mff-assets/items/ctp-selector-mighty.jpg"
+        ],
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/ctp/ctp-selector-mighty.png",
+          "sha256": "097f88baaa68e46bc934ffef2f985ba530d0b37a0a48d91da25459637bc8ef03"
+        }
+      },
+      {
+        "id": "ctp-selector-brilliant",
+        "category": "ctp",
+        "nameEn": "ctp-selector-brilliant",
+        "sheet": {
+          "cell": "V628",
+          "sha256": "68f6a97fcaceb0ec7359f91913d4bb7bb6accb1b2902a747c1941bd17730831e",
+          "slug": "ctp-selector-brilliant"
+        },
+        "sources": [
+          "/mff-assets/items/ctp-selector-brilliant.jpg"
+        ],
+        "preferred": {
+          "publicUrl": "/mff-assets/sheets/ctp/ctp-selector-brilliant.png",
+          "sha256": "68f6a97fcaceb0ec7359f91913d4bb7bb6accb1b2902a747c1941bd17730831e"
+        }
+      },
+      {
+        "id": "selector-odins-blessing",
+        "category": "odins-blessings",
+        "nameKo": "선택권 : 오딘의 축복",
+        "nameEn": "Selector: Odin's Blessing",
+        "sheet": {
+          "cell": "W628",
+          "sha256": "4e35d853fc46a1dac00bc425fcc73fe4d1f641dc3bdb56049809335b82101fa8",
+          "slug": "selector-odins-blessing"
+        }
+      },
+      {
+        "id": "iso-8-chest-x10-ticket",
+        "category": "materials",
+        "nameKo": "ISO-8 상자 티켓 X 10",
+        "nameEn": "ISO-8 Chest x10 Ticket",
+        "sheet": {
+          "cell": "B626",
+          "sha256": "9fb65454c5f780be01e77414e1b2edb549a1df10bd7ba776f790683674bac963"
+        }
+      },
+      {
+        "id": "crystal",
+        "category": "materials",
+        "nameKo": "수정",
+        "nameEn": "Crystal",
+        "sheet": {
+          "cell": "C626",
+          "sha256": "f7b19ae83fac6c490768c9afb2da7d547d7c2ab854fa9d30aea376d5b9bdd92b"
+        }
+      },
+      {
+        "id": "rank-1-black-anti-matter",
+        "category": "materials",
+        "nameKo": "1등급 암흑 반물질",
+        "nameEn": "Rank 1 Black Anti-Matter",
+        "sheet": {
+          "cell": "D626",
+          "sha256": "c6997ceb0be0b96af9bdedc374993a4bd753a04dc22d356c1bacc626c3bd26e8"
+        }
+      },
+      {
+        "id": "norn-stone-of-chaos",
+        "category": "materials",
+        "nameKo": "혼돈의 노른 스톤",
+        "nameEn": "Norn Stone of Chaos",
+        "sheet": {
+          "cell": "E626",
+          "sha256": "1283557b84afe0cdb7f7275a649945c3976a4e9b307805f29faee97fced585ef"
+        }
+      },
+      {
+        "id": "phoenix-feather",
+        "category": "materials",
+        "nameKo": "피닉스 깃털",
+        "nameEn": "Phoenix Feather",
+        "sheet": {
+          "cell": "F626",
+          "sha256": "39f16ff8ff3eb0e19a47716c6ee1befd73712e136b09ff2af42b708d72b1df3c"
+        }
+      },
+      {
+        "id": "mkraan-crystal",
+        "category": "materials",
+        "nameKo": "엠크란 크리스탈",
+        "nameEn": "M'Kraan Crystal",
+        "sheet": {
+          "cell": "G626",
+          "sha256": "1b66d0e5aed4112650faa8d9580928139a507a31637700468b93cbc99e3b9783"
+        }
+      },
+      {
+        "id": "cosmic-cube-fragment",
+        "category": "materials",
+        "nameKo": "코스믹 큐브 파편",
+        "nameEn": "Cosmic Cube Fragment",
+        "sheet": {
+          "cell": "H626",
+          "sha256": "6996f6977ea26a006638ea00709687dcf5937f55aaba967077b32bc6e585354d"
+        }
+      },
+      {
+        "id": "essence-of-dimension",
+        "category": "materials",
+        "nameKo": "차원의 정수",
+        "nameEn": "Essence of Dimension",
+        "sheet": {
+          "cell": "I626",
+          "sha256": "5cce121565f36840fc01188bc3cb0e0a791161e5364e3550e0c1cedefd8bf307"
+        }
+      },
+      {
+        "id": "titan-component-pack",
+        "category": "materials",
+        "nameKo": "타이탄 부품 상자",
+        "nameEn": "Titan Component Pack",
+        "sheet": {
+          "cell": "J626",
+          "sha256": "6dfe9a0d345904e20a14633ea443c214ddc950696dd1839bb17e4b14366662c1"
+        }
+      },
+      {
+        "id": "selector-tier-4-materials",
+        "category": "materials",
+        "nameKo": "선택권: 티어4 재료",
+        "nameEn": "Selector: Tier-4 Materials",
+        "sheet": {
+          "cell": "K626",
+          "sha256": "7b786ac9ff85f5112c2361e92116a0bbdb035d26e723d8dcde039bf590c10406"
+        }
+      },
+      {
+        "id": "life-seed",
+        "category": "materials",
+        "nameKo": "생명의 씨앗",
+        "nameEn": "Life Seed",
+        "sheet": {
+          "cell": "L626",
+          "sha256": "b9830b464bf09103d48af09f5668e013031c6c0b146aa19159d1981f68b6bc71"
+        }
+      },
+      {
+        "id": "carbonadium",
+        "category": "materials",
+        "nameKo": "카보나디움",
+        "nameEn": "Carbonadium",
+        "sheet": {
+          "cell": "M626",
+          "sha256": "3248fca274a0577e86780e796a3af40dfa709a2cb285da8de6c12d44b5c0f700"
+        }
+      },
+      {
+        "id": "soul-of-the-faltine",
+        "category": "materials",
+        "nameKo": "팔틴의 영혼",
+        "nameEn": "Soul of the Faltine",
+        "sheet": {
+          "cell": "N626",
+          "sha256": "c9dacdd51e76b53bc7afa908e14e73a512af3a34c191f2314aa26dcd7f2ff30a"
+        }
+      },
+      {
+        "id": "power-of-demiurge",
+        "category": "materials",
+        "nameKo": "데미어지의 힘",
+        "nameEn": "Power of Demiurge",
+        "sheet": {
+          "cell": "O626",
+          "sha256": "2301645c36c2cba2d64a1a7461d16d540207fbc81196de83803ed50d6a188854"
+        }
+      },
+      {
+        "id": "godstone",
+        "category": "materials",
+        "nameKo": "갓스톤",
+        "nameEn": "Godstone",
+        "sheet": {
+          "cell": "P626",
+          "sha256": "1a2cda2922cdaf8c1688741dd48bcc05337a55544cd85ffe02d53fe31417a734"
+        }
+      },
+      {
+        "id": "eternal-flame",
+        "category": "materials",
+        "nameKo": "영원의 불꽃",
+        "nameEn": "Eternal Flame",
+        "sheet": {
+          "cell": "Q626",
+          "sha256": "47702c57241033ea2c7e08723fa296d2ec5e587b2733c08186f4d64e101bf1ff"
+        }
+      },
+      {
+        "id": "emblem-enhancement-kit",
+        "category": "materials",
+        "nameKo": "엠블럼 강화 키트",
+        "nameEn": "Emblem Enhancement Kit",
+        "sheet": {
+          "cell": "R626",
+          "sha256": "e60e2b7a9833fe85eb9cfb728b2c57216f083bd5d73523bece782af9bdc85217"
+        }
+      },
+      {
+        "id": "extreme-boost-iso-8",
+        "category": "materials",
+        "nameKo": "궁극 성장의 ISO-8",
+        "nameEn": "Extreme Boost ISO-8",
+        "sheet": {
+          "cell": "S626",
+          "sha256": "e34e892b1586e191914b11e4fd1c710e818f1cab6033500aab880a375173fce1"
+        }
+      },
+      {
+        "id": "mkraan-shard",
+        "category": "materials",
+        "nameKo": "엠크란 조각",
+        "nameEn": "M'Kraan Shard",
+        "sheet": {
+          "cell": "T626",
+          "sha256": "2bdef1f5176f0c61edc8d9a041f2498c89e1e3b18ff45321ea60f154b75d20d2"
+        }
+      },
+      {
+        "id": "card-crafting-cube",
+        "category": "materials",
+        "nameKo": "카드 세공 큐브",
+        "nameEn": "Card Crafting Cube",
+        "sheet": {
+          "cell": "U626",
+          "sha256": "eeca2e9f07ba660547c611b636c1f74f37aeae842c5695f3978f224836128a25"
+        }
+      },
+      {
+        "id": "attribute-hero",
+        "category": "attributes",
+        "nameKo": "영웅",
+        "nameEn": "Hero",
+        "sources": [
+          "/images/attributes/hero.png"
+        ],
+        "sheet": {
+          "cell": "F630",
+          "sha256": "0cc2e469fef1bed4b9161ee71816ed29a206c43f952e74cd05a70709032f5777"
+        }
+      },
+      {
+        "id": "attribute-villain",
+        "category": "attributes",
+        "nameKo": "슈퍼빌런",
+        "nameEn": "Villain",
+        "sources": [
+          "/images/attributes/villain.png"
+        ],
+        "sheet": {
+          "cell": "G630",
+          "sha256": "e94ff19c1daf8208ddc59de67a422f70908916eff9776891411e236e6154105c"
+        }
+      },
+      {
+        "id": "attribute-human",
+        "category": "attributes",
+        "nameKo": "인간",
+        "nameEn": "Human",
+        "sources": [
+          "/images/attributes/human.png"
+        ],
+        "sheet": {
+          "cell": "H630",
+          "sha256": "c1c884c8229cc07ebf471f010da27ed923a060b5b6442cae31ae40bb6ca283a4"
+        }
+      },
+      {
+        "id": "attribute-alien",
+        "category": "attributes",
+        "nameKo": "외계인",
+        "nameEn": "Alien",
+        "sources": [
+          "/images/attributes/alien.png"
+        ],
+        "sheet": {
+          "cell": "I630",
+          "sha256": "b3e190e6b02bf43301ce291a6071c72872c353e90aa42eead43b93243562df81"
+        }
+      },
+      {
+        "id": "attribute-mutant",
+        "category": "attributes",
+        "nameKo": "뮤턴트",
+        "nameEn": "Mutant",
+        "sources": [
+          "/images/attributes/mutant.png"
+        ],
+        "sheet": {
+          "cell": "J630",
+          "sha256": "fa88c1b6ad578214b82a86649e45f9d2fedeb81dd5744ef66a64a4770719df75"
+        }
+      },
+      {
+        "id": "attribute-inhuman",
+        "category": "attributes",
+        "nameKo": "인휴먼",
+        "nameEn": "Inhuman",
+        "sources": [
+          "/images/attributes/inhuman.png"
+        ],
+        "sheet": {
+          "cell": "K630",
+          "sha256": "c574f9984affa8c1adaf1ce0a49bf99161604d202bd678e6e9a1cb6ff1df6bc2"
+        }
+      },
+      {
+        "id": "attribute-male",
+        "category": "attributes",
+        "nameKo": "남성",
+        "nameEn": "Male",
+        "sources": [
+          "/images/attributes/male.png"
+        ],
+        "sheet": {
+          "cell": "L630",
+          "sha256": "7dd051669f2471be79286ea800aad74f6fcae0644bf76c239ab45aeaa9fbd264"
+        }
+      },
+      {
+        "id": "attribute-female",
+        "category": "attributes",
+        "nameKo": "여성",
+        "nameEn": "Female",
+        "sources": [
+          "/images/attributes/female.png"
+        ],
+        "sheet": {
+          "cell": "M630",
+          "sha256": "dff5065d7657b144213836c565cb31b0bf395f5bebdfc488cdd31e28f2c62d23"
+        }
+      },
+      {
+        "id": "attribute-instinct-justice",
+        "category": "attributes",
+        "nameKo": "정의",
+        "nameEn": "Justice",
+        "sources": [
+          "/images/attributes/instinct_justice.png"
+        ],
+        "sheet": {
+          "cell": "N630",
+          "sha256": "cd41e7697d655c4212e573e9c832aac058e72b758295a3fb951235ee9b21285d"
+        }
+      },
+      {
+        "id": "attribute-instinct-cruelty",
+        "category": "attributes",
+        "nameKo": "냉혹",
+        "nameEn": "Cruelty",
+        "sources": [
+          "/images/attributes/instinct_cruelty.png"
+        ],
+        "sheet": {
+          "cell": "O630",
+          "sha256": "f1623553c9592d8f1d79b3cd64b7a837cd80092688fecb8cb58ce3c31bbdb48a"
+        }
+      },
+      {
+        "id": "attribute-instinct-order",
+        "category": "attributes",
+        "nameKo": "질서",
+        "nameEn": "Order",
+        "sources": [
+          "/images/attributes/instinct_order.png"
+        ],
+        "sheet": {
+          "cell": "P630",
+          "sha256": "699211508f8a90d14d25cbc72ba85db46f0fdbaed2f92e410cadf1609ac20ec2"
+        }
+      },
+      {
+        "id": "attribute-instinct-destruction",
+        "category": "attributes",
+        "nameKo": "파멸",
+        "nameEn": "Destruction",
+        "sources": [
+          "/images/attributes/instinct_destruction.png"
+        ],
+        "sheet": {
+          "cell": "Q630",
+          "sha256": "e1f465d0e2d1c243ea635fc3cf1d722e587e8b4d2c474f8256dff0f814db5f62"
+        }
+      },
+      {
+        "id": "attribute-agility",
+        "category": "attributes",
+        "nameKo": "민첩",
+        "nameEn": "Agility",
+        "sources": [
+          "/images/attributes/agility.png"
+        ],
+        "sheet": {
+          "cell": "B631",
+          "sha256": "97fe9a4c1671fb7e725f334f3c023d2d9f907442dbdd4bf76e01833692e90b03"
+        }
+      },
+      {
+        "id": "attribute-durability",
+        "category": "attributes",
+        "nameKo": "내구력",
+        "nameEn": "Durability",
+        "sources": [
+          "/images/attributes/durability.png"
+        ],
+        "sheet": {
+          "cell": "C631",
+          "sha256": "af5cbb7c79583e4d0b71a5185f1b7f369c7d4790900c4eeaa31feebd32f85dff"
+        }
+      },
+      {
+        "id": "attribute-leadership",
+        "category": "attributes",
+        "nameKo": "영웅심",
+        "nameEn": "Leadership",
+        "sources": [
+          "/images/attributes/leadership.png"
+        ],
+        "sheet": {
+          "cell": "D631",
+          "sha256": "23e92db36e062ec09bb572a33d9eae996e1e78c7a5d782541bf6f791a7a1ded2"
+        }
+      },
+      {
+        "id": "attribute-weaponsmaster",
+        "category": "attributes",
+        "nameKo": "무기 전문가",
+        "nameEn": "Weapons Master",
+        "sources": [
+          "/images/attributes/weaponsmaster.png"
+        ],
+        "sheet": {
+          "cell": "E631",
+          "sha256": "6463a77a90265f0b3e715e595b2d15ef63d6dd48ceeebd7b6ccb9b003d380197"
+        }
+      },
+      {
+        "id": "attribute-command",
+        "category": "attributes",
+        "nameKo": "지휘",
+        "nameEn": "Command",
+        "sources": [
+          "/images/attributes/command.png"
+        ],
+        "sheet": {
+          "cell": "F631",
+          "sha256": "0962a6f7f317f9145ed0c105bc9f1f10e65cfaa82aeee8c2d705f60e4a9b732c"
+        }
+      },
+      {
+        "id": "attribute-energyprojection",
+        "category": "attributes",
+        "nameKo": "에너지 투사",
+        "nameEn": "Energy Projection",
+        "sources": [
+          "/images/attributes/energyprojection.png"
+        ],
+        "sheet": {
+          "cell": "G631",
+          "sha256": "2cbb0bc4f180c3e8e46bf161eea64c81732d2db9e1be9e6b7f694684ac2041b2"
+        }
+      },
+      {
+        "id": "attribute-magic",
+        "category": "attributes",
+        "nameKo": "마법",
+        "nameEn": "Magic",
+        "sources": [
+          "/images/attributes/magic.png"
+        ],
+        "sheet": {
+          "cell": "H631",
+          "sha256": "86a80d21a462426fb93b62fd5ae4bf620243e49f94790fe2116002b163c1a0b3"
+        }
+      },
+      {
+        "id": "attribute-fastmovement",
+        "category": "attributes",
+        "nameKo": "고속 이동",
+        "nameEn": "Fast Movement",
+        "sources": [
+          "/images/attributes/fastmovement.png"
+        ],
+        "sheet": {
+          "cell": "I631",
+          "sha256": "e979afa8cefb3c30ad27abe2c79582ea2a572ed1cc46860e50d29c6e289890d0"
+        }
+      },
+      {
+        "id": "attribute-strong",
+        "category": "attributes",
+        "nameKo": "괴력",
+        "nameEn": "Strong",
+        "sources": [
+          "/images/attributes/strong.png"
+        ],
+        "sheet": {
+          "cell": "J631",
+          "sha256": "50e659845c10a79d452eb62d46d95eaa49324ffb42958be9c0ffbb9427205122"
+        }
+      },
+      {
+        "id": "attribute-healing",
+        "category": "attributes",
+        "nameKo": "치유력",
+        "nameEn": "Healing",
+        "sources": [
+          "/images/attributes/healing.png"
+        ],
+        "sheet": {
+          "cell": "K631",
+          "sha256": "08f086797373c0d616e62603205fa90092cce5701129c1472859bb6b37267b25"
+        }
+      },
+      {
+        "id": "attribute-heightenedsenses",
+        "category": "attributes",
+        "nameKo": "초감각",
+        "nameEn": "Heightened Senses",
+        "sources": [
+          "/images/attributes/heightenedsenses.png"
+        ],
+        "sheet": {
+          "cell": "L631",
+          "sha256": "1a0f2ac90479bc3f9d6aeb7860db9827392d50b6131c5f07300cfcd06bb7253b"
+        }
+      },
+      {
+        "id": "attribute-zombie",
+        "category": "attributes",
+        "nameKo": "좀비",
+        "nameEn": "Zombie",
+        "sources": [
+          "/images/attributes/zombie.png"
+        ],
+        "sheet": {
+          "cell": "M631",
+          "sha256": "cfff998c0c3540a9a4d4461f296696f6e6da35229d5496f0d657a7aad8e7034c"
+        }
+      },
+      {
+        "id": "attribute-spider-sense",
+        "category": "attributes",
+        "nameKo": "스파이더 센스",
+        "nameEn": "Spider Sense",
+        "sources": [
+          "/images/attributes/spider-sense.png"
+        ],
+        "sheet": {
+          "cell": "N631",
+          "sha256": "6b982550bf17f531559ffb39eb5bb57ed95deaafdb2aa0fb71e8d5d3622627c3"
+        }
+      },
+      {
+        "id": "attribute-warriorsofthesky",
+        "category": "attributes",
+        "nameKo": "워리어즈 오브 더 스카이",
+        "nameEn": "Warriors of the Sky",
+        "sources": [
+          "/images/attributes/warriorsofthesky.png"
+        ],
+        "sheet": {
+          "cell": "O631",
+          "sha256": "2f58d4f6dc80458b25b6326d93efe0cb01a7b5eb1224d89b793f050357bba0dc"
+        }
+      },
+      {
+        "id": "attribute-defenders",
+        "category": "attributes",
+        "nameKo": "디펜더스",
+        "nameEn": "Defenders",
+        "sources": [
+          "/images/attributes/defenders.png"
+        ],
+        "sheet": {
+          "cell": "P631",
+          "sha256": "def4ce9b1b2359fae2e0d33f800d29c732b0fafab6de92747d84fe0fb23fc1a6"
+        }
+      },
+      {
+        "id": "attribute-phoenixforce",
+        "category": "attributes",
+        "nameKo": "피닉스 포스",
+        "nameEn": "Phoenix Force",
+        "sources": [
+          "/images/attributes/phoenixforce.png"
+        ],
+        "sheet": {
+          "cell": "Q631",
+          "sha256": "f97b44c29f32031779becb05185af942c988320552faba44f4fa9390e6dc2200"
+        }
+      },
+      {
+        "id": "attribute-powercosmic",
+        "category": "attributes",
+        "nameKo": "파워 코스믹",
+        "nameEn": "Power Cosmic",
+        "sources": [
+          "/images/attributes/powercosmic.png"
+        ],
+        "sheet": {
+          "cell": "R631",
+          "sha256": "8874ccdf9ac69712c7382dee25b850a5f0ae1dc9ab04bf91c323fce1bb8ad1e2"
+        }
+      },
+      {
+        "id": "attribute-agent",
+        "category": "attributes",
+        "nameKo": "요원",
+        "nameEn": "Agent",
+        "sources": [
+          "/images/attributes/agent.png"
+        ],
+        "sheet": {
+          "cell": "B632",
+          "sha256": "c5d9ff06a91174ca568502d9a14c41cdae2b19946121ac10828e99bd61fdd226"
+        }
+      },
+      {
+        "id": "attribute-thunderbolts",
+        "category": "attributes",
+        "nameKo": "썬더볼츠",
+        "nameEn": "Thunderbolts",
+        "sources": [
+          "/images/attributes/thunderbolts.png"
+        ],
+        "sheet": {
+          "cell": "C632",
+          "sha256": "b13e12987372ffd9ace234d3128891b16ec6bc02fd33272d92263eb0f29d2fa9"
+        }
+      },
+      {
+        "id": "attribute-fantasticfour",
+        "category": "attributes",
+        "nameKo": "판타스틱 4",
+        "nameEn": "Fantastic Four",
+        "sources": [
+          "/images/attributes/fantasticfour.png"
+        ],
+        "sheet": {
+          "cell": "D632",
+          "sha256": "43619ca2b9bdccc24c184558bc1a7437c1c9e49d9e5bea1e5e1723c1e2f58071"
+        }
+      },
+      {
+        "id": "attribute-symbiote",
+        "category": "attributes",
+        "nameKo": "심비오트",
+        "nameEn": "Symbiote",
+        "sources": [
+          "/images/attributes/symbiote.png"
+        ],
+        "sheet": {
+          "cell": "E632",
+          "sha256": "a9c443f5c4b236ae4f355d306c1888d0c6c39a1406c312f3377d9ab038d74f58"
+        }
+      },
+      {
+        "id": "attribute-youngavengers",
+        "category": "attributes",
+        "nameKo": "영 어벤져스",
+        "nameEn": "Young Avengers",
+        "sources": [
+          "/images/attributes/youngavengers.png"
+        ],
+        "sheet": {
+          "cell": "F632",
+          "sha256": "efc5a1bbe93c8c6583c8b824343c18e1a5d1ac57a11a10acf989fd1c0d38821a"
+        }
+      },
+      {
+        "id": "attribute-eternals",
+        "category": "attributes",
+        "nameKo": "이터널스",
+        "nameEn": "Eternals",
+        "sources": [
+          "/images/attributes/eternals.png"
+        ],
+        "sheet": {
+          "cell": "G632",
+          "sha256": "ca44adbf7cf31b8f0f06ad62cc5d5d646b19c34abf7b052eaca21ddfc8abf246"
+        }
+      },
+      {
+        "id": "attribute-blackorder",
+        "category": "attributes",
+        "nameKo": "블랙 오더",
+        "nameEn": "Black Order",
+        "sources": [
+          "/images/attributes/blackorder.png"
+        ],
+        "sheet": {
+          "cell": "H632",
+          "sha256": "506ec8057c87e891cc2b0b50bc0497209b03b5d95f3338553041f0a57feebe2a"
+        }
+      },
+      {
+        "id": "attribute-annihilators",
+        "category": "attributes",
+        "nameKo": "어나이얼레이터",
+        "nameEn": "Annihilators",
+        "sources": [
+          "/images/attributes/annihilators.png"
+        ],
+        "sheet": {
+          "cell": "I632",
+          "sha256": "94502ae37d305dbfd64c390dde0b8f5e6f62140a80b75110db9413be879839f2"
+        }
+      },
+      {
+        "id": "attribute-olympus",
+        "category": "attributes",
+        "nameKo": "올림푸스",
+        "nameEn": "Olympus",
+        "sources": [
+          "/images/attributes/olympus.png"
+        ],
+        "sheet": {
+          "cell": "J632",
+          "sha256": "a01c3440e2698c366d8f3495e9628f880c9fe2034fef167599653ff5a3511d16"
+        }
+      },
+      {
+        "id": "attribute-pureevil",
+        "category": "attributes",
+        "nameKo": "사악",
+        "nameEn": "Pure Evil",
+        "sources": [
+          "/images/attributes/pureevil.png"
+        ],
+        "sheet": {
+          "cell": "B633",
+          "sha256": "1145b475b63b7d81aa0cf4393e0e93fdaf83657b47f9c279965915f051027939"
+        }
+      },
+      {
+        "id": "attribute-shock",
+        "category": "attributes",
+        "nameKo": "전격",
+        "nameEn": "Shock",
+        "sources": [
+          "/images/attributes/shock.png"
+        ],
+        "sheet": {
+          "cell": "C633",
+          "sha256": "0c1f5c148d276888d30dc6199f71b0a8f831217704504b3543a320f488fe3999"
+        }
+      },
+      {
+        "id": "attribute-mind",
+        "category": "attributes",
+        "nameKo": "정신",
+        "nameEn": "Mind",
+        "sources": [
+          "/images/attributes/mind.png"
+        ],
+        "sheet": {
+          "cell": "D633",
+          "sha256": "3231016f6397e492fa779388f6caeafe87dfcad0d1dd1aac823346eac1ac83ba"
+        }
+      },
+      {
+        "id": "attribute-poison",
+        "category": "attributes",
+        "nameKo": "독",
+        "nameEn": "Poison",
+        "sources": [
+          "/images/attributes/poison.png"
+        ],
+        "sheet": {
+          "cell": "E633",
+          "sha256": "8b73a3ff95f9d6525da77930ee1067413c6bae3101ff18a7c3410a36b24f1d5a"
+        }
+      },
+      {
+        "id": "attribute-machine",
+        "category": "attributes",
+        "nameKo": "기계",
+        "nameEn": "Machine",
+        "sources": [
+          "/images/attributes/machine.png"
+        ],
+        "sheet": {
+          "cell": "F633",
+          "sha256": "d3221f2131882ec3ea187ecfcbc87d377edaef491996ad3c9168504065afbecf"
+        }
+      },
+      {
+        "id": "attribute-flame",
+        "category": "attributes",
+        "nameKo": "화염",
+        "nameEn": "Flame",
+        "sources": [
+          "/images/attributes/flame.png",
+          "/mff-assets/sheets/attributes/g633-flame.png"
+        ],
+        "sheet": {
+          "cell": "G633",
+          "sha256": "fe226bf01799b813d0dc336d8d0aa998653aef3eb7e78737364e2d7ee6b8a2cc",
+          "slug": "flame"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/attributes/flame.png",
+          "sha256": "fe226bf01799b813d0dc336d8d0aa998653aef3eb7e78737364e2d7ee6b8a2cc"
+        }
+      },
+      {
+        "id": "attribute-chill",
+        "category": "attributes",
+        "nameKo": "냉기",
+        "nameEn": "Chill",
+        "sources": [
+          "/images/attributes/chill.png"
+        ],
+        "sheet": {
+          "cell": "H633",
+          "sha256": "142b076d0ee6e575b1c00cd8040b6b75b33781ed5c34092ce239b5705e3d8681"
+        }
+      },
+      {
+        "id": "attribute-gammaradiation",
+        "category": "attributes",
+        "nameKo": "감마선",
+        "nameEn": "Gamma Radiation",
+        "sources": [
+          "/images/attributes/gammaradiation.png"
+        ],
+        "sheet": {
+          "cell": "I633",
+          "sha256": "4fc180d5302a883f3b65e8611e12ff01ff85c765c05b4927c80e7ed3953edc4f"
+        }
+      },
+      {
+        "id": "attribute-sinistersix",
+        "category": "attributes",
+        "nameKo": "시니스터 식스",
+        "nameEn": "Sinister Six",
+        "sources": [
+          "/images/attributes/sinistersix.png"
+        ],
+        "sheet": {
+          "cell": "J633",
+          "sha256": "ed51920b5639e3dc25586a0fc4c2a8fcee83f6cb4a1e3231513bfc8a813e9443"
+        }
+      },
+      {
+        "id": "attribute-mindresist",
+        "category": "attributes",
+        "nameKo": "정신 저항",
+        "nameEn": "Mind Resistance",
+        "sources": [
+          "/images/attributes/mindresist.png"
+        ],
+        "sheet": {
+          "cell": "K633",
+          "sha256": "9d46a73c7934977ca9ed84b7f940805cfad07d167b95430cf67ad6d2fe77d4ab"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/attributes/mind-resistance.webp",
+          "sha256": "78dbfe3092a540d58590dca2015032eaf6344ef13cd4a9f838c583b0a3295548"
+        }
+      },
+      {
+        "id": "attribute-buff-silence",
+        "category": "attributes",
+        "nameKo": "침묵",
+        "nameEn": "Silence",
+        "sources": [
+          "/images/attributes/buff_silence.png"
+        ],
+        "sheet": {
+          "cell": "B634",
+          "sha256": "8f80e681ae74df48201e81b39153dde8cc58b18792984a7d0e1b2104c078e454"
+        }
+      },
+      {
+        "id": "attribute-buff-paralyze",
+        "category": "attributes",
+        "nameKo": "마비",
+        "nameEn": "Paralysis",
+        "sources": [
+          "/images/attributes/buff_paralyze.png"
+        ],
+        "sheet": {
+          "cell": "C634",
+          "sha256": "c9ef6557058c7d41f2595ce99ea4825d2765aa62bba33ee6d6a9dfe85d343043"
+        }
+      },
+      {
+        "id": "attribute-buff-burn",
+        "category": "attributes",
+        "nameKo": "화상",
+        "nameEn": "Burn",
+        "sources": [
+          "/images/attributes/buff_burn.png"
+        ],
+        "sheet": {
+          "cell": "D634",
+          "sha256": "b8a3a830eaf58342135f71dd82102c010a68311c4b4b0e21b21a25db5891bfd8"
+        }
+      },
+      {
+        "id": "attribute-buff-snare",
+        "category": "attributes",
+        "nameKo": "속박",
+        "nameEn": "Snare",
+        "sources": [
+          "/images/attributes/buff_snare.png"
+        ],
+        "sheet": {
+          "cell": "E634",
+          "sha256": "f53e3c391ba50e93dc0fb532eb7972e12ebda6b94b4322b3f11361a7bfda2642"
+        }
+      },
+      {
+        "id": "attribute-buff-shock",
+        "category": "attributes",
+        "nameKo": "감전",
+        "nameEn": "Shock",
+        "sources": [
+          "/images/attributes/buff_shock.png"
+        ],
+        "sheet": {
+          "cell": "F634",
+          "sha256": "7b4d9b0054ece497fd06cc2533573d96157cb83cb97dc92109010cbf871488ff"
+        }
+      },
+      {
+        "id": "attribute-buff-fracture",
+        "category": "attributes",
+        "nameKo": "골절",
+        "nameEn": "Fracture",
+        "sources": [
+          "/images/attributes/buff_fracture.png"
+        ],
+        "sheet": {
+          "cell": "G634",
+          "sha256": "a5f1ca1d18da35fd521b50af030f1640e6909ba80aaf14d5769e922a74ace2df"
+        }
+      },
+      {
+        "id": "comic-card-icon",
+        "category": "comic-cards",
+        "nameKo": "코믹 카드 아이콘",
+        "nameEn": "Comic Card Icon",
+        "sheet": {
+          "cell": "B620",
+          "sha256": "3bd452f4f12454c0a63c7b94b7976b355b329703305a342ac6e038eb526737ba"
+        }
+      },
+      {
+        "id": "card-lunasnow",
+        "category": "comic-cards",
+        "nameEn": "FUTURE FIGHT FIRSTS: LUNA SNOW",
+        "sources": [
+          "/mff-assets/cards/lunasnow.webp",
+          "/images/cards/lunasnow.png",
+          "/mff-assets/sheets/comic-cards/card-lunasnow.png"
+        ],
+        "sheet": {
+          "cell": "C620",
+          "sha256": "b059b082191e249ebe2719424bc40fae421a7b28d5246faf402d32c580897cb4"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/cards/lunasnow.png",
+          "sha256": "b059b082191e249ebe2719424bc40fae421a7b28d5246faf402d32c580897cb4"
+        },
+        "cardId": "futurefightfirstslunasnow"
+      },
+      {
+        "id": "card-whitefox",
+        "category": "comic-cards",
+        "nameEn": "FUTURE FIGHT FIRSTS: WHITE FOX",
+        "sources": [
+          "/mff-assets/cards/whitefox.webp",
+          "/images/cards/whitefox.png",
+          "/mff-assets/sheets/comic-cards/card-whitefox.png"
+        ],
+        "sheet": {
+          "cell": "D620",
+          "sha256": "0ee998876ba0d2ac14f5321ed628a18f4a226ed968712b380be94f6824e43ef5"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/cards/whitefox.png",
+          "sha256": "0ee998876ba0d2ac14f5321ed628a18f4a226ed968712b380be94f6824e43ef5"
+        },
+        "cardId": "futurefightfirstswhitefox"
+      },
+      {
+        "id": "card-crescent",
+        "category": "comic-cards",
+        "nameEn": "FUTURE FIGHT FIRSTS: CRESCENT & IO",
+        "sources": [
+          "/mff-assets/cards/crescent.webp",
+          "/images/cards/crescent.png",
+          "/mff-assets/sheets/comic-cards/card-crescent.png"
+        ],
+        "sheet": {
+          "cell": "E620",
+          "sha256": "d7166d14c420d09fdb891ed709cbea0bddfd51692d1614308b1ec7c3f24edf18"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/cards/crescent.png",
+          "sha256": "d7166d14c420d09fdb891ed709cbea0bddfd51692d1614308b1ec7c3f24edf18"
+        },
+        "cardId": "futurefightfirstscrescentandio"
+      },
+      {
+        "id": "card-whifgr",
+        "category": "comic-cards",
+        "nameEn": "WHAT IF? GHOST RIDER (2018) #1",
+        "sources": [
+          "/mff-assets/cards/whifgr.webp",
+          "/images/cards/whifgr.png",
+          "/mff-assets/sheets/comic-cards/card-whifgr.png"
+        ],
+        "sheet": {
+          "cell": "F620",
+          "sha256": "ab12594d70afcccf6824b77e0ed2d50eeebf77c0344c0aab3067a1c16a2d6ac0"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/cards/whifgr.png",
+          "sha256": "ab12594d70afcccf6824b77e0ed2d50eeebf77c0344c0aab3067a1c16a2d6ac0"
+        },
+        "cardId": "whatifghostrider20181"
+      },
+      {
+        "id": "card-bse",
+        "category": "comic-cards",
+        "nameEn": "GUARDIANS OF THE GALAXY - BEST STORY EVER (2015) #1",
+        "sources": [
+          "/mff-assets/cards/bse.webp",
+          "/images/cards/bse.png",
+          "/mff-assets/sheets/comic-cards/card-bse.png"
+        ],
+        "sheet": {
+          "cell": "H620",
+          "sha256": "12a6fdde043438c450e78b0fc62444db847bc5d48930002528abc192929e8631"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/cards/bse.png",
+          "sha256": "12a6fdde043438c450e78b0fc62444db847bc5d48930002528abc192929e8631"
+        },
+        "cardId": "guardiansofthegalaxybeststoryever20151"
+      },
+      {
+        "id": "card-mzrspidey",
+        "category": "comic-cards",
+        "nameEn": "MARVEL ZOMBIES RETURN (2009) #1",
+        "sources": [
+          "/mff-assets/cards/mzrspidey.webp",
+          "/images/cards/mzr_spidey.png",
+          "/mff-assets/sheets/comic-cards/card-mzrspidey.png"
+        ],
+        "sheet": {
+          "cell": "I620",
+          "sha256": "5162ccf4bf465e6604d4ee996f45b037c214939c002237f084f58073b76374db"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/cards/mzrspidey.png",
+          "sha256": "5162ccf4bf465e6604d4ee996f45b037c214939c002237f084f58073b76374db"
+        },
+        "cardId": "marvelzombiesreturn20091"
+      },
+      {
+        "id": "card-newavengers",
+        "category": "comic-cards",
+        "nameEn": "NEW AVENGERS #9",
+        "sources": [
+          "/mff-assets/cards/newavengers.webp",
+          "/images/cards/newavengers.png",
+          "/mff-assets/sheets/comic-cards/card-newavengers.png"
+        ],
+        "sheet": {
+          "cell": "J620",
+          "sha256": "72104c0a504145b5a4de4d72c5f2baaebfca2979a0d2fe8c510ea39acd6a2f3d"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/cards/newavengers.png",
+          "sha256": "72104c0a504145b5a4de4d72c5f2baaebfca2979a0d2fe8c510ea39acd6a2f3d"
+        },
+        "cardId": "newavengers9"
+      },
+      {
+        "id": "card-anadavengers",
+        "category": "comic-cards",
+        "nameEn": "ALL-NEW, ALL-DIFFERENT AVENGERS (2015) #1",
+        "sources": [
+          "/mff-assets/cards/anadavengers.webp",
+          "/images/cards/anadavengers.png",
+          "/mff-assets/sheets/comic-cards/card-anadavengers.png"
+        ],
+        "sheet": {
+          "cell": "K620",
+          "sha256": "7164137ae7f78223a1d9eff3f33b1a5445b16a053e42835e956640ce3c28841d"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/cards/anadavengers.png",
+          "sha256": "7164137ae7f78223a1d9eff3f33b1a5445b16a053e42835e956640ce3c28841d"
+        },
+        "cardId": "allnewalldifferentavengers20151"
+      },
+      {
+        "id": "card-babyspidey",
+        "category": "comic-cards",
+        "nameEn": "AMAZING SPIDER-MAN (1999) #605",
+        "sources": [
+          "/mff-assets/cards/babyspidey.webp",
+          "/images/cards/babyspidey.png",
+          "/mff-assets/sheets/comic-cards/card-babyspidey.png"
+        ],
+        "sheet": {
+          "cell": "L620",
+          "sha256": "055d74a77c9252d0429cd89efca86cd1979316fab93be405ebd81db2eaa854cc"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/cards/babyspidey.png",
+          "sha256": "055d74a77c9252d0429cd89efca86cd1979316fab93be405ebd81db2eaa854cc"
+        },
+        "cardId": "amazingspiderman1999605"
+      },
+      {
+        "id": "card-uncanny201514",
+        "category": "comic-cards",
+        "nameEn": "UNCANNY AVENGERS (2015) #14",
+        "sources": [
+          "/mff-assets/cards/uncanny201514.webp",
+          "/images/cards/uncanny2015_14.png",
+          "/mff-assets/sheets/comic-cards/card-uncanny201514.png"
+        ],
+        "sheet": {
+          "cell": "M620",
+          "sha256": "b07a150ea85d42d48037aef5ad7cc19ed5bde5fe0dece414dc457faa350d9638"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/cards/uncanny201514.png",
+          "sha256": "b07a150ea85d42d48037aef5ad7cc19ed5bde5fe0dece414dc457faa350d9638"
+        },
+        "cardId": "uncannyavengers201514"
+      },
+      {
+        "id": "card-clord",
+        "category": "comic-cards",
+        "nameEn": "BLACK PANTHER #166",
+        "sources": [
+          "/mff-assets/cards/clord.webp",
+          "/images/cards/clord.png",
+          "/mff-assets/sheets/comic-cards/card-clord.png"
+        ],
+        "sheet": {
+          "cell": "N620",
+          "sha256": "efe1c66a8361c3cc83a7d90fbaad0c7070e3fdc619df35f97c754ca73a1d9a87"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/cards/clord.png",
+          "sha256": "efe1c66a8361c3cc83a7d90fbaad0c7070e3fdc619df35f97c754ca73a1d9a87"
+        },
+        "cardId": "blackpanther166"
+      },
+      {
+        "id": "card-womerorigins",
+        "category": "comic-cards",
+        "nameEn": "AVENGERS ORIGINS: QUICKSILVER & THE SCARLET WITCH (2013) #1",
+        "sources": [
+          "/mff-assets/cards/womerorigins.webp",
+          "/images/cards/womerorigins.png",
+          "/mff-assets/sheets/comic-cards/card-womerorigins.png"
+        ],
+        "sheet": {
+          "cell": "O620",
+          "sha256": "bf766f9251a339d3f03cde7a2102722612d8113b67a8f01e3aebe4b7e9182ed9"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/cards/womerorigins.png",
+          "sha256": "bf766f9251a339d3f03cde7a2102722612d8113b67a8f01e3aebe4b7e9182ed9"
+        },
+        "cardId": "avengersoriginsquicksilverandthescarletwitch20131"
+      },
+      {
+        "id": "card-fantasticfour196149",
+        "category": "comic-cards",
+        "nameEn": "FANTASTIC FOUR (1961) #49",
+        "sheet": {
+          "cell": "G620",
+          "sha256": "9c46c2ed7eb297700216fd3e056aca86dc50fcacb01c27b9ed6b63886c1e2aa8",
+          "label": "판타스틱 포 (1961) #49 표지"
+        },
+        "cardId": "fantasticfour196149",
+        "sources": [
+          "/mff-assets/cards/fantasticfour196149.webp"
+        ]
+      },
+      {
+        "id": "pvp-bronze",
+        "category": "tier-growth",
+        "nameKo": "브론즈",
+        "nameEn": "Bronze",
+        "sources": [
+          "/mff-assets/pvp/tier-bronze.svg"
+        ]
+      },
+      {
+        "id": "pvp-silver",
+        "category": "tier-growth",
+        "nameKo": "실버",
+        "nameEn": "Silver",
+        "sources": [
+          "/mff-assets/pvp/tier-silver.svg"
+        ]
+      },
+      {
+        "id": "pvp-gold",
+        "category": "tier-growth",
+        "nameKo": "골드",
+        "nameEn": "Gold",
+        "sources": [
+          "/mff-assets/pvp/tier-gold.svg"
+        ]
+      },
+      {
+        "id": "pvp-platinum",
+        "category": "tier-growth",
+        "nameKo": "플래티넘",
+        "nameEn": "Platinum",
+        "sources": [
+          "/mff-assets/pvp/tier-platinum.svg"
+        ]
+      },
+      {
+        "id": "pvp-vibranium",
+        "category": "tier-growth",
+        "nameKo": "비브라늄",
+        "nameEn": "Vibranium",
+        "sources": [
+          "/mff-assets/pvp/tier-vibranium.svg"
+        ]
+      },
+      {
+        "id": "pvp-challenger",
+        "category": "tier-growth",
+        "nameKo": "챌린저",
+        "nameEn": "Challenger",
+        "sources": [
+          "/mff-assets/pvp/tier-challenger.svg"
+        ]
+      },
+      {
+        "id": "badge-tier-1",
+        "category": "tier-growth",
+        "nameKo": "티어-1",
+        "nameEn": "Tier-1",
+        "sources": [
+          "/mff-assets/tier/tier-1.png"
+        ],
+        "preferred": {
+          "publicUrl": "/mff-assets/tier/tier-1.webp",
+          "sha256": "dbff6d5b44bb68f9a76ce66b221c61b04b9768656fa77f7dc24794a9b0c0b8dd"
+        }
+      },
+      {
+        "id": "badge-ingame-tier-2",
+        "category": "tier-growth",
+        "nameKo": "티어-2",
+        "nameEn": "Tier-2",
+        "sources": [
+          "/mff-assets/tier/ingame-tier-2.png"
+        ]
+      },
+      {
+        "id": "badge-ingame-tier-3",
+        "category": "tier-growth",
+        "nameKo": "티어-3",
+        "nameEn": "Tier-3",
+        "sources": [
+          "/mff-assets/tier/ingame-tier-3.png"
+        ]
+      },
+      {
+        "id": "badge-ingame-tier-4",
+        "category": "tier-growth",
+        "nameKo": "티어-4",
+        "nameEn": "Tier-4",
+        "sources": [
+          "/mff-assets/tier/ingame-tier-4.png"
+        ]
+      },
+      {
+        "id": "badge-ingame-transcended",
+        "category": "tier-growth",
+        "nameKo": "초월",
+        "nameEn": "Transcended Potential",
+        "sources": [
+          "/mff-assets/tier/ingame-transcended.png"
+        ]
+      },
+      {
+        "id": "badge-level-90-emerald",
+        "category": "tier-growth",
+        "nameKo": "레벨 90",
+        "nameEn": "Level 90",
+        "sources": [
+          "/mff-assets/tier/level-90-emerald.svg"
+        ]
+      },
+      {
+        "id": "badge-tier-1-silver",
+        "category": "tier-growth",
+        "nameKo": "티어-1",
+        "nameEn": "Tier-1",
+        "sources": [
+          "/mff-assets/tier/tier-1-silver.svg"
+        ]
+      },
+      {
+        "id": "badge-unowned-silver",
+        "category": "other",
+        "nameKo": "미보유",
+        "nameEn": "Unowned",
+        "sources": [
+          "/mff-assets/tier/unowned-silver.svg"
+        ]
+      },
+      {
+        "id": "emblem-thanos",
+        "category": "emblems",
+        "nameKo": "타노스",
+        "nameEn": "Thanos",
+        "sheet": {
+          "cell": "B636",
+          "sha256": "b27f56d354b211b58cd5bf1febe0aaa04b1272bc64a0a90898231d28519a57e0"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-thanos.png",
+          "sha256": "b27f56d354b211b58cd5bf1febe0aaa04b1272bc64a0a90898231d28519a57e0"
+        }
+      },
+      {
+        "id": "emblem-corvus-glaive",
+        "category": "emblems",
+        "nameKo": "콜버스 글레이브",
+        "nameEn": "Corvus Glaive",
+        "sheet": {
+          "cell": "C636",
+          "sha256": "bf10145d1940c6746dc39856ebb7bf7f56f674a6df472c830e090ce8cad385e4"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-corvus-glaive.png",
+          "sha256": "bf10145d1940c6746dc39856ebb7bf7f56f674a6df472c830e090ce8cad385e4"
+        }
+      },
+      {
+        "id": "emblem-ebony-maw",
+        "category": "emblems",
+        "nameKo": "에보니 모",
+        "nameEn": "Ebony Maw",
+        "sheet": {
+          "cell": "D636",
+          "sha256": "863193921006a901db818f80949e9685024c33e084393de421cdc2977608afeb"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-ebony-maw.png",
+          "sha256": "863193921006a901db818f80949e9685024c33e084393de421cdc2977608afeb"
+        }
+      },
+      {
+        "id": "emblem-black-dwarf",
+        "category": "emblems",
+        "nameKo": "블랙 드워프",
+        "nameEn": "Black Dwarf",
+        "sheet": {
+          "cell": "E636",
+          "sha256": "9dacc2127ec43dcd7e5c8286d8ae325c1a3ef7869cf54fa436bf339ca9f24823"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-black-dwarf.png",
+          "sha256": "9dacc2127ec43dcd7e5c8286d8ae325c1a3ef7869cf54fa436bf339ca9f24823"
+        }
+      },
+      {
+        "id": "emblem-proxima-midnight",
+        "category": "emblems",
+        "nameKo": "프록시마 미드나이트",
+        "nameEn": "Proxima Midnight",
+        "sheet": {
+          "cell": "F636",
+          "sha256": "3fea9990e99c16bfd3d9757f4acbe7f6c8764a7dc80c686122455da5cbd7e9c2"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-proxima-midnight.png",
+          "sha256": "3fea9990e99c16bfd3d9757f4acbe7f6c8764a7dc80c686122455da5cbd7e9c2"
+        }
+      },
+      {
+        "id": "emblem-spider-man-peter-parker",
+        "category": "emblems",
+        "nameKo": "스파이더맨 (피터 파커)",
+        "nameEn": "Spider-Man (Peter Parker)",
+        "sheet": {
+          "cell": "B637",
+          "sha256": "a0112ee68c2c6847140d5ff9a09cb02b398417353f97540946d5047499705fe4"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-spider-man-peter-parker.png",
+          "sha256": "a0112ee68c2c6847140d5ff9a09cb02b398417353f97540946d5047499705fe4"
+        }
+      },
+      {
+        "id": "emblem-green-goblin-norman-osborn",
+        "category": "emblems",
+        "nameKo": "그린 고블린 (노먼 오스본)",
+        "nameEn": "Green Goblin (Norman Osborn)",
+        "sheet": {
+          "cell": "C637",
+          "sha256": "ef05863851aa16daeb25f796782be0ba935898e3ced44c19dc76878fb131d717"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-green-goblin-norman-osborn.png",
+          "sha256": "ef05863851aa16daeb25f796782be0ba935898e3ced44c19dc76878fb131d717"
+        }
+      },
+      {
+        "id": "emblem-doctor-octopus-otto-octavius",
+        "category": "emblems",
+        "nameKo": "닥터 옥토퍼스 (오토 옥타비우스)",
+        "nameEn": "Doctor Octopus (Otto Octavius)",
+        "sheet": {
+          "cell": "D637",
+          "sha256": "7ea30e00b154351f55b39b29efa6864f0abb4fda32aaf6a151a523ace49f742c"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-doctor-octopus-otto-octavius.png",
+          "sha256": "7ea30e00b154351f55b39b29efa6864f0abb4fda32aaf6a151a523ace49f742c"
+        }
+      },
+      {
+        "id": "emblem-mary-jane-watson",
+        "category": "emblems",
+        "nameKo": "메리 제인 왓슨",
+        "nameEn": "Mary Jane Watson",
+        "sheet": {
+          "cell": "E637",
+          "sha256": "93ef27657119b0e2ffb089071dd9c2fbc1903dde5c718ff7ebc42ce9e453276a"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-mary-jane-watson.png",
+          "sha256": "93ef27657119b0e2ffb089071dd9c2fbc1903dde5c718ff7ebc42ce9e453276a"
+        }
+      },
+      {
+        "id": "emblem-gwen-stacy",
+        "category": "emblems",
+        "nameKo": "그웬 스테이시",
+        "nameEn": "Gwen Stacy",
+        "sheet": {
+          "cell": "F637",
+          "sha256": "a65c5b71e261ccf37654fc13450acdf4315fae159a88d61467197a16d5eff5ab"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-gwen-stacy.png",
+          "sha256": "a65c5b71e261ccf37654fc13450acdf4315fae159a88d61467197a16d5eff5ab"
+        }
+      },
+      {
+        "id": "emblem-spider-woman-jessica-drew",
+        "category": "emblems",
+        "nameKo": "스파이더 우먼 (제시카 드류)",
+        "nameEn": "Spider-Woman (Jessica Drew)",
+        "sheet": {
+          "cell": "G637",
+          "sha256": "35b9da1c488760d9e978234be9d68063a6679cb37221a03e301e36e043c36ee0"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-spider-woman-jessica-drew.png",
+          "sha256": "35b9da1c488760d9e978234be9d68063a6679cb37221a03e301e36e043c36ee0"
+        }
+      },
+      {
+        "id": "emblem-black-cat-felicia-hardy",
+        "category": "emblems",
+        "nameKo": "블랙 캣 (펠리시아 하디)",
+        "nameEn": "Black Cat (Felicia Hardy)",
+        "sheet": {
+          "cell": "H637",
+          "sha256": "7f5be12fac8aa63307e9135df310e3ad9fc67691747387a9044945d8588886ce"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-black-cat-felicia-hardy.png",
+          "sha256": "7f5be12fac8aa63307e9135df310e3ad9fc67691747387a9044945d8588886ce"
+        }
+      },
+      {
+        "id": "emblem-may-parker",
+        "category": "emblems",
+        "nameKo": "메이 파커",
+        "nameEn": "May Parker",
+        "sheet": {
+          "cell": "I637",
+          "sha256": "53dac7b0baeedb115da8987c318a43499898a79c2e44597628e8aee54135bab6"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-may-parker.png",
+          "sha256": "53dac7b0baeedb115da8987c318a43499898a79c2e44597628e8aee54135bab6"
+        }
+      },
+      {
+        "id": "emblem-harry-osborn",
+        "category": "emblems",
+        "nameKo": "해리 오스본",
+        "nameEn": "Harry Osborn",
+        "sheet": {
+          "cell": "J637",
+          "sha256": "adb56400a42949650d1009e8a98deb9960e2544e1e3044fc2510aa96b368db66"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-harry-osborn.png",
+          "sha256": "adb56400a42949650d1009e8a98deb9960e2544e1e3044fc2510aa96b368db66"
+        }
+      },
+      {
+        "id": "emblem-chasm-ben-reilly",
+        "category": "emblems",
+        "nameKo": "캐즘 (벤 라일리)",
+        "nameEn": "Chasm (Ben Reilly)",
+        "sheet": {
+          "cell": "K637",
+          "sha256": "31b29c475812559ec69386f64f45e69ab79be7fb59d40d2153beb381700cb880"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-chasm-ben-reilly.png",
+          "sha256": "31b29c475812559ec69386f64f45e69ab79be7fb59d40d2153beb381700cb880"
+        }
+      },
+      {
+        "id": "emblem-ben-parker",
+        "category": "emblems",
+        "nameKo": "벤 파커",
+        "nameEn": "Ben Parker",
+        "sheet": {
+          "cell": "L637",
+          "sha256": "07411448674faef90dc8423c97cf1a7f70c52d3d4f71d83afddefdedca14011c"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-ben-parker.png",
+          "sha256": "07411448674faef90dc8423c97cf1a7f70c52d3d4f71d83afddefdedca14011c"
+        }
+      },
+      {
+        "id": "emblem-felicia-hardy",
+        "category": "emblems",
+        "nameKo": "펠리시아 하디",
+        "nameEn": "Felicia Hardy",
+        "sheet": {
+          "cell": "M637",
+          "sha256": "42267a8f962640d63bb229256b56d1b0b54d558c9b88f7fabd2d0f0d49af81c4"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-felicia-hardy.png",
+          "sha256": "42267a8f962640d63bb229256b56d1b0b54d558c9b88f7fabd2d0f0d49af81c4"
+        }
+      },
+      {
+        "id": "emblem-jessica-drew",
+        "category": "emblems",
+        "nameKo": "제시카 드류",
+        "nameEn": "Jessica Drew",
+        "sheet": {
+          "cell": "N637",
+          "sha256": "14353031c4379c25b2690ee2c613046714410f0a42600ec0ea0c5084f1d62bba"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-jessica-drew.png",
+          "sha256": "14353031c4379c25b2690ee2c613046714410f0a42600ec0ea0c5084f1d62bba"
+        }
+      },
+      {
+        "id": "emblem-lizard-curtis-connors",
+        "category": "emblems",
+        "nameKo": "리자드 (커티스 코너스)",
+        "nameEn": "Lizard (Curtis Connors)",
+        "sheet": {
+          "cell": "O637",
+          "sha256": "a3d26f89ade8f55b0f3e014abca0e24d4c81155de6130fb8008e2efdb52005b0"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-lizard-curtis-connors.png",
+          "sha256": "a3d26f89ade8f55b0f3e014abca0e24d4c81155de6130fb8008e2efdb52005b0"
+        }
+      },
+      {
+        "id": "emblem-j-jonah-jameson",
+        "category": "emblems",
+        "nameKo": "J. 조나 제임슨",
+        "nameEn": "J. Jonah Jameson",
+        "sheet": {
+          "cell": "P637",
+          "sha256": "cd17234b3aff013483eb303950ae4b6e543f196e565ca99ddcd3293aa5861398"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-j-jonah-jameson.png",
+          "sha256": "cd17234b3aff013483eb303950ae4b6e543f196e565ca99ddcd3293aa5861398"
+        }
+      },
+      {
+        "id": "emblem-scarlet-spider-ben-reilly",
+        "category": "emblems",
+        "nameKo": "스칼렛 스파이더 (벤 라일리)",
+        "nameEn": "Scarlet Spider (Ben Reilly)",
+        "sheet": {
+          "cell": "Q637",
+          "sha256": "e83b1c22e298c3e37ab2c930393a99fae2fd88280ebcc486030bf5c3817e9dbd"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-scarlet-spider-ben-reilly.png",
+          "sha256": "e83b1c22e298c3e37ab2c930393a99fae2fd88280ebcc486030bf5c3817e9dbd"
+        }
+      },
+      {
+        "id": "emblem-silver-sable",
+        "category": "emblems",
+        "nameKo": "실버 세이블",
+        "nameEn": "Silver Sable",
+        "sheet": {
+          "cell": "R637",
+          "sha256": "0186f540079d3e6a1c3d514fabc7d8c88085fd06aba0e324957f3d7fd4b3b387"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-silver-sable.png",
+          "sha256": "0186f540079d3e6a1c3d514fabc7d8c88085fd06aba0e324957f3d7fd4b3b387"
+        }
+      },
+      {
+        "id": "emblem-amazing-spider-man-mockingbird",
+        "category": "emblems",
+        "nameKo": "모킹버드",
+        "nameEn": "Mockingbird",
+        "sheet": {
+          "cell": "S637",
+          "sha256": "eb23d8b7a88c3e23b366b358cd5509e5b8e4b7292f36fa23b6f381706e6ecce8"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-amazing-spider-man-mockingbird.png",
+          "sha256": "eb23d8b7a88c3e23b366b358cd5509e5b8e4b7292f36fa23b6f381706e6ecce8"
+        }
+      },
+      {
+        "id": "emblem-peter-parker",
+        "category": "emblems",
+        "nameKo": "피터 파커",
+        "nameEn": "Peter Parker",
+        "sheet": {
+          "cell": "T637",
+          "sha256": "9f4d81f4a24c947bef060167edfee26d89c051936045a1854460c52086c8a9b0"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-peter-parker.png",
+          "sha256": "9f4d81f4a24c947bef060167edfee26d89c051936045a1854460c52086c8a9b0"
+        }
+      },
+      {
+        "id": "emblem-norman-osborn",
+        "category": "emblems",
+        "nameKo": "노먼 오스본",
+        "nameEn": "Norman Osborn",
+        "sheet": {
+          "cell": "U637",
+          "sha256": "fd0b5c1213b9b9e6a179aea15f0bb8db8fb149c4d6850bf956466e7d4b94087a"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-norman-osborn.png",
+          "sha256": "fd0b5c1213b9b9e6a179aea15f0bb8db8fb149c4d6850bf956466e7d4b94087a"
+        }
+      },
+      {
+        "id": "emblem-cindy-moon",
+        "category": "emblems",
+        "nameKo": "신디 문",
+        "nameEn": "Cindy Moon",
+        "sheet": {
+          "cell": "V637",
+          "sha256": "652e0fd40b96ae84a4bb8b061289e0f5dd48c63247471d43262a29be685993fd"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-cindy-moon.png",
+          "sha256": "652e0fd40b96ae84a4bb8b061289e0f5dd48c63247471d43262a29be685993fd"
+        }
+      },
+      {
+        "id": "emblem-silk-cindy-moon",
+        "category": "emblems",
+        "nameKo": "실크 (신디 문)",
+        "nameEn": "Silk (Cindy Moon)",
+        "sheet": {
+          "cell": "W637",
+          "sha256": "8a392aca8e951f8452d1c70f78f62722c3746325ee653b477306509e21f30366"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-silk-cindy-moon.png",
+          "sha256": "8a392aca8e951f8452d1c70f78f62722c3746325ee653b477306509e21f30366"
+        }
+      },
+      {
+        "id": "emblem-curtis-connors",
+        "category": "emblems",
+        "nameKo": "커티스 코너스",
+        "nameEn": "Curtis Connors",
+        "sheet": {
+          "cell": "X637",
+          "sha256": "9a5d19e71218ef0a503e86d6b668a646aadf629fe5893f20c3c1ad197f893205"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-curtis-connors.png",
+          "sha256": "9a5d19e71218ef0a503e86d6b668a646aadf629fe5893f20c3c1ad197f893205"
+        }
+      },
+      {
+        "id": "emblem-iron-man-tony-stark",
+        "category": "emblems",
+        "nameKo": "아이언맨 (토니 스타크)",
+        "nameEn": "Iron Man (Tony Stark)",
+        "sheet": {
+          "cell": "B638",
+          "sha256": "5eb9226ac247b2149925b6ad6d4b96d923daaf1c44034d2ec99b30386f28f9dc"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-iron-man-tony-stark.png",
+          "sha256": "5eb9226ac247b2149925b6ad6d4b96d923daaf1c44034d2ec99b30386f28f9dc"
+        }
+      },
+      {
+        "id": "emblem-rescue-pepper-potts",
+        "category": "emblems",
+        "nameKo": "레스큐 (페퍼 포츠)",
+        "nameEn": "Rescue (Pepper Potts)",
+        "sheet": {
+          "cell": "C638",
+          "sha256": "d00c97d845da5ad6d8f942203eda70e4c374fa2dc9985e0a215d7e7b5864db6c"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-rescue-pepper-potts.png",
+          "sha256": "d00c97d845da5ad6d8f942203eda70e4c374fa2dc9985e0a215d7e7b5864db6c"
+        }
+      },
+      {
+        "id": "emblem-war-machine-james-rhodes",
+        "category": "emblems",
+        "nameKo": "워 머신 (제임스 로즈)",
+        "nameEn": "War Machine (James Rhodes)",
+        "sheet": {
+          "cell": "D638",
+          "sha256": "9b316b1e0ae36a652b9b86b783999f096ad36d40c84868bbfa7722d0fdf1f16c"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-war-machine-james-rhodes.png",
+          "sha256": "9b316b1e0ae36a652b9b86b783999f096ad36d40c84868bbfa7722d0fdf1f16c"
+        }
+      },
+      {
+        "id": "emblem-howard-stark",
+        "category": "emblems",
+        "nameKo": "하워드 스타크",
+        "nameEn": "Howard Stark",
+        "sheet": {
+          "cell": "E638",
+          "sha256": "75434134e7e938b57cb97aeb439f890a8df29a9e297e2aa42116077631b2a6c3"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-howard-stark.png",
+          "sha256": "75434134e7e938b57cb97aeb439f890a8df29a9e297e2aa42116077631b2a6c3"
+        }
+      },
+      {
+        "id": "emblem-ironheart-riri-williams",
+        "category": "emblems",
+        "nameKo": "아이언하트 (리리 윌리엄스)",
+        "nameEn": "Ironheart (Riri Williams)",
+        "sheet": {
+          "cell": "F638",
+          "sha256": "7c72957fc04578ca5664031d379425e7a249f6737de995cee197b79e150dc995"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-ironheart-riri-williams.png",
+          "sha256": "7c72957fc04578ca5664031d379425e7a249f6737de995cee197b79e150dc995"
+        }
+      },
+      {
+        "id": "emblem-hulkbuster",
+        "category": "emblems",
+        "nameKo": "헐크버스터",
+        "nameEn": "Hulkbuster",
+        "sheet": {
+          "cell": "G638",
+          "sha256": "8bb9d304045e6ec568342cf5bbd0a36fe10ba0cfd435e344fb95fd27af07f25d"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-hulkbuster.png",
+          "sha256": "8bb9d304045e6ec568342cf5bbd0a36fe10ba0cfd435e344fb95fd27af07f25d"
+        }
+      },
+      {
+        "id": "emblem-iron-monger-obadiah-stane",
+        "category": "emblems",
+        "nameKo": "아이언 몽거 (오베디아 스탠)",
+        "nameEn": "Iron Monger (Obadiah Stane)",
+        "sheet": {
+          "cell": "H638",
+          "sha256": "ca4321a7ef9bdafa2887d54cea0ddc314a7c7bd2e38a929f21a6d86980a037b2"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-iron-monger-obadiah-stane.png",
+          "sha256": "ca4321a7ef9bdafa2887d54cea0ddc314a7c7bd2e38a929f21a6d86980a037b2"
+        }
+      },
+      {
+        "id": "emblem-whiplash",
+        "category": "emblems",
+        "nameKo": "위플래시",
+        "nameEn": "Whiplash",
+        "sheet": {
+          "cell": "I638",
+          "sha256": "e931c740846b0cf645e70867979cd88e92680d60f193d541c6ba98fee4f8d512"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-whiplash.png",
+          "sha256": "e931c740846b0cf645e70867979cd88e92680d60f193d541c6ba98fee4f8d512"
+        }
+      },
+      {
+        "id": "emblem-bethany-cabe",
+        "category": "emblems",
+        "nameKo": "베서니 케이브",
+        "nameEn": "Bethany Cabe",
+        "sheet": {
+          "cell": "J638",
+          "sha256": "9c75930203e2a60fd7bcdf512d009c226ac6dae873dbde5cdc6d84398c8f66fa"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-bethany-cabe.png",
+          "sha256": "9c75930203e2a60fd7bcdf512d009c226ac6dae873dbde5cdc6d84398c8f66fa"
+        }
+      },
+      {
+        "id": "emblem-happy-hogan",
+        "category": "emblems",
+        "nameKo": "해피 호건",
+        "nameEn": "Happy Hogan",
+        "sheet": {
+          "cell": "K638",
+          "sha256": "85ed6c7f74445249dafacc5c7daf80288da5b2d4dfbfc59329520c800d3a55ed"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-happy-hogan.png",
+          "sha256": "85ed6c7f74445249dafacc5c7daf80288da5b2d4dfbfc59329520c800d3a55ed"
+        }
+      },
+      {
+        "id": "emblem-tony-stark",
+        "category": "emblems",
+        "nameKo": "토니 스타크",
+        "nameEn": "Tony Stark",
+        "sheet": {
+          "cell": "L638",
+          "sha256": "8d69ca47e19bc419d2feadb17c57b8a07789ade8add95e17bf9a4a00254241b6"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-tony-stark.png",
+          "sha256": "8d69ca47e19bc419d2feadb17c57b8a07789ade8add95e17bf9a4a00254241b6"
+        }
+      },
+      {
+        "id": "emblem-riri-williams",
+        "category": "emblems",
+        "nameKo": "리리 윌리엄스",
+        "nameEn": "Riri Williams",
+        "sheet": {
+          "cell": "M638",
+          "sha256": "b2811c4ee6005b8676781d70ce7c123ecc91f3f10a5e49daea19507fa9d004aa"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-riri-williams.png",
+          "sha256": "b2811c4ee6005b8676781d70ce7c123ecc91f3f10a5e49daea19507fa9d004aa"
+        }
+      },
+      {
+        "id": "emblem-pepper-potts",
+        "category": "emblems",
+        "nameKo": "페퍼 포츠",
+        "nameEn": "Pepper Potts",
+        "sheet": {
+          "cell": "N638",
+          "sha256": "5150f8d753835de6595fee1e8c394200e77fd11e179dafc6cfe430b5703faad0"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-pepper-potts.png",
+          "sha256": "5150f8d753835de6595fee1e8c394200e77fd11e179dafc6cfe430b5703faad0"
+        }
+      },
+      {
+        "id": "emblem-ho-yinsen",
+        "category": "emblems",
+        "nameKo": "호 인센",
+        "nameEn": "Ho Yinsen",
+        "sheet": {
+          "cell": "O638",
+          "sha256": "6341eab08dc72aac8592e3d6ffb914079147eb9b27c7099198f7b633a9f8dc26"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-ho-yinsen.png",
+          "sha256": "6341eab08dc72aac8592e3d6ffb914079147eb9b27c7099198f7b633a9f8dc26"
+        }
+      },
+      {
+        "id": "emblem-james-rupert-rhodes",
+        "category": "emblems",
+        "nameKo": "제임스 루퍼트 로즈",
+        "nameEn": "James Rupert Rhodes",
+        "sheet": {
+          "cell": "P638",
+          "sha256": "3070637c6c454389ef703ca1c7eeb18d3fd52eb0084f85d653412d3ceac54a66"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-james-rupert-rhodes.png",
+          "sha256": "3070637c6c454389ef703ca1c7eeb18d3fd52eb0084f85d653412d3ceac54a66"
+        }
+      },
+      {
+        "id": "emblem-edwin-jarvis",
+        "category": "emblems",
+        "nameKo": "에드윈 자비스",
+        "nameEn": "Edwin Jarvis",
+        "sheet": {
+          "cell": "Q638",
+          "sha256": "abb7cb92b1e604f0fc19ccd39ca33932561a5a0ceb4e4040fa2ce4871ed37b3b"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-edwin-jarvis.png",
+          "sha256": "abb7cb92b1e604f0fc19ccd39ca33932561a5a0ceb4e4040fa2ce4871ed37b3b"
+        }
+      },
+      {
+        "id": "emblem-justin-hammer",
+        "category": "emblems",
+        "nameKo": "저스틴 해머",
+        "nameEn": "Justin Hammer",
+        "sheet": {
+          "cell": "R638",
+          "sha256": "7b4ef9fec5e4860cde3af5c9a47d6298b178f09ee0f6cf5a152915c506f42937"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-justin-hammer.png",
+          "sha256": "7b4ef9fec5e4860cde3af5c9a47d6298b178f09ee0f6cf5a152915c506f42937"
+        }
+      },
+      {
+        "id": "emblem-obadiah-stane",
+        "category": "emblems",
+        "nameKo": "오베디아 스탠",
+        "nameEn": "Obadiah Stane",
+        "sheet": {
+          "cell": "S638",
+          "sha256": "245754c8b72a3fb8d6fe7e6bfff7f110a8739808a14398fdec1d8c58c07500d4"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-obadiah-stane.png",
+          "sha256": "245754c8b72a3fb8d6fe7e6bfff7f110a8739808a14398fdec1d8c58c07500d4"
+        }
+      },
+      {
+        "id": "emblem-nick-fury",
+        "category": "emblems",
+        "nameKo": "닉 퓨리",
+        "nameEn": "Nick Fury",
+        "sheet": {
+          "cell": "B639",
+          "sha256": "b39673f7ec2898fa4f48bf56ed652afab2eb83d01ff450803042af0e0c292892"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-nick-fury.png",
+          "sha256": "b39673f7ec2898fa4f48bf56ed652afab2eb83d01ff450803042af0e0c292892"
+        }
+      },
+      {
+        "id": "emblem-phil-coulson",
+        "category": "emblems",
+        "nameKo": "필 콜슨",
+        "nameEn": "Phil Coulson",
+        "sheet": {
+          "cell": "C639",
+          "sha256": "706a5deab23c696a5c9756c2f30a0ecdfc542bead919d21313abb0bd71f3801c"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-phil-coulson.png",
+          "sha256": "706a5deab23c696a5c9756c2f30a0ecdfc542bead919d21313abb0bd71f3801c"
+        }
+      },
+      {
+        "id": "emblem-black-widow-natasha-romanoff",
+        "category": "emblems",
+        "nameKo": "블랙 위도우 (나타샤 로마노프)",
+        "nameEn": "Black Widow (Natasha Romanoff)",
+        "sheet": {
+          "cell": "D639",
+          "sha256": "7ad414e03d099c0d866aa4472b0ba1d08b70597267d4e4c3588f5d78fd98c24a"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-black-widow-natasha-romanoff.png",
+          "sha256": "7ad414e03d099c0d866aa4472b0ba1d08b70597267d4e4c3588f5d78fd98c24a"
+        }
+      },
+      {
+        "id": "emblem-shield-iron-man",
+        "category": "emblems",
+        "nameKo": "아이언맨",
+        "nameEn": "Iron Man",
+        "sheet": {
+          "cell": "E639",
+          "sha256": "a8142edcd05801a282c90c7d6de93906d81302b1dbcc25bfa4f84dba62c8ba8e"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-shield-iron-man.png",
+          "sha256": "a8142edcd05801a282c90c7d6de93906d81302b1dbcc25bfa4f84dba62c8ba8e"
+        }
+      },
+      {
+        "id": "emblem-hulk-bruce-banner",
+        "category": "emblems",
+        "nameKo": "헐크 (브루스 배너)",
+        "nameEn": "Hulk (Bruce Banner)",
+        "sheet": {
+          "cell": "F639",
+          "sha256": "03a8286f0fccd01d76e547bd89e33780ef36af77f82a354a51621a63119d7505"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-hulk-bruce-banner.png",
+          "sha256": "03a8286f0fccd01d76e547bd89e33780ef36af77f82a354a51621a63119d7505"
+        }
+      },
+      {
+        "id": "emblem-hawkeye",
+        "category": "emblems",
+        "nameKo": "호크아이",
+        "nameEn": "HAWKEYE",
+        "sheet": {
+          "cell": "G639",
+          "sha256": "c90843a9676136e4d30d7f1cfc63e346d72e1ca057870587ca03f3d80b76f6d3"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-hawkeye.png",
+          "sha256": "c90843a9676136e4d30d7f1cfc63e346d72e1ca057870587ca03f3d80b76f6d3"
+        }
+      },
+      {
+        "id": "emblem-shield-silk",
+        "category": "emblems",
+        "nameKo": "실크",
+        "nameEn": "Silk",
+        "sheet": {
+          "cell": "H639",
+          "sha256": "ac671bb75d18607340ed03be8a3959401df2ce1989a18b9d687706cdbbe2c052"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-shield-silk.png",
+          "sha256": "ac671bb75d18607340ed03be8a3959401df2ce1989a18b9d687706cdbbe2c052"
+        }
+      },
+      {
+        "id": "emblem-shield-mockingbird",
+        "category": "emblems",
+        "nameKo": "모킹버드",
+        "nameEn": "Mockingbird",
+        "sheet": {
+          "cell": "I639",
+          "sha256": "6e5aaa6bf26a9252067a788581b5472e51e71d5524c32017969a596c00b2dc26"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-shield-mockingbird.png",
+          "sha256": "6e5aaa6bf26a9252067a788581b5472e51e71d5524c32017969a596c00b2dc26"
+        }
+      },
+      {
+        "id": "emblem-abigail-brand",
+        "category": "emblems",
+        "nameKo": "애비게일 브랜드",
+        "nameEn": "Abigail Brand",
+        "sheet": {
+          "cell": "J639",
+          "sha256": "09d8d47cbeac51e335c4c827e203416240d3cc513da09a2ebcbd6e6aff345fc4"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-abigail-brand.png",
+          "sha256": "09d8d47cbeac51e335c4c827e203416240d3cc513da09a2ebcbd6e6aff345fc4"
+        }
+      },
+      {
+        "id": "emblem-shield-spider-woman",
+        "category": "emblems",
+        "nameKo": "스파이더 우먼",
+        "nameEn": "Spider-Woman",
+        "sheet": {
+          "cell": "K639",
+          "sha256": "52b68d62e80ddb8192e3ec6b984452579aa16e1aadcfd926cd874f6179fa36f0"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-shield-spider-woman.png",
+          "sha256": "52b68d62e80ddb8192e3ec6b984452579aa16e1aadcfd926cd874f6179fa36f0"
+        }
+      },
+      {
+        "id": "emblem-yelena-belova",
+        "category": "emblems",
+        "nameKo": "옐레나 벨로바",
+        "nameEn": "Yelena Belova",
+        "sheet": {
+          "cell": "L639",
+          "sha256": "0f51a815d69c753b4111c20256c3d791e62502ec13088517aa1d3c40f5ab7fa6"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-yelena-belova.png",
+          "sha256": "0f51a815d69c753b4111c20256c3d791e62502ec13088517aa1d3c40f5ab7fa6"
+        }
+      },
+      {
+        "id": "emblem-sharon-carter-agent-13",
+        "category": "emblems",
+        "nameKo": "샤론 카터 (에이전트 13)",
+        "nameEn": "Sharon Carter (Agent 13)",
+        "sheet": {
+          "cell": "M639",
+          "sha256": "2b3d645368a552469fad6f80dd9ccde5d639a4b0cefcb95c4a405fa3d0807c7e"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-sharon-carter-agent-13.png",
+          "sha256": "2b3d645368a552469fad6f80dd9ccde5d639a4b0cefcb95c4a405fa3d0807c7e"
+        }
+      },
+      {
+        "id": "emblem-songbird",
+        "category": "emblems",
+        "nameKo": "송버드",
+        "nameEn": "Songbird",
+        "sheet": {
+          "cell": "N639",
+          "sha256": "08005b03c8d3a3bad8ff8bba0db268b55ec91c0a6fc2383b339bc95d58b5a4b4"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-songbird.png",
+          "sha256": "08005b03c8d3a3bad8ff8bba0db268b55ec91c0a6fc2383b339bc95d58b5a4b4"
+        }
+      },
+      {
+        "id": "emblem-daisy-johnson",
+        "category": "emblems",
+        "nameKo": "데이지 존슨",
+        "nameEn": "Daisy Johnson",
+        "sheet": {
+          "cell": "O639",
+          "sha256": "f6fb7ef24ac7f12357ef801b2ca81f8e95ef5af7ba85c2fe4530f493ea65480a"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-daisy-johnson.png",
+          "sha256": "f6fb7ef24ac7f12357ef801b2ca81f8e95ef5af7ba85c2fe4530f493ea65480a"
+        }
+      },
+      {
+        "id": "emblem-deathlok",
+        "category": "emblems",
+        "nameKo": "데쓰록",
+        "nameEn": "Deathlok",
+        "sheet": {
+          "cell": "P639",
+          "sha256": "d884e7deed879c0df8376caff172a543bb4352e12bbc1c500029d28962b30bfa"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-deathlok.png",
+          "sha256": "d884e7deed879c0df8376caff172a543bb4352e12bbc1c500029d28962b30bfa"
+        }
+      },
+      {
+        "id": "emblem-maria-hill",
+        "category": "emblems",
+        "nameKo": "마리아 힐",
+        "nameEn": "Maria Hill",
+        "sheet": {
+          "cell": "Q639",
+          "sha256": "67e7c2fef0f4bc95117bdd1cd1973026a4e9403015d432fab51beea9f70248c8"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-maria-hill.png",
+          "sha256": "67e7c2fef0f4bc95117bdd1cd1973026a4e9403015d432fab51beea9f70248c8"
+        }
+      },
+      {
+        "id": "emblem-taskmaster",
+        "category": "emblems",
+        "nameKo": "태스크마스터",
+        "nameEn": "Taskmaster",
+        "sheet": {
+          "cell": "R639",
+          "sha256": "37cd8b93d815d88b7be32ceded891d08d0d4faf3efca4e26fb96a0c8b74d3b7d"
+        },
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-taskmaster.png",
+          "sha256": "37cd8b93d815d88b7be32ceded891d08d0d4faf3efca4e26fb96a0c8b74d3b7d"
+        }
+      },
+      {
+        "id": "no-restrictions",
+        "category": "other",
+        "nameKo": "제한 없음",
+        "nameEn": "No Restrictions",
+        "sources": [
+          "/images/attributes/nores.png"
+        ]
+      }
+    ],
+    "excludedPlacements": [
+      {
+        "cell": "S628",
+        "sha256": "f7874f5209dd1e1c54c1b6fc828aad3ad0240e1295d231a4b2bb767aafb258d3"
+      },
+      {
+        "cell": "R630",
+        "sha256": "56bf8dc3c4d792fa8808669e21dcd891037ebaaf7f2842955b38506c21d86f01"
+      },
+      {
+        "cell": "S630",
+        "sha256": "672f49865b214121ea0cd864797dff0d9d5cd8f3e66017eb60f31bd369a06367"
+      },
+      {
+        "cell": "T630",
+        "sha256": "0cc1dc90a7717803b24c8e3a170e5f579756abe879c67d19afaaaadd6690e837"
+      },
+      {
+        "cell": "U630",
+        "sha256": "66d5d51b63e8ebd5669f65be695c0ea1c5b2611592dd9b1a08fc8e26d1c72f13"
+      },
+      {
+        "cell": "V630",
+        "sha256": "69dad600fb93a83659cc08828c733828e7fd2fe78f8590d43f673e75b9119cad"
+      },
+      {
+        "cell": "W630",
+        "sha256": "5a6011cb198d2cb115c9655753dd9146bfb8f320ac039db95d343f531ba9bee0"
+      }
+    ]
+  }
+}

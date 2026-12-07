@@ -5,6 +5,7 @@ import { accountStorage, getAccountScope, getScopedTransportKey, hasScopedAccoun
 import {
   ctpGradeLabels,
   getCtpIconSrc,
+  getCtpSelectorIconSrc,
   createDefaultCtpInventory,
   normalizeCtpInventory,
   summarizeCtpInventory,
@@ -24,7 +25,6 @@ import styles from './CtpInventoryPanel.module.css';
 const ctpInventoryStorageKey = 'mff-data-hub:ctp-inventory:v1';
 const ctpInventoryCookieKey = 'mff_ctp_inventory_v1';
 const grades: CtpGrade[] = ['normal', 'mighty', 'brilliant'];
-const gradeIconSrc = (grade: CtpGrade) => `/mff-assets/items/ctp-selector-${grade}.jpg`;
 function readCtpInventoryCookie() {
   if (typeof document === 'undefined') return undefined;
   try {
@@ -202,7 +202,7 @@ export function CtpInventoryPanel() {
         icon="ctp"
         title="CTP"
         primary={{ label: '전체 보유', value: summary.total, suffix: '개', testId: 'ctp-overall-total' }}
-        secondary={grades.map((grade) => ({ label: ctpGradeLabels[grade], value: summary[grade], iconSrc: gradeIconSrc(grade), testId: `ctp-total-${grade}` }))}
+        secondary={grades.map((grade) => ({ label: ctpGradeLabels[grade], value: summary[grade], iconSrc: getCtpSelectorIconSrc(grade), testId: `ctp-total-${grade}` }))}
       />
 
       <div className={`${accountPage.panel} ${styles.toolbar}`} role="search" aria-label="CTP 검색과 필터">
@@ -231,7 +231,7 @@ export function CtpInventoryPanel() {
         {grades.map((grade) => (
           <section key={grade} className={`${accountPage.panel} ${styles.column}`} data-grade={grade} aria-labelledby={`ctp-grade-${grade}`}>
             <div className={accountPage.panelHeading}>
-              <Image src={gradeIconSrc(grade)} alt="" width={32} height={32} unoptimized className={styles.gradeIcon} />
+              <Image src={getCtpSelectorIconSrc(grade)} alt="" width={32} height={32} unoptimized className={styles.gradeIcon} />
               <h2 id={`ctp-grade-${grade}`}>{ctpGradeLabels[grade]}</h2>
               <span className={styles.gradeTotal}>보유 {summary[grade]}</span>
             </div>

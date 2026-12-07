@@ -37,10 +37,10 @@ const uruSlotCount = 20;
 export const uruSlotIndexes = Array.from({ length: uruSlotCount }, (_, index) => index);
 
 export const tierIconOptions = [
-  { value: 'T1', iconSrc: '/mff-assets/tier/tier-1.png' },
-  { value: 'T2', iconSrc: '/mff-assets/tier/tier-2.png' },
-  { value: 'T3', iconSrc: '/mff-assets/tier/tier-3.png' },
-  { value: 'T4', iconSrc: '/mff-assets/tier/tier-4.png' },
+  { value: 'T1', iconSrc: '/mff-assets/tier/tier-1.webp' },
+  { value: 'T2', iconSrc: '/mff-assets/tier/ingame-tier-2.png' },
+  { value: 'T3', iconSrc: '/mff-assets/tier/ingame-tier-3.png' },
+  { value: 'T4', iconSrc: '/mff-assets/tier/ingame-tier-4.png' },
 ] as const;
 
 export const normalUruOptions = [
@@ -100,11 +100,11 @@ const legacyOdinBlessingTypeMap: Record<string, OdinBlessingValue> = {
 };
 
 export const iso8SetOptions = [
-  { value: 'power-of-angry-hulk', label: '분노한 헐크의 힘', effect: '공격력 / 공격속도' },
-  { value: 'overdrive', label: '오버드라이브', effect: '공격력 / 치명타 피해' },
-  { value: 'hawks-eye', label: '매의 눈', effect: '공격력 / 스킬 쿨타임' },
-  { value: 'binary-power', label: '바이너리 파워', effect: 'HP / 생존' },
-  { value: 'protect-the-captain', label: '캡틴을 지켜라', effect: '방어 / 생존' },
+  { value: 'power-of-angry-hulk', label: '분노한 헐크의 힘', shortLabel: '분헐', effect: '공격력 / 공격속도' },
+  { value: 'overdrive', label: '오버드라이브', shortLabel: '옵드', effect: '공격력 / 치명타 피해' },
+  { value: 'hawks-eye', label: '매의 눈', shortLabel: '매눈', effect: '공격력 / 스킬 쿨타임' },
+  { value: 'binary-power', label: '바이너리 파워', shortLabel: '바파', effect: 'HP / 생존' },
+  { value: 'protect-the-captain', label: '캡틴을 지켜라', shortLabel: '캡틴', effect: '방어 / 생존' },
 ] as const;
 
 export type Iso8SetValue = (typeof iso8SetOptions)[number]['value'];

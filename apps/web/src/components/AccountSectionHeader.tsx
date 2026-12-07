@@ -1,9 +1,10 @@
 import React, { type CSSProperties, type ReactNode } from 'react';
 import Image from '@/components/ui/MffImage';
+import { getCtpSelectorIconSrc } from '@/lib/ctpInventory';
 import { Skull } from 'lucide-react';
 import styles from './AccountSectionHeader.module.css';
 
-export type AccountSectionIcon = 'cards' | 'swords' | 'team' | 'ctp' | 'artifact' | 'worldboss';
+export type AccountSectionIcon = 'cards' | 'swords' | 'team' | 'ctp' | 'artifact' | 'emblem' | 'worldboss';
 
 export type AccountHeaderMetric = {
   label: string;
@@ -32,8 +33,9 @@ const selectorImages = {
   cards: '/mff-assets/items/premium-comic-card-selector.webp',
   swords: '/mff-assets/items/unknown-sword-selector.webp',
   team: '/mff-assets/items/team-up-token-selector.webp',
-  ctp: '/mff-assets/items/ctp-selector-brilliant.jpg',
+  ctp: getCtpSelectorIconSrc('brilliant'),
   artifact: '/mff-assets/items/artifact-selector.png',
+  emblem: '/mff-assets/emblems/emblem-spider-man-peter-parker.png',
 };
 
 /** Presentational summary card shared by account pages; callers own calculations and saved state. */

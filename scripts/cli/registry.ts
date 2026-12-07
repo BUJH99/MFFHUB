@@ -39,7 +39,7 @@ export const TEST_ALIASES: Record<string, string[]> = {
   ],
   record: ["apps/web/src/components/sections/RecordSection.test.ts", "apps/web/src/lib/scoreRecords.test.ts", "apps/web/src/lib/communityStorage.test.ts"],
   sidebar: ["apps/web/src/components/Sidebar.test.ts"],
-  sync: ["packages/data/scripts", "scripts/assets"],
+  sync: ["packages/data/scripts", "scripts/assets", "scripts/sheets", "scripts/studio"],
   "team-up": ["apps/web/src/lib/teamUpEditor.test.ts"],
   tier: [
     "packages/data/src/tierList.test.ts",
@@ -151,8 +151,12 @@ export const MAP_TOPICS: Record<string, { title: string; files: string[]; note?:
     note: "Drizzle commands need DATABASE_URL from the shell or root .env.local.",
   },
   sync: {
-    title: "THANO$VIB$ sync and generated imports",
+    title: "Source sync, asset overrides, and local Studio",
     files: [
+      "scripts/sheets/",
+      "scripts/studio/",
+      "scripts/assets/overrides.ts",
+      "packages/data/asset-overrides.json",
       "packages/data/scripts/thanosvibs-sync.ts",
       "packages/data/scripts/thanosvibs/config.ts",
       "packages/data/scripts/thanosvibs/output.ts",

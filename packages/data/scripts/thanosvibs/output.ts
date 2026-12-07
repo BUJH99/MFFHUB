@@ -1,7 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { OUT_IMPORTS, OUT_JSON_PACKAGE } from './config';
-import type { SyncPayload } from './types';
+import type { SyncedComicCard, SyncPayload } from './types';
+import { normalizeMffSourceImageUrl } from '../../src/imageUrls';
 import { toCsv } from '../csv';
 import { writeRuntimeCatalog } from '../build-runtime-catalog';
 
@@ -22,6 +23,43 @@ export function dedupeBy<T extends object>(items: T[], keyFn: (item: T) => strin
     map.set(key, previous ? { ...previous, ...item } : item);
   }
   return Array.from(map.values());
+}
+
+export function mergeComicCards(
+  apiCards: SyncedComicCard[], notices: SyncedComicCard[], previous: SyncedComicCard[] = [],
+): SyncedComicCard[] {
+  const previousIdsByImage = new Map(previous.flatMap((card) =>
+    card.sourceUrl.endsWith('/api/cards') && card.imageUrl
+      ? [[normalizeMffSourceImageUrl(card.imageUrl), card.id] as const] : []));
+  const apiIds = new Set(apiCards.map((card) => card.id));
+  const previousById = new Map(previous.map((card) => [card.id, card]));
+  const cards = new Map<string, SyncedComicCard>();
+  for (const card of apiCards) {
+    // Keep the published cardId when the API renames a card with the same artwork key.
+    const savedId = card.imageUrl && previousIdsByImage.get(normalizeMffSourceImageUrl(card.imageUrl));
+    const id = savedId && !apiIds.has(savedId) ? savedId : card.id;
+    if (cards.has(id)) throw new Error(`Duplicate THANO$VIB$ comic card ID: ${id}`);
+    const localImageUrl = previousById.get(id)?.localImageUrl;
+    cards.set(id, { ...card, id, ...(localImageUrl ? { localImageUrl } : {}) });
+  }
+  const previousApiCards = previous.filter((card) => card.sourceUrl.endsWith('/api/cards'));
+  for (const card of [...previousApiCards, ...notices, ...previous]) {
+    if (!cards.has(card.id) && !apiIds.has(card.id)) cards.set(card.id, card);
+  }
+  return [...cards.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function comicCardsCsv(cards: SyncedComicCard[]) {
+  return toCsv(cards.map((row) => ({
+    id: row.id,
+    name: row.name,
+    card_type: row.cardType,
+    fixed_stats: row.fixedStats,
+    option_stats: JSON.stringify(row.optionStats),
+    image_url: row.imageUrl,
+    image_local_url: row.localImageUrl,
+    source_url: row.sourceUrl,
+  })), ['id', 'name', 'card_type', 'fixed_stats', 'option_stats', 'image_url', 'image_local_url', 'source_url']);
 }
 
 function numericValue(value: unknown) {
@@ -141,19 +179,7 @@ export async function writeOutputs(payload: SyncPayload) {
 
   await writeFile(
     path.join(OUT_IMPORTS, 'comic_cards.csv'),
-    toCsv(
-      payload.comicCards.map((row) => ({
-        id: row.id,
-        name: row.name,
-        card_type: row.cardType,
-        fixed_stats: row.fixedStats,
-        option_stats: JSON.stringify(row.optionStats),
-        image_url: row.imageUrl,
-        image_local_url: row.localImageUrl,
-        source_url: row.sourceUrl,
-      })),
-      ['id', 'name', 'card_type', 'fixed_stats', 'option_stats', 'image_url', 'image_local_url', 'source_url'],
-    ),
+    comicCardsCsv(payload.comicCards),
     'utf8',
   );
 
@@ -333,7 +359,7 @@ export async function writeOutputs(payload: SyncPayload) {
         status: row.status,
         source_url: row.sourceUrl,
         note: row.reason,
-        reviewed_at: payload.syncedAt,
+        reviewed_at: row.status === 'missing' ? undefined : payload.syncedAt,
       })),
       ['appearance_id', 'kind', 'status', 'source_url', 'note', 'reviewed_at'],
     ),

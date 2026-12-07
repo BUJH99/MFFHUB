@@ -91,6 +91,7 @@ const storageLabels: Record<string, string> = {
   'mff-data-hub:x-sword-editor:v1': 'X-Sword 편집',
   'mff-data-hub:team-up-editor:v1': 'Team-Up 편집',
   'mff-data-hub:ctp-inventory:v1': 'CTP 인벤토리',
+  'mff-data-hub:emblem-inventory:v1': '엠블럼',
   'mff-data-hub:my-character-builds:v1': '나의 캐릭터',
   'mff-data-hub:character-rotations:v1': '캐릭터 로테이션',
   'mff-data-hub:alliance-battle-sheet:v1': 'ABX/ABL 커스텀',

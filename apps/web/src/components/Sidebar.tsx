@@ -5,10 +5,11 @@ import { type AccountProfile as SidebarAccountProfile, accountProfileStorageKey 
 
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import {
-  BookOpen, Calculator, ChartColumnIncreasing, ChartNoAxesCombined, Check,
+  Award, BookOpen, Calculator, ChartColumnIncreasing, ChartNoAxesCombined, Check,
   ChevronDown, ClipboardList, ContactRound, Crown, Gem,
-  Home, Layers3, MessageSquare, PanelTop, Settings2, ShieldCheck, Shirt,
+  Home, Layers3, MessageSquare, PanelTop, RefreshCw, Settings2, ShieldCheck, Shirt,
   SquareChartGantt, SquareUserRound, Star, Swords, Target, Trophy, UserRound,
   UsersRound, X, type LucideIcon,
 } from 'lucide-react';
@@ -26,6 +27,7 @@ const characterInfoItems: NavigationItem[] = [
   { label: '팀업', section: 'accountTeamUps', icon: ContactRound },
   { label: 'CTP', section: 'ctpInventory', icon: ShieldCheck },
   { label: 'Artifact', section: 'artifactInventory', icon: Gem },
+  { label: 'Emblem', section: 'emblemInventory', icon: Award },
 ];
 const pveItems: NavigationItem[] = [
   { label: 'World Boss', section: 'worldBoss', icon: Crown },
@@ -134,8 +136,13 @@ function SidebarPanel({ section, selectSection, showCloseButton, onMobileClose }
   const [pveExpanded, setPveExpanded] = useState(true);
   const [pvpExpanded, setPvpExpanded] = useState(true);
   const [adminNavVisible, setAdminNavVisible] = useState(false);
+  const [localStudioVisible, setLocalStudioVisible] = useState(false);
   const profileId = useId();
   const profileInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setLocalStudioVisible(typeof window !== 'undefined' && ['127.0.0.1', 'localhost'].includes(window.location.hostname));
+  }, []);
 
   useEffect(() => {
     setProfile(readStoredAccountProfile());
@@ -271,6 +278,12 @@ function SidebarPanel({ section, selectSection, showCloseButton, onMobileClose }
           <NavItem icon={SquareUserRound} label="캐릭터 DB" active={section === 'db'} onClick={() => selectSection('db')} />
           <NavItem icon={UsersRound} label="나의 캐릭터" active={section === 'myCharacters'} onClick={() => selectSection('myCharacters')} />
           <NavItem icon={Calculator} label="계산기" active={section === 'calculator'} onClick={() => selectSection('calculator')} />
+          {(adminNavVisible || localStudioVisible) && (
+            <Link href="/sync" className={styles.navItem}>
+              <RefreshCw className={styles.navIcon} aria-hidden="true" strokeWidth={1.9} />
+              <span className={styles.navLabel}>에셋·동기화 스튜디오</span>
+            </Link>
+          )}
         </div>
       </nav>
 

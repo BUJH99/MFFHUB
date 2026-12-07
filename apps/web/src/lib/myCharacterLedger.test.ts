@@ -35,7 +35,7 @@ describe('My Character ledger appearance traits', () => {
     const groups = getCharacterTraitGroups(moonKnight, uniform);
     expect(groups.map((group) => group.key)).toEqual(['type', 'species', 'gender', 'side', 'instinct', 'ability']);
     expect(groups.map((group) => group.icons.map((icon) => icon.label))).toEqual([
-      ['스피드'], ['인간'], ['남성'], ['영웅'], ['정의'], ['무기 전문가', '리더십'],
+      ['스피드'], ['인간'], ['남성'], ['영웅'], ['정의'], ['무기 전문가', '영웅심'],
     ]);
   });
   it('keeps female and male icon values distinct', () => {

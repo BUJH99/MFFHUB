@@ -194,7 +194,8 @@ describe('database schema sources', () => {
     expect(appearanceImport).toContain('effect rows reference an ability outside this snapshot');
     expect(appearanceImport).toContain('do not have all three coverage states');
     expect(appearanceImport).toContain('expected at least 882 rows');
-    expect(appearanceImport).toContain("coverage.status in ('missing', 'needs_review')");
+    expect(appearanceImport).toContain("coverage.status = 'missing'");
+    expect(appearanceImport).toContain("split_part(appearance.name, ' · ', 2) = appearance.id");
     expect(appearanceImport).toContain("coverage.kind = 'uniform_effect'");
     expect(appearanceImport).toContain("coverage.status <> 'not_applicable'");
     expect(appearanceImport).toContain("coverage.status <> 'complete'");
@@ -268,14 +269,15 @@ describe('database schema sources', () => {
     expect(effects.records.every((row) => Number(row.stage_order) > 0 && Number(row.effect_order) > 0)).toBe(true);
     expect(effects.records.every((row) => typeof JSON.parse(row.metadata).rawDescription === 'string')).toBe(true);
 
-    const defaultByAppearance = new Map(
-      appearances.records.map((row) => [row.id, row.is_default === 'true']),
-    );
+    const byAppearance = new Map(appearances.records.map((row) => [row.id, row]));
     expect(coverage.records.every((row) => {
-      const expected = defaultByAppearance.get(row.appearance_id) && row.kind === 'uniform_effect'
+      const appearance = byAppearance.get(row.appearance_id);
+      const expected = appearance?.is_default === 'true' && row.kind === 'uniform_effect'
         ? 'not_applicable'
         : 'complete';
-      return row.status === expected;
+      const [label, portrait] = appearance?.name.split(' · ') ?? [];
+      return row.status === expected || (row.status === 'missing' && appearance?.is_default === 'false'
+        && label === '미공개 유니폼' && portrait === row.appearance_id && !!row.note && !row.reviewed_at);
     })).toBe(true);
   });
 });

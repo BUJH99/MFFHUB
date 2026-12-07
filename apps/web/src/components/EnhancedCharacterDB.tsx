@@ -63,14 +63,6 @@ import {
   myBuildMatchesRosterFilters,
 } from '@/lib/myCharacterBuild';
 
-const iso8ShortLabels: Record<Iso8SetValue, string> = {
-  'power-of-angry-hulk': '분헐',
-  overdrive: '옵드',
-  'hawks-eye': '매눈',
-  'binary-power': '바파',
-  'protect-the-captain': '캡틴',
-};
-
 type Props = {
   selectedId?: string;
   onSelect?: (id: string) => void;
@@ -482,7 +474,7 @@ function MyCharacterLedgerEditor({ character, build, selectedUniformIndex, onBui
         <EquippedCtpCell character={character} ctp={build.ctp} onCtpChange={(ctp) => onBuildChange({ ctp })} />
         <div className={ledgerStyles.isoEditor}>
           <h5>ISO-8 <small>{iso8SetOptionFor(build.iso8Set).effect}</small></h5>
-          <div className={ledgerStyles.isoButtons} role="group" aria-label={`${character.name} ISO-8 세트`}>{iso8SetOptions.map((option) => <button key={option.value} type="button" aria-label={option.label} title={option.label} aria-pressed={build.iso8Set === option.value} onClick={() => onBuildChange({ iso8Set: option.value })}>{iso8ShortLabels[option.value]}</button>)}</div>
+          <div className={ledgerStyles.isoButtons} role="group" aria-label={`${character.name} ISO-8 세트`}>{iso8SetOptions.map((option) => <button key={option.value} type="button" aria-label={option.label} title={option.label} aria-pressed={build.iso8Set === option.value} onClick={() => onBuildChange({ iso8Set: option.value })}>{option.shortLabel}</button>)}</div>
         </div>
       </section>
       <section className={ledgerStyles.editorSection} aria-label="우루 편집"><CharacterUruEditor key={character.id} character={character} slots={build.uruSlots} onApply={(uruSlots) => onBuildChange({ uruSlots })} /></section>
@@ -661,14 +653,14 @@ function MyCharactersDatabase({ selectedId, onSelect, openEditorToken = 0, onEdi
     const ctp = ctpOptionForValue(ctpBase);
     const ranks = uniform ? build.uniformRanks[uniformOwnershipKey(uniform, uniformIndex)] ?? [] : [];
     return { character, uniform, traits: getCharacterTraitGroups(character, uniform), tier: build.tier, level: build.level, artifactStars: build.artifactStars, artifactOwned: hasMyArtifact(build),
-      ctp: { name: ctp.label, iconSrc: ctpBase === '미장착' ? undefined : ctp.iconSrc, grade: ctpBase === '미장착' || ctpBase === ultimateObeliskOption.value ? undefined : ctpGradeForValue(build.ctp) }, iso8: iso8SetOptionFor(build.iso8Set).label, uru: countEquippedUru(build.uruSlots), uruSlots: build.uruSlots, uniformRank: uniformRankOptions.filter((rank) => ranks.includes(rank.value)).at(-1)?.label };
+      ctp: { name: ctp.label, iconSrc: ctpBase === '미장착' ? undefined : ctp.iconSrc, grade: ctpBase === '미장착' || ctpBase === ultimateObeliskOption.value ? undefined : ctpGradeForValue(build.ctp) }, iso8: iso8SetOptionFor(build.iso8Set), uru: countEquippedUru(build.uruSlots), uruSlots: build.uruSlots, uniformRank: uniformRankOptions.filter((rank) => ranks.includes(rank.value)).at(-1)?.label };
   });
   const editorCharacter = filtered.find((character) => character.id === ledgerSelectedId) ?? currentPageCharacters[0];
   const editorBuild = editorCharacter ? builds.get(editorCharacter.id) : undefined;
   return <MyCharactersLedger rows={rows} selectedId={editorCharacter?.id} onSelect={(id) => { setLedgerSelectedId(id); onSelect?.(id); }} query={query} onQueryChange={setQuery} openEditorToken={openEditorToken} onEditorRequestHandled={onEditorRequestHandled}
     summary={summary} isoFilters={<div className={ledgerStyles.isoButtons} role="group" aria-label="ISO-8 필터">
       <button type="button" aria-pressed={isoFilter === 'all'} onClick={() => setIsoFilter('all')}>전체</button>
-      {iso8SetOptions.map((option) => <button key={option.value} type="button" aria-label={option.label} title={option.label} aria-pressed={isoFilter === option.value} onClick={() => setIsoFilter(option.value)}>{iso8ShortLabels[option.value]}</button>)}
+      {iso8SetOptions.map((option) => <button key={option.value} type="button" aria-label={option.label} title={option.label} aria-pressed={isoFilter === option.value} onClick={() => setIsoFilter(option.value)}>{option.shortLabel}</button>)}
     </div>}
     filterGroups={filterIconGroups.map((group) => ({ key: group.key, label: group.label, count: selectedFilters[group.key].length, content: <FilterIconGroup group={group} selected={selectedFilters[group.key]} onToggle={toggleFilter} /> }))}
     buildFilters={<MyRosterFilterPanel filters={myRosterFilters} onToggle={toggleMyRosterFilter} />} activeFilterCount={activeFilterCount} onResetFilters={resetFilters}

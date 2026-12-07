@@ -19,7 +19,7 @@ export type LedgerRow = {
   artifactStars: number;
   artifactOwned: boolean;
   ctp: { name: string; iconSrc?: string; grade?: 'normal' | 'mighty' | 'brilliant' };
-  iso8: string;
+  iso8: { label: string; shortLabel: string };
   uru: UruSlotCounts;
   uruSlots?: readonly string[];
   uniformRank?: string;
@@ -186,7 +186,7 @@ export function MyCharactersLedger(props: Props) {
                   <td><strong>{row.tier}</strong><small>Lv.{row.level}</small></td>
                   <td><span className={styles.artifact}>{row.artifactOwned && row.character.artifact?.imageUrl ? <Image src={row.character.artifact.imageUrl} alt="" width={21} height={21} unoptimized /> : null}{row.artifactOwned ? row.artifactStars ? `${row.artifactStars}성` : '보유' : <span className={styles.muted}>미보유</span>}</span></td>
                   <td><div className={styles.gear} data-testid={`my-ledger-gear-${row.character.id}`}>{row.ctp.iconSrc ? <Image src={row.ctp.iconSrc} alt="" width={25} height={25} unoptimized /> : null}<span><span className={styles.gearName}>{row.ctp.name}</span>{row.ctp.grade ? <small className={styles.grade} data-grade={row.ctp.grade}>{row.ctp.grade === 'brilliant' ? '찬란' : row.ctp.grade === 'mighty' ? '강력' : '일반'}</small> : null}</span></div></td>
-                  <td><span className={styles.iso} title={row.iso8}>{row.iso8}</span></td>
+                  <td><abbr className={styles.iso} title={row.iso8.label}>{row.iso8.shortLabel}</abbr></td>
                   <td><div className={styles.uruPips} data-testid={`my-ledger-uru-${row.character.id}`} aria-label={`우루 ${row.uru.equipped} / 20 · 오딘 ${row.uru.odin}개`}>{(row.uruSlots ?? []).map((slot, index) => { const option = uruOptionFor(slot); return option.iconSrc ? <Image key={index} src={option.iconSrc} alt="" title={option.name} width={17} height={17} unoptimized data-kind={option.kind} /> : <span key={index} aria-hidden="true" />; })}</div></td>
                   <td><div className={styles.uniform}>{row.uniform?.imageUrl ? <Image src={row.uniform.imageUrl} alt="" width={28} height={28} unoptimized /> : null}<span><span>{row.uniform?.baseCharacter ? '기본 외형' : row.uniform?.name ?? '기본 외형'}</span>{row.uniformRank ? <small>{row.uniformRank}</small> : null}</span></div></td>
                 </tr>

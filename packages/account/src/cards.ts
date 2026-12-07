@@ -1,12 +1,20 @@
-import { generatedComicCards } from './generatedComicCards';
-import { officialComicCards } from './officialComicCards';
-import { type ComicCardDefinition, type EquippedComicCard } from './types';
-import { THANOSVIBS } from './source';
+import runtimeComicCards from '../../data/generated/comic-cards-runtime.json';
+import type { ComicCardDefinition, ComicCardType, EquippedComicCard } from './types';
 
-export const comicCardDatabase: ComicCardDefinition[] = [...generatedComicCards, ...officialComicCards].map((card) => ({
-  ...card,
-  sourceImageUrl: card.sourceImageUrl.replace(`${THANOSVIBS}/static/cards/`, `${THANOSVIBS}/images/cards/`),
+export const comicCardDatabase: ComicCardDefinition[] = runtimeComicCards.map((card) => ({
+  id: card.id,
+  name: card.name,
+  type: (card.cardType ?? 'Normal') as ComicCardType,
+  fixedStats: card.fixedStats,
+  optionalStats: card.optionStats,
+  sourceImageUrl: card.imageUrl ?? '',
+  localImageUrl: card.localImageUrl,
+  sourceUrl: card.sourceUrl,
+  note: card.sourceUrl.endsWith('/api/cards') ? `${card.cardType} card synced from ThanosVibs cards data.`
+    : 'Card options transcribed from the official Netmarble update table.',
 }));
+
+const comicCardsById = new Map(comicCardDatabase.map((card) => [card.id, card]));
 
 export const equippedComicCards: EquippedComicCard[] = [
   {
@@ -67,5 +75,5 @@ export const equippedComicCards: EquippedComicCard[] = [
 ];
 
 export function getComicCard(cardId: string) {
-  return comicCardDatabase.find((card) => card.id === cardId);
+  return comicCardsById.get(cardId);
 }

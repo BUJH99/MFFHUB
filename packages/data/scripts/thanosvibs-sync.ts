@@ -1,4 +1,3 @@
-import { slugify } from '../src/identity';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { officialComicCards } from '../../account/src/officialComicCards';
@@ -8,6 +7,7 @@ import {
   parseApiComicCards,
   parseApiSupports,
   parseApiUniforms,
+  isUnnamedUniform,
   withUniformUpdateMetadata,
   type ApiArtifact,
   type ApiCharacter,
@@ -19,9 +19,9 @@ import {
 import { parseApiAllianceBattleConditions } from './thanosvibs/allianceBattle';
 import { BASE_URL, OUT_DEBUG, OUT_JSON_PACKAGE, pages, ROOT } from './thanosvibs/config';
 import { runSourceSyncWithReview } from './sourceReview';
-import { cacheAssets, dedupeBy, fetchCompleteAppearanceSkillData, fetchPage, writeOutputs } from './thanosvibs/output';
+import { cacheAssets, fetchCompleteAppearanceSkillData, fetchPage, mergeComicCards, writeOutputs } from './thanosvibs/output';
 import type { SyncPayload } from './thanosvibs/types';
-import { buildCharacters, parseArrayPayload, parseRecordPayload } from './thanosvibs/catalogJoin';
+import { buildCharacters, parseArrayPayload, parseRecordPayload, validateApiCatalogIdentities, validateCatalogIdentities } from './thanosvibs/catalogJoin';
 
 async function readPreviousPayload(): Promise<Partial<SyncPayload>> {
   try {
@@ -59,22 +59,17 @@ async function main() {
     abxlPage ? writeFile(path.join(OUT_DEBUG, 'abxl.json'), abxlPage.html, 'utf8') : Promise.resolve(),
   ]);
 
-  const rawApiCharacters = parseArrayPayload<ApiCharacter>(characterPage.html, 'characters', 500);
+  const apiCharacters = parseArrayPayload<ApiCharacter>(characterPage.html, 'characters', 500);
   const rawApiUniforms = parseRecordPayload<ApiUniform>(uniformPage.html, 'uniforms', 400);
   const apiArtifacts = parseArrayPayload<ApiArtifact>(artifactPage.html, 'artifacts', 200);
   const apiCards = parseArrayPayload<ApiComicCard>(cardPage.html, 'cards', 100);
   const apiSupports = parseArrayPayload<ApiSupport>(supportPage.html, 'supports', 300);
   const apiUpdates = parseArrayPayload<ApiUpdate>(updatePage.html, 'updates', 50);
   const apiUniforms = withUniformUpdateMetadata(rawApiUniforms, apiUpdates);
-  const previousPortraits = new Set(previous.attributes?.map((row) => row.portraitId));
-  // Upcoming uniforms can appear in the character feed before they are published in the uniform catalog.
-  const pendingPortraits = new Set(rawApiCharacters
-    .filter((row) => row.uniform?.trim() === '???' && !Object.hasOwn(apiUniforms, row.portrait) && !previousPortraits.has(row.portrait))
-    .map((row) => row.portrait));
-  const apiCharacters = rawApiCharacters.filter((row) => !pendingPortraits.has(row.portrait));
+  validateApiCatalogIdentities(apiCharacters, apiUniforms);
   console.log(`Fetching skills for ${apiCharacters.length} character appearances...`);
   const uniforms = parseApiUniforms(apiUniforms, apiCharacters, apiUpdates, previous.uniforms);
-  const artifacts = parseApiArtifacts(apiArtifacts);
+  const artifacts = parseApiArtifacts(apiArtifacts, apiCharacters);
   const officialCards = officialComicCards.map((card) => ({
     id: card.id,
     name: card.name,
@@ -85,8 +80,7 @@ async function main() {
     localImageUrl: card.localImageUrl,
     sourceUrl: card.sourceUrl,
   }));
-  const comicCards = dedupeBy([...parseApiComicCards(apiCards), ...officialCards], (card) => card.id)
-    .sort((left, right) => left.name.localeCompare(right.name));
+  const comicCards = mergeComicCards(parseApiComicCards(apiCards), officialCards, previous.comicCards);
   const allianceBattleConditions = abxlPage
     ? parseApiAllianceBattleConditions(JSON.parse(abxlPage.html), abxlPage.url)
     : previous.allianceBattleConditions ?? [];
@@ -102,27 +96,16 @@ async function main() {
   } = await fetchCompleteAppearanceSkillData(BASE_URL, apiCharacters, legacySupportData.supports);
   const effects = legacySupportData.effects;
   const attributes = parseApiAttributes(apiCharacters, apiUniforms, previous.attributes);
-  if (uniforms.length !== Object.keys(apiUniforms).length || attributes.length !== apiCharacters.length) {
+  if (uniforms.length !== attributes.filter((row) => !row.baseCharacter).length || attributes.length !== apiCharacters.length) {
     throw new Error('THANO$VIB$ API join lost character or uniform rows');
   }
   const characters = buildCharacters(uniforms, artifacts, legacySupportData.supports, attributes);
-  const baseCharacterIds = new Set(
-    attributes.filter((row) => row.baseCharacter).map((row) => row.characterId),
-  );
-  const appearanceKeys = attributes.map(
-    (row) => `${row.characterId}|${slugify(row.uniform ?? 'Modern')}`,
-  );
-  if (
-    baseCharacterIds.size !== characters.length ||
-    characters.some((character) => !baseCharacterIds.has(character.id))
-  ) {
-    throw new Error('THANO$VIB$ canonical character join produced a character without exactly one base identity');
-  }
-  if (new Set(appearanceKeys).size !== appearanceKeys.length) {
-    throw new Error('THANO$VIB$ canonical character join collapsed duplicate appearance names');
-  }
+  validateCatalogIdentities(characters, attributes, uniforms, artifacts);
   const warnings: string[] = [];
-  if (pendingPortraits.size) warnings.push(`deferred unnamed uniforms not yet in the source uniform catalog: ${[...pendingPortraits].join(', ')}`);
+  const unnamedPortraits = apiCharacters.filter(isUnnamedUniform).map((row) => row.portrait);
+  if (unnamedPortraits.length) warnings.push(`included unnamed uniforms: ${unnamedPortraits.join(', ')}`);
+  const missingSkillPortraits = new Set(appearanceAbilityCoverage.filter((row) => row.status === 'missing').map((row) => row.portraitId));
+  if (missingSkillPortraits.size) warnings.push(`appearance skills not published for: ${[...missingSkillPortraits].join(', ')}`);
   if (characters.length === 0) warnings.push('characters parser returned 0 rows');
   if (uniforms.length === 0) warnings.push('uniforms parser returned 0 rows');
   if (artifacts.length === 0) warnings.push('artifacts parser returned 0 rows');

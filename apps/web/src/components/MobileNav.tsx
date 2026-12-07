@@ -9,7 +9,7 @@ const items = [
   { label: '캐릭터 DB', Icon: BookOpen, section: 'db' },
   { label: '게시판', Icon: MessageSquare, section: 'board' },
 ] as const;
-const accountSections: Section[] = ['accountCards', 'accountXSwords', 'accountTeamUps', 'ctpInventory', 'artifactInventory'];
+const accountSections: Section[] = ['accountCards', 'accountXSwords', 'accountTeamUps', 'ctpInventory', 'artifactInventory', 'emblemInventory'];
 
 export function MobileNav({ section, setSection }: { section?: Section; setSection?: (section: Section) => void }) {
   return (

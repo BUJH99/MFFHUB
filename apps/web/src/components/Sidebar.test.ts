@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Sidebar } from './Sidebar';
 
 describe('Sidebar navigation and profile', () => {
-  it.each(['accountCards', 'worldBoss', 'teamBattleArena', 'tierList', 'seasonUniforms', 'myCharacters', 'board'] as const)('exposes the selected %s route accessibly', section => {
+  it.each(['accountCards', 'emblemInventory', 'worldBoss', 'teamBattleArena', 'tierList', 'seasonUniforms', 'myCharacters', 'board'] as const)('exposes the selected %s route accessibly', section => {
     const html = renderToStaticMarkup(createElement(Sidebar, { section, setSection: vi.fn() }));
     expect(html).toContain('MFF DATA HUB');
     expect(html).toContain('aria-label="주 메뉴"');
@@ -13,6 +13,11 @@ describe('Sidebar navigation and profile', () => {
     expect(html).not.toContain('관리자 콘솔');
     expect(html).not.toContain('PVE Overall');
     expect(html).not.toContain('커스텀 조합');
+  });
+
+  it('places Emblem directly after Artifact in character information', () => {
+    const html = renderToStaticMarkup(createElement(Sidebar, { section: 'emblemInventory', setSection: vi.fn() }));
+    expect(html).toMatch(/캐릭터 정보.*?>Artifact<\/span><\/button><button[^>]*aria-current="page"[^>]*>.*?>Emblem<\/span>/);
   });
 
   it('lists one tier board immediately above season uniforms', () => {

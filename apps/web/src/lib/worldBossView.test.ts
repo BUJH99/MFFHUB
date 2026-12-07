@@ -115,8 +115,8 @@ describe('World Boss unlock portrait routing', () => {
 describe('World Boss readable restriction labels', () => {
   it.each([
     ['Male', '남성'], ['Female', '여성'], ['Human', '인간'], ['Hero', '영웅'],
-    ['Blast', '블래스트'], ['Villain', '빌런'], ['Energy Projection', '에너지 방출'],
-    ['Pure Evil', '순수 악'], ['Weapons Master', '무기 전문가'], ['Weapon Master', '무기 전문가'],
+    ['Blast', '블래스트'], ['Villain', '슈퍼빌런'], ['Energy Projection', '에너지 투사'],
+    ['Pure Evil', '사악'], ['Weapons Master', '무기 전문가'], ['Weapon Master', '무기 전문가'],
     ['No Restrictions', '제한 없음'], ['no_restrictions', '제한 없음'],
     ['Future_Restriction', 'Future Restriction'], ['', ''],
   ])('shows %s as %s using the shared attribute registry', (label, expected) => {

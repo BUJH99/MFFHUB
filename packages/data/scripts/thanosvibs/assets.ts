@@ -4,8 +4,15 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { PUBLIC_ASSET_ROOT, WEBP_QUALITY } from './config';
-import type { SyncPayload } from './types';
+import sharp from 'sharp';
+import { getReviewedAssets } from '../../src/assetIdentity';
+import { comicCardLocalStem } from '../../src/comicCardAssetKeys';
+import { normalizeMffSourceImageUrl } from '../../src/imageUrls';
+import { isImageDowngrade } from '../../../../scripts/assets/cache';
+import { atomicWrite, PUBLIC_ROOT, readOptional, workspacePath } from '../../../../scripts/assets/files';
+import { readAssetOverrides, readVerifiedPublicAsset } from '../../../../scripts/assets/overrides';
+import { PUBLIC_ASSET_ROOT, ROOT, WEBP_QUALITY } from './config';
+import type { SyncedComicCard, SyncPayload } from './types';
 import { runLimited } from './network';
 
 const execFileAsync = promisify(execFile);
@@ -56,11 +63,70 @@ async function convertPngBufferToWebp(buffer: Buffer, filePath: string) {
   }
 }
 
+export async function cacheComicCardImages(cards: SyncedComicCard[], root = ROOT, fetchImage = fetch) {
+  const reviewed = getReviewedAssets(await readAssetOverrides(root));
+  let requested = 0;
+  let downloaded = 0;
+  let skipped = 0;
+  let failed = 0;
+  await runLimited(cards, 8, async (card) => {
+    const apply = (publicUrl: string) => { card.localImageUrl = publicUrl; };
+    const knownLocal = card.localImageUrl;
+    delete card.localImagePath;
+    delete card.localImageUrl;
+    const preferred = reviewed.byCardId.get(card.id)?.preferred;
+    if (preferred) {
+      await readVerifiedPublicAsset(root, preferred.publicUrl, preferred.sha256);
+      apply(preferred.publicUrl);
+      return;
+    }
+    if (!card.sourceUrl.endsWith('/api/cards') || !card.imageUrl) {
+      if (knownLocal && await readOptional(await workspacePath(root, PUBLIC_ROOT + knownLocal))) apply(knownLocal);
+      return;
+    }
+
+    const source = normalizeMffSourceImageUrl(card.imageUrl);
+    const base = `/mff-assets/cards/${comicCardLocalStem(source)}`;
+    const pngUrl = base + '.png';
+    const webpUrl = base + '.webp';
+    const pngPath = await workspacePath(root, PUBLIC_ROOT + pngUrl);
+    const existing = await readOptional(pngPath);
+    requested++;
+    if (existing && isValidPngBuffer(existing)) {
+      apply(pngUrl);
+      skipped++;
+      return;
+    }
+    const legacy = await readOptional(await workspacePath(root, PUBLIC_ROOT + webpUrl));
+    const previous = knownLocal && knownLocal !== pngUrl && knownLocal !== webpUrl
+      ? await readOptional(await workspacePath(root, PUBLIC_ROOT + knownLocal)) : undefined;
+    const fallback = previous ?? legacy;
+    try {
+      const response = await fetchImage(source, { signal: AbortSignal.timeout(15_000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const png = Buffer.from(await response.arrayBuffer());
+      if (!isValidPngBuffer(png)) throw new Error('Invalid card PNG');
+      await sharp(png).stats();
+      if (fallback && await isImageDowngrade(png, fallback)) throw new Error('Card source image would reduce quality');
+      await atomicWrite(pngPath, png);
+      apply(pngUrl);
+      downloaded++;
+    } catch {
+      if (fallback) {
+        apply(previous ? knownLocal! : webpUrl);
+        skipped++;
+      } else {
+        failed++;
+      }
+    }
+  });
+  return { requested, downloaded, skipped, failed };
+}
+
 export async function cacheAssets(payload: SyncPayload) {
   type AssetJob = {
-    sourceUrl: string;
+    sourceUrls: string[];
     filePath: string;
-    publicUrl: string;
     apply: () => void;
   };
 
@@ -70,7 +136,7 @@ export async function cacheAssets(payload: SyncPayload) {
     const loc = publicAssetLocation('characters', character.portraitUrl);
     if (!loc) continue;
     jobs.push({
-      sourceUrl: character.portraitUrl,
+      sourceUrls: [character.portraitUrl],
       ...loc,
       apply: () => {
         character.localPortraitUrl = loc.publicUrl;
@@ -83,7 +149,9 @@ export async function cacheAssets(payload: SyncPayload) {
     const loc = publicAssetLocation('uniforms', uniform.imageUrl);
     if (!loc || !uniform.imageUrl) continue;
     jobs.push({
-      sourceUrl: uniform.imageUrl,
+      sourceUrls: uniform.namePending
+        ? [uniform.imageUrl.replace('/images-thumbnails/portraits/md/', '/images/portraits/'), uniform.imageUrl]
+        : [uniform.imageUrl],
       ...loc,
       apply: () => {
         uniform.localImageUrl = loc.publicUrl;
@@ -96,7 +164,7 @@ export async function cacheAssets(payload: SyncPayload) {
     const loc = publicAssetLocation('uniforms', attribute.portraitUrl);
     if (!loc || !attribute.portraitUrl) continue;
     jobs.push({
-      sourceUrl: attribute.portraitUrl,
+      sourceUrls: [attribute.portraitUrl],
       ...loc,
       apply: () => {
         attribute.localPortraitUrl = loc.publicUrl;
@@ -109,25 +177,11 @@ export async function cacheAssets(payload: SyncPayload) {
     const loc = publicAssetLocation('artifacts', artifact.imageUrl);
     if (!loc || !artifact.imageUrl) continue;
     jobs.push({
-      sourceUrl: artifact.imageUrl,
+      sourceUrls: [artifact.imageUrl],
       ...loc,
       apply: () => {
         artifact.localImageUrl = loc.publicUrl;
         artifact.localImagePath = loc.filePath;
-      },
-    });
-  }
-
-  for (const card of payload.comicCards) {
-    if (card.localImageUrl) continue;
-    const loc = publicAssetLocation('cards', card.imageUrl);
-    if (!loc || !card.imageUrl) continue;
-    jobs.push({
-      sourceUrl: card.imageUrl,
-      ...loc,
-      apply: () => {
-        card.localImageUrl = loc.publicUrl;
-        card.localImagePath = loc.filePath;
       },
     });
   }
@@ -139,14 +193,13 @@ export async function cacheAssets(payload: SyncPayload) {
         existing.applyFns.push(job.apply);
       } else {
         map.set(job.filePath, {
-          sourceUrl: job.sourceUrl,
+          sourceUrls: job.sourceUrls,
           filePath: job.filePath,
-          publicUrl: job.publicUrl,
           applyFns: [job.apply],
         });
       }
       return map;
-    }, new Map<string, { sourceUrl: string; filePath: string; publicUrl: string; applyFns: Array<() => void> }>()),
+    }, new Map<string, { sourceUrls: string[]; filePath: string; applyFns: Array<() => void> }>()),
   ).map(([, job]) => job);
   let downloaded = 0;
   let skipped = 0;
@@ -160,30 +213,32 @@ export async function cacheAssets(payload: SyncPayload) {
       return;
     }
 
-    try {
-      const res = await fetch(job.sourceUrl, {
-        headers: {
-          'user-agent': 'MFF Data Hub asset cache/0.3 (+https://openai.com/chatgpt)',
-        },
-      });
-      if (!res.ok) throw new Error(`${res.status}`);
-      const buffer = Buffer.from(await res.arrayBuffer());
-      const contentType = res.headers.get('content-type') ?? '';
-      if (!contentType.includes('image/png') || !isValidPngBuffer(buffer)) {
-        throw new Error(`invalid png response: ${contentType || 'unknown content-type'}`);
+    for (const sourceUrl of new Set(job.sourceUrls)) {
+      try {
+        const res = await fetch(sourceUrl, {
+          headers: { 'user-agent': 'MFF Data Hub asset cache/0.3 (+https://openai.com/chatgpt)' },
+          signal: AbortSignal.timeout(15_000),
+        });
+        if (!res.ok) continue;
+        const buffer = Buffer.from(await res.arrayBuffer());
+        if (!(res.headers.get('content-type') ?? '').includes('image/png') || !isValidPngBuffer(buffer)) continue;
+        await convertPngBufferToWebp(buffer, job.filePath);
+        job.applyFns.forEach((apply) => apply());
+        downloaded += 1;
+        return;
+      } catch {
+        // An upcoming uniform may only have one published image size.
       }
-      await convertPngBufferToWebp(buffer, job.filePath);
-      job.applyFns.forEach((apply) => apply());
-      downloaded += 1;
-    } catch {
-      failed += 1;
     }
+    failed += 1;
   });
 
+  const cards = await cacheComicCardImages(payload.comicCards);
+  failed += cards.failed;
   payload.assetStats = {
-    requested: groupedJobs.length,
-    downloaded,
-    skipped,
+    requested: groupedJobs.length + cards.requested,
+    downloaded: downloaded + cards.downloaded,
+    skipped: skipped + cards.skipped,
     failed,
   };
   if (failed) payload.warnings.push(`asset download failed for ${failed} files`);

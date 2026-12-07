@@ -11,6 +11,8 @@ export type SyncedUniform = {
   releaseUpdate?: string;
   releaseDate?: string;
   portraitId?: string;
+  sourceUniformId?: string;
+  namePending?: true;
   portraitUrl?: string;
   imageUrl?: string;
   localImageUrl?: string;
@@ -151,6 +153,7 @@ export type AttributeRow = {
   characterId: string;
   uniform?: string;
   portraitId?: string;
+  namePending?: true;
   portraitUrl?: string;
   localPortraitUrl?: string;
   localPortraitPath?: string;

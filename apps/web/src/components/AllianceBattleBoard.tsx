@@ -27,9 +27,9 @@ export function RoundCondition({ day, content, compact = false }: { day?: Allian
   if (condition.content === 'Infinity Challenge') return <span className={styles.infinity}>인피니티 챌린지</span>;
   const cancels = getCancelEffectIcons(condition);
   return <>
-    <span className={styles.condIcons}>{getRestrictionIcons(condition).map((icon) => <Image key={`${icon.kind}-${icon.key}`} src={icon.src} alt={icon.label} title={icon.label} width={compact ? 18 : 24} height={compact ? 18 : 24} unoptimized />)}</span>
+    <span className={styles.condIcons} data-compact={compact || undefined}>{getRestrictionIcons(condition).map((icon) => <Image key={`${icon.kind}-${icon.key}`} src={icon.src} alt={icon.label} title={icon.label} width={compact ? 16 : 19} height={compact ? 16 : 19} unoptimized />)}</span>
     {!compact && cancels.length ? <span className={styles.cancelChip} title={`해제 효과: ${cancels.map((icon) => icon.label).join(' · ')}`} aria-label={`해제 효과: ${cancels.map((icon) => icon.label).join(' · ')}`}>
-      {cancels.map((icon) => <Image key={icon.key} src={icon.src} alt="" width={14} height={14} unoptimized />)}
+      {cancels.map((icon) => <Image key={icon.key} src={icon.src} alt="" width={12} height={12} unoptimized />)}
     </span> : null}
   </>;
 }
@@ -49,21 +49,21 @@ function BoardMember({ member, slotKey, role, label, readOnly, issues, onToggleR
 }) {
   const roleName = role === 'dealer' ? '딜러' : '버퍼';
   if (!member) return <li className={styles.member} data-alliance-member-slot={slotKey}>
-    <span className={styles.memberArt}><button type="button" className={styles.portrait} data-empty disabled={readOnly} onClick={onCharacter} aria-label={`${label} 빈 슬롯에 캐릭터 추가`}>{readOnly ? null : <UserRoundPlus size={18} aria-hidden="true" />}</button></span>
+    <span className={styles.memberArt}><button type="button" className={styles.portrait} data-empty disabled={readOnly} onClick={onCharacter} aria-label={`${label} 빈 슬롯에 캐릭터 추가`}>{readOnly ? null : <UserRoundPlus size={15} aria-hidden="true" />}</button></span>
     <span className={styles.memberName} data-empty>—</span>
   </li>;
   const ctpName = allianceUsageEquipmentLabel(member.ctp);
   return <li className={styles.member} data-alliance-member-slot={slotKey}>
     <span className={styles.memberArt}>
       <button type="button" className={styles.portrait} data-warn={issues.length > 0 || undefined} disabled={readOnly} onClick={onCharacter} aria-label={`${member.name} 캐릭터 교체`}>
-        <Image src={member.portraitUrl} alt="" width={44} height={44} unoptimized />
+        <Image src={member.portraitUrl} alt="" width={36} height={36} unoptimized />
       </button>
       <button type="button" className={styles.roleBadge} data-role={role} data-testid={`alliance-battle-toggle-role-${slotKey}`} aria-pressed={role === 'dealer'} disabled={readOnly} onClick={onToggleRole}
-        title={roleName} aria-label={`${member.name} ${roleName} · ${role === 'dealer' ? '버퍼로 변경' : '딜러로 변경'}`}><RoleIcon role={role} /></button>
-      <button type="button" className={styles.ctpBadge} disabled={readOnly} onClick={onCtp} title={ctpName} aria-label={`${member.name} CTP 교체 · ${ctpName}`}><CtpIcon ctp={member.ctp} /></button>
+        title={roleName} aria-label={`${member.name} ${roleName} · ${role === 'dealer' ? '버퍼로 변경' : '딜러로 변경'}`}><RoleIcon role={role} size={9} /></button>
+      <button type="button" className={styles.ctpBadge} disabled={readOnly} onClick={onCtp} title={ctpName} aria-label={`${member.name} CTP 교체 · ${ctpName}`}><CtpIcon ctp={member.ctp} size={14} /></button>
     </span>
     {issues.length
-      ? <span className={styles.warnChip} title={issues.map((issue) => issue.detail).join('\n')} aria-label={`${member.name}: ${issues.map((issue) => issue.label).join(', ')}`} data-slot-warning={slotKey}><AlertTriangle size={11} aria-hidden="true" />조건 확인</span>
+      ? <span className={styles.warnChip} title={issues.map((issue) => issue.detail).join('\n')} aria-label={`${member.name}: ${issues.map((issue) => issue.label).join(', ')}`} data-slot-warning={slotKey}><AlertTriangle size={12} aria-hidden="true" />조건 확인</span>
       : <span className={styles.memberName} title={member.name}>{member.name}</span>}
   </li>;
 }
@@ -96,8 +96,8 @@ function BoardRow({ day, content, teamKind, roleOverrides, teamsByKey, slotIssue
       })}
     </ol>
     {request
-      ? <button type="button" className={styles.requestButton} aria-pressed={request.round === day.round} aria-label={`${day.round}회차 ${teamLabel} 수정 요청`} title="수정 요청" onClick={() => request.onSelect(day.round)}><Pencil size={14} aria-hidden="true" /></button>
-      : <span role="img" className={styles.state} data-fix={!ready || undefined} aria-label={stateLabel} title={stateLabel}>{ready ? <Check size={15} strokeWidth={3} aria-hidden="true" /> : <AlertTriangle size={14} strokeWidth={2.6} aria-hidden="true" />}</span>}
+      ? <button type="button" className={styles.requestButton} aria-pressed={request.round === day.round} aria-label={`${day.round}회차 ${teamLabel} 수정 요청`} title="수정 요청" onClick={() => request.onSelect(day.round)}><Pencil size={12} aria-hidden="true" /></button>
+      : <span role="img" className={styles.state} data-fix={!ready || undefined} aria-label={stateLabel} title={stateLabel}>{ready ? <Check size={13} strokeWidth={3} aria-hidden="true" /> : <AlertTriangle size={12} strokeWidth={2.6} aria-hidden="true" />}</span>}
   </li>;
 }
 
@@ -112,7 +112,7 @@ export function AllianceBattleBoard({ calendar, onTeamKindChange, actions, ...ro
         {(['tagPlay', 'soloDeal'] as const).map((kind) => <button key={kind} type="button" data-testid={`alliance-battle-team-toggle-${kind}`} aria-pressed={teamKind === kind} onClick={() => onTeamKindChange(kind)}>{usageTeamLabels[kind]}</button>)}
       </div> : null}
       {actions}
-      {request ? <span className={styles.hint}><Pencil size={13} aria-hidden="true" />칸을 눌러 바로 요청</span> : <ul className={styles.legend} aria-label="표시 안내">
+      {request ? <span className={styles.hint}><Pencil size={12} aria-hidden="true" />칸을 눌러 바로 요청</span> : <ul className={styles.legend} aria-label="표시 안내">
         <li><span className={styles.legendDot} data-role="dealer"><RoleIcon role="dealer" size={10} /></span>딜러</li>
         <li><span className={styles.legendDot} data-role="buffer"><RoleIcon role="buffer" size={10} /></span>버퍼</li>
         <li><span className={styles.legendDot} data-kind="ctp"><CtpIcon ctp="Rage" size={14} /></span>CTP</li>

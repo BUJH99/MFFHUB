@@ -6,6 +6,7 @@ export const titles: Record<Section, string> = {
   accountTeamUps: '팀업',
   ctpInventory: 'CTP',
   artifactInventory: 'Artifact',
+  emblemInventory: 'Emblem',
   worldBoss: 'World Boss',
   allianceBattle: 'ABX & ABL',
   tierList: '티어리스트',
@@ -28,7 +29,7 @@ const pveSections: Section[] = ['worldBoss', 'allianceBattle'];
 
 const pvpSections: Section[] = ['teamBattleArena', 'otherworld', 'timeline'];
 
-const accountSections: Section[] = ['accountCards', 'accountXSwords', 'accountTeamUps', 'ctpInventory', 'artifactInventory'];
+const accountSections: Section[] = ['accountCards', 'accountXSwords', 'accountTeamUps', 'ctpInventory', 'artifactInventory', 'emblemInventory'];
 
 export const topNavigation: Array<{ label: string; section: Section; sections?: Section[] }> = [
   { label: '카드', section: 'accountCards' },
@@ -36,6 +37,7 @@ export const topNavigation: Array<{ label: string; section: Section; sections?: 
   { label: '팀업', section: 'accountTeamUps' },
   { label: 'CTP', section: 'ctpInventory' },
   { label: 'Artifact', section: 'artifactInventory' },
+  { label: 'Emblem', section: 'emblemInventory' },
   { label: 'PVE', section: 'worldBoss', sections: pveSections },
   { label: 'PVP', section: 'teamBattleArena', sections: pvpSections },
   { label: '캐릭터 DB', section: 'db' },
@@ -53,6 +55,7 @@ export const searchAliases: Partial<Record<Section, string>> = {
   accountTeamUps: '팀업 컬렉션',
   ctpInventory: 'CTP 인벤토리 씨티피 인벤토리',
   artifactInventory: '아티팩트 아티팩트 인벤토리',
+  emblemInventory: '엠블럼 엠블렘 컬렉션 어메이징 스파이더맨 아이언맨 쉴드 WBL+',
   teamBattleArena: '팀배틀 아레나',
   allianceBattle: '얼라이언스 배틀 극한 레전드 얼극 얼레',
   tierList: 'PVE 티어리스트 PVP 티어리스트 Tier List',

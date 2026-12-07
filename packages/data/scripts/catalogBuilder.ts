@@ -196,9 +196,8 @@ export function buildRuntimeCatalog(syncedPayload: unknown) {
     supportsByPortrait: Map<string, GeneratedSupport[]>,
     supportsByUniform: Map<string, GeneratedSupport[]>,
   ) {
-    return portraitId && supportsByPortrait.has(portraitId)
-      ? supportsByPortrait.get(portraitId) ?? []
-      : supportsByUniform.get(uniformAttributeKey(characterId, uniform)) ?? [];
+    const exact = portraitId && supportsByPortrait.get(portraitId);
+    return exact || supportsByUniform.get(uniformAttributeKey(characterId, uniform)) || [];
   }
 
   function appearanceEffects(
@@ -238,7 +237,11 @@ export function buildRuntimeCatalog(syncedPayload: unknown) {
 
       const baseName = baseAttribute.uniform ?? 'Modern';
       const baseKey = slugify(baseName);
-      const existingIndex = character.uniforms.findIndex((uniform) => slugify(uniform.name) === baseKey);
+      const existingIndex = character.uniforms.findIndex((uniform) =>
+        uniform.portraitId && baseAttribute.portraitId
+          ? uniform.portraitId === baseAttribute.portraitId
+          : slugify(uniform.name) === baseKey,
+      );
       const baseCoreAttributes = uniformCoreAttributes(baseAttribute);
 
       if (existingIndex >= 0) {
@@ -304,10 +307,11 @@ export function buildRuntimeCatalog(syncedPayload: unknown) {
     }
 
     for (const support of synced.supports ?? []) {
-      const key = uniformAttributeKey(support.characterId, support.uniform);
-      supportsByUniform.set(key, [...(supportsByUniform.get(key) ?? []), support]);
       if (support.portraitId) {
         supportsByPortrait.set(support.portraitId, [...(supportsByPortrait.get(support.portraitId) ?? []), support]);
+      } else {
+        const key = uniformAttributeKey(support.characterId, support.uniform);
+        supportsByUniform.set(key, [...(supportsByUniform.get(key) ?? []), support]);
       }
     }
 
@@ -322,7 +326,7 @@ export function buildRuntimeCatalog(syncedPayload: unknown) {
     for (const uniform of synced.uniforms ?? []) {
       const key = uniformAttributeKey(uniform.characterId, uniform.name);
       const attribute = uniform.portraitId
-        ? attributesByPortrait.get(uniform.portraitId) ?? attributesByUniform.get(key)
+        ? attributesByPortrait.get(uniform.portraitId)
         : attributesByUniform.get(key);
       const portraitId = uniform.portraitId ?? attribute?.portraitId;
       const supportRows = supportRowsForAppearance(

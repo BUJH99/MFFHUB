@@ -79,7 +79,7 @@ describe('PvP formation controls', () => {
     expect(html).toContain('aria-haspopup="listbox"');
     expect(html).toContain('data-pvp-tier="vibranium"');
     // An empty BEST offers copying the main deck or picking directly instead of three blank slots.
-    expect(html).toContain('아직 BEST 조합이 없어요');
+    expect(html).toContain('BEST 조합 없음');
     expect(html).toContain('Lineup 복사');
     expect(html).toContain('id="timeline-best-pick"');
     expect(html).not.toContain('data-slot-key="Timeline Battle:best:');
@@ -87,6 +87,6 @@ describe('PvP formation controls', () => {
     const filled = renderToStaticMarkup(createElement(TimelineArena, { ...props, bestSlots: [{ slotKey: 'Timeline Battle:best:0', slotIndex: 0, member: slots[0].member }, ...getTimelineBestSlots({}).slice(1)] }));
     expect(filled.match(/data-slot-key="Timeline Battle:best:[0-2]"/g)).toHaveLength(3);
     expect(filled).toContain('aria-label="타임라인 BEST 2번 슬롯 · 빈 슬롯 선택"');
-    expect(filled).not.toContain('아직 BEST 조합이 없어요');
+    expect(filled).not.toContain('BEST 조합 없음');
   });
 });

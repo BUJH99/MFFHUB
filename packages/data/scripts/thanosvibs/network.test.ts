@@ -34,4 +34,15 @@ describe('bounded sync transport without external requests', () => {
     fetchMock.mockImplementation(async () => new Response('{"portrait":"wrong"}'));
     await expect(fetchCharacterSkillPayloads('https://example.test', ['hero1'])).rejects.toThrow(/response mismatch/);
   });
+
+  it('allows an unpublished skill response for an unnamed uniform only', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 404 })));
+    const pending = fetchCharacterSkillPayloads('https://example.test', ['hero1'], new Set(['hero1']));
+    await vi.runAllTimersAsync();
+    expect(await pending).toEqual([]);
+    const named = expect(fetchCharacterSkillPayloads('https://example.test', ['hero1'])).rejects.toThrow(/404/);
+    await vi.runAllTimersAsync();
+    await named;
+  });
 });

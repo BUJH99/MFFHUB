@@ -16,6 +16,8 @@
     "sync:thanosvibs": "tsx packages/data/scripts/thanosvibs-sync.ts",
     "sync:worldboss": "tsx packages/data/scripts/worldboss-sync.ts",
     "sync:assets": "tsx scripts/sync-web-assets.ts",
+    "sync:sheets": "tsx scripts/sheets/sync-sheets-assets.ts",
+    "studio": "tsx scripts/studio/server.ts",
     "db:push": "drizzle-kit push --config drizzle.config.ts",
     "db:studio": "drizzle-kit studio --config drizzle.config.ts",
     "ios:note": "node scripts/ios-note.mjs",

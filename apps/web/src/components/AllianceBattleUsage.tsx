@@ -31,17 +31,17 @@ function UsageTable({ rows, role, maxCount }: { rows: AllianceUsageRow[]; role: 
   const Icon = role === 'dealer' ? Swords : ShieldCheck;
   const headingId = useId();
   return <section className={styles.rolePanel} data-role={role} aria-labelledby={headingId} data-testid={`alliance-usage-${role}`}>
-    <header className={styles.roleHeader}><span className={styles.roleIcon} aria-hidden="true"><Icon size={17} /></span><h3 id={headingId}>{title}</h3><small>{rows.length}명</small></header>
+    <header className={styles.roleHeader}><span className={styles.roleIcon} aria-hidden="true"><Icon size={15} /></span><h3 id={headingId}>{title}</h3><small>{rows.length}명</small></header>
     <div className={styles.rowHead} aria-hidden="true"><span>순위</span><span>캐릭터</span><span>타입</span><span>CTP</span><span>사용</span></div>
     <ol className={styles.rows} aria-label={title}>{rows.map((row) => <li key={row.id} data-character-id={row.id}>
       <span className={styles.rank} data-rank={row.rank <= 3 ? row.rank : undefined}>{row.rank}</span>
-      <span className={styles.character} title={row.member.name}><Image src={row.member.portraitUrl} alt="" width={36} height={36} unoptimized /><strong>{row.member.name}</strong></span>
+      <span className={styles.character} title={row.member.name}><Image src={row.member.portraitUrl} alt="" width={28} height={28} unoptimized /><strong>{row.member.name}</strong></span>
       <span className={styles.types}>{row.types.map(({ type }) => { const icon = getAllianceAttributeIcon(type); return icon
-        ? <Image key={type} src={icon.src} alt={usageTypeLabels[type]} title={usageTypeLabels[type]} width={22} height={22} unoptimized />
+        ? <Image key={type} src={icon.src} alt={usageTypeLabels[type]} title={usageTypeLabels[type]} width={19} height={19} unoptimized />
         : <small key={type}>{usageTypeLabels[type]}</small>; })}</span>
       <span className={styles.equipment} data-multiple={row.equipment.length > 1}>
         {row.equipment.map((item) => <span key={item.value} title={`${item.label} · ${item.count}회`}>
-          {item.id === allianceNoCtpId ? <CircleOff size={18} aria-hidden="true" /> : <Image src={allianceUsageEquipmentIcon(item.value)} alt="" width={22} height={22} unoptimized />}
+          {item.id === allianceNoCtpId ? <CircleOff size={16} aria-hidden="true" /> : <Image src={allianceUsageEquipmentIcon(item.value)} alt="" width={19} height={19} unoptimized />}
           <span>{item.label}</span>
         </span>)}
       </span>
@@ -61,7 +61,7 @@ function UsageNeeds({ summary }: { summary: AllianceUsageSummary }) {
   return <section className={styles.needs} aria-labelledby={headingId}>
     <div className={styles.needsHeading}><h3 id={headingId}>필요 CTP</h3><span>{total}개</span></div>
     {items.length ? <ul>{items.map((item) => <li key={item.id} title={item.characters.join(', ') || '해당 캐릭터 없음'}>
-      <Image src={allianceUsageEquipmentIcon(item.value)} alt="" width={32} height={32} unoptimized />
+      <Image src={allianceUsageEquipmentIcon(item.value)} alt="" width={24} height={24} unoptimized />
       <span>{item.label}</span><strong>{item.count}</strong>
     </li>)}</ul> : <p className={styles.empty}>필요 CTP 없음</p>}
   </section>;

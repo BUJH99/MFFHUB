@@ -4,6 +4,7 @@ export type Section =
   | 'accountTeamUps'
   | 'ctpInventory'
   | 'artifactInventory'
+  | 'emblemInventory'
   | 'worldBoss'
   | 'allianceBattle'
   | 'tierList'

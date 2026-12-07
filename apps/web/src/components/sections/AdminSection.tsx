@@ -256,6 +256,10 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
                 앱으로 이동
               </Link>
             ) : null}
+            <Link href="/sync" className="inline-flex items-center gap-2 rounded-[14px] bg-[#E8F3FF] px-4 py-3 text-sm font-bold text-[#1B64DA] transition hover:bg-[#D7EAFF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3182F6]">
+              <Database size={17} aria-hidden="true" />
+              에셋·동기화 스튜디오
+            </Link>
             <button
               type="button"
               onClick={() => void loadAdminData()}

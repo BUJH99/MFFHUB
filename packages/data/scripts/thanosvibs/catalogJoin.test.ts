@@ -2,7 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { slugify } from '../../src/identity';
-import { buildCharacters, parseArrayPayload, parseRecordPayload } from './catalogJoin';
+import { buildCharacters, parseArrayPayload, parseRecordPayload, validateApiCatalogIdentities, validateCatalogIdentities } from './catalogJoin';
 import { ROOT } from './config';
 import type { AttributeRow, SyncedUniform } from './types';
 
@@ -39,5 +39,24 @@ describe('sync canonical identities and catalog joins', () => {
 
   it('anchors generated paths to the repository, not the invoking workspace directory', () => {
     expect(ROOT).toBe(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..'));
+  });
+
+  it('rejects duplicate source portraits, mismatched base IDs, and orphan uniform metadata', () => {
+    const base = { portrait: 'testhero', base_portrait: 'testhero', character: 'Test Hero', uniform: 'Modern', uniformed: false, id: '1' };
+    const variant = { ...base, portrait: 'testhero1', uniformed: true, uniform: '???', uniform_id: '123' };
+    expect(() => validateApiCatalogIdentities([base, variant], {})).not.toThrow();
+    expect(() => validateApiCatalogIdentities([base, variant, variant], {})).toThrow(/Duplicate source appearance/);
+    expect(() => validateApiCatalogIdentities([base, { ...variant, id: '2' }], {})).toThrow(/Invalid base identity/);
+    expect(() => validateApiCatalogIdentities([base, variant], { unknown: {} })).toThrow(/invalid uniform portrait/);
+  });
+
+  it('rejects two artifacts for the same character before runtime can select only one', () => {
+    const attributes = [appearance()];
+    const characters = buildCharacters([], [], [], attributes);
+    const artifact = { characterId: 'testhero', character: 'Test Hero', name: 'Heirloom', effects: [],
+      imageUrl: '/art.png', sourceUrl: 'https://example.test' };
+    expect(() => validateCatalogIdentities(characters, attributes, [], [artifact])).not.toThrow();
+    expect(() => validateCatalogIdentities(characters, attributes, [], [artifact, { ...artifact, imageUrl: '/second.png' }]))
+      .toThrow(/Conflicting artifact identity/);
   });
 });

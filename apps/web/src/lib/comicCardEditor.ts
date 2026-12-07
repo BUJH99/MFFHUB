@@ -1,6 +1,7 @@
 import {
   comicCardDatabase,
   equippedComicCards,
+  getComicCard,
   round1,
   type AccountStatKey,
   type ComicCardDefinition,
@@ -124,7 +125,7 @@ function clampQuality(value: unknown) {
 }
 
 function getComicCardDefinition(cardId?: string) {
-  return comicCardDatabase.find((item) => item.id === cardId);
+  return cardId ? getComicCard(cardId) : undefined;
 }
 
 function getFirstUnusedCard(usedCardIds: Set<string>, candidates: Array<ComicCardDefinition | undefined>) {
@@ -272,7 +273,7 @@ export function calculateComicCardSlot(slot: EditableComicCardSlot, card?: Comic
 export function summarizeComicCardSlots(slots: EditableComicCardSlot[]) {
   const calculatedCards = slots.map((slot) => ({
     slot,
-    card: comicCardDatabase.find((item) => item.id === slot.cardId),
+    card: getComicCard(slot.cardId),
     calculated: calculateComicCardSlot(slot),
   }));
   return {

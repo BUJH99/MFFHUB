@@ -1,0 +1,68 @@
+{
+  "source": {
+    "url": "https://docs.google.com/spreadsheets/d/1nqXDG-uy3-3NBiEa7Y0gxQs4tEAgY6m-PQXOU7lsaqc/edit?gid=403000142",
+    "tab": "이미지",
+    "gid": 403000142
+  },
+  "syncedAt": "2026-12-07T03:46:53.766Z",
+  "counts": {
+    "images": 212,
+    "cells": 247,
+    "byteMatchesInMff": 159,
+    "bytes": 18026478,
+    "formats": {
+      "PNG": 204,
+      "JPEG": 8
+    }
+  },
+  "categories": {
+    "character-types": {
+      "name": "캐릭터 타입",
+      "images": 4
+    },
+    "tier-growth": {
+      "name": "티어 및 성장",
+      "images": 0
+    },
+    "other": {
+      "name": "기타",
+      "images": 0
+    },
+    "epic-quests": {
+      "name": "에픽",
+      "images": 8
+    },
+    "comic-cards": {
+      "name": "카드",
+      "images": 14
+    },
+    "ctp": {
+      "name": "CTP",
+      "images": 20
+    },
+    "odins-blessings": {
+      "name": "우루 · 오딘의 축복",
+      "images": 5
+    },
+    "materials": {
+      "name": "재료",
+      "images": 20
+    },
+    "items": {
+      "name": "아이템",
+      "images": 17
+    },
+    "attributes": {
+      "name": "특성",
+      "images": 54
+    },
+    "emblems": {
+      "name": "엠블럼",
+      "images": 63
+    },
+    "team-ups": {
+      "name": "팀업",
+      "images": 7
+    }
+  }
+}

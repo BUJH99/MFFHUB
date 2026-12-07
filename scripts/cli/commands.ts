@@ -75,19 +75,26 @@ export async function commandSync(args: string[]): Promise<number> {
     const syncArgs = args.filter((_, index) => index !== args.indexOf(target));
     return runNpm(["run", "sync:worldboss", ...(syncArgs.length ? ["--", ...syncArgs] : [])], { env: projectEnv() });
   }
-  if (target === "assets") {
+  if (target === "assets" || target === "sheets") {
     const syncArgs = args.filter((_, index) => index !== args.indexOf(target));
-    return runNpm(["run", "sync:assets", ...(syncArgs.length ? ["--", ...syncArgs] : [])], { env: projectEnv() });
+    return runNpm(["run", `sync:${target}`, ...(syncArgs.length ? ["--", ...syncArgs] : [])], { env: projectEnv() });
   }
   if (target === "all") {
     return runSequence([
       { label: "sync:thanosvibs", args: ["run", "sync:thanosvibs"], env: projectEnv() },
       { label: "sync:worldboss", args: ["run", "sync:worldboss"], env: projectEnv() },
+      { label: "sync:sheets", args: ["run", "sync:sheets"], env: projectEnv() },
+      { label: "build:runtime", args: ["run", "build:runtime", "-w", "@mff-data-hub/data"], env: projectEnv() },
+      { label: "sync:assets", args: ["run", "sync:assets"], env: projectEnv() },
     ]);
   }
 
-  console.error(`[mff] Unknown sync target "${target}". Use thanosvibs, worldboss, assets, or all.`);
+  console.error(`[mff] Unknown sync target "${target}". Use thanosvibs, worldboss, sheets, assets, or all.`);
   return 1;
+}
+
+export async function commandStudio(args: string[]): Promise<number> {
+  return runNpm(["run", "studio", ...(args.length ? ["--", ...args] : [])], { env: projectEnv() });
 }
 
 export async function commandData(args: string[]): Promise<number> {
@@ -262,6 +269,9 @@ Validation:
 
 Data and DB:
   sync [thanosvibs|worldboss|all] [--skip-ffmpeg-check]
+  sync sheets [--offline]
+  sync assets [--reviewed-only]
+  studio [--port 3710] [--open]
   sync assets [--refresh] [--report output/asset-cache-sync/qa/asset-quality.json]
   data status [--json]
   data review [--json]  List source-sync review files for the collaboration admin screen

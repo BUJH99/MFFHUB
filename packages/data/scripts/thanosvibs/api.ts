@@ -31,6 +31,9 @@ export type ApiCharacter = {
   'tier-4'?: string;
   new?: string;
   base_portrait?: string;
+  id?: string | number;
+  uniform_id?: string | number;
+  uniform_cost?: string;
 };
 
 export type ApiUniform = {
@@ -155,6 +158,9 @@ const portraitUrl = (portrait: string) =>
 const isBaseCharacterRow = (row: ApiCharacter) =>
   row.uniformed === false || clean(row.uniformed).toLowerCase() === 'false';
 
+export const isUnnamedUniform = (row: ApiCharacter) =>
+  !isBaseCharacterRow(row) && (!clean(row.uniform) || /^\?+$/.test(clean(row.uniform)));
+
 function baseCharacterRowsByPortrait(rows: ApiCharacter[]) {
   return new Map(
     rows
@@ -178,10 +184,14 @@ function canonicalUniformNamesByPortrait(
   rows: ApiCharacter[],
   baseRowsByPortrait: Map<string, ApiCharacter>,
 ) {
+  const names = new Map(rows.map((row) => [
+    row.portrait,
+    isUnnamedUniform(row) ? `미공개 유니폼 · ${row.portrait}` : clean(row.uniform) || 'Modern',
+  ]));
   const groups = new Map<string, ApiCharacter[]>();
   for (const row of rows) {
     const identity = canonicalCharacterIdentity(row, baseRowsByPortrait);
-    const key = `${identity.characterId}|${slugify(row.uniform || 'Modern')}`;
+    const key = `${identity.characterId}|${slugify(names.get(row.portrait)!)}`;
     groups.set(key, [...(groups.get(key) ?? []), row]);
   }
 
@@ -189,7 +199,7 @@ function canonicalUniformNamesByPortrait(
   for (const group of groups.values()) {
     for (const row of group) {
       const identity = canonicalCharacterIdentity(row, baseRowsByPortrait);
-      const name = clean(row.uniform) || 'Modern';
+      const name = names.get(row.portrait)!;
       // Some transformed uniforms reuse a base character's uniform name while exposing
       // an alter-ego as `character`. Qualify only those collisions so no appearance is lost.
       result.set(
@@ -199,6 +209,25 @@ function canonicalUniformNamesByPortrait(
           : name,
       );
     }
+  }
+  const keys = new Set<string>();
+  // Prefer the base and existing unqualified labels when source names collide.
+  const ordered = [...rows].sort((a, b) => Number(isBaseCharacterRow(b)) - Number(isBaseCharacterRow(a))
+    || Number(isUnnamedUniform(a)) - Number(isUnnamedUniform(b)) || a.portrait.localeCompare(b.portrait, 'en'));
+  const reserved = new Set(ordered.map((row) =>
+    `${canonicalCharacterIdentity(row, baseRowsByPortrait).characterId}|${slugify(result.get(row.portrait)!)}`));
+  for (const row of ordered) {
+    const { characterId } = canonicalCharacterIdentity(row, baseRowsByPortrait);
+    const name = result.get(row.portrait)!;
+    let key = `${characterId}|${slugify(name)}`;
+    if (keys.has(key)) {
+      let label = `${name} · ${row.portrait}`;
+      while (reserved.has(`${characterId}|${slugify(label)}`)) label += ` · ${row.portrait}`;
+      key = `${characterId}|${slugify(label)}`;
+      reserved.add(key);
+      result.set(row.portrait, label);
+    }
+    keys.add(key);
   }
   return result;
 }
@@ -325,6 +354,7 @@ export function parseApiAttributes(
         characterId,
         uniform: uniformNamesByPortrait.get(row.portrait) || previousRow?.uniform,
         portraitId: row.portrait,
+        namePending: isUnnamedUniform(row) || undefined,
         portraitUrl: portraitUrl(row.portrait),
         combatType: mapCombatType(row.type),
         side,
@@ -370,20 +400,26 @@ export function parseApiUniforms(
   updates: ApiUpdate[],
   previous: SyncedUniform[] = [],
 ): SyncedUniform[] {
-  const characterByPortrait = new Map(characterRows.map((row) => [row.portrait, row]));
   const baseRowsByPortrait = baseCharacterRowsByPortrait(characterRows);
   const uniformNamesByPortrait = canonicalUniformNamesByPortrait(characterRows, baseRowsByPortrait);
   const previousByPortrait = new Map(previous.map((row) => [row.portraitId, row]));
   const previousOrderByPortrait = new Map(previous.map((row, index) => [row.portraitId, index]));
   const dates = updateDates(updates);
+  const metadata = withUniformUpdateMetadata(
+    Object.fromEntries(characterRows.filter((row) => !isBaseCharacterRow(row)).map((row) => [
+      row.portrait,
+      { cost: clean(row.uniform_cost) || undefined, ...uniformRows[row.portrait] },
+    ])),
+    updates,
+  );
 
-  return Object.entries(uniformRows)
-    .flatMap(([portrait, raw]) => {
-      const character = characterByPortrait.get(portrait);
-      if (!character) return [];
+  return characterRows.filter((row) => !isBaseCharacterRow(row))
+    .map((character) => {
+      const { portrait } = character;
+      const raw = metadata[portrait];
       const identity = canonicalCharacterIdentity(character, baseRowsByPortrait);
       const old = previousByPortrait.get(portrait);
-      return [{
+      return {
         character: identity.character,
         characterId: identity.characterId,
         name: uniformNamesByPortrait.get(character.portrait) ?? character.uniform,
@@ -393,10 +429,12 @@ export function parseApiUniforms(
         releaseUpdate: raw.update ? `Update ${raw.update}` : old?.releaseUpdate,
         releaseDate: dates.get(clean(raw.update)) ?? old?.releaseDate,
         portraitId: portrait,
+        sourceUniformId: clean(character.uniform_id) || undefined,
+        namePending: isUnnamedUniform(character) || undefined,
         portraitUrl: portraitUrl(portrait),
         imageUrl: portraitUrl(portrait),
         sourceUrl: `${BASE_URL}/uniforms`,
-      } satisfies SyncedUniform];
+      } satisfies SyncedUniform;
     })
     .sort((a, b) => {
       const characterOrder = a.character.localeCompare(b.character);
@@ -426,23 +464,34 @@ function replacePlaceholders(text: string, values: Array<string | number> = []) 
   });
 }
 
-export function parseApiArtifacts(rows: ApiArtifact[]): SyncedArtifact[] {
+export function parseApiArtifacts(rows: ApiArtifact[], characterRows?: ApiCharacter[]): SyncedArtifact[] {
+  const byPortrait = characterRows && new Map(characterRows.map((row) => [row.portrait, row]));
+  const baseRows = baseCharacterRowsByPortrait(characterRows ?? []);
   return rows
-    .map((row) => ({
-      character: row.character,
-      characterId: slugify(row.character),
-      name: row.artifact_name,
-      exclusiveSkill: row.passive_name,
-      pveScore: scoreLabel(row.pve_score),
-      pvpScore: scoreLabel(row.pvp_score),
-      effects: ['3', '4', '5', '6'].flatMap((star) =>
-        (row.text ?? []).map((text) => `${star}★: ${replacePlaceholders(text, row.values?.[star])}`),
-      ),
-      acquisition: row.acquisition?.map(clean).filter(Boolean).join(' | ') || undefined,
-      releaseUpdate: row.update ? `Update ${row.update}` : undefined,
-      imageUrl: `${BASE_URL}/images/artifacts/artifact_${row.portrait}.png`,
-      sourceUrl: `${BASE_URL}/api/artifacts`,
-    }))
+    .map((row) => {
+      const appearance = byPortrait?.get(row.portrait);
+      const artifactOwner = slugify(row.character);
+      const identity = appearance
+        ? canonicalCharacterIdentity(appearance, baseRows)
+        : { character: row.character, characterId: artifactOwner };
+      if (byPortrait && (!appearance || (artifactOwner !== slugify(appearance.character) && artifactOwner !== identity.characterId))) {
+        throw new Error(`Artifact ${row.artifact_name} does not match portrait ${row.portrait}`);
+      }
+      return {
+        ...identity,
+        name: row.artifact_name,
+        exclusiveSkill: row.passive_name,
+        pveScore: scoreLabel(row.pve_score),
+        pvpScore: scoreLabel(row.pvp_score),
+        effects: ['3', '4', '5', '6'].flatMap((star) =>
+          (row.text ?? []).map((text) => `${star}★: ${replacePlaceholders(text, row.values?.[star])}`),
+        ),
+        acquisition: row.acquisition?.map(clean).filter(Boolean).join(' | ') || undefined,
+        releaseUpdate: row.update ? `Update ${row.update}` : undefined,
+        imageUrl: `${BASE_URL}/images/artifacts/artifact_${row.portrait}.png`,
+        sourceUrl: `${BASE_URL}/api/artifacts`,
+      };
+    })
     .sort((a, b) => a.character.localeCompare(b.character));
 }
 

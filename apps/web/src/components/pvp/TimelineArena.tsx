@@ -131,7 +131,7 @@ export function TimelineArena({ slots, bestSlots, options, restrictions, restric
           <PvpResetButton label="타임라인 BEST 덱 초기화" disabled={bestEmpty} onClick={() => setConfirmation({ kind: 'best' })} />
         </header>
         {bestEmpty && <div className={styles.bestEmpty}>
-          <h3>아직 BEST 조합이 없어요</h3>
+          <h3>BEST 조합 없음</h3>
           <div className={styles.bestEmptyActions}>
             <button type="button" className={styles.primary} disabled={!deckSlots.some((slot) => slot.member)} onClick={() => {
               onCopyLineupToBest();

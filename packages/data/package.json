@@ -7,7 +7,17 @@
   "types": "src/index.ts",
   "exports": {
     ".": { "types": "./src/index.ts", "default": "./src/index.ts" },
-    "./images": { "types": "./src/imageUrls.ts", "default": "./src/imageUrls.ts" }
+    "./images": { "types": "./src/imageUrls.ts", "default": "./src/imageUrls.ts" },
+    "./studio": { "types": "./src/syncStudioTypes.ts", "default": "./src/syncStudioTypes.ts" },
+    "./studio-catalog-assets": { "types": "./src/studioCatalogAssets.ts", "default": "./src/studioCatalogAssets.ts" },
+    "./mff-attributes": { "types": "./src/mffAttributes.ts", "default": "./src/mffAttributes.ts" },
+    "./asset-identity": { "types": "./src/assetIdentity.ts", "default": "./src/assetIdentity.ts" },
+    "./comic-card-assets": { "types": "./src/comicCardAssetKeys.ts", "default": "./src/comicCardAssetKeys.ts" },
+    "./overrides": "./asset-overrides.json",
+    "./image-assets": "./generated/image-assets.json",
+    "./image-assets-metadata": "./generated/image-assets-metadata.json",
+    "./studio-sheet-summary": "./generated/sync-studio-sheet-summary.json",
+    "./studio-catalog-images": "./generated/studio-catalog-images.json"
   },
   "scripts": {
     "build:runtime": "tsx scripts/build-runtime-catalog.ts",

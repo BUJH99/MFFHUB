@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { mergeAppearanceSupports, nonnegativeSeconds, validateAppearanceSkillSync } from './output';
+import { comicCardsCsv, mergeAppearanceSupports, mergeComicCards, nonnegativeSeconds, validateAppearanceSkillSync } from './output';
 import type {
   AppearanceAbilityKind,
   SyncedAppearanceAbilityCoverage,
+  SyncedComicCard,
   SyncedSupport,
 } from './types';
 
@@ -34,6 +35,33 @@ const coverage = (kind: AppearanceAbilityKind): SyncedAppearanceAbilityCoverage 
 });
 
 describe('THANO$VIB$ normalized output', () => {
+  it('takes complete THANO$VIB$ card records before notices and retains IDs across source changes', () => {
+    const card: SyncedComicCard = {
+      id: 'saved-card', name: 'THANO$VIB$ Name', cardType: 'Premium', fixedStats: ['Max HP'],
+      optionStats: { stat4: ['Attack Speed'] }, sourceUrl: 'https://thanosvibs.money/api/cards',
+      imageUrl: 'https://thanosvibs.money/images/cards/saved.png',
+    };
+    const notice = {
+      ...card, name: 'Notice Name', cardType: 'Normal', fixedStats: ['Dodge'],
+      optionStats: { stat3: ['Dodge'] }, sourceUrl: 'https://forum.netmarble.com/notice',
+      localImageUrl: '/mff-assets/cards/notice-art.webp',
+    };
+    const newer = { ...notice, id: 'notice-only' };
+    const saved = { ...notice, id: 'previous-only' };
+    const published = mergeComicCards([card], [notice, newer], [saved]);
+    expect(published.find(({ id }) => id === card.id)).toEqual(card);
+    expect(published).toContain(newer);
+    expect(published).toContain(saved);
+    expect(mergeComicCards([], [notice], published).find(({ id }) => id === card.id)).toEqual(card);
+
+    const renamed = { ...card, id: 'renamed-card', name: 'Renamed Card' };
+    const resynced = mergeComicCards([renamed, { ...card, ...newer, sourceUrl: card.sourceUrl, imageUrl: undefined }], [notice, newer], published);
+    expect(resynced.find(({ id }) => id === 'saved-card')).toEqual({ ...renamed, id: 'saved-card' });
+    expect(resynced.filter(({ id }) => id === newer.id)).toHaveLength(1);
+    expect(comicCardsCsv(resynced)).toContain('saved-card,Renamed Card,Premium');
+    expect(() => mergeComicCards([card, card], [])).toThrow(/Duplicate THANO/);
+  });
+
   it('writes unknown negative time sentinels as empty database values and retains zero', () => {
     expect([-1, ' -1 ', 'until canceled', NaN, null].map(nonnegativeSeconds)).toEqual(Array(5).fill(undefined));
     expect([0, '0', 2.5, ' 2.5 '].map(nonnegativeSeconds)).toEqual([0, '0', 2.5, '2.5']);

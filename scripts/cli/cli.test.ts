@@ -2,7 +2,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getOption, hasFlag } from './arguments';
 import { assertInsideRoot, cleanTargets } from './clean';
-import { commandCheck, commandData, commandDb, commandSync, commandTest } from './commands';
+import { commandCheck, commandData, commandDb, commandStudio, commandSync, commandTest } from './commands';
 import { listSourceReviewManifests } from '../../packages/data/scripts/sourceReview';
 import { parseEnv, ROOT, runNpm, runSequence } from './runtime';
 
@@ -50,6 +50,21 @@ describe('project CLI contracts without executing child commands', () => {
   it('forwards asset cache refresh and the chosen report path', async () => {
     await commandSync(['assets', '--refresh', '--report', 'output/cache/qa/result.json']);
     expect(runNpm).toHaveBeenCalledWith(['run', 'sync:assets', '--', '--refresh', '--report', 'output/cache/qa/result.json'], { env: {} });
+  });
+
+  it('forwards offline Sheets and Studio options to npm', async () => {
+    expect(await commandSync(['sheets', '--offline'])).toBe(0);
+    expect(runNpm).toHaveBeenCalledWith(['run', 'sync:sheets', '--', '--offline'], { env: {} });
+    expect(await commandStudio(['--port', '3715'])).toBe(0);
+    expect(runNpm).toHaveBeenLastCalledWith(['run', 'studio', '--', '--port', '3715'], { env: {} });
+  });
+
+  it('runs all sources, then rebuilds the runtime and asset cache', async () => {
+    expect(await commandSync(['all'])).toBe(0);
+    expect(vi.mocked(runSequence).mock.calls[0][0].map((step) => step.args)).toEqual([
+      ['run', 'sync:thanosvibs'], ['run', 'sync:worldboss'], ['run', 'sync:sheets'],
+      ['run', 'build:runtime', '-w', '@mff-data-hub/data'], ['run', 'sync:assets'],
+    ]);
   });
 
   it('lists review manifests without triggering collection or database writes', async () => {

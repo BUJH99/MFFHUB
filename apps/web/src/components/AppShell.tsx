@@ -19,6 +19,9 @@ const AllianceBattleSection = dynamic(() => import('@/components/sections/Allian
 const ArtifactInventorySection = dynamic(() => import('@/components/sections/ArtifactInventorySection').then((mod) => mod.ArtifactInventorySection), {
   loading: () => <PanelSkeleton title="Artifact" />,
 });
+const EmblemInventorySection = dynamic(() => import('@/components/sections/EmblemInventorySection').then((mod) => mod.EmblemInventorySection), {
+  loading: () => <PanelSkeleton title="Emblem" />,
+});
 const RecordSection = dynamic(() => import('@/components/sections/RecordSection').then((mod) => mod.RecordSection), {
   loading: () => <PanelSkeleton title="내 기록" />,
 });
@@ -87,6 +90,7 @@ export function AppShell() {
               {section === 'accountTeamUps' ? <DashboardSection page="teamUps" /> : null}
               {section === 'ctpInventory' ? <DashboardSection page="ctp" /> : null}
               {section === 'artifactInventory' ? <ArtifactInventorySection /> : null}
+              {section === 'emblemInventory' ? <EmblemInventorySection /> : null}
               {section === 'worldBoss' ? <WorldBossSection /> : null}
               {isAllianceBattle ? <AllianceBattleSection today={today} /> : null}
               {section === 'tierList' ? <TierListSection /> : null}

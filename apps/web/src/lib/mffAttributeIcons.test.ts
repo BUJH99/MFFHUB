@@ -15,6 +15,7 @@ describe('MFF attribute icon registry', () => {
     expect(getMffAttributeIcon('Weapon Master')).toMatchObject({ label: '무기 전문가', src: expect.stringContaining('/weaponsmaster.png') });
     expect(getMffAttributeIcon('Spider Sense')).toMatchObject({ label: '스파이더 센스', src: expect.stringContaining('/spider-sense.png') });
     expect(getMffAttributeIcon('Gammaradiation')).toMatchObject({ label: '감마선', src: expect.stringContaining('/gammaradiation.png') });
+    expect(getMffAttributeIcon('Flame')).toMatchObject({ label: '화염', src: '/mff-assets/attributes/flame.png' });
   });
 
   it('exposes icon filter groups for all requested character dimensions', () => {
@@ -24,7 +25,7 @@ describe('MFF attribute icon registry', () => {
 
   it('never exposes the retired static asset route', () => {
     const imageUrls = filterIconGroups.flatMap((group) => group.options.map((option) => option.src));
-    expect(imageUrls.every((url) => url.startsWith('https://thanosvibs.money/images/attributes/'))).toBe(true);
+    expect(imageUrls.every((url) => url.startsWith('https://thanosvibs.money/images/attributes/') || url.startsWith('/mff-assets/attributes/'))).toBe(true);
     expect(imageUrls.every((url) => !url.includes('/static/'))).toBe(true);
   });
 });

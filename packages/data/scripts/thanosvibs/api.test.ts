@@ -185,6 +185,42 @@ describe('THANO$VIB$ JSON API adapter', () => {
     });
   });
 
+  it('includes two unnamed uniforms for one character before the uniform feed lists them', () => {
+    const pending = ['testhero1', 'testhero2'].map((portrait, i): ApiCharacter => ({
+      ...baseCharacter, portrait, base_portrait: 'testhero', uniformed: true, uniform: '???',
+      uniform_id: 1000 + i, uniform_cost: '1750 Crystals',
+    }));
+    const characters = [baseCharacter, ...pending];
+    const updates = [{ uniforms: [{ portrait: 'testhero1', added_in: '12.4.5' }] }];
+    const uniforms = parseApiUniforms({}, characters, updates);
+    expect(uniforms).toMatchObject([
+      { portraitId: 'testhero1', characterId: 'testhero', name: '미공개 유니폼 · testhero1', sourceUniformId: '1000',
+        acquisition: '1750 Crystals', releaseUpdate: 'Update 12.4.5', namePending: true },
+      { portraitId: 'testhero2', characterId: 'testhero', name: '미공개 유니폼 · testhero2', sourceUniformId: '1001',
+        namePending: true },
+    ]);
+    expect(parseApiAttributes(characters, {}).find((row) => row.latestUniform)?.portraitId).toBe('testhero');
+    expect(parseApiCharacterSkills([], characters).coverage.filter((row) => row.portraitId === 'testhero1'))
+      .toMatchObject(['leader', 'passive', 'uniform_effect'].map((kind) => ({
+        kind, status: 'missing', uniform: uniforms[0].name,
+      })));
+
+    const listed = { ...pending[0], uniform: 'Official Name' };
+    const next = parseApiUniforms({ testhero1: {} }, [baseCharacter, pending[1], listed], updates, uniforms);
+    expect(next.map((row) => row.portraitId)).toEqual(uniforms.map((row) => row.portraitId));
+    expect(next[0]).toMatchObject({ name: 'Official Name', sourceUniformId: '1000', namePending: undefined });
+  });
+
+  it('resolves artifact ownership by portrait and rejects a name that belongs to another character', () => {
+    const transformed = { ...baseCharacter, character: 'Future Hero', uniformed: true, portrait: 'testhero1', base_portrait: 'testhero' };
+    const artifact = { portrait: transformed.portrait, character: transformed.character, artifact_name: 'Test Artifact' };
+    expect(parseApiArtifacts([artifact], [baseCharacter, transformed])[0]).toMatchObject({
+      characterId: 'testhero', imageUrl: 'https://thanosvibs.money/images/artifacts/artifact_testhero1.png',
+    });
+    expect(() => parseApiArtifacts([{ ...artifact, character: 'Another Hero' }], [baseCharacter, transformed]))
+      .toThrow(/does not match portrait/);
+  });
+
   it('expands artifact rank placeholders and accepts fixed card stat 3 strings', () => {
     const artifacts = parseApiArtifacts([{
       portrait: 'testhero',

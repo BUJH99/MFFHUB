@@ -513,7 +513,7 @@ function AllianceBattleSheet({
         const issues = rounds.length - complete;
         return <section className={styles.headerCard} aria-label={`${content} 요약`}>
           <div className={styles.headerTitle}>
-            <span className={styles.headerIcon} aria-hidden="true"><Swords size={26} /></span>
+            <span className={styles.headerIcon} aria-hidden="true"><Swords size={20} /></span>
             <h2>ABX &amp; ABL</h2>
             <div className={styles.contentSwitch} role="group" aria-label="얼라이언스 배틀 모드">{(['ABX', 'ABL'] as const).map((value) => <button type="button" key={value} ref={value === content ? activeContentButton : undefined} data-testid={`alliance-battle-content-toggle-${value}`} aria-pressed={value === content}
               disabled={workspace.saving} onClick={() => onContentChange(value)}>{value}</button>)}</div>

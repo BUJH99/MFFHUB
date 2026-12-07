@@ -93,6 +93,10 @@ export function parseCtpName(value?: string) {
 }
 
 /** All equipment surfaces resolve overrides and English/Korean aliases together. */
+export function getCtpSelectorIconSrc(grade: CtpGrade) {
+  return `/mff-assets/sheets/ctp/ctp-selector-${grade}.png`;
+}
+
 export function getCtpIconSrc(value: string) {
   const parsed = parseCtpName(value);
   const definition = parsed ? ctpDefinitions.find((ctp) => ctp.id === parsed.ctpId) : undefined;

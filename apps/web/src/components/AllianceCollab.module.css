@@ -311,3 +311,5 @@
   .calendar { gap: 4px; }
   .calCell, .calRest { padding: 4px; }
 }
+.whereCond { display: inline-flex; align-items: center; gap: 2px; }
+.whereCond img { display: block; width: 18px; height: 18px; object-fit: contain; }

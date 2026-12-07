@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { comicCardDatabase } from '@mff-data-hub/account';
+import cardSnapshot from '../../../../packages/data/generated/comic-cards-runtime.json';
 import { getCardProcDetails } from './accountStatDisplay';
 import {
   calculateComicCardSlot, craftStatOptions, createCardSlot, createDefaultCardSlots,
@@ -7,6 +8,21 @@ import {
 } from './comicCardEditor';
 
 describe('comic card editor', () => {
+  it('uses one runtime definition per saved card ID and keeps equipped rolls and crafts', () => {
+    expect(comicCardDatabase.map(({ id }) => id)).toEqual(cardSnapshot.map(({ id }) => id));
+    expect(new Set(comicCardDatabase.map(({ id }) => id)).size).toBe(cardSnapshot.length);
+    const previous = createDefaultCardSlots();
+    previous[1] = createCardSlot(previous[1].slotId, comicCardDatabase.find(({ id }) => id === 'fantasticfour196149')!);
+    previous[1].quality = 5;
+    previous[1].crafted[0] = { color: 'red', stat: 'dodge' };
+    const restored = normalizeCardSlots(previous);
+    expect(restored.map(({ cardId }) => cardId)).toEqual(previous.map(({ cardId }) => cardId));
+    expect(restored[1]).toMatchObject({ quality: 5, selectedOptions: previous[1].selectedOptions });
+    expect(restored[1].crafted[0]).toEqual(previous[1].crafted[0]);
+    expect(comicCardDatabase.find(({ id }) => id === 'futurefightfirstslunasnow')).toMatchObject({
+      name: 'FUTURE FIGHT FIRSTS: LUNA SNOW', localImageUrl: '/mff-assets/cards/lunasnow.png',
+    });
+  });
   it('removes duplicate card ids while normalizing stored slots', () => {
     const defaults = createDefaultCardSlots();
     const duplicateCardId = defaults[0].cardId;

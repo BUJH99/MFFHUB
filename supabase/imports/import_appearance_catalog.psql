@@ -158,13 +158,6 @@ begin
 
   select count(*) into invalid_count
   from pg_temp.import_appearance_ability_coverage coverage
-  where coverage.status in ('missing', 'needs_review');
-  if invalid_count > 0 then
-    raise exception '% coverage rows are unresolved (missing or needs_review)', invalid_count;
-  end if;
-
-  select count(*) into invalid_count
-  from pg_temp.import_appearance_ability_coverage coverage
   join pg_temp.import_character_appearances appearance on appearance.id = coverage.appearance_id
   where
     (
@@ -175,6 +168,13 @@ begin
     or (
       not (appearance.is_default and coverage.kind = 'uniform_effect')
       and coverage.status <> 'complete'
+      -- The sync assigns this label to an unnamed appearance using its source portrait ID.
+      and not (
+        not appearance.is_default
+        and coverage.status = 'missing'
+        and split_part(appearance.name, ' · ', 1) = '미공개 유니폼'
+        and split_part(appearance.name, ' · ', 2) = appearance.id
+      )
     );
   if invalid_count > 0 then
     raise exception '% coverage rows violate the complete/not_applicable appearance invariant', invalid_count;

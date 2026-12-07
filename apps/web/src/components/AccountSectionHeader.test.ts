@@ -6,6 +6,7 @@ import { createElement, type ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
+import { getCtpSelectorIconSrc } from '../lib/ctpInventory';
 import type { AccountSectionHeaderProps } from './AccountSectionHeader';
 
 const source = readFileSync(fileURLToPath(new URL('./AccountSectionHeader.tsx', import.meta.url)), 'utf8');
@@ -27,6 +28,7 @@ runInNewContext(ts.transpileModule(source, {
   require: (request: string) => {
     if (request.endsWith('.module.css')) return styleNames;
     if (request === '@/components/ui/MffImage') return TestImage;
+    if (request === '@/lib/ctpInventory') return { getCtpSelectorIconSrc };
     return nodeRequire(request);
   },
 });
@@ -130,8 +132,9 @@ describe('AccountSectionHeader summary card', () => {
     ['cards', '/mff-assets/items/premium-comic-card-selector.webp'],
     ['swords', '/mff-assets/items/unknown-sword-selector.webp'],
     ['team', '/mff-assets/items/team-up-token-selector.webp'],
-    ['ctp', '/mff-assets/items/ctp-selector-brilliant.jpg'],
+    ['ctp', '/mff-assets/sheets/ctp/ctp-selector-brilliant.png'],
     ['artifact', '/mff-assets/items/artifact-selector.png'],
+    ['emblem', '/mff-assets/emblems/emblem-spider-man-peter-parker.png'],
   ] as const)('renders the in-game selector image for %s as decoration', (icon, src) => {
     const html = render({ ...cardProps, icon });
     expect(html).toContain(`data-icon="${icon}" aria-hidden="true"><img src="${src}" alt=""`);

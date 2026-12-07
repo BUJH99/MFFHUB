@@ -6,6 +6,7 @@ import {
   commandDev,
   commandCheck,
   commandSync,
+  commandStudio,
   commandData,
   commandDb,
   commandTest,
@@ -55,6 +56,7 @@ async function main(): Promise<number> {
   if (command === "sync") {
     return commandSync(args);
   }
+  if (command === "studio") return commandStudio(args);
   if (command === "data") {
     return commandData(args);
   }

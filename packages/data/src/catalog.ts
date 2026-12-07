@@ -12,6 +12,7 @@ export const placeholderCatalogCharacters = diagnostics.placeholderCatalogCharac
 export const syncedCatalogCharacterCount = diagnostics.syncedCatalogCharacterCount;
 export const duplicateCharacterIds: Record<string, number> = diagnostics.duplicateCharacterIds;
 export const catalogStats = diagnostics.catalogStats;
+export const catalogSourceSummary = diagnostics.sourceSummary;
 
 function assetToken(value?: string) {
   return value?.split(/[\\/]/).pop()?.replace(/\.[a-z0-9]+$/i, '').toLowerCase();

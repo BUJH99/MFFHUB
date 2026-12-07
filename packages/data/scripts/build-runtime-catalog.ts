@@ -2,6 +2,9 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildRuntimeCatalog } from './catalogBuilder';
+import type { SyncPayload } from './thanosvibs/types';
+import { validateCatalogIdentities } from './thanosvibs/catalogJoin';
+import { buildStudioCatalogEntities } from '../src/studioCatalogAssets';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -14,7 +17,20 @@ async function writeIfChanged(file: string, value: unknown) {
 
 export async function writeRuntimeCatalog(payload?: unknown, destination = path.join(packageRoot, 'generated')) {
   const source = payload ?? JSON.parse(await readFile(path.join(packageRoot, 'generated/thanosvibs.json'), 'utf8'));
+  const sourceSummary = source as Partial<SyncPayload> | null;
+  if (sourceSummary?.attributes?.length && sourceSummary.attributes.every((row) => row.portraitId)) {
+    validateCatalogIdentities(sourceSummary.characters ?? [], sourceSummary.attributes,
+      sourceSummary.uniforms ?? [], sourceSummary.artifacts ?? []);
+  }
   const result = buildRuntimeCatalog(source);
+  const studioImages = buildStudioCatalogEntities(result.catalogCharacters, sourceSummary ?? undefined);
+  const appearanceCount = result.catalogCharacters.reduce((sum, character) => sum + character.uniforms.length, 0);
+  const comicCards = (sourceSummary?.comicCards ?? []).map(({ id, name, cardType, fixedStats, optionStats, imageUrl, localImageUrl, sourceUrl }) => ({
+    id, name, cardType, fixedStats, optionStats, imageUrl, localImageUrl, sourceUrl,
+  }));
+  if (new Set(comicCards.map(({ id }) => id)).size !== comicCards.length) {
+    throw new Error('The comic card snapshot contains duplicate IDs');
+  }
   const ids = new Set(result.catalogCharacters.map((character) => character.id));
   const diagnostics = {
     manualCatalogCharacters: result.manualCatalogCharacters,
@@ -24,13 +40,25 @@ export async function writeRuntimeCatalog(payload?: unknown, destination = path.
     syncedCatalogCharacterCount: result.syncedCatalogCharacterCount,
     duplicateCharacterIds: result.duplicateCharacterIds,
     catalogStats: result.catalogStats,
+    sourceSummary: {
+      syncedAt: sourceSummary?.syncedAt ?? null,
+      uniforms: sourceSummary?.uniforms?.length ?? 0,
+      appearances: appearanceCount,
+      unnamedUniforms: sourceSummary?.uniforms?.filter((row) => row.namePending).length ?? 0,
+      artifacts: sourceSummary?.artifacts?.length ?? 0,
+      comicCards: comicCards.length,
+      abConditions: sourceSummary?.allianceBattleConditions?.length ?? 0,
+      warnings: sourceSummary?.warnings ?? [],
+    },
   };
   await mkdir(destination, { recursive: true });
   const [catalogBytes, diagnosticBytes] = await Promise.all([
     writeIfChanged(path.join(destination, 'catalog-runtime.json'), result.catalogCharacters),
     writeIfChanged(path.join(destination, 'catalog-diagnostics.json'), diagnostics),
+    writeIfChanged(path.join(destination, 'comic-cards-runtime.json'), comicCards),
+    writeIfChanged(path.join(destination, 'studio-catalog-images.json'), studioImages),
   ]);
-  return { characters: result.catalogCharacters.length, appearances: result.catalogCharacters.reduce((sum, character) => sum + character.uniforms.length, 0), catalogBytes, diagnosticBytes };
+  return { characters: result.catalogCharacters.length, appearances: appearanceCount, catalogBytes, diagnosticBytes };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

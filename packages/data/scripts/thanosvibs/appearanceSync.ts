@@ -1,4 +1,4 @@
-import { parseApiCharacterSkills, type ApiCharacter, type ApiCharacterSkillPayload } from './api';
+import { isUnnamedUniform, parseApiCharacterSkills, type ApiCharacter, type ApiCharacterSkillPayload } from './api';
 import type {
   SyncedAppearanceAbility,
   SyncedAppearanceAbilityCoverage,
@@ -30,15 +30,17 @@ export function validateAppearanceSkillSync(input: {
   abilities: SyncedAppearanceAbility[];
   effects: SyncedAppearanceAbilityEffect[];
   coverage: SyncedAppearanceAbilityCoverage[];
+  unnamedPortraits?: ReadonlySet<string>;
 }) {
-  if (input.fetchedPayloadCount !== input.appearanceCount || input.supports.length !== input.appearanceCount) {
+  if (input.fetchedPayloadCount + (input.unnamedPortraits?.size ?? 0) < input.appearanceCount
+    || input.supports.length !== input.appearanceCount) {
     throw new Error('THANO$VIB$ character skill sync did not cover every appearance');
   }
   if (input.coverage.length !== input.appearanceCount * 3) {
     throw new Error('THANO$VIB$ character skill coverage matrix is incomplete');
   }
   const unresolved = input.coverage.filter(
-    (row) => row.status === 'missing' || row.status === 'needs_review',
+    (row) => (row.status === 'missing' && !input.unnamedPortraits?.has(row.portraitId)) || row.status === 'needs_review',
   );
   if (unresolved.length) {
     const sample = unresolved
@@ -62,17 +64,24 @@ export function validateAppearanceSkillSync(input: {
 export async function fetchCharacterSkillPayloads<T extends { portrait?: string }>(
   baseUrl: string,
   portraits: string[],
+  unnamedPortraits: ReadonlySet<string> = new Set(),
 ): Promise<T[]> {
   const results = new Array<T>(portraits.length);
   await runLimited(portraits.map((portrait, index) => ({ portrait, index })), 12, async ({ portrait, index }) => {
     const url = `${baseUrl}/api/characters/${encodeURIComponent(portrait)}/skills`;
-    const payload = await fetchJsonWithRetry(url) as T;
+    let payload: T;
+    try {
+      payload = await fetchJsonWithRetry(url) as T;
+    } catch (error) {
+      if (unnamedPortraits.has(portrait) && error instanceof Error && error.message === `${url} returned 404`) return;
+      throw error;
+    }
     if (payload.portrait !== portrait) {
       throw new Error(`character skills response mismatch: expected ${portrait}, received ${payload.portrait ?? 'missing'}`);
     }
     results[index] = payload;
   });
-  return results;
+  return results.filter(Boolean);
 }
 
 export async function fetchCompleteAppearanceSkillData(
@@ -80,9 +89,11 @@ export async function fetchCompleteAppearanceSkillData(
   characterRows: ApiCharacter[],
   legacySupports: SyncedSupport[],
 ) {
+  const unnamedPortraits = new Set(characterRows.filter(isUnnamedUniform).map((row) => row.portrait));
   const payloads = await fetchCharacterSkillPayloads<ApiCharacterSkillPayload>(
     baseUrl,
     characterRows.map((row) => row.portrait),
+    unnamedPortraits,
   );
   const parsed = parseApiCharacterSkills(payloads, characterRows);
   const supports = mergeAppearanceSupports(parsed.supports, legacySupports);
@@ -93,6 +104,7 @@ export async function fetchCompleteAppearanceSkillData(
     abilities: parsed.appearanceAbilities,
     effects: parsed.appearanceAbilityEffects,
     coverage: parsed.coverage,
+    unnamedPortraits,
   });
   return { ...parsed, supports };
 }
