@@ -350,6 +350,9 @@ export async function writeOutputs(payload: SyncPayload) {
     'utf8',
   );
 
+  const pendingUniformPortraits = new Set(
+    payload.attributes.filter((row) => row.namePending).map((row) => row.portraitId),
+  );
   await writeFile(
     path.join(OUT_IMPORTS, 'appearance_ability_coverage.csv'),
     toCsv(
@@ -358,7 +361,9 @@ export async function writeOutputs(payload: SyncPayload) {
         kind: row.kind,
         status: row.status,
         source_url: row.sourceUrl,
-        note: row.reason,
+        note: row.status === 'missing' && pendingUniformPortraits.has(row.portraitId)
+          ? `Source uniform name pending: ${row.reason}`
+          : row.reason,
         reviewed_at: row.status === 'missing' ? undefined : payload.syncedAt,
       })),
       ['appearance_id', 'kind', 'status', 'source_url', 'note', 'reviewed_at'],

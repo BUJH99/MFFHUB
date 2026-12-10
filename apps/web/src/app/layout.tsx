@@ -8,9 +8,8 @@ export const metadata: Metadata = {
   description: 'Account-aware MFF recommendation dashboard for ABX, ABL, PVE, PVP, gear and roster analysis.',
   manifest: '/manifest.webmanifest',
   icons: {
-    icon: '/icon.svg',
-    shortcut: '/icon.svg',
-    apple: '/icon.svg'
+    icon: { url: '/brand/mff-favicon.png', sizes: '48x48', type: 'image/png' },
+    apple: { url: '/brand/mff-apple-touch-icon.png', sizes: '180x180', type: 'image/png' }
   }
 };
 

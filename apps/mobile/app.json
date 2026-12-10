@@ -3,9 +3,16 @@
     "name": "MFF Data Hub",
     "slug": "mff-data-hub",
     "scheme": "mffdatahub",
+    "icon": "./assets/icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "ios": { "supportsTablet": true },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0b0a22"
+      }
+    },
     "plugins": ["expo-router"]
   }
 }

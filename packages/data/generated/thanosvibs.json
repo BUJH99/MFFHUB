@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-04T14:24:56.066Z",
+  "syncedAt": "2026-12-10T04:48:29.095Z",
   "source": "https://thanosvibs.money",
   "pages": {
     "characters": "https://thanosvibs.money/api/characters",
@@ -605,19 +605,19 @@
     {
       "id": "blackbolt",
       "name": "Black Bolt",
-      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/blackbolt4.png",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/blackbolt5.png",
       "combatType": "Universal",
-      "side": "Villain",
+      "side": "Hero",
       "gender": "Male",
       "species": "Inhuman",
       "tags": [
         "Fast Movement",
         "Energy Projection",
-        "Energy",
         "Instinct:Order",
         "Source:Comic",
         "Tier-4",
         "Tier-3",
+        "Energy",
         "Physical",
         "lead-support-data",
         "artifact-data",
@@ -625,8 +625,8 @@
       ],
       "source": "thanosvibs",
       "sourceUrl": "https://thanosvibs.money",
-      "localPortraitUrl": "/mff-assets/characters/blackbolt4.webp",
-      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\blackbolt4.webp"
+      "localPortraitUrl": "/mff-assets/characters/blackbolt5.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\blackbolt5.webp"
     },
     {
       "id": "blackcat",
@@ -3325,25 +3325,25 @@
     {
       "id": "karnak",
       "name": "Karnak",
-      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/karnak1.png",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/karnak2.png",
       "combatType": "Speed",
       "side": "Hero",
       "gender": "Male",
       "species": "Inhuman",
       "tags": [
         "Heightened Senses",
-        "Physical",
         "Instinct:Order",
         "Source:Comic",
-        "Transcended",
         "Tier-4",
+        "Transcended",
+        "Physical",
         "artifact-data",
         "uniform-data"
       ],
       "source": "thanosvibs",
       "sourceUrl": "https://thanosvibs.money",
-      "localPortraitUrl": "/mff-assets/characters/karnak1.webp",
-      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\karnak1.webp"
+      "localPortraitUrl": "/mff-assets/characters/karnak2.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\karnak2.webp"
     },
     {
       "id": "katy",
@@ -8277,11 +8277,11 @@
     {
       "character": "Black Bolt",
       "characterId": "blackbolt",
-      "name": "미공개 유니폼 · blackbolt5",
+      "name": "War of Kings",
       "acquisition": "1750 Crystals",
       "cost": "1750 Crystals",
       "releaseUpdate": "Update 12.4.5",
-      "releaseDate": "December 3, 2026",
+      "releaseDate": "December 9, 2026",
       "portraitId": "blackbolt5",
       "sourceUniformId": "10500038",
       "namePending": true,
@@ -12311,11 +12311,11 @@
     {
       "character": "Karnak",
       "characterId": "karnak",
-      "name": "미공개 유니폼 · karnak2",
+      "name": "Deadly Hands",
       "acquisition": "1750 Crystals",
       "cost": "1750 Crystals",
       "releaseUpdate": "Update 12.4.5",
-      "releaseDate": "December 3, 2026",
+      "releaseDate": "December 9, 2026",
       "portraitId": "karnak2",
       "sourceUniformId": "10200111",
       "namePending": true,
@@ -47438,9 +47438,14 @@
       "character": "Black Bolt",
       "characterId": "blackbolt",
       "portraitId": "blackbolt5",
-      "uniform": "미공개 유니폼 · blackbolt5",
-      "leadership": [],
-      "passive": [],
+      "uniform": "War of Kings",
+      "leadership": [
+        "Kingly Might | Target: All Allies | Cooldown 0s | 30% increase of Energy Attack."
+      ],
+      "passive": [
+        "Cosmic Awareness | Activation: when debuffed | Cooldown 30s | Removes all Debuffs.",
+        "Silent King | Activation: when skill Quasi-Sonic Scream is used | Cooldown 3s | Increases Skill damage by 35%, increases Bonus Damage by 30%. | 100% chance to grant All Damage Immunity | Ignores target's Dodge Rate by 50%."
+      ],
       "uniformEffect": [],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/blackbolt5/skills"
@@ -47449,10 +47454,17 @@
       "character": "Karnak",
       "characterId": "karnak",
       "portraitId": "karnak2",
-      "uniform": "미공개 유니폼 · karnak2",
-      "leadership": [],
-      "passive": [],
-      "uniformEffect": [],
+      "uniform": "Deadly Hands",
+      "leadership": [
+        "Tower of Wisdom | Target: All Allies | Cooldown 0s | Increases All Speeds by 9%."
+      ],
+      "passive": [
+        "Inhuman Strategist | Target: Inhuman Allies | Cooldown 0s | Increases basic damage dealt to $HEROSUBTYPE1 faction by 45%. | Decreases basic damage received from $HEROSUBTYPE1 faction by 35%.",
+        "Deadly Strike | Cooldown 0s | Increases Guaranteed Critical Rate by 25% | 70% chance to penetrate with Shield, Barrier, Super Armor effect. | Ignores target's Dodge Rate by 25%."
+      ],
+      "uniformEffect": [
+        "??? | Activation: when debuffed | Cooldown 15s | Removes all Debuffs."
+      ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/karnak2/skills"
     }
@@ -118407,6 +118419,124 @@
       "icon": "icon_vulcan_skill70",
       "sortOrder": 2,
       "sourceUrl": "https://thanosvibs.money/api/characters/vulcan/skills"
+    },
+    {
+      "id": "appearance-ability:blackbolt5:leader-skill",
+      "portraitId": "blackbolt5",
+      "characterId": "blackbolt",
+      "character": "Black Bolt",
+      "uniform": "War of Kings",
+      "baseCharacter": false,
+      "kind": "leader",
+      "sourceSkillType": "Leader Skill",
+      "skillId": "100382006",
+      "skillName": "Kingly Might",
+      "cooldown": 0,
+      "target": "All Allies",
+      "icon": "icon_blackbolt_skill20",
+      "sortOrder": 0,
+      "sourceUrl": "https://thanosvibs.money/api/characters/blackbolt5/skills"
+    },
+    {
+      "id": "appearance-ability:blackbolt5:passive",
+      "portraitId": "blackbolt5",
+      "characterId": "blackbolt",
+      "character": "Black Bolt",
+      "uniform": "War of Kings",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Passive",
+      "skillId": "100380401",
+      "skillName": "Cosmic Awareness",
+      "cooldown": 30,
+      "activation": "when debuffed",
+      "icon": "icon_blackbolt_skill04",
+      "sortOrder": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/blackbolt5/skills"
+    },
+    {
+      "id": "appearance-ability:blackbolt5:tier-2-passive",
+      "portraitId": "blackbolt5",
+      "characterId": "blackbolt",
+      "character": "Black Bolt",
+      "uniform": "War of Kings",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Tier-2 Passive",
+      "skillId": "100387001",
+      "skillName": "Silent King",
+      "cooldown": 3,
+      "activation": "when skill Quasi-Sonic Scream is used",
+      "icon": "icon_blackbolt_skill70",
+      "sortOrder": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/blackbolt5/skills"
+    },
+    {
+      "id": "appearance-ability:karnak2:leader-skill",
+      "portraitId": "karnak2",
+      "characterId": "karnak",
+      "character": "Karnak",
+      "uniform": "Deadly Hands",
+      "baseCharacter": false,
+      "kind": "leader",
+      "sourceSkillType": "Leader Skill",
+      "skillId": "101112006",
+      "skillName": "Tower of Wisdom",
+      "cooldown": 0,
+      "target": "All Allies",
+      "icon": "icon_karnak_skill20",
+      "sortOrder": 0,
+      "sourceUrl": "https://thanosvibs.money/api/characters/karnak2/skills"
+    },
+    {
+      "id": "appearance-ability:karnak2:passive",
+      "portraitId": "karnak2",
+      "characterId": "karnak",
+      "character": "Karnak",
+      "uniform": "Deadly Hands",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Passive",
+      "skillId": "101111901",
+      "skillName": "Inhuman Strategist",
+      "cooldown": 0,
+      "target": "Inhuman Allies",
+      "icon": "icon_karnak_skill13",
+      "sortOrder": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/karnak2/skills"
+    },
+    {
+      "id": "appearance-ability:karnak2:tier-2-passive",
+      "portraitId": "karnak2",
+      "characterId": "karnak",
+      "character": "Karnak",
+      "uniform": "Deadly Hands",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Tier-2 Passive",
+      "skillId": "101112101",
+      "skillName": "Deadly Strike",
+      "cooldown": 0,
+      "icon": "icon_karnak_skill14",
+      "sortOrder": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/karnak2/skills"
+    },
+    {
+      "id": "appearance-ability:karnak2:uniform-passive",
+      "portraitId": "karnak2",
+      "characterId": "karnak",
+      "character": "Karnak",
+      "uniform": "Deadly Hands",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "sourceSkillType": "Uniform Passive",
+      "skillId": "101112201",
+      "skillName": "???",
+      "cooldown": 15,
+      "activation": "when debuffed",
+      "icon": "karnak2",
+      "sortOrder": 3,
+      "sourceUrl": "https://thanosvibs.money/api/characters/karnak2/skills"
     }
   ],
   "appearanceAbilityEffects": [
@@ -204134,6 +204264,179 @@
       "valueMetadata": {
         "rawDescription": "Increases Chain Hit damage by <b>15%</b> when attacking."
       }
+    },
+    {
+      "id": "appearance-ability:blackbolt5:leader-skill:stage:100382006:0:effect:1003820061:0",
+      "appearanceAbilityId": "appearance-ability:blackbolt5:leader-skill",
+      "stageId": "100382006",
+      "stageOrder": 0,
+      "effectId": "1003820061",
+      "effectOrder": 0,
+      "abilityCode": 26,
+      "effectName": "ENERGY ATTACK ↑",
+      "description": "30% increase of Energy Attack.",
+      "valueMetadata": {
+        "rawDescription": "<b>30%</b> increase of Energy Attack."
+      }
+    },
+    {
+      "id": "appearance-ability:blackbolt5:passive:stage:100380401:0:effect:1003804011:0",
+      "appearanceAbilityId": "appearance-ability:blackbolt5:passive",
+      "stageId": "100380401",
+      "stageOrder": 0,
+      "effectId": "1003804011",
+      "effectOrder": 0,
+      "abilityCode": 206,
+      "effectName": "Removes all Debuffs.",
+      "description": "Removes all Debuffs.",
+      "duration": 5,
+      "valueMetadata": {
+        "rawDescription": "Removes all Debuffs."
+      }
+    },
+    {
+      "id": "appearance-ability:blackbolt5:tier-2-passive:stage:100387001:0:effect:1003870011:0",
+      "appearanceAbilityId": "appearance-ability:blackbolt5:tier-2-passive",
+      "stageId": "100387001",
+      "stageOrder": 0,
+      "effectId": "1003870011",
+      "effectOrder": 0,
+      "abilityCode": 304,
+      "effectName": "SKILL AND BONUS DAMAGE ↑",
+      "description": "Increases Skill damage by 35%, increases Bonus Damage by 30%.",
+      "duration": 10,
+      "valueMetadata": {
+        "rawDescription": "Increases Skill damage by <b>35%</b>, increases Bonus Damage by <b>30%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:blackbolt5:tier-2-passive:stage:100387001:0:effect:1003870012:1",
+      "appearanceAbilityId": "appearance-ability:blackbolt5:tier-2-passive",
+      "stageId": "100387001",
+      "stageOrder": 0,
+      "effectId": "1003870012",
+      "effectOrder": 1,
+      "abilityCode": 258,
+      "effectName": "ALL DAMAGE IMMUNE",
+      "description": "100% chance to grant All Damage Immunity",
+      "duration": 5,
+      "valueMetadata": {
+        "rawDescription": "<b>100%</b> chance to grant All Damage Immunity"
+      }
+    },
+    {
+      "id": "appearance-ability:blackbolt5:tier-2-passive:stage:100387001:0:effect:1003870013:2",
+      "appearanceAbilityId": "appearance-ability:blackbolt5:tier-2-passive",
+      "stageId": "100387001",
+      "stageOrder": 0,
+      "effectId": "1003870013",
+      "effectOrder": 2,
+      "abilityCode": 112,
+      "effectName": "IGNORE DODGE",
+      "description": "Ignores target's Dodge Rate by 50%.",
+      "duration": 10,
+      "valueMetadata": {
+        "rawDescription": "Ignores target's Dodge Rate by <b>50%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:karnak2:leader-skill:stage:101112006:0:effect:1011120061:0",
+      "appearanceAbilityId": "appearance-ability:karnak2:leader-skill",
+      "stageId": "101112006",
+      "stageOrder": 0,
+      "effectId": "1011120061",
+      "effectOrder": 0,
+      "abilityCode": 37,
+      "effectName": "ALL SPEED ↑",
+      "description": "Increases All Speeds by 9%.",
+      "valueMetadata": {
+        "rawDescription": "Increases All Speeds by <b>9%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:karnak2:passive:stage:101111901:0:effect:1011119011:0",
+      "appearanceAbilityId": "appearance-ability:karnak2:passive",
+      "stageId": "101111901",
+      "stageOrder": 0,
+      "effectId": "1011119011",
+      "effectOrder": 0,
+      "abilityCode": 299,
+      "effectName": "Increases basic damage based on character's faction",
+      "description": "Increases basic damage dealt to $HEROSUBTYPE1 faction by 45%.",
+      "valueMetadata": {
+        "rawDescription": "Increases basic damage dealt to $HEROSUBTYPE1 faction by <b>45%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:karnak2:passive:stage:101111901:0:effect:1011119012:1",
+      "appearanceAbilityId": "appearance-ability:karnak2:passive",
+      "stageId": "101111901",
+      "stageOrder": 0,
+      "effectId": "1011119012",
+      "effectOrder": 1,
+      "abilityCode": 300,
+      "effectName": "Decreases basic damage based on character's faction",
+      "description": "Decreases basic damage received from $HEROSUBTYPE1 faction by 35%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases basic damage received from $HEROSUBTYPE1 faction by <b>35%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:karnak2:tier-2-passive:stage:101112101:0:effect:1011121011:0",
+      "appearanceAbilityId": "appearance-ability:karnak2:tier-2-passive",
+      "stageId": "101112101",
+      "stageOrder": 0,
+      "effectId": "1011121011",
+      "effectOrder": 0,
+      "abilityCode": 44,
+      "effectName": "GUARANTEED CRITICAL RATE ↑",
+      "description": "Increases Guaranteed Critical Rate by 25%",
+      "valueMetadata": {
+        "rawDescription": "Increases Guaranteed Critical Rate by <b>25%</b>"
+      }
+    },
+    {
+      "id": "appearance-ability:karnak2:tier-2-passive:stage:101112101:0:effect:1011121012:1",
+      "appearanceAbilityId": "appearance-ability:karnak2:tier-2-passive",
+      "stageId": "101112101",
+      "stageOrder": 0,
+      "effectId": "1011121012",
+      "effectOrder": 1,
+      "abilityCode": 120,
+      "effectName": "PIERCE",
+      "description": "70% chance to penetrate with Shield, Barrier, Super Armor effect.",
+      "valueMetadata": {
+        "rawDescription": "<b>70%</b> chance to penetrate with <b>Shield, Barrier, Super Armor</b> effect."
+      }
+    },
+    {
+      "id": "appearance-ability:karnak2:tier-2-passive:stage:101112101:0:effect:1011121013:2",
+      "appearanceAbilityId": "appearance-ability:karnak2:tier-2-passive",
+      "stageId": "101112101",
+      "stageOrder": 0,
+      "effectId": "1011121013",
+      "effectOrder": 2,
+      "abilityCode": 112,
+      "effectName": "IGNORE DODGE",
+      "description": "Ignores target's Dodge Rate by 25%.",
+      "valueMetadata": {
+        "rawDescription": "Ignores target's Dodge Rate by <b>25%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:karnak2:uniform-passive:stage:101112201:0:effect:1011122011:0",
+      "appearanceAbilityId": "appearance-ability:karnak2:uniform-passive",
+      "stageId": "101112201",
+      "stageOrder": 0,
+      "effectId": "1011122011",
+      "effectOrder": 0,
+      "abilityCode": 206,
+      "effectName": "Removes all Debuffs.",
+      "description": "Removes all Debuffs.",
+      "duration": 5,
+      "valueMetadata": {
+        "rawDescription": "Removes all Debuffs."
+      }
     }
   ],
   "appearanceAbilityCoverage": [
@@ -239380,13 +239683,12 @@
       "portraitId": "blackbolt5",
       "characterId": "blackbolt",
       "character": "Black Bolt",
-      "uniform": "미공개 유니폼 · blackbolt5",
+      "uniform": "War of Kings",
       "baseCharacter": false,
       "kind": "leader",
-      "status": "missing",
-      "abilityCount": 0,
-      "effectCount": 0,
-      "reason": "Character skill payload was unavailable in the supplied source snapshot.",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 1,
       "sourceUrl": "https://thanosvibs.money/api/characters/blackbolt5/skills"
     },
     {
@@ -239394,13 +239696,12 @@
       "portraitId": "blackbolt5",
       "characterId": "blackbolt",
       "character": "Black Bolt",
-      "uniform": "미공개 유니폼 · blackbolt5",
+      "uniform": "War of Kings",
       "baseCharacter": false,
       "kind": "passive",
-      "status": "missing",
-      "abilityCount": 0,
-      "effectCount": 0,
-      "reason": "Character skill payload was unavailable in the supplied source snapshot.",
+      "status": "complete",
+      "abilityCount": 2,
+      "effectCount": 4,
       "sourceUrl": "https://thanosvibs.money/api/characters/blackbolt5/skills"
     },
     {
@@ -239408,13 +239709,13 @@
       "portraitId": "blackbolt5",
       "characterId": "blackbolt",
       "character": "Black Bolt",
-      "uniform": "미공개 유니폼 · blackbolt5",
+      "uniform": "War of Kings",
       "baseCharacter": false,
       "kind": "uniform_effect",
       "status": "missing",
       "abilityCount": 0,
       "effectCount": 0,
-      "reason": "Character skill payload was unavailable in the supplied source snapshot.",
+      "reason": "No uniform_effect skill was published for this appearance.",
       "sourceUrl": "https://thanosvibs.money/api/characters/blackbolt5/skills"
     },
     {
@@ -239422,13 +239723,12 @@
       "portraitId": "karnak2",
       "characterId": "karnak",
       "character": "Karnak",
-      "uniform": "미공개 유니폼 · karnak2",
+      "uniform": "Deadly Hands",
       "baseCharacter": false,
       "kind": "leader",
-      "status": "missing",
-      "abilityCount": 0,
-      "effectCount": 0,
-      "reason": "Character skill payload was unavailable in the supplied source snapshot.",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 1,
       "sourceUrl": "https://thanosvibs.money/api/characters/karnak2/skills"
     },
     {
@@ -239436,13 +239736,12 @@
       "portraitId": "karnak2",
       "characterId": "karnak",
       "character": "Karnak",
-      "uniform": "미공개 유니폼 · karnak2",
+      "uniform": "Deadly Hands",
       "baseCharacter": false,
       "kind": "passive",
-      "status": "missing",
-      "abilityCount": 0,
-      "effectCount": 0,
-      "reason": "Character skill payload was unavailable in the supplied source snapshot.",
+      "status": "complete",
+      "abilityCount": 2,
+      "effectCount": 5,
       "sourceUrl": "https://thanosvibs.money/api/characters/karnak2/skills"
     },
     {
@@ -239450,13 +239749,12 @@
       "portraitId": "karnak2",
       "characterId": "karnak",
       "character": "Karnak",
-      "uniform": "미공개 유니폼 · karnak2",
+      "uniform": "Deadly Hands",
       "baseCharacter": false,
       "kind": "uniform_effect",
-      "status": "missing",
-      "abilityCount": 0,
-      "effectCount": 0,
-      "reason": "Character skill payload was unavailable in the supplied source snapshot.",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 1,
       "sourceUrl": "https://thanosvibs.money/api/characters/karnak2/skills"
     }
   ],
@@ -241028,30 +241326,6 @@
     {
       "character": "Black Bolt",
       "characterId": "blackbolt",
-      "uniform": "미공개 유니폼 · blackbolt5",
-      "portraitId": "blackbolt5",
-      "namePending": true,
-      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/blackbolt5.png",
-      "combatType": "Universal",
-      "side": "Hero",
-      "gender": "Male",
-      "species": "Inhuman",
-      "tags": [
-        "Fast Movement",
-        "Energy Projection",
-        "Instinct:Order",
-        "Source:Comic",
-        "Tier-4",
-        "Tier-3"
-      ],
-      "latestUniform": false,
-      "baseCharacter": false,
-      "localPortraitUrl": "/mff-assets/uniforms/blackbolt5.webp",
-      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\blackbolt5.webp"
-    },
-    {
-      "character": "Black Bolt",
-      "characterId": "blackbolt",
       "uniform": "All-New, All-Different",
       "portraitId": "blackbolt1",
       "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/blackbolt1.png",
@@ -241093,7 +241367,7 @@
         "Tier-4",
         "Tier-3"
       ],
-      "latestUniform": true,
+      "latestUniform": false,
       "baseCharacter": false,
       "localPortraitUrl": "/mff-assets/uniforms/blackbolt4.webp",
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\blackbolt4.webp"
@@ -241171,6 +241445,30 @@
       "baseCharacter": true,
       "localPortraitUrl": "/mff-assets/uniforms/blackbolt.webp",
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\blackbolt.webp"
+    },
+    {
+      "character": "Black Bolt",
+      "characterId": "blackbolt",
+      "uniform": "War of Kings",
+      "portraitId": "blackbolt5",
+      "namePending": true,
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/blackbolt5.png",
+      "combatType": "Universal",
+      "side": "Hero",
+      "gender": "Male",
+      "species": "Inhuman",
+      "tags": [
+        "Fast Movement",
+        "Energy Projection",
+        "Instinct:Order",
+        "Source:Comic",
+        "Tier-4",
+        "Tier-3"
+      ],
+      "latestUniform": true,
+      "baseCharacter": false,
+      "localPortraitUrl": "/mff-assets/uniforms/blackbolt5.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\blackbolt5.webp"
     },
     {
       "character": "Black Cat",
@@ -249806,29 +250104,6 @@
     {
       "character": "Karnak",
       "characterId": "karnak",
-      "uniform": "미공개 유니폼 · karnak2",
-      "portraitId": "karnak2",
-      "namePending": true,
-      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/karnak2.png",
-      "combatType": "Speed",
-      "side": "Hero",
-      "gender": "Male",
-      "species": "Inhuman",
-      "tags": [
-        "Heightened Senses",
-        "Instinct:Order",
-        "Source:Comic",
-        "Tier-4",
-        "Transcended"
-      ],
-      "latestUniform": false,
-      "baseCharacter": false,
-      "localPortraitUrl": "/mff-assets/uniforms/karnak2.webp",
-      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\karnak2.webp"
-    },
-    {
-      "character": "Karnak",
-      "characterId": "karnak",
       "uniform": "All-New, All-Different",
       "portraitId": "karnak1",
       "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/karnak1.png",
@@ -249844,10 +250119,33 @@
         "Transcended",
         "Tier-4"
       ],
-      "latestUniform": true,
+      "latestUniform": false,
       "baseCharacter": false,
       "localPortraitUrl": "/mff-assets/uniforms/karnak1.webp",
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\karnak1.webp"
+    },
+    {
+      "character": "Karnak",
+      "characterId": "karnak",
+      "uniform": "Deadly Hands",
+      "portraitId": "karnak2",
+      "namePending": true,
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/karnak2.png",
+      "combatType": "Speed",
+      "side": "Hero",
+      "gender": "Male",
+      "species": "Inhuman",
+      "tags": [
+        "Heightened Senses",
+        "Instinct:Order",
+        "Source:Comic",
+        "Tier-4",
+        "Transcended"
+      ],
+      "latestUniform": true,
+      "baseCharacter": false,
+      "localPortraitUrl": "/mff-assets/uniforms/karnak2.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\karnak2.webp"
     },
     {
       "character": "Karnak",
@@ -261323,13 +261621,13 @@
     }
   ],
   "warnings": [
-    "included unnamed uniforms: blackbolt5, karnak2",
-    "appearance skills unavailable in the supplied source snapshot: blackbolt5, karnak2"
+    "uniform names not published by THANO$VIB$: blackbolt5, karnak2",
+    "appearance skills not published for: blackbolt5"
   ],
   "assetStats": {
     "requested": 1566,
-    "downloaded": 0,
-    "skipped": 1566,
+    "downloaded": 2,
+    "skipped": 1564,
     "failed": 0
   }
 }

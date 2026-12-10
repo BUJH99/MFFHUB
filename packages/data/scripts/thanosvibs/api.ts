@@ -161,6 +161,14 @@ const isBaseCharacterRow = (row: ApiCharacter) =>
 export const isUnnamedUniform = (row: ApiCharacter) =>
   !isBaseCharacterRow(row) && (!clean(row.uniform) || /^\?+$/.test(clean(row.uniform)));
 
+// Netmarble's patch confirms these names and the December 9 release in Korea.
+// THANO$VIB$ lists both portraits in its update timeline before publishing the uniform records.
+// https://forum.netmarble.com/futurefight_en/view/2196/1898569
+const CONFIRMED_UNIFORM_NAMES = new Map([
+  ['blackbolt5', 'War of Kings'],
+  ['karnak2', 'Deadly Hands'],
+]);
+
 function baseCharacterRowsByPortrait(rows: ApiCharacter[]) {
   return new Map(
     rows
@@ -186,7 +194,9 @@ function canonicalUniformNamesByPortrait(
 ) {
   const names = new Map(rows.map((row) => [
     row.portrait,
-    isUnnamedUniform(row) ? `미공개 유니폼 · ${row.portrait}` : clean(row.uniform) || 'Modern',
+    isUnnamedUniform(row)
+      ? CONFIRMED_UNIFORM_NAMES.get(row.portrait) ?? `미공개 유니폼 · ${row.portrait}`
+      : clean(row.uniform) || 'Modern',
   ]));
   const groups = new Map<string, ApiCharacter[]>();
   for (const row of rows) {
@@ -287,6 +297,7 @@ function inferredInstinct(side: Side, species?: string) {
 export function withUniformUpdateMetadata(
   uniforms: Record<string, ApiUniform>,
   updates: ApiUpdate[],
+  characters: ApiCharacter[] = [],
 ): Record<string, ApiUniform> {
   const versions = new Map<string, string>();
   for (const update of updates) {
@@ -296,9 +307,13 @@ export function withUniformUpdateMetadata(
       }
     }
   }
-  return Object.fromEntries(Object.entries(uniforms).map(([portrait, uniform]) => [
+  const portraits = new Set(Object.keys(uniforms));
+  for (const { portrait } of characters) {
+    if (CONFIRMED_UNIFORM_NAMES.has(portrait) && versions.has(portrait)) portraits.add(portrait);
+  }
+  return Object.fromEntries([...portraits].map((portrait) => [
     portrait,
-    { ...uniform, update: clean(uniform.update) || versions.get(portrait) },
+    { ...uniforms[portrait], update: clean(uniforms[portrait]?.update) || versions.get(portrait) },
   ]));
 }
 
@@ -419,6 +434,9 @@ export function parseApiUniforms(
       const raw = metadata[portrait];
       const identity = canonicalCharacterIdentity(character, baseRowsByPortrait);
       const old = previousByPortrait.get(portrait);
+      const releaseDate = CONFIRMED_UNIFORM_NAMES.has(portrait)
+        ? 'December 9, 2026'
+        : dates.get(clean(raw.update)) ?? old?.releaseDate;
       return {
         character: identity.character,
         characterId: identity.characterId,
@@ -427,7 +445,7 @@ export function parseApiUniforms(
         season: uniformSeason(raw.flags) ?? old?.season,
         cost: raw.cost ?? old?.cost,
         releaseUpdate: raw.update ? `Update ${raw.update}` : old?.releaseUpdate,
-        releaseDate: dates.get(clean(raw.update)) ?? old?.releaseDate,
+        releaseDate,
         portraitId: portrait,
         sourceUniformId: clean(character.uniform_id) || undefined,
         namePending: isUnnamedUniform(character) || undefined,

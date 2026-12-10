@@ -2687,9 +2687,9 @@ deathbird,uniform_effect,not_applicable,https://thanosvibs.money/api/characters/
 vulcan,leader,complete,https://thanosvibs.money/api/characters/vulcan/skills,,2026-12-04T14:24:56.066Z
 vulcan,passive,complete,https://thanosvibs.money/api/characters/vulcan/skills,,2026-12-04T14:24:56.066Z
 vulcan,uniform_effect,not_applicable,https://thanosvibs.money/api/characters/vulcan/skills,Base appearances do not have a uniform passive.,2026-12-04T14:24:56.066Z
-blackbolt5,leader,missing,https://thanosvibs.money/api/characters/blackbolt5/skills,Character skill payload was unavailable in the supplied source snapshot.,
-blackbolt5,passive,missing,https://thanosvibs.money/api/characters/blackbolt5/skills,Character skill payload was unavailable in the supplied source snapshot.,
-blackbolt5,uniform_effect,missing,https://thanosvibs.money/api/characters/blackbolt5/skills,Character skill payload was unavailable in the supplied source snapshot.,
-karnak2,leader,missing,https://thanosvibs.money/api/characters/karnak2/skills,Character skill payload was unavailable in the supplied source snapshot.,
-karnak2,passive,missing,https://thanosvibs.money/api/characters/karnak2/skills,Character skill payload was unavailable in the supplied source snapshot.,
-karnak2,uniform_effect,missing,https://thanosvibs.money/api/characters/karnak2/skills,Character skill payload was unavailable in the supplied source snapshot.,
+blackbolt5,leader,complete,https://thanosvibs.money/api/characters/blackbolt5/skills,,2026-12-10T04:48:29.095Z
+blackbolt5,passive,complete,https://thanosvibs.money/api/characters/blackbolt5/skills,,2026-12-10T04:48:29.095Z
+blackbolt5,uniform_effect,missing,https://thanosvibs.money/api/characters/blackbolt5/skills,Source uniform name pending: No uniform_effect skill was published for this appearance.,
+karnak2,leader,complete,https://thanosvibs.money/api/characters/karnak2/skills,,2026-12-10T04:48:29.095Z
+karnak2,passive,complete,https://thanosvibs.money/api/characters/karnak2/skills,,2026-12-10T04:48:29.095Z
+karnak2,uniform_effect,complete,https://thanosvibs.money/api/characters/karnak2/skills,,2026-12-10T04:48:29.095Z

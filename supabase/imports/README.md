@@ -19,9 +19,10 @@ $env:DATABASE_URL = 'postgresql://...'
 The default run is non-destructive: it loads all four files into temporary
 typed tables, validates character/appearance/ability foreign keys and the
 three coverage states, then upserts parent-to-child in one transaction. The
-preflight also requires at least 882 appearances, rejects every
-`missing`/`needs_review` status, and accepts `not_applicable` only for a default
-appearance's `uniform_effect`; every other coverage row must be `complete`. A
+preflight also requires at least 882 appearances. A default appearance's
+`uniform_effect` must be `not_applicable`. Other coverage rows must be `complete`
+unless the CSV records `missing` for a uniform whose source name is still pending.
+Older snapshots record pending status in the appearance name. A
 transaction advisory lock prevents two catalog imports from racing. Any COPY,
 validation, or upsert failure rolls back the full run.
 

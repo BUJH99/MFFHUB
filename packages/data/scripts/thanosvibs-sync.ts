@@ -65,7 +65,7 @@ async function main() {
   const apiCards = parseArrayPayload<ApiComicCard>(cardPage.html, 'cards', 100);
   const apiSupports = parseArrayPayload<ApiSupport>(supportPage.html, 'supports', 300);
   const apiUpdates = parseArrayPayload<ApiUpdate>(updatePage.html, 'updates', 50);
-  const apiUniforms = withUniformUpdateMetadata(rawApiUniforms, apiUpdates);
+  const apiUniforms = withUniformUpdateMetadata(rawApiUniforms, apiUpdates, apiCharacters);
   validateApiCatalogIdentities(apiCharacters, apiUniforms);
   console.log(`Fetching skills for ${apiCharacters.length} character appearances...`);
   const uniforms = parseApiUniforms(apiUniforms, apiCharacters, apiUpdates, previous.uniforms);
@@ -103,7 +103,7 @@ async function main() {
   validateCatalogIdentities(characters, attributes, uniforms, artifacts);
   const warnings: string[] = [];
   const unnamedPortraits = apiCharacters.filter(isUnnamedUniform).map((row) => row.portrait);
-  if (unnamedPortraits.length) warnings.push(`included unnamed uniforms: ${unnamedPortraits.join(', ')}`);
+  if (unnamedPortraits.length) warnings.push(`uniform names not published by THANO$VIB$: ${unnamedPortraits.join(', ')}`);
   const missingSkillPortraits = new Set(appearanceAbilityCoverage.filter((row) => row.status === 'missing').map((row) => row.portraitId));
   if (missingSkillPortraits.size) warnings.push(`appearance skills not published for: ${[...missingSkillPortraits].join(', ')}`);
   if (characters.length === 0) warnings.push('characters parser returned 0 rows');

@@ -211,6 +211,26 @@ describe('THANO$VIB$ JSON API adapter', () => {
     expect(next[0]).toMatchObject({ name: 'Official Name', sourceUniformId: '1000', namePending: undefined });
   });
 
+  it.each([
+    ['Black Bolt', 'blackbolt', 'blackbolt5', 'War of Kings'],
+    ['Karnak', 'karnak', 'karnak2', 'Deadly Hands'],
+  ])('uses the confirmed name and release for %s while Thanos metadata is pending', (character, baseId, portrait, uniform) => {
+    const base = { ...baseCharacter, character, portrait: baseId };
+    const pending = { ...base, portrait, base_portrait: baseId, uniformed: true, uniform: '???' };
+    const characters = [base, pending];
+    const updates = [{
+      potes: [{ version: '12.4.5', date: 'December 3, 2026' }],
+      uniforms: [{ portrait, added_in: '12.4.5' }],
+    }];
+    const metadata = withUniformUpdateMetadata({}, updates, characters);
+
+    expect(parseApiUniforms(metadata, characters, updates)[0]).toMatchObject({
+      name: uniform, releaseUpdate: 'Update 12.4.5', releaseDate: 'December 9, 2026', namePending: true,
+    });
+    expect(parseApiAttributes(characters, metadata).find((row) => row.latestUniform)).toMatchObject({ portraitId: portrait, uniform });
+    expect(parseApiCharacterSkills([], characters).supports.find((row) => row.portraitId === portrait)).toMatchObject({ uniform });
+  });
+
   it('resolves artifact ownership by portrait and rejects a name that belongs to another character', () => {
     const transformed = { ...baseCharacter, character: 'Future Hero', uniformed: true, portrait: 'testhero1', base_portrait: 'testhero' };
     const artifact = { portrait: transformed.portrait, character: transformed.character, artifact_name: 'Test Artifact' };

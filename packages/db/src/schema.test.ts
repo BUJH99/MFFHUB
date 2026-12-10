@@ -196,6 +196,7 @@ describe('database schema sources', () => {
     expect(appearanceImport).toContain('expected at least 882 rows');
     expect(appearanceImport).toContain("coverage.status = 'missing'");
     expect(appearanceImport).toContain("split_part(appearance.name, ' · ', 2) = appearance.id");
+    expect(appearanceImport).toContain("coverage.note like 'Source uniform name pending: %'");
     expect(appearanceImport).toContain("coverage.kind = 'uniform_effect'");
     expect(appearanceImport).toContain("coverage.status <> 'not_applicable'");
     expect(appearanceImport).toContain("coverage.status <> 'complete'");
@@ -269,6 +270,10 @@ describe('database schema sources', () => {
     expect(effects.records.every((row) => Number(row.stage_order) > 0 && Number(row.effect_order) > 0)).toBe(true);
     expect(effects.records.every((row) => typeof JSON.parse(row.metadata).rawDescription === 'string')).toBe(true);
 
+    const { attributes } = JSON.parse(readFileSync(
+      new URL('../../data/generated/thanosvibs.json', import.meta.url), 'utf8',
+    )) as { attributes: { portraitId: string; namePending?: boolean }[] };
+    const pendingPortraits = new Set(attributes.filter((row) => row.namePending).map((row) => row.portraitId));
     const byAppearance = new Map(appearances.records.map((row) => [row.id, row]));
     expect(coverage.records.every((row) => {
       const appearance = byAppearance.get(row.appearance_id);
@@ -276,8 +281,9 @@ describe('database schema sources', () => {
         ? 'not_applicable'
         : 'complete';
       const [label, portrait] = appearance?.name.split(' · ') ?? [];
+      const pendingSource = row.note.startsWith('Source uniform name pending: ') && pendingPortraits.has(row.appearance_id);
       return row.status === expected || (row.status === 'missing' && appearance?.is_default === 'false'
-        && label === '미공개 유니폼' && portrait === row.appearance_id && !!row.note && !row.reviewed_at);
+        && (pendingSource || (label === '미공개 유니폼' && portrait === row.appearance_id)) && !!row.note && !row.reviewed_at);
     })).toBe(true);
   });
 });

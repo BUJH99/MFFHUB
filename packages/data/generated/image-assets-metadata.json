@@ -3948,6 +3948,18 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/characters/blackbolt5.webp",
+    "url": "/mff-assets/cache/2ab1e643396fd4fc85d3a1a6.webp",
+    "width": 120,
+    "height": 120,
+    "sourceBytes": 5154,
+    "bytes": 5154,
+    "sourceSha256": "2ab1e643396fd4fc85d3a1a68200523879260b40b6e020f0c8a301172798b643",
+    "sha256": "2ab1e643396fd4fc85d3a1a68200523879260b40b6e020f0c8a301172798b643",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/characters/blackcat3.webp",
     "url": "/mff-assets/cache/13b780997dc4d0e4846ba0f6.webp",
     "width": 128,
@@ -5264,6 +5276,18 @@
     "bytes": 3400,
     "sourceSha256": "1f1cca17fef94e9c7f37c7568d938077c4ccc0f2589a25c5584f3064e69786a0",
     "sha256": "1f1cca17fef94e9c7f37c7568d938077c4ccc0f2589a25c5584f3064e69786a0",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/characters/karnak2.webp",
+    "url": "/mff-assets/cache/4b039f595ca82263a772da63.webp",
+    "width": 120,
+    "height": 120,
+    "sourceBytes": 5048,
+    "bytes": 5048,
+    "sourceSha256": "4b039f595ca82263a772da63631eea0b34c52668d3ef6a7c9194884b45986176",
+    "sha256": "4b039f595ca82263a772da63631eea0b34c52668d3ef6a7c9194884b45986176",
     "encoding": "original",
     "pixelsEqual": true
   },

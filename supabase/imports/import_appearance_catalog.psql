@@ -168,12 +168,18 @@ begin
     or (
       not (appearance.is_default and coverage.kind = 'uniform_effect')
       and coverage.status <> 'complete'
-      -- The sync assigns this label to an unnamed appearance using its source portrait ID.
       and not (
         not appearance.is_default
         and coverage.status = 'missing'
-        and split_part(appearance.name, ' · ', 1) = '미공개 유니폼'
-        and split_part(appearance.name, ' · ', 2) = appearance.id
+        and coverage.reviewed_at is null
+        and coverage.note is not null
+        and (
+          coverage.note like 'Source uniform name pending: %'
+          or (
+            split_part(appearance.name, ' · ', 1) = '미공개 유니폼'
+            and split_part(appearance.name, ' · ', 2) = appearance.id
+          )
+        )
       )
     );
   if invalid_count > 0 then
