@@ -8,7 +8,7 @@ import { ScoreHistoryPlot } from '../components/analysis/AnalysisRecords';
 import { elementTree } from '../test/reactTree';
 import tailwindConfig from '../../tailwind.config';
 
-const readSource = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
+const readSource = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
 const globals = readSource('../app/globals.css');
 const theme = resolveConfig(tailwindConfig).theme;
 
