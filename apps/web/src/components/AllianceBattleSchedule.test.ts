@@ -2,7 +2,6 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { AllianceBattleSchedule } from './AllianceBattleSchedule';
-import { allianceBattleTeamTitle } from '@/lib/allianceBattleSheet';
 
 describe('alliance battle sheet rendering', () => {
   it.each(['ABX', 'ABL'] as const)('renders the actual %s sheet, team switch and usage rankings', content => {
@@ -21,6 +20,7 @@ describe('alliance battle sheet rendering', () => {
     expect(html.includes('data-testid="alliance-battle-round-chunk-1–14회"')).toBe(true);
     expect(html.includes('data-testid="alliance-battle-round-chunk-15–28회"')).toBe(true);
     expect(html.includes('조건 · 해제</span>')).toBe(true);
+    expect(html).toContain('>상태</span>');
     expect(html.includes('1회차 태그플 팀')).toBe(true);
     expect(html.includes('aria-label="조합 조건 완료"')).toBe(true);
     expect(html.includes('>오늘</span>')).toBe(true);
@@ -29,10 +29,5 @@ describe('alliance battle sheet rendering', () => {
     const editButtons = html.match(/<button[^>]+data-testid="alliance-battle-toggle-role-[^"]+"[^>]*>/g) ?? [];
     expect(editButtons.length).toBeGreaterThan(0);
     expect(editButtons.every((button) => button.includes('disabled=""'))).toBe(true);
-  });
-
-  it('uses the same Solo Play title in both modes', () => {
-    expect(allianceBattleTeamTitle('ABL', 'soloDeal')).toBe('ABL · Solo Play');
-    expect(allianceBattleTeamTitle('ABX', 'soloDeal')).toBe('ABX · Solo Play');
   });
 });

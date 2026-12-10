@@ -1,5 +1,6 @@
 import type { User } from '@supabase/supabase-js';
 import { supabase } from './supabase';
+import { isLocalAdmin } from './localAdmin';
 
 export type AccountRole = 'admin' | 'user';
 
@@ -89,9 +90,10 @@ export function loginIdToAuthEmail(loginId: string) {
 }
 
 export async function createSignupInvite(email: string) {
-  if (!supabase) throw new Error('로그인 서버에 연결 불가');
   const validation = validateContactEmail(email);
   if (validation) throw new Error(validation);
+  if (isLocalAdmin()) return (await import('./localAdminProfiles')).createLocalSignupInvite(normalizeAuthEmail(email));
+  if (!supabase) throw new Error('로그인 서버에 연결 불가');
   const { data, error } = await supabase.rpc('create_signup_invite', { p_email: normalizeAuthEmail(email) });
   if (error) throw error;
   if (!data || typeof data.email !== 'string' || typeof data.code !== 'string' || typeof data.expiresAt !== 'string') {
@@ -162,6 +164,7 @@ export async function ensureAppProfile(user: User) {
 }
 
 export async function listAppProfiles() {
+  if (isLocalAdmin()) return (await import('./localAdminProfiles')).listLocalProfiles();
   if (!supabase) throw new Error('Supabase is not configured.');
 
   const { data, error } = await supabase
@@ -174,6 +177,7 @@ export async function listAppProfiles() {
 }
 
 export async function updateAppProfileRole(userId: string, role: AccountRole) {
+  if (isLocalAdmin()) return (await import('./localAdminProfiles')).updateLocalProfileRole(userId, role);
   if (!supabase) throw new Error('Supabase is not configured.');
 
   const { data, error } = await supabase

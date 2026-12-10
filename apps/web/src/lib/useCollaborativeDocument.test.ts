@@ -495,5 +495,26 @@ describe('collaborative document lifecycle and uncertain requests', () => {
     expect(accountStorage.getItem(commandKey())).toBeNull();
     expect(view.value.requiresCommandRetry).toBe(false);
     expect(remote.get(firstDocument)?.release?.version).toBe(2);
+    expect(view.value.release?.version).toBe(2);
+  });
+
+  it('refreshes the published release metadata immediately after publishing from draft mode', async () => {
+    const view = await openDraft();
+    expect(view.value.release?.version).toBe(1);
+    const nextReleaseId = `${firstDocument}-release-2`;
+    mocks.command.mockImplementationOnce(async () => {
+      const committed = snapshot(firstDocument);
+      committed.document.publishedReleaseId = nextReleaseId;
+      committed.release = { ...committed.release!, id: nextReleaseId, version: 2 };
+      remote.set(firstDocument, committed);
+      return { status: 'ok', documentRevision: 1, releaseId: nextReleaseId };
+    });
+
+    await view.value.publish('Publish updated draft');
+    await settle();
+
+    expect(view.value.mode).toBe('draft');
+    expect(view.value.release?.version).toBe(2);
+    expect(view.value.status).toBe('새 공용 버전 발행됨');
   });
 });

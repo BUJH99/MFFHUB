@@ -1,8 +1,9 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import { ArrowRight, ChartNoAxesColumnIncreasing, Database, Swords } from 'lucide-react';
+import { canOpenLocalAdmin, localAdminPath } from '@/lib/localAdmin';
 import styles from './SplashScreen.module.css';
 
 type SplashScreenProps = {
@@ -11,6 +12,9 @@ type SplashScreenProps = {
 };
 
 export function SplashScreen({ onStart, authAction }: SplashScreenProps) {
+  const [showLocalAdmin, setShowLocalAdmin] = useState(false);
+  useEffect(() => { setShowLocalAdmin(canOpenLocalAdmin()); }, []);
+
   return (
     <main className={styles.screen} aria-labelledby="splash-title">
       <Image
@@ -41,6 +45,7 @@ export function SplashScreen({ onStart, authAction }: SplashScreenProps) {
             시작하기 <ArrowRight size={24} strokeWidth={1.8} aria-hidden="true" />
           </button>
           {authAction}
+          {showLocalAdmin ? <a href={localAdminPath} className="rounded border border-emerald-300 bg-white px-4 py-2.5 text-center text-sm font-semibold text-emerald-800 hover:bg-emerald-50">로컬 관리자</a> : null}
         </div>
 
         <ul className={styles.features} aria-label="허브 주요 기능">

@@ -14,10 +14,43 @@ export type AllianceSlotIssues = Record<string, AllianceMemberIssue[]>;
 
 export const allianceRotationId = `rotation-${ALLIANCE_BATTLE_ROTATION_START_DATE}-28`;
 export const allianceNoCtpId = 'none';
+const unrestrictedRounds = [2, 9, 16, 23];
 const infinityRounds = new Set(allianceBattleRotation.filter(({ conditions }) => conditions.some(({ content }) => content === 'Infinity Challenge')).map(({ round }) => round));
 const byCharacterId = new Map(catalogCharacters.map((character) => [character.id, character]));
 const ctpIds = new Set([...ctpOptions.map((ctp) => ctp.toLowerCase()), allianceNoCtpId]);
 export const allianceTeamKey = (content: ScheduleContent, roundNo: number, teamKind: TeamKind) => `${content}:${roundNo}:${teamKind}`;
+
+function activeBattleTeam(entity: ContentEntity): entity is ContentEntity & { payload: BattleTeamPayload } {
+  return !entity.deleted && entity.payload.type === 'battle-team' && Array.isArray(entity.payload.members);
+}
+
+export function allianceSharedTeamRounds(entities: ContentEntity[], roundNo: number): number[] {
+  if (!unrestrictedRounds.includes(roundNo)) return [roundNo];
+  const conditions = entities.filter((entity): entity is ContentEntity & { payload: BattleConditionPayload } =>
+    !entity.deleted && entity.payload.type === 'battle-condition' && unrestrictedRounds.includes(Number(entity.payload.roundNo))
+    && isCondition(entity.payload.condition) && entity.payload.condition.restrictions.every((value) => value === 'No Restrictions'));
+  const current = conditions.find(({ payload }) => payload.roundNo === roundNo)?.payload;
+  if (current?.condition.content !== 'ABX' && current?.condition.content !== 'ABL') return [roundNo];
+  return unrestrictedRounds.filter((round) => conditions.some(({ payload }) => payload.roundNo === round
+    && payload.condition.content === current.condition.content && payload.rotationId === current.rotationId));
+}
+
+/** Read an older deck once per rotation and team kind, using the first available shared round. */
+export function shareUnrestrictedAllianceTeams(entities: ContentEntity[]): ContentEntity[] {
+  const teams = entities.filter(activeBattleTeam).filter(({ payload }) => unrestrictedRounds.includes(payload.roundNo));
+  if (!teams.length) return entities;
+  const roundsByRound = new Map(unrestrictedRounds.map((round) => [round, allianceSharedTeamRounds(entities, round)]));
+  const replacements = new Map<string, ContentEntity>();
+  for (const team of teams) {
+    const { roundNo, teamKind, rotationId, members } = team.payload;
+    const rounds = roundsByRound.get(roundNo)!;
+    const source = rounds.map((round) => teams.find(({ payload }) => payload.roundNo === round && payload.teamKind === teamKind && payload.rotationId === rotationId)).find((entity) => entity !== undefined);
+    if (source && source !== team && JSON.stringify(source.payload.members) !== JSON.stringify(members)) {
+      replacements.set(team.id, { ...team, payload: { ...team.payload, members: source.payload.members } });
+    }
+  }
+  return replacements.size ? entities.map((entity) => replacements.get(entity.id) ?? entity) : entities;
+}
 
 export function normalizeAllianceCtp(ctp: string) {
   return parseCtpName(ctp)?.ctpId ?? ctp.replace(/^(Mighty|Brilliant)\s+/i, '').replace(/\s+/g, '').toLowerCase();
@@ -114,6 +147,7 @@ function isBattleMember(value: unknown): value is BattleMemberPayload {
 }
 
 export function allianceEntitiesToView(content: ScheduleContent, entities: ContentEntity[], calendar = buildRotationSheetCalendar(ALLIANCE_BATTLE_ROTATION_START_DATE)) {
+  entities = shareUnrestrictedAllianceTeams(entities);
   const teamsByKey: AllianceTeams = {};
   const roles: RoleOverrides = {};
   const conditions = new Map<number, AllianceBattleCondition>();
@@ -161,16 +195,18 @@ export function allianceEntitiesToView(content: ScheduleContent, entities: Conte
 }
 
 export function applyLegacyAllianceCustomizations(content: ScheduleContent, entities: ContentEntity[], stored: SheetCustomizations): ContentEntity[] {
+  const roundsByRound = new Map(unrestrictedRounds.map((round) => [round, allianceSharedTeamRounds(entities, round)]));
   return entities.map((entity) => {
-    if (entity.deleted || entity.payload.type !== 'battle-team') return entity;
-    const payload = entity.payload as BattleTeamPayload;
+    if (!activeBattleTeam(entity)) return entity;
+    const { payload } = entity;
     return { ...entity, payload: { ...payload, members: payload.members.map((member, index) => {
-      const slot = makeSlotKey(content, payload.roundNo, payload.teamKind, index);
-      const oldSlot = content === 'ABL' && infinityRounds.has(payload.roundNo) ? makeSlotKey('ABX', payload.roundNo, payload.teamKind, index) : slot;
-      const role = stored.roleOverrides[slot] ?? stored.roleOverrides[oldSlot] ?? member.role;
-      const override = stored.memberOverrides[slot] ?? stored.memberOverrides[oldSlot];
+      const slots = (roundsByRound.get(payload.roundNo) ?? [payload.roundNo]).map((round) => makeSlotKey(content, round, payload.teamKind, index));
+      if (content === 'ABL' && infinityRounds.has(payload.roundNo)) slots.push(makeSlotKey('ABX', payload.roundNo, payload.teamKind, index));
+      const lookup = <T>(overrides: Record<string, T>) => slots.map((slot) => overrides[slot]).find((value) => value !== undefined);
+      const role = lookup(stored.roleOverrides) ?? member.role;
+      const override = lookup(stored.memberOverrides);
       const next = override ? allianceMemberPayload(override, role) : { ...member, role };
-      const ctp = stored.ctpOverrides[slot] ?? stored.ctpOverrides[oldSlot];
+      const ctp = lookup(stored.ctpOverrides);
       return ctp ? { ...next, ctpId: normalizeAllianceCtp(ctp), ctpGrade: parseCtpName(ctp)?.grade ?? 'normal' } : next;
     }) } };
   });
@@ -181,7 +217,7 @@ export function resolveAllianceReadEntities(content: ScheduleContent, base: Cont
   const personal = stored?.documents?.[content];
   const entities = personal?.entities ?? base;
   const applyPersonalChanges = (source: ContentEntity[]) => applyAllianceCharacterCtps(
-    stored && !personal ? applyLegacyAllianceCustomizations(content, source, stored) : source,
+    shareUnrestrictedAllianceTeams(stored && !personal ? applyLegacyAllianceCustomizations(content, source, stored) : source),
     stored?.characterCtpOverrides?.[content],
   );
   const belongsToInfinityRound = (entity: ContentEntity) => infinityRounds.has(Number(entity.payload.roundNo));
@@ -284,20 +320,29 @@ export function changeAllianceSlot(entities: ContentEntity[], content: ScheduleC
   const [slotContent, roundText, teamKind, indexText] = slotKey.split(':');
   const roundNo = Number(roundText);
   const index = Number(indexText);
-  if (slotContent !== content || !['tagPlay', 'soloDeal'].includes(teamKind) || !Number.isInteger(index) || index < 0 || index > 2) return entities;
-  const existing = entities.find((entity) => !entity.deleted && entity.payload.type === 'battle-team' && entity.payload.roundNo === roundNo && entity.payload.teamKind === teamKind);
-  const payload: BattleTeamPayload = existing ? existing.payload as BattleTeamPayload : {
-    type: 'battle-team', roundNo, teamKind: teamKind as TeamKind, rotationId: allianceRotationId,
-    members: [0, 1, 2].map((memberIndex) => allianceMemberPayload(null, memberIndex === 1 ? 'dealer' : 'buffer')),
-  };
+  if (slotContent !== content || (teamKind !== 'tagPlay' && teamKind !== 'soloDeal') || !Number.isInteger(index) || index < 0 || index > 2) return entities;
+  const rounds = allianceSharedTeamRounds(entities, roundNo);
+  const candidates = entities.filter(({ deleted, payload }) => !deleted && payload.type === 'battle-team' && payload.teamKind === teamKind && rounds.includes(Number(payload.roundNo)));
+  const current = candidates.find(({ payload }) => payload.roundNo === roundNo);
+  const condition = entities.find((entity) => !entity.deleted && entity.payload.type === 'battle-condition' && entity.payload.roundNo === roundNo);
+  const rotationId = String(current?.payload.rotationId ?? condition?.payload.rotationId ?? allianceRotationId);
+  const teams = new Map(candidates.filter((entity) => entity === current || entity.payload.rotationId === rotationId)
+    .map((entity) => [Number(entity.payload.roundNo), entity]));
+  const source = rounds.map((round) => teams.get(round)).find((entity) => entity && activeBattleTeam(entity));
+  const sourceMembers = Array.isArray(source?.payload.members) ? source.payload.members : [];
   const members = Array.from({ length: 3 }, (_, memberIndex) => {
-    const candidate = Array.isArray(payload.members) ? payload.members[memberIndex] : undefined;
+    const candidate = sourceMembers[memberIndex];
     const member = isBattleMember(candidate) ? candidate : allianceMemberPayload(null, memberIndex === 1 ? 'dealer' : 'buffer');
     return memberIndex === index ? { ...member, ...change } : member;
   });
-  const next = { ...payload, members };
-  if (existing) return entities.map((entity) => entity.id === existing.id ? { ...entity, payload: next } : entity);
-  return [...entities, { id: `team-${roundNo}-${teamKind}-${crypto.randomUUID()}`, version: 0, deleted: false, payload: next }];
+  const ids = new Set([...teams.values()].map(({ id }) => id));
+  const next = entities.map((entity) => ids.has(entity.id) ? { ...entity, payload: { ...entity.payload, members } } : entity);
+  if (current) return next;
+  const missing = rounds.filter((round) => !teams.has(round));
+  return [...next, ...missing.map((round): ContentEntity => ({
+    id: `team-${round}-${teamKind}-${crypto.randomUUID()}`, version: 0, deleted: false,
+    payload: { type: 'battle-team', roundNo: round, teamKind, rotationId, members } satisfies BattleTeamPayload,
+  }))];
 }
 
 export function makeAllianceCondition(content: ScheduleContent, restrictions: AllianceBattleRestriction[], cancelEffects: string[], previous?: AllianceBattleCondition): AllianceBattleCondition {

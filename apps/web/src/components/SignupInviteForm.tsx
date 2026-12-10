@@ -3,6 +3,7 @@
 import { useId, useState, type FormEvent } from 'react';
 import { Copy, KeyRound } from 'lucide-react';
 import { createSignupInvite, formatAuthError } from '@/lib/auth';
+import { isLocalAdmin } from '@/lib/localAdmin';
 
 export function SignupInviteForm() {
   const titleId = useId();
@@ -39,7 +40,7 @@ export function SignupInviteForm() {
   return (
     <section aria-labelledby={titleId} className="rounded-lg border border-emerald-100 bg-white p-5">
       <h2 id={titleId} className="text-xl font-bold text-slate-950">회원 초대</h2>
-      <p className="mt-1 text-sm text-slate-600">발급한 코드를 초대할 사람에게 전달 · 해당 이메일로 7일 안에 한 번 가입 가능</p>
+      <p className="mt-1 text-sm text-slate-600">{isLocalAdmin() ? '테스트용 초대 코드 발급과 복사를 확인할 수 있습니다.' : '발급한 코드를 초대할 사람에게 전달 · 해당 이메일로 7일 안에 한 번 가입 가능'}</p>
       <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={issue} aria-busy={busy}>
         <label className="grid min-w-48 grow gap-1 text-sm font-semibold text-slate-700">
           초대할 이메일

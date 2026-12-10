@@ -2,7 +2,9 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { ContentChangesPreview, describeChangedFields, describeContentEntity, parseReviewUpload } from './CollaborationManager';
+import { CollaborationToolbar } from './CollaborationToolbar';
 import type { ContentEntity } from '@/lib/collaborationTypes';
+import type { CollaborativeWorkspace } from '@/lib/useCollaborativeDocument';
 
 vi.mock('@/lib/supabase', () => ({ supabase: null }));
 
@@ -101,5 +103,44 @@ describe('human-readable collaboration review', () => {
     expect(html).toContain('&lt;script&gt;');
     expect(html).toContain('나머지 3개 변경 보기');
     expect(html).not.toContain('Tier 14');
+  });
+
+  it('shows the publish button and unpublished notice in statusOnly draft mode when showPublish is enabled', () => {
+    const workspace = {
+      documentId: 'alliance-abx',
+      document: { id: 'alliance-abx', kind: 'alliance', title: 'ABX', visibility: 'public', draftRevision: 2, publishedReleaseId: null },
+      mode: 'draft',
+      entities: [{ id: 'team-1-tagPlay', version: 1, payload: { type: 'battle-team' } }],
+      serverEntities: [{ id: 'team-1-tagPlay', version: 1, payload: { type: 'battle-team' } }],
+      role: 'admin',
+      loading: false,
+      saving: false,
+      error: '',
+      status: '초안 저장됨 · 공용 반영은 발행 필요',
+      dirty: false,
+      pendingChanges: [],
+      conflicts: [],
+      hasRemoteUpdate: false,
+      canEdit: true,
+      canPublish: true,
+      isAdmin: true,
+      isReadOnly: false,
+      hasPublished: false,
+      release: null,
+      connected: false,
+      offline: false,
+      validationIssues: [],
+      requiresSaveRetry: false,
+      requiresCommandRetry: false,
+    } as unknown as CollaborativeWorkspace;
+
+    const withPublish = renderToStaticMarkup(createElement(CollaborationToolbar, { workspace, compact: true, statusOnly: true, showPublish: true, inlineValidation: true }));
+    expect(withPublish).toContain('초안 저장');
+    expect(withPublish).toContain('>발행</button>');
+    expect(withPublish).toContain('첫 공용 버전 미발행 · 발행해야 공용 화면에 반영됨');
+    expect(withPublish).toContain('초안 저장됨 · 공용 반영은 발행 필요');
+
+    const withoutPublish = renderToStaticMarkup(createElement(CollaborationToolbar, { workspace, compact: true, statusOnly: true, inlineValidation: true }));
+    expect(withoutPublish).not.toContain('>발행</button>');
   });
 });

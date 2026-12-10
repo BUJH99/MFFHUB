@@ -6,7 +6,7 @@ import { AlertTriangle, ArrowRight, Check, ChevronDown, Database, FilePen, Histo
 import { cancelEffectIconSrc, cancelEffectLabels, type AllianceBattleCalendarDay } from '@/lib/allianceBattle';
 import { allianceCatalogId, applyUniformToMember, getAllianceUniformOptions, getRestrictedPickerMembers, getSlotRole, makeSlotKey, usageTeamLabels, type ScheduleContent, type SheetMember, type TeamKind } from '@/lib/allianceBattleSheet';
 import { filterAlliancePickerCharacters } from '@/lib/allianceBattlePicker';
-import { adoptAllianceChanges, allianceChangeItems, allianceChangeKindText, allianceChangeLine, allianceChangeMeta, allianceProposalItems, allianceProposalMatches, allianceReviewSelection, applyAllianceItems, type AllianceChangeItem } from '@/lib/allianceChanges';
+import { adoptAllianceChanges, allianceChangeItems, allianceChangeKindText, allianceChangeLine, allianceChangeMeta, allianceProposalItems, allianceProposalMatches, allianceReviewSelection, applyAllianceItems, linkedAllianceChangeItems, type AllianceChangeItem } from '@/lib/allianceChanges';
 import { allianceEntitiesToView, allianceMemberPayload, allianceNoCtpId, allianceTeamKey, changeAllianceSlot, createAllianceSeed, getAllianceMemberIssues, validateAllianceEntities } from '@/lib/collabAlliance';
 import { contentError, diffContentEntities, historyContent, manageContent, readContent, releaseEntities, stableContentJson } from '@/lib/collaboration';
 import type { ContentEntity, ContentManagement, ContentProposal, ContentRelease } from '@/lib/collaborationTypes';
@@ -215,7 +215,7 @@ export function AllianceRequestWorkspace({ content, baseCalendar, teamKind, onTe
         <span className={styles.swap}>{item.subject ? <span className={styles.subject}>{item.subject}</span> : null}
           {item.fromImg ? <Image src={item.fromImg} alt="" width={20} height={20} unoptimized /> : null}<span className={styles.from}>{item.fromText}</span><ArrowRight size={12} aria-hidden="true" />
           {item.toImg ? <Image src={item.toImg} alt="" width={20} height={20} unoptimized /> : null}<strong>{item.toText}</strong></span>
-        <button type="button" className={styles.iconButton} aria-label={`${allianceChangeLine(item)} 빼기`} onClick={() => setEntities((prev) => applyAllianceItems(prev, base, [staged]))}><X size={14} aria-hidden="true" /></button>
+        <button type="button" className={styles.iconButton} aria-label={`${allianceChangeLine(item)} 빼기`} onClick={() => setEntities((prev) => applyAllianceItems(prev, base, linkedAllianceChangeItems(staged, items, base)))}><X size={14} aria-hidden="true" /></button>
       </li>; })}</ol> : <p className={styles.empty}>바꾼 칸 없음</p>}
       {blockedReason ? <p className={styles.notice}>{blockedReason}</p> : null}
       {items.length > 0 && !sendCount ? <p className={styles.notice}>선택한 변경 = 현재 공용 조합</p> : null}
@@ -369,12 +369,12 @@ export function AllianceAdminView({ content, workspace, baseCalendar, dayOf, onE
         onRequestReviewed();
       })} /> : null}
     {tab === 'next' ? <AdminNext content={content} data={data} items={nextItems} baseCalendar={baseCalendar} dayOf={dayOf} nameOf={nameOf} currentRelease={currentRelease} nextVersion={nextVersion}
-      blocked={blocked} canPublish={workspace.canPublish} onEditDraft={onEditDraft}
+      blocked={blocked} canPublish={workspace.canPublish} localAdmin={workspace.localAdmin} onEditDraft={onEditDraft}
       onUndo={(item) => void run('되돌리기', async () => {
         const draft = (await readContent(documentId, 'draft')).entities;
-        const shown = data?.draft.find((entity) => entity.id === item.entityId);
-        if (draft.find((entity) => entity.id === item.entityId)?.version !== shown?.version) throw new Error('초안 변경됨 · 관리 화면을 다시 열어 최신 변경 확인 필요');
-        const changes = diffContentEntities(draft, applyAllianceItems(draft, data?.published ?? [], [item]));
+        const linked = linkedAllianceChangeItems(item, nextItems, draft);
+        if (linked.some(({ entityId }) => draft.find((entity) => entity.id === entityId)?.version !== data?.draft.find((entity) => entity.id === entityId)?.version)) throw new Error('초안 변경됨 · 관리 화면을 다시 열어 최신 변경 확인 필요');
+        const changes = diffContentEntities(draft, applyAllianceItems(draft, data?.published ?? [], linked));
         if (changes.length) await workspace.execute('save', { changes });
       })}
       onPublish={(note) => void run(`v${nextVersion} 발행`, () => workspace.execute('publish', { expectedRevision: data?.draftRevision, summary: note }))} /> : null}
@@ -403,7 +403,19 @@ function AdminInbox({ content, data, dayOf, nameOf, nextVersion, blocked, onReje
   const itemsOf = (item: ContentProposal) => proposalItems.get(item.id) ?? [];
   const items = proposal ? itemsOf(proposal) : [];
   const checked = new Set(items.filter((item) => !unchecked.has(item.key)).map((item) => item.key));
-  const toggle = (key: string) => setUnchecked((prev) => { const next = new Set(prev); if (next.has(key)) next.delete(key); else next.add(key); return next; });
+  const toggle = (key: string) => {
+    const item = items.find((entry) => entry.key === key);
+    if (!item) return;
+    const linked = linkedAllianceChangeItems(item, items, data?.published ?? []);
+    setUnchecked((prev) => {
+      const next = new Set(prev);
+      for (const entry of linked) {
+        if (prev.has(key)) next.delete(entry.key);
+        else next.add(entry.key);
+      }
+      return next;
+    });
+  };
   const record = proposal ? proposals.filter((item) => item.createdBy === proposal.createdBy) : [];
   const checkText = (item: AllianceChangeItem) => {
     if (item.kind === 'condition' || item.slot == null) return null;
@@ -456,9 +468,9 @@ function AdminInbox({ content, data, dayOf, nameOf, nextVersion, blocked, onReje
   </div>;
 }
 
-function AdminNext({ content, data, items, baseCalendar, dayOf, nameOf, currentRelease, nextVersion, blocked, canPublish, onEditDraft, onUndo, onPublish }: {
+function AdminNext({ content, data, items, baseCalendar, dayOf, nameOf, currentRelease, nextVersion, blocked, canPublish, localAdmin, onEditDraft, onUndo, onPublish }: {
   content: ScheduleContent; data: AdminData | null; items: AllianceChangeItem[]; baseCalendar: AllianceBattleCalendarDay[]; dayOf: DayOf; nameOf: (userId?: string) => string;
-  currentRelease?: ContentRelease; nextVersion: number; blocked: boolean; canPublish: boolean; onEditDraft: (round?: number, kind?: TeamKind) => void;
+  currentRelease?: ContentRelease; nextVersion: number; blocked: boolean; canPublish: boolean; localAdmin: boolean; onEditDraft: (round?: number, kind?: TeamKind) => void;
   onUndo: (item: AllianceChangeItem) => void; onPublish: (note: string) => void;
 }) {
   const [filter, setFilter] = useState<'all' | TeamKind>('all');
@@ -495,7 +507,7 @@ function AdminNext({ content, data, items, baseCalendar, dayOf, nameOf, currentR
           <div><dt>직접 편집</dt><dd><strong>{items.length - fromRequest}</strong></dd></div>
           <div data-warn={issues.length > 0 || undefined}><dt>확인 필요</dt><dd><strong>{issues.length}</strong></dd></div>
         </dl>
-        <button type="button" className={styles.primary} disabled={Boolean(reason)} title={reason} onClick={() => onPublish(noteValue.trim())}><Send size={15} aria-hidden="true" />v{nextVersion} 발행</button>
+        <button type="button" className={styles.primary} disabled={Boolean(reason)} title={reason} onClick={() => onPublish(noteValue.trim())}><Send size={15} aria-hidden="true" />{localAdmin ? '로컬 ' : ''}v{nextVersion} 발행</button>
       </div>
     </section>
     <div className={styles.nextGrid}>
@@ -533,7 +545,7 @@ function AdminNext({ content, data, items, baseCalendar, dayOf, nameOf, currentR
         <button type="button" className={styles.secondary} onClick={() => onEditDraft(issues[0].round, issues[0].teamKind)}>고치기</button>
       </div> : null}
       {fullDiff ? <ContentChangesPreview base={data.published} changes={diffContentEntities(data.published, data.draft)} beforeLabel={currentRelease ? `v${currentRelease.version}` : '공용'} afterLabel={`v${nextVersion}`} /> : null}
-      <AllianceChangeList items={visible} content={content} dayOf={dayOf} empty="공용본과 동일" extra={(item) => { const source = sourceOf(item); const who = source ? nameOf(source.createdBy) : '편집자'; return <>
+      <AllianceChangeList items={visible} content={content} dayOf={dayOf} empty={localAdmin ? '로컬 발행본과 동일' : '공용본과 동일'} extra={(item) => { const source = sourceOf(item); const who = source ? nameOf(source.createdBy) : '편집자'; return <>
         <span className={styles.byline} data-kind={source ? 'request' : 'direct'} title={source ? `${who} 요청 반영` : '작업실 직접 편집'}><span className={styles.avatar} data-size="sm" aria-hidden="true">{initial(who)}</span>{source ? who : '직접 편집'}</span>
         <button type="button" className={styles.iconButton} disabled={blocked} aria-label={`${allianceChangeLine(item)} 되돌리기`} title="되돌리기" onClick={() => onUndo(item)}><Undo2 size={14} aria-hidden="true" /></button>
       </>; }} />

@@ -12,6 +12,7 @@ export type AccountWrite = { key: string; raw: string | null; scope: AccountScop
 const valuePrefix = 'mff-data-hub:account:v2:';
 const metaPrefix = 'mff-data-hub:account-meta:v1:';
 const removedPrefix = 'mff-data-hub:account-removed:v1:';
+const localAdminPrefix = 'mff-data-hub:local-admin:';
 const fallbackTransports = [
   ['mff-data-hub:comic-card-editor:v1', 'mff_comic_card_editor_v1', 'cards'],
   ['mff-data-hub:x-sword-editor:v1', 'mff_x_sword_editor_v1', 'swords'],
@@ -52,11 +53,11 @@ const isAuthStorageKey = (key: string) => /^mff-data-hub(?::|-)auth(?:[:_-]|$)/.
 export function isPersonalStorageKey(key: string) {
   return key.startsWith('mff-data-hub:')
     && !isAuthStorageKey(key)
-    && ![valuePrefix, metaPrefix, removedPrefix].some((prefix) => key.startsWith(prefix));
+    && ![valuePrefix, metaPrefix, removedPrefix, localAdminPrefix].some((prefix) => key.startsWith(prefix));
 }
 
 function assertLogicalKey(key: string) {
-  if (isAuthStorageKey(key) || [valuePrefix, metaPrefix, removedPrefix].some((prefix) => key.startsWith(prefix))) {
+  if (isAuthStorageKey(key) || [valuePrefix, metaPrefix, removedPrefix, localAdminPrefix].some((prefix) => key.startsWith(prefix))) {
     throw new Error('계정 저장소 내부 키는 가져올 수 없음');
   }
 }

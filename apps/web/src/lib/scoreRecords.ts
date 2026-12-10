@@ -4,7 +4,7 @@ import { pveWeeklyModes, type PveWeeklyContent } from '@/lib/scoreDisplay';
 import { catalogCharacters } from '@mff-data-hub/data';
 import { getAllianceBattleRoundForDate } from './allianceBattle';
 import { getCatalogCharacterForMember, readStoredCustomizations, type TeamKind } from './allianceBattleSheet';
-import { battlePayloadMember, createAllianceSeed, resolveAllianceReadEntities, type BattleTeamPayload } from './collabAlliance';
+import { battlePayloadMember, createAllianceSeed, resolveAllianceReadEntities, shareUnrestrictedAllianceTeams, type BattleTeamPayload } from './collabAlliance';
 import { readContent } from './collaboration';
 import type { ContentEntity, ContentSnapshot } from './collaborationTypes';
 
@@ -126,7 +126,7 @@ export function captureAllianceScoreSnapshot(options: {
   source: ScoreTeamSnapshot['source']; releaseId?: string | null; releaseVersion?: number | null; capturedAt?: string;
 }): ScoreTeamSnapshot {
   const roundNo = getAllianceBattleRoundForDate(options.recordDate).round;
-  const team = options.entities.find((entity) => !entity.deleted && entity.payload.type === 'battle-team' && entity.payload.roundNo === roundNo && entity.payload.teamKind === options.teamKind)?.payload as BattleTeamPayload | undefined;
+  const team = shareUnrestrictedAllianceTeams(options.entities).find((entity) => !entity.deleted && entity.payload.type === 'battle-team' && entity.payload.roundNo === roundNo && entity.payload.teamKind === options.teamKind)?.payload as BattleTeamPayload | undefined;
   const condition = options.entities.find((entity) => !entity.deleted && entity.payload.type === 'battle-condition' && entity.payload.roundNo === roundNo)?.payload;
   if (!team || !Array.isArray(team.members)) throw new Error('선택한 날짜·방식의 3인 조합 없음 · 팀 상세에서 직접 기록 필요');
   const sourceContent = (condition?.condition as Record<string, unknown> | undefined)?.content;

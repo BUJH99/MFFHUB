@@ -1,6 +1,6 @@
 import { stableContentJson } from './collaboration';
 import type { ContentChange, ContentEntity, ContentPayload, ContentProposal } from './collaborationTypes';
-import { battlePayloadMember, type BattleMemberPayload } from './collabAlliance';
+import { allianceSharedTeamRounds, battlePayloadMember, type BattleMemberPayload } from './collabAlliance';
 import { restrictionLabels, type AllianceBattleCondition } from './allianceBattle';
 import { allianceUsageEquipmentIcon, allianceUsageEquipmentLabel } from './allianceUsage';
 import { usageTeamLabels, type SheetMember, type TeamKind } from './allianceBattleSheet';
@@ -92,6 +92,16 @@ function sortItems(items: AllianceChangeItem[]) {
   return items.sort((a, b) => order(a) - order(b) || (a.slot ?? 0) - (b.slot ?? 0));
 }
 
+export function linkedAllianceChangeItems(item: AllianceChangeItem, items: AllianceChangeItem[], entities: ContentEntity[]): AllianceChangeItem[] {
+  if (!item.teamKind) return [item];
+  const rounds = allianceSharedTeamRounds(entities, item.round);
+  if (rounds.length === 1) return [item];
+  const nextValue = (entry: AllianceChangeItem) => entry.slot == null ? rawMembers(entry.afterPayload) : rawMembers(entry.afterPayload)[entry.slot];
+  const value = stableContentJson(nextValue(item) ?? null);
+  return items.filter((entry) => entry.teamKind === item.teamKind && entry.slot === item.slot && rounds.includes(entry.round)
+    && stableContentJson(nextValue(entry) ?? null) === value);
+}
+
 export type AllianceReviewSelection = Record<string, number[] | null>;
 
 export function allianceReviewSelection(items: AllianceChangeItem[]): AllianceReviewSelection {
@@ -132,8 +142,13 @@ export function applyAllianceItems(target: ContentEntity[], source: ContentEntit
 export function adoptAllianceChanges(base: ContentEntity[], latest: ContentEntity[], personal: ContentEntity[]) {
   const changes = allianceChangeItems(base, latest);
   const personalChanges = allianceChangeItems(base, personal);
-  const adoptable = changes.filter((item) => !personalChanges.some((mine) =>
-    mine.entityId === item.entityId && (item.slot == null || mine.slot == null || mine.slot === item.slot)));
+  const adoptable = changes.filter((item) => {
+    const rounds = item.teamKind ? allianceSharedTeamRounds(latest, item.round) : [item.round];
+    return !personalChanges.some((mine) => {
+      const sameTeam = mine.entityId === item.entityId || (rounds.length > 1 && mine.teamKind === item.teamKind && rounds.includes(mine.round));
+      return sameTeam && (item.slot == null || mine.slot == null || mine.slot === item.slot);
+    });
+  });
   return { total: changes.length, adoptable: adoptable.length, kept: changes.length - adoptable.length, next: applyAllianceItems(personal, latest, adoptable) };
 }
 

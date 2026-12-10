@@ -1,11 +1,13 @@
 'use client';
 
-import { getAccountScope, isCurrentAccountScope, subscribeAccountData } from '@/lib/accountStorage';
+import { getAccountScope, hasScopedAccountValue, isCurrentAccountScope, subscribeAccountData } from '@/lib/accountStorage';
 import { getScopedAccessToken } from '@/lib/personalDataScope';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, Inbox, PenLine, Pin, Search, Trash2, UserRound, X } from 'lucide-react';
 import { readAppProfile, type AppProfile } from '@/lib/auth';
 import { hasSupabaseConfig, supabase } from '@/lib/supabase';
+import { isLocalAdmin } from '@/lib/localAdmin';
+import { localAdminProfile, localEditorProfile } from '@/lib/localAdminProfiles';
 import { useModalDialog } from '@/lib/useModalDialog';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import {
@@ -86,6 +88,14 @@ export function BoardSection() {
   const loadPosts = async () => {
     const owner = getAccountScope();
     if (!supabase) {
+      if (isLocalAdmin()) {
+        setProfile(localAdminProfile);
+        if (!hasScopedAccountValue(boardStorageKey, owner)) {
+          const createdAt = localEditorProfile.createdAt ?? new Date().toISOString();
+          writeLocalPosts([{ id: 'local-editor-example', userId: localEditorProfile.userId, authorNickname: localEditorProfile.nickname,
+            category: 'general', title: '테스트 회원이 작성한 게시글', body: '관리자 게시글 삭제 기능을 점검하기 위한 글입니다.', isPinned: false, createdAt, updatedAt: createdAt }]);
+        }
+      }
       const loadedPosts = readLocalPosts();
       setPosts(loadedPosts);
       return loadedPosts;
@@ -199,8 +209,8 @@ export function BoardSection() {
         const now = new Date().toISOString();
         const nextPost: BoardPost = {
           id: createLocalId(),
-          userId: 'local-user',
-          authorNickname: 'LOCAL',
+          userId: profile?.userId ?? 'local-user',
+          authorNickname: profile?.nickname ?? 'LOCAL',
           category,
           title: trimmedTitle,
           body: trimmedBody,

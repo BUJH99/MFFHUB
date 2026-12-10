@@ -59,8 +59,8 @@ const AdminSection = dynamic(() => import('@/components/sections/AdminSection').
   loading: () => <PanelSkeleton title="관리자 콘솔" />,
 });
 
-export function AppShell() {
-  const [section, setSection] = useState<Section>('accountCards');
+export function AppShell({ initialSection = 'accountCards' }: { initialSection?: Section } = {}) {
+  const [section, setSection] = useState<Section>(initialSection);
   const [scoreCompareDate, setScoreCompareDate] = useState<string | null>(null);
   const [recordDate, setRecordDate] = useState<string>();
   const [selectedId, setSelectedId] = useState(characters[0].id);

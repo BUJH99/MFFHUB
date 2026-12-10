@@ -2,7 +2,55 @@ import { describe, expect, it } from 'vitest';
 import { allianceEntitiesToView, allianceEntityChanges, allianceMemberPayload, allianceNoCtpId, applyAllianceCharacterCtps, applyLegacyAllianceCustomizations, battlePayloadMember, changeAllianceSlot, createAllianceSeed, getAllianceMemberIssues, resolveAllianceReadEntities, restrictAlliancePersonalChanges, setPersonalAllianceCharacterCtp, validateAllianceEntities, type BattleConditionPayload, type BattleTeamPayload } from './collabAlliance';
 import { buildRotationSheetCalendar, emptySheetCustomizations } from './allianceBattleSheet';
 import { summarizeAllianceUsage } from './allianceUsage';
-import { adoptAllianceChanges, allianceChangeItems, allianceProposalMatches, allianceReviewSelection, applyAllianceItems } from './allianceChanges';
+import { adoptAllianceChanges, allianceChangeItems, allianceProposalMatches, allianceReviewSelection, applyAllianceItems, linkedAllianceChangeItems } from './allianceChanges';
+
+describe('shared unrestricted alliance teams', () => {
+  const rounds = [2, 9, 16, 23];
+
+  it.each([['ABX', 'tagPlay'], ['ABX', 'soloDeal'], ['ABL', 'tagPlay'], ['ABL', 'soloDeal']] as const)('saves a %s round 23 %s edit into all four rounds', (content, teamKind) => {
+    const base = createAllianceSeed(content);
+    const replacement = (base.find(({ id }) => id === 'team-1-tagPlay')!.payload as BattleTeamPayload).members[2];
+    const next = changeAllianceSlot(base, content, `${content}:23:${teamKind}:0`, { ...replacement, role: 'dealer' });
+    const changes = allianceEntityChanges(base, next);
+    expect(changes.map(({ id }) => id)).toEqual(rounds.map((round) => `team-${round}-${teamKind}`));
+    const saved = restrictAlliancePersonalChanges(base, JSON.parse(JSON.stringify(next)));
+    const stored = { ...emptySheetCustomizations(), documents: { [content]: { entities: saved, baseReleaseId: null } } };
+    const view = allianceEntitiesToView(content, resolveAllianceReadEntities(content, base, stored));
+    for (const round of rounds) {
+      expect(view.teamsByKey[`${content}:${round}:${teamKind}`][0]).toMatchObject({ id: replacement.characterId, appearanceId: replacement.appearanceId });
+      expect(view.roleOverrides[`${content}:${round}:${teamKind}:0`]).toBe('dealer');
+    }
+    const items = allianceChangeItems(base, next);
+    const linked = linkedAllianceChangeItems(items[3], items, base);
+    expect(linked).toHaveLength(4);
+    expect(applyAllianceItems(next, base, linked)).toEqual(base);
+  });
+
+  it('retains a legacy slot override saved on any of the unrestricted rounds', () => {
+    const base = createAllianceSeed('ABX');
+    const stored = { ...emptySheetCustomizations(), ctpOverrides: { 'ABX:16:tagPlay:1': 'Brilliant Rage' } };
+    const view = allianceEntitiesToView('ABX', resolveAllianceReadEntities('ABX', base, stored));
+    for (const round of rounds) expect(view.teamsByKey[`ABX:${round}:tagPlay`][1]?.ctp).toBe('Brilliant Rage');
+    expect(view.teamsByKey['ABX:2:soloDeal'][1]?.ctp).toBe('Liberation');
+  });
+
+  it('uses the round 2 deck for older split data and leaves a custom restricted condition independent', () => {
+    const base = createAllianceSeed('ABL').map((entity) => {
+      if (entity.id === 'team-23-soloDeal' || entity.id === 'team-16-soloDeal') {
+        const payload = entity.payload as BattleTeamPayload;
+        return { ...entity, payload: { ...payload, members: [{ ...payload.members[0], ctpId: 'rage' }, ...payload.members.slice(1)] } };
+      }
+      if (entity.id !== 'condition-16') return entity;
+      const payload = entity.payload as BattleConditionPayload;
+      return { ...entity, payload: { ...payload, condition: { ...payload.condition, restrictions: ['Universal'] } } };
+    });
+    const view = allianceEntitiesToView('ABL', base);
+    expect(view.teamsByKey['ABL:23:soloDeal']).toEqual(view.teamsByKey['ABL:2:soloDeal']);
+    expect(view.teamsByKey['ABL:16:soloDeal'][0]?.ctp).toBe('Rage');
+    const next = changeAllianceSlot(base, 'ABL', 'ABL:9:soloDeal:0', { ctpId: 'none' });
+    expect(allianceEntityChanges(base, next).map(({ id }) => id)).toEqual([2, 9, 23].map((round) => `team-${round}-soloDeal`));
+  });
+});
 
 describe('alliance slot review and personal updates', () => {
   const base = createAllianceSeed('ABX');
@@ -27,22 +75,22 @@ describe('alliance slot review and personal updates', () => {
 });
 
 describe('canonical collaborative alliance documents', () => {
-  it('applies one character CTP across personal ABX and ABL including pinned documents and both team kinds', () => {
+  it.each([['none', 'none', 'normal'], ['Brilliant Rage', 'rage', 'brilliant']] as const)('applies %s to one character across personal ABX and ABL including pinned documents and both team kinds', (ctp, ctpId, ctpGrade) => {
     const abx = createAllianceSeed('ABX');
     const abl = createAllianceSeed('ABL');
     const snapshot = { ...emptySheetCustomizations(), documents: { ABX: { entities: abx, baseReleaseId: 'pinned-abx' } } };
-    const stored = setPersonalAllianceCharacterCtp(snapshot, 'lunasnow', allianceNoCtpId);
-    expect(stored.documents).toBe(snapshot.documents);
+    const stored = JSON.parse(JSON.stringify(setPersonalAllianceCharacterCtp(snapshot, 'lunasnow', ctp)));
+    expect(stored.documents).toEqual(snapshot.documents);
     for (const [content, seed] of [['ABX', abx], ['ABL', abl]] as const) {
       const actual = resolveAllianceReadEntities(content, seed, stored);
       const adjusted = actual.filter((entity) => entity.payload.type === 'battle-team'
         && (entity.payload as BattleTeamPayload).members.some((member) => member.characterId === 'lunasnow'));
       expect(adjusted.length).toBeGreaterThan(1);
       expect(adjusted.flatMap((entry) => (entry.payload as BattleTeamPayload).members)
-        .filter((member) => member.characterId === 'lunasnow').every((member) => member.ctpId === 'none' && member.ctpGrade === 'normal')).toBe(true);
+        .filter((member) => member.characterId === 'lunasnow').every((member) => member.ctpId === ctpId && member.ctpGrade === ctpGrade)).toBe(true);
       const original = seed.find((entity) => entity.id === adjusted[0].id)!.payload as BattleTeamPayload;
       expect((adjusted[0].payload as BattleTeamPayload).members).toEqual(original.members.map((member) =>
-        member.characterId === 'lunasnow' ? { ...member, ctpId: 'none', ctpGrade: 'normal' } : member));
+        member.characterId === 'lunasnow' ? { ...member, ctpId, ctpGrade } : member));
     }
   });
 

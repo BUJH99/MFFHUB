@@ -6,6 +6,7 @@ import { getScopedAccessToken } from './personalDataScope';
 import { supabase } from './supabase';
 import { commandContent, contentError, diffContentEntities, isContentConnectionError, overlayContentChanges, readCachedPublishedContent, readContent, stableContentJson, stageContentChanges } from './collaboration';
 import { collaborationJournalKeys, migrateCollaborationJournal } from './collaborationJournal';
+import { isLocalAdmin } from './localAdmin';
 import { canEditContent, canPublishContent, contentDocuments, type ContentChange, type ContentConflict, type ContentDocumentId, type ContentEntity, type ContentMode, type ContentSeedEntity, type ContentSnapshot } from './collaborationTypes';
 
 type PendingSave = { requestId: string; changes: ContentChange[]; expectedRevision: number; summary: string };
@@ -24,13 +25,16 @@ export function useCollaborativeDocument(
   seedFactory: () => ContentSeedEntity[],
   validateEntities?: (entities: ContentEntity[]) => string[],
 ) {
-  const [mode, updateMode] = useState<ContentMode>('published');
+  const localAdmin = isLocalAdmin();
+  const initialMode = localAdmin && contentDocuments[documentId].kind === 'alliance' ? 'draft' : 'published';
+  const draftSynced = localAdmin ? '브라우저에 저장됨' : '서버 초안과 동기화됨';
+  const [mode, updateMode] = useState<ContentMode>(initialMode);
   const [snapshot, setSnapshot] = useState<ContentSnapshot | null>(null);
   const [published, setPublished] = useState<ContentSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [status, setStatus] = useState('공용 자료 불러오는 중');
+  const [status, setStatus] = useState(localAdmin ? '로컬 초안 불러오는 중' : '공용 자료 불러오는 중');
   const [pending, setPending] = useState<ContentChange[]>([]);
   const [conflicts, setConflicts] = useState<ContentConflict[]>([]);
   const [connected, setConnected] = useState(false);
@@ -56,7 +60,8 @@ export function useCollaborativeDocument(
   pendingRef.current = pending;
   snapshotRef.current = snapshot;
   modeRef.current = mode;
-  const journalKeys = useMemo(() => collaborationJournalKeys(documentId), [documentId]);
+  const journalDocumentId = localAdmin ? `local-admin:${documentId}` : documentId;
+  const journalKeys = useMemo(() => collaborationJournalKeys(journalDocumentId), [journalDocumentId]);
   const { draftKey, commandKey } = journalKeys;
   const baseSeed = useMemo<ContentEntity[]>(() => seedFactory().map((entity) => ({ ...entity, version: 0, deleted: false })), [seedFactory]);
   const captureOwner = useCallback((): OperationOwner => ({ scope: getAccountScope(), generation: generationRef.current }), []);
@@ -102,7 +107,7 @@ export function useCollaborativeDocument(
       if (readMode === 'published') {
         setPublished(next);
       }
-      setStatus(readMode === 'draft' ? pendingRef.current.length ? '저장하지 않은 변경 있음' : '서버 초안과 동기화됨' : next.release ? `공용 버전 ${next.release.version}` : '기본 자료 · 아직 공용 발행본 없음');
+      setStatus(readMode === 'draft' ? pendingRef.current.length ? '저장하지 않은 변경 있음' : draftSynced : next.release ? `${localAdmin ? '로컬' : '공용'} 버전 ${next.release.version}` : '기본 자료 · 아직 공용 발행본 없음');
     } catch (cause) {
       if (!ownsOperation(owner) || requestId !== requestRef.current) return;
       const accessDenied = isPermissionRejection(cause);
@@ -127,7 +132,7 @@ export function useCollaborativeDocument(
     } finally {
       if (ownsOperation(owner) && requestId === requestRef.current) setLoading(false);
     }
-  }, [captureOwner, documentId, ownsOperation]);
+  }, [captureOwner, documentId, draftSynced, localAdmin, ownsOperation]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -137,9 +142,13 @@ export function useCollaborativeDocument(
     setPublished(null); setPending([]); pendingRef.current = [];
     pendingSaveRef.current = null;
     try {
-      migrateCollaborationJournal(documentId, journalKeys);
+      migrateCollaborationJournal(journalDocumentId, journalKeys);
       const saved = JSON.parse(accountStorage.getItem(draftKey) ?? 'null') as SavedDraft | null;
       if (validPendingSave(saved?.pendingSave)) pendingSaveRef.current = saved.pendingSave;
+      if (initialMode === 'draft' && Array.isArray(saved?.changes)) {
+        pendingRef.current = saved.changes.filter((change) => typeof change.id === 'string' && Number.isSafeInteger(change.expectedVersion));
+        setPending(pendingRef.current);
+      }
     } catch { /* Preserve the stored draft for recovery if it cannot be read now. */ }
     commandRequestRef.current = null; setPendingCommand(null); saveLock.current = false; setSaving(false);
     try {
@@ -149,11 +158,11 @@ export function useCollaborativeDocument(
         commandRequestRef.current = saved; setPendingCommand(saved);
       }
     } catch { /* A malformed local journal cannot authorize a command. */ }
-    updateMode('published'); modeRef.current = 'published';
+    updateMode(initialMode); modeRef.current = initialMode;
     setConflicts([]); setLoading(true); setHasRemoteUpdate(false);
     void reload();
     return () => { mountedRef.current = false; generationRef.current += 1; requestRef.current += 1; };
-  }, [commandKey, documentId, draftKey, journalKeys, reload]);
+  }, [commandKey, documentId, draftKey, initialMode, journalDocumentId, journalKeys, reload]);
 
   useEffect(() => {
     const refresh = () => { if (document.visibilityState === 'visible') void reload(); };
@@ -162,7 +171,7 @@ export function useCollaborativeDocument(
       if (refreshTimer !== undefined || document.visibilityState !== 'visible') return;
       refreshTimer = window.setTimeout(() => { refreshTimer = undefined; refresh(); }, 120);
     };
-    const markOffline = () => { setOffline(true); setConnected(false); setStatus('오프라인 · 입력 내용 유지'); };
+    const markOffline = () => { if (!localAdmin) { setOffline(true); setConnected(false); setStatus('오프라인 · 입력 내용 유지'); } };
     window.addEventListener('focus', scheduleRefresh);
     window.addEventListener('online', scheduleRefresh);
     window.addEventListener('offline', markOffline);
@@ -176,13 +185,13 @@ export function useCollaborativeDocument(
       window.clearInterval(interval);
       if (refreshTimer !== undefined) window.clearTimeout(refreshTimer);
     };
-  }, [reload]);
+  }, [localAdmin, reload]);
 
   const role = snapshot?.role ?? 'viewer';
   const canEdit = canEditContent(role) && !offline;
   const canPublish = canPublishContent(role) && !offline;
   useEffect(() => {
-    if (!supabase || !canEdit) return;
+    if (!supabase || !canEdit || localAdmin) return;
     const client = supabase;
     const owner = captureOwner();
     let disposed = false;
@@ -196,7 +205,7 @@ export function useCollaborativeDocument(
         .subscribe((state) => { if (!disposed && ownsOperation(owner)) setConnected(state === 'SUBSCRIBED'); });
     }).catch(() => { if (!disposed && ownsOperation(owner)) setConnected(false); });
     return () => { disposed = true; setConnected(false); if (channel) void client.removeChannel(channel); };
-  }, [canEdit, captureOwner, documentId, ownsOperation, reload, mode]);
+  }, [canEdit, captureOwner, documentId, localAdmin, ownsOperation, reload, mode]);
 
   const setMode = useCallback((nextMode: ContentMode) => {
     if (!ownsOperation(captureOwner()) || saveLock.current) return;
@@ -223,9 +232,9 @@ export function useCollaborativeDocument(
     const staged = stageContentChanges(snapshotRef.current.entities, pendingRef.current, changes);
     pendingSaveRef.current = null;
     pendingRef.current = staged; setPending(staged);
-    setConflicts([]); setError(''); setStatus(staged.length ? '저장하지 않은 변경 있음' : '서버 초안과 동기화됨');
+    setConflicts([]); setError(''); setStatus(staged.length ? '저장하지 않은 변경 있음' : draftSynced);
     persistPending(staged, null);
-  }, [canEdit, captureOwner, ownsOperation, persistPending]);
+  }, [canEdit, captureOwner, draftSynced, ownsOperation, persistPending]);
 
   const save = useCallback(async (changes: ContentChange[], summary = '자료 수정') => {
     const owner = captureOwner();
@@ -254,7 +263,7 @@ export function useCollaborativeDocument(
       persistPending([], null, owner, operation.requestId); setConflicts([]);
       await reload(true);
       if (!ownsOperation(owner)) return false;
-      setStatus('초안이 서버에 저장됨');
+      setStatus(localAdmin ? '브라우저에 초안 저장됨' : '초안 저장됨 · 공용 반영은 발행 필요');
       return true;
     } catch (cause) {
       if (ownsOperation(owner)) {
@@ -270,7 +279,7 @@ export function useCollaborativeDocument(
     } finally {
       if (ownsOperation(owner)) { saveLock.current = false; setSaving(false); }
     }
-  }, [canEdit, captureOwner, documentId, ownsOperation, persistPending, reload]);
+  }, [canEdit, captureOwner, documentId, localAdmin, ownsOperation, persistPending, reload]);
 
   const saveDraft = useCallback((summary?: string) => save(pendingRef.current, summary), [save]);
   const discardChanges = useCallback(async () => {
@@ -325,6 +334,12 @@ export function useCollaborativeDocument(
       if (result.status === 'conflict') throw new Error('자료가 먼저 변경됨 · 최신 내용을 불러온 뒤 다시 시도');
       await reload(true);
       if (!ownsOperation(owner)) throw new Error('화면 또는 계정 변경됨');
+      if (operation === 'publish' && modeRef.current === 'draft') {
+        try {
+          const latestPublished = await readContent(documentId, 'published');
+          if (ownsOperation(owner)) setPublished(latestPublished);
+        } catch { /* Keep the committed publication even if refreshing the badge fails. */ }
+      }
       return result;
     } catch (cause) {
       if (ownsOperation(owner)) {
@@ -386,10 +401,10 @@ export function useCollaborativeDocument(
 
   return {
     documentId, document: snapshot?.document ?? { id: documentId, ...metadata, visibility: 'public' as const, draftRevision: 0, publishedReleaseId: null },
-    mode, setMode, entities, serverEntities, role, loading, saving, error, status,
+    mode, setMode, entities, serverEntities, role, loading, saving, error, status, localAdmin,
     dirty: pending.length > 0, pendingChanges: pending, conflicts, hasRemoteUpdate,
     canEdit, canPublish, isAdmin: role === 'admin', isReadOnly: mode === 'published' || loading || saving || (mode === 'draft' && (!canEdit || requiresSaveRetry || requiresCommandRetry)),
-    hasPublished: Boolean(snapshot?.document.publishedReleaseId), release: mode === 'draft' ? published?.release ?? null : snapshot?.release ?? null,
+    hasPublished: Boolean(snapshot?.document.publishedReleaseId), release: mode === 'draft' && !localAdmin ? published?.release ?? null : snapshot?.release ?? null,
     connected, offline, validationIssues, stageChanges, save, saveDraft, reload, discardChanges, applyMineToLatest,
     initialize, publish, restore, submitProposal, execute, requiresSaveRetry, requiresCommandRetry, retryCommand,
   };

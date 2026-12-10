@@ -23,8 +23,6 @@ import { ctpDefinitions, getCtpIconSrc, parseCtpName } from './ctpInventory';
 
 export type ScheduleContent = 'ABX' | 'ABL';
 
-type SheetTone = 'abx' | 'abl';
-
 export type SheetMember = {
   id: string;
   name: string;
@@ -51,11 +49,6 @@ export type UsageCombatType = CombatType | 'Unknown';
 
 export type RoleOverrides = Record<string, UsageRoleGroup>;
 
-export type BattleRoundChunk = {
-  label: string;
-  days: AllianceBattleCalendarDay[];
-};
-
 export type SheetCustomizations = {
   memberOverrides: Record<string, SheetMember>;
   ctpOverrides: Record<string, string>;
@@ -68,15 +61,6 @@ export type TeamReadiness = {
   ready: boolean;
   reasons: string[];
 };
-
-export const contentMeta: Record<ScheduleContent, { title: string; tone: SheetTone; modeLabel: string }> = {
-  ABX: { title: 'ABX', tone: 'abx', modeLabel: 'Extreme' },
-  ABL: { title: 'ABL', tone: 'abl', modeLabel: 'Legend' },
-};
-
-export function allianceBattleTeamTitle(content: ScheduleContent, kind: TeamKind) {
-  return `${content} · ${kind === 'tagPlay' ? 'Tag Play' : 'Solo Play'}`;
-}
 
 export const sheetCustomizationStorageKey = 'mff-data-hub:alliance-battle-sheet:v1';
 

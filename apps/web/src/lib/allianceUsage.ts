@@ -1,6 +1,6 @@
 import { catalogCharacters } from '@mff-data-hub/data';
 import { getAccountScope, isCurrentAccountScope } from './accountStorage';
-import { allianceNoCtpId, battlePayloadMember, createAllianceSeed, normalizeAllianceCtp, resolveAllianceReadEntities, type BattleMemberPayload } from './collabAlliance';
+import { allianceNoCtpId, battlePayloadMember, createAllianceSeed, normalizeAllianceCtp, resolveAllianceReadEntities, shareUnrestrictedAllianceTeams, type BattleMemberPayload } from './collabAlliance';
 import { isContentConnectionError, readCachedPublishedContent, readContent } from './collaboration';
 import { ctpDefinitions, parseCtpName } from './ctpInventory';
 import type { ContentEntity, ContentMode, ContentSnapshot } from './collaborationTypes';
@@ -71,7 +71,7 @@ export function summarizeAllianceUsage(sources: AllianceUsageSource[], filters: 
   for (const source of sources) {
     if (seenSources.has(source.content)) continue;
     seenSources.add(source.content);
-    for (const entity of source.entities) {
+    for (const entity of shareUnrestrictedAllianceTeams(source.entities)) {
       if (entity.deleted || entity.payload.type !== 'battle-team' || entity.payload.teamKind !== filters.teamKind || !Array.isArray(entity.payload.members)) continue;
       for (const value of entity.payload.members.slice(0, 3)) {
         if (!value || typeof value !== 'object' || typeof value.characterId !== 'string' || !value.characterId) continue;

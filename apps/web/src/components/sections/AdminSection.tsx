@@ -28,6 +28,8 @@ import {
   type AppProfile,
 } from '@/lib/auth';
 import { hasSupabaseConfig, supabase, supabaseSqlEditorUrl } from '@/lib/supabase';
+import { isLocalAdmin } from '@/lib/localAdmin';
+import { localAdminProfile } from '@/lib/localAdminProfiles';
 
 // The content manager bundles the full catalog seed; load it only after access is confirmed.
 const ContentAdminOverview = dynamic(() => import('@/components/ContentAdminOverview').then((mod) => mod.ContentAdminOverview), {
@@ -81,6 +83,7 @@ function EmptyNotice({ title, body }: { title: string; body: string }) {
 }
 
 export function AdminSection({ standalone = false }: { standalone?: boolean }) {
+  const localAdmin = isLocalAdmin();
   const [state, setState] = useState<AdminLoadState>('loading');
   const [profile, setProfile] = useState<AppProfile | null>(null);
   const [profiles, setProfiles] = useState<AppProfile[]>([]);
@@ -89,7 +92,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
 
   const loadAdminData = useCallback(async () => {
-    if (!hasSupabaseConfig || !supabase) {
+    if (!localAdmin && (!hasSupabaseConfig || !supabase)) {
       setState('blocked');
       setStatus('Supabase 환경변수가 설정되어야 관리자 콘솔 사용 가능');
       return;
@@ -99,9 +102,9 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
     setStatus('관리자 권한 확인 중');
 
     try {
-      const { data, error } = await supabase.auth.getSession();
+      const { data, error } = localAdmin || !supabase ? { data: null, error: null } : await supabase.auth.getSession();
       if (error) throw error;
-      if (!data.session?.user) {
+      if (!localAdmin && !data?.session?.user) {
         setState('blocked');
         setProfile(null);
         setProfiles([]);
@@ -109,7 +112,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
         return;
       }
 
-      const currentProfile = await ensureAppProfile(data.session.user);
+      const currentProfile = data?.session?.user ? await ensureAppProfile(data.session.user) : localAdminProfile;
       setProfile(currentProfile);
 
       if (currentProfile.role !== 'admin') {
@@ -127,7 +130,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
       setState('error');
       setStatus(formatAuthError(error));
     }
-  }, []);
+  }, [localAdmin]);
 
   useEffect(() => {
     void loadAdminData();
@@ -248,7 +251,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
               Admin Console
             </p>
             <h1 className="mt-2 text-3xl font-black text-slate-950">관리자 전용 페이지</h1>
-            <p className="mt-2 text-sm font-bold text-slate-500">사용자 계정·관리자 권한 관리</p>
+            <p className="mt-2 text-sm font-bold text-slate-500">{localAdmin ? '테스트 계정과 자료로 관리자 기능을 점검합니다. 변경 내용은 이 브라우저에 저장됩니다.' : '사용자 계정·관리자 권한 관리'}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {standalone ? (
@@ -256,7 +259,7 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
                 앱으로 이동
               </Link>
             ) : null}
-            <Link href="/sync" className="inline-flex items-center gap-2 rounded-[14px] bg-[#E8F3FF] px-4 py-3 text-sm font-bold text-[#1B64DA] transition hover:bg-[#D7EAFF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3182F6]">
+            <Link href="/sync" prefetch={false} onNavigate={(event) => { if (localAdmin) { event.preventDefault(); window.location.assign('/sync'); } }} className="inline-flex items-center gap-2 rounded-[14px] bg-[#E8F3FF] px-4 py-3 text-sm font-bold text-[#1B64DA] transition hover:bg-[#D7EAFF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3182F6]">
               <Database size={17} aria-hidden="true" />
               에셋·동기화 스튜디오
             </Link>

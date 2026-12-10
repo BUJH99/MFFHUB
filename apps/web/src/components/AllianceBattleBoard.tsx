@@ -1,12 +1,13 @@
 'use client';
 
 import Image from '@/components/ui/MffImage';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { AlertTriangle, Check, CircleOff, Pencil, Shield, Swords, UserRoundPlus } from 'lucide-react';
 import { cancelEffectIconSrc, getCancelEffectIcons, getRestrictionIcons, type AllianceBattleCalendarDay } from '@/lib/allianceBattle';
 import { evaluateTeamReadiness, getSlotRole, makeSlotKey, usageTeamLabels, type PickerState, type RoleOverrides, type ScheduleContent, type SheetMember, type TeamKind } from '@/lib/allianceBattleSheet';
 import { allianceNoCtpId, allianceTeamKey, type AllianceSlotIssues, type AllianceTeams } from '@/lib/collabAlliance';
 import { allianceUsageEquipmentIcon, allianceUsageEquipmentLabel } from '@/lib/allianceUsage';
+import { AllianceBattleSheetHeader } from './AllianceBattleSheetHeader';
 import styles from './AllianceBattleBoard.module.css';
 
 const emptyTeam: Array<SheetMember | null> = [null, null, null];
@@ -41,6 +42,7 @@ type BoardProps = {
   /** Request mode: one column, ✎ per round instead of the state mark. */
   request?: { round: number | null; onSelect: (round: number) => void };
   actions?: ReactNode;
+  exportDate?: string;
 };
 
 function BoardMember({ member, slotKey, role, label, readOnly, issues, onToggleRole, onCharacter, onCtp }: {
@@ -68,7 +70,17 @@ function BoardMember({ member, slotKey, role, label, readOnly, issues, onToggleR
   </li>;
 }
 
-function BoardRow({ day, content, teamKind, roleOverrides, teamsByKey, slotIssues = noIssues, readOnly, onToggleRole, onOpenPicker, request }: Omit<BoardProps, 'calendar' | 'onTeamKindChange' | 'actions'> & { day: AllianceBattleCalendarDay }) {
+function RoundState({ content, round, teamKind, members, roleOverrides, slotIssues }: Pick<BoardProps, 'content' | 'teamKind' | 'roleOverrides'> & {
+  round: number; members: Array<SheetMember | null>; slotIssues: AllianceSlotIssues;
+}) {
+  const memberIssues = members.flatMap((_, index) => slotIssues[makeSlotKey(content, round, teamKind, index)] ?? []);
+  const readiness = evaluateTeamReadiness(content, round, teamKind, members, roleOverrides);
+  const ready = readiness.ready && memberIssues.length === 0;
+  const stateLabel = ready ? '조합 조건 완료' : `조합 조건 보완 필요 · ${[...readiness.reasons, ...new Set(memberIssues.map((issue) => issue.label))].join(' / ')}`;
+  return <span role="img" className={styles.state} data-fix={!ready || undefined} aria-label={stateLabel} title={stateLabel}>{ready ? <Check size={13} strokeWidth={3} aria-hidden="true" /> : <AlertTriangle size={12} strokeWidth={2.6} aria-hidden="true" />}</span>;
+}
+
+function BoardRow({ day, content, teamKind, roleOverrides, teamsByKey, slotIssues = noIssues, readOnly, onToggleRole, onOpenPicker, request, exporting }: Omit<BoardProps, 'calendar' | 'onTeamKindChange' | 'actions' | 'exportDate'> & { day: AllianceBattleCalendarDay; exporting: boolean }) {
   const condition = content === 'ABX' ? day.abx : day.abl ?? day.infinite;
   const team = teamsByKey[allianceTeamKey(content, day.round, teamKind)];
   if (!condition && !team) return <li className={styles.rest} data-testid="alliance-battle-empty-combo">
@@ -76,12 +88,9 @@ function BoardRow({ day, content, teamKind, roleOverrides, teamsByKey, slotIssue
   </li>;
   const members = team ?? emptyTeam;
   const teamLabel = usageTeamLabels[teamKind];
-  const memberIssues = members.flatMap((_, index) => slotIssues[makeSlotKey(content, day.round, teamKind, index)] ?? []);
-  const readiness = evaluateTeamReadiness(content, day.round, teamKind, members, roleOverrides);
-  const ready = readiness.ready && memberIssues.length === 0;
-  const stateLabel = ready ? '조합 조건 완료' : `조합 조건 보완 필요 · ${[...readiness.reasons, ...new Set(memberIssues.map((issue) => issue.label))].join(' / ')}`;
-  return <li className={styles.row} data-today={day.isToday || undefined} data-selected={request?.round === day.round || undefined}>
-    <div className={styles.roundCell}><strong>{day.round}</strong><span>{day.dayName}</span>{day.isToday ? <span className={styles.todayBadge}>오늘</span> : null}</div>
+  const highlightToday = day.isToday && !exporting;
+  return <li className={styles.row} data-today={highlightToday || undefined} data-selected={request?.round === day.round || undefined}>
+    <div className={styles.roundCell}><strong>{day.round}</strong><span>{day.dayName}</span>{highlightToday ? <span className={styles.todayBadge}>오늘</span> : null}</div>
     <div className={styles.condCell}><RoundCondition day={day} content={content} /></div>
     <ol className={styles.team} aria-label={`${day.round}회차 ${teamLabel} 팀`}>
       {members.map((member, index) => {
@@ -97,35 +106,38 @@ function BoardRow({ day, content, teamKind, roleOverrides, teamsByKey, slotIssue
     </ol>
     {request
       ? <button type="button" className={styles.requestButton} aria-pressed={request.round === day.round} aria-label={`${day.round}회차 ${teamLabel} 수정 요청`} title="수정 요청" onClick={() => request.onSelect(day.round)}><Pencil size={12} aria-hidden="true" /></button>
-      : <span role="img" className={styles.state} data-fix={!ready || undefined} aria-label={stateLabel} title={stateLabel}>{ready ? <Check size={13} strokeWidth={3} aria-hidden="true" /> : <AlertTriangle size={12} strokeWidth={2.6} aria-hidden="true" />}</span>}
+      : exporting ? null : <RoundState content={content} round={day.round} teamKind={teamKind} members={members} roleOverrides={roleOverrides} slotIssues={slotIssues} />}
   </li>;
 }
 
 /** 조합표: two 14-round columns of round cards (mockup layout). */
-export function AllianceBattleBoard({ calendar, onTeamKindChange, actions, ...rowProps }: BoardProps) {
-  const { teamKind, request } = rowProps;
+export function AllianceBattleBoard({ calendar, onTeamKindChange, actions, exportDate, ...rowProps }: BoardProps) {
+  const titleId = useId();
+  const { content, teamKind, request } = rowProps;
   const chunks = request ? [{ label: '', days: calendar.slice(0, 28) }] : [{ label: '1–14회', days: calendar.slice(0, 14) }, { label: '15–28회', days: calendar.slice(14, 28) }];
-  return <section className={styles.board} aria-labelledby="alliance-board-title">
-    <div className={styles.boardHead}>
-      <h2 id="alliance-board-title">조합표</h2>
+  const legend = <ul className={styles.legend} aria-label="표시 안내">
+    <li><span className={styles.legendDot} data-role="dealer"><RoleIcon role="dealer" size={10} /></span>딜러</li>
+    <li><span className={styles.legendDot} data-role="buffer"><RoleIcon role="buffer" size={10} /></span>버퍼</li>
+    <li><span className={styles.legendDot} data-kind="ctp"><CtpIcon ctp="Rage" size={14} /></span>CTP</li>
+    <li><span className={styles.legendCancel}><Image src={cancelEffectIconSrc.silence} alt="" width={12} height={12} unoptimized /></span>해제 효과</li>
+  </ul>;
+  return <section className={styles.board} aria-labelledby={titleId} data-export={exportDate ? '' : undefined}>
+    {exportDate ? <AllianceBattleSheetHeader title={content} titleId={titleId} date={exportDate} teamKind={teamKind}>{legend}</AllianceBattleSheetHeader> : <header className={styles.boardHead}>
+      <h2 id={titleId}>조합표</h2>
       {onTeamKindChange ? <div className={styles.segment} role="group" aria-label="조합 방식">
         {(['tagPlay', 'soloDeal'] as const).map((kind) => <button key={kind} type="button" data-testid={`alliance-battle-team-toggle-${kind}`} aria-pressed={teamKind === kind} onClick={() => onTeamKindChange(kind)}>{usageTeamLabels[kind]}</button>)}
       </div> : null}
       {actions}
-      {request ? <span className={styles.hint}><Pencil size={12} aria-hidden="true" />칸을 눌러 바로 요청</span> : <ul className={styles.legend} aria-label="표시 안내">
-        <li><span className={styles.legendDot} data-role="dealer"><RoleIcon role="dealer" size={10} /></span>딜러</li>
-        <li><span className={styles.legendDot} data-role="buffer"><RoleIcon role="buffer" size={10} /></span>버퍼</li>
-        <li><span className={styles.legendDot} data-kind="ctp"><CtpIcon ctp="Rage" size={14} /></span>CTP</li>
-        <li><span className={styles.legendCancel}><Image src={cancelEffectIconSrc.silence} alt="" width={12} height={12} unoptimized /></span>해제 효과</li>
-      </ul>}
-    </div>
+      {request ? <span className={styles.hint}><Pencil size={12} aria-hidden="true" />칸을 눌러 바로 요청</span> : legend}
+    </header>}
     <div className={styles.chunks} data-testid="alliance-battle-compact-table-layout" data-single={request ? '' : undefined}>
       {chunks.map((chunk) => <div key={chunk.label || 'all'} className={styles.chunk} data-testid={`alliance-battle-round-chunk-${chunk.label || 'all'}`}>
         <div className={styles.colHead} aria-hidden={!chunk.label || undefined}>
           {chunk.label ? <h3>{chunk.label}</h3> : null}
-          <span>회차</span><span>조건 · 해제</span><span>팀</span><span>{request ? '요청' : '상태'}</span>
+          <span>회차</span><span>조건 · 해제</span><span>팀</span>
+          {exportDate ? null : <span className={styles.columnState}>{request ? '요청' : '상태'}</span>}
         </div>
-        <ol className={styles.rows}>{chunk.days.map((day) => <BoardRow key={day.round} day={day} {...rowProps} />)}</ol>
+        <ol className={styles.rows}>{chunk.days.map((day) => <BoardRow key={day.round} day={day} exporting={Boolean(exportDate)} {...rowProps} />)}</ol>
       </div>)}
     </div>
   </section>;

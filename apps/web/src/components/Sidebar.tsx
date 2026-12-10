@@ -1,5 +1,7 @@
 'use client';
 
+import { isLocalAdmin } from '@/lib/localAdmin';
+
 import { accountStorage, subscribeAccountData } from '@/lib/accountStorage';
 import { type AccountProfile as SidebarAccountProfile, accountProfileStorageKey as sidebarAccountStorageKey, defaultAccountProfile as defaultSidebarAccountProfile, normalizeAccountProfile, readAccountProfile } from "@/lib/accountProfile"; const readStoredAccountProfile = () => toAccountDraft(readAccountProfile());
 
@@ -169,6 +171,10 @@ function SidebarPanel({ section, selectSection, showCloseButton, onMobileClose }
   }, [profileExpanded]);
 
   useEffect(() => {
+    if (isLocalAdmin()) {
+      setAdminNavVisible(true);
+      return undefined;
+    }
     if (!supabase) {
       setAdminNavVisible(false);
       return undefined;
@@ -279,7 +285,7 @@ function SidebarPanel({ section, selectSection, showCloseButton, onMobileClose }
           <NavItem icon={UsersRound} label="나의 캐릭터" active={section === 'myCharacters'} onClick={() => selectSection('myCharacters')} />
           <NavItem icon={Calculator} label="계산기" active={section === 'calculator'} onClick={() => selectSection('calculator')} />
           {(adminNavVisible || localStudioVisible) && (
-            <Link href="/sync" className={styles.navItem}>
+            <Link href="/sync" prefetch={false} onNavigate={(event) => { if (isLocalAdmin()) { event.preventDefault(); window.location.assign('/sync'); } }} className={styles.navItem}>
               <RefreshCw className={styles.navIcon} aria-hidden="true" strokeWidth={1.9} />
               <span className={styles.navLabel}>에셋·동기화 스튜디오</span>
             </Link>

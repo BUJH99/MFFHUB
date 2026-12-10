@@ -1,26 +1,65 @@
 import type { ReactNode } from 'react';
-import { contentMeta, usageTeamKinds, usageTeamLabels, type ScheduleContent, type TeamKind } from '@/lib/allianceBattleSheet';
-import { SheetHeader, type SheetHeaderSwitcher } from './ui/SheetHeader';
+import { Calendar } from 'lucide-react';
+import type { TeamKind } from '@/lib/allianceBattleSheet';
+import styles from './AllianceBattleSheetHeader.module.css';
 
-type Switcher<Value extends string> = Omit<SheetHeaderSwitcher<Value>, 'label' | 'options'>;
-
-type Props = {
-  content: ScheduleContent | 'all';
-  today: string;
-  reset?: ReactNode;
-  teamSwitch?: Switcher<TeamKind>;
-  contentSwitch?: Switcher<ScheduleContent>;
-  exportTeamKind?: TeamKind;
+export type SheetHeaderMetric = {
+  label: string;
+  value: string;
+  unit?: string;
+  tone?: 'accent';
 };
 
-const teamOptions = usageTeamKinds.map((kind) => ({ value: kind, label: usageTeamLabels[kind] }));
-const contentOptions = [{ value: 'ABX', label: 'ABX' }, { value: 'ABL', label: 'ABL' }] as const;
+type Props = {
+  title: string;
+  titleId?: string;
+  date: string;
+  teamKind: TeamKind;
+  filters?: readonly string[];
+  metrics?: readonly SheetHeaderMetric[];
+  children?: ReactNode;
+};
 
-export function AllianceBattleSheetHeader({ content, today, reset, teamSwitch, contentSwitch, exportTeamKind }: Props) {
-  const title = contentSwitch ? 'ABX & ABL' : content === 'all' ? 'ABL + ABX' : contentMeta[content].title;
-  return <SheetHeader title={title}
-    metadata={<time dateTime={today}>{today}</time>} leadingAction={reset}
-    trailingText={exportTeamKind ? exportTeamKind === 'tagPlay' ? 'Tag' : 'Solo' : undefined}
-    switcher={teamSwitch ? { ...teamSwitch, label: '조합 방식', options: teamOptions } : undefined}
-    centerSwitcher={contentSwitch ? { ...contentSwitch, label: '얼라이언스 배틀 모드', options: contentOptions } : undefined} />;
+export function AllianceBattleSheetHeader({ title, titleId, date, teamKind, filters, metrics, children }: Props) {
+  const playLabel = teamKind === 'tagPlay' ? 'Tag Play' : 'Solo Play';
+  const displayDate = date.replaceAll('-', '.');
+  return (
+    <header className={styles.header}>
+      <div className={styles.leading}>
+        <time className={styles.date} dateTime={date}>
+          <Calendar size={13.5} strokeWidth={2.1} aria-hidden="true" />
+          <span>{displayDate}</span>
+        </time>
+      </div>
+      <div className={styles.center}>
+        <h2 id={titleId} className={styles.title}>
+          <span className={styles.code}>{title}</span>{' '}
+          <span className={styles.play} data-play={teamKind}>
+            <span className={styles.playDot} aria-hidden="true" />
+            {playLabel}
+          </span>
+        </h2>
+        {filters?.length ? (
+          <ul className={styles.filters} aria-label="적용 필터">
+            {filters.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+        ) : null}
+      </div>
+      <div className={styles.trailing}>
+        {metrics?.length ? (
+          <dl className={styles.metrics}>
+            {metrics.map((metric) => (
+              <div key={metric.label} className={styles.metric}>
+                <dt>{metric.label}</dt>
+                <dd>
+                  <strong data-tone={metric.tone}>{metric.value}</strong>
+                  {metric.unit ? <span>{metric.unit}</span> : null}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : children ?? null}
+      </div>
+    </header>
+  );
 }

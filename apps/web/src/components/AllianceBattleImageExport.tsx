@@ -1,16 +1,18 @@
 'use client';
 
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { Download, Grid2X2, ImageDown, LoaderCircle, Table2, X } from 'lucide-react';
 import { getAccountScope, isCurrentAccountScope } from '@/lib/accountStorage';
+import type { AllianceBattleCalendarDay } from '@/lib/allianceBattle';
 import { usageTeamKinds, type ScheduleContent, type SheetCustomizations, type TeamKind } from '@/lib/allianceBattleSheet';
-import { readAllianceUsageSource, type AllianceUsageSource } from '@/lib/allianceUsage';
+import { readAllianceUsageSource } from '@/lib/allianceUsage';
 import { downloadBlob } from '@/lib/analysisDownload';
+import { allianceEntitiesToView } from '@/lib/collabAlliance';
 import { contentError } from '@/lib/collaboration';
 import type { ContentMode } from '@/lib/collaborationTypes';
 import { useModalDialog } from '@/lib/useModalDialog';
-import { AllianceBattleSheetHeader } from './AllianceBattleSheetHeader';
+import { AllianceBattleBoard } from './AllianceBattleBoard';
 import styles from './AllianceBattleSchedule.module.css';
 
 const choices = [
@@ -24,16 +26,17 @@ const playChoices = [
   { value: 'both', label: 'Both', file: 'tag-solo' },
 ] as const;
 type PlayChoice = typeof playChoices[number];
+type ImageBoardSource = { content: ScheduleContent; view: ReturnType<typeof allianceEntitiesToView> };
 
 type ImageExportProps = {
-  current: AllianceUsageSource;
+  current: ImageBoardSource;
+  baseCalendar: AllianceBattleCalendarDay[];
   today: string;
   mode: ContentMode;
   stored: SheetCustomizations;
   teamKind: TeamKind;
   offline: boolean;
   disabled?: boolean;
-  renderTable: (source: AllianceUsageSource, teamKind: TeamKind, secondaryTeamKind?: TeamKind) => ReactNode;
 };
 
 export function AllianceBattleImageExport(props: ImageExportProps) {
@@ -46,15 +49,15 @@ export function AllianceBattleImageExport(props: ImageExportProps) {
   </>;
 }
 
-function ImageExportDialog({ current, today, mode, stored, teamKind, offline, renderTable, onClose }: ImageExportProps & { onClose: () => void }) {
+function ImageExportDialog({ current, baseCalendar, today, mode, stored, teamKind, offline, onClose }: ImageExportProps & { onClose: () => void }) {
   const titleId = useId();
   const dialogRef = useModalDialog({ initialFocus: 'input:checked', restoreFocusPreventScroll: true });
   const [play, setPlay] = useState<PlayChoice>(() => teamKind === 'tagPlay' ? playChoices[0] : playChoices[1]);
   const [pending, setPending] = useState('');
   const [error, setError] = useState('');
-  const [captureSources, setCaptureSources] = useState<AllianceUsageSource[]>([]);
+  const [captureSources, setCaptureSources] = useState<ImageBoardSource[]>([]);
   const captureRef = useRef<HTMLDivElement>(null);
-  const [firstKind, secondKind] = play.value === 'both' ? usageTeamKinds : [play.value];
+  const teamKinds = play.value === 'both' ? usageTeamKinds : [play.value];
 
   const save = async ({ label, contents }: typeof choices[number]) => {
     if (pending) return;
@@ -63,7 +66,11 @@ function ImageExportDialog({ current, today, mode, stored, teamKind, offline, re
     setError('');
     try {
       const [sources, { renderAllianceBattleImage }] = await Promise.all([
-        Promise.all(contents.map((content) => content === current.content ? current : readAllianceUsageSource(content, mode, stored, offline))),
+        Promise.all(contents.map(async (content) => {
+          if (content === current.content) return current;
+          const { entities } = await readAllianceUsageSource(content, mode, stored, offline);
+          return { content, view: allianceEntitiesToView(content, entities, baseCalendar) };
+        })),
         import('@/lib/allianceBattleImage'),
       ]);
       if (!isCurrentAccountScope(owner)) throw new Error('계정 변경됨 · 다시 시도');
@@ -102,11 +109,18 @@ function ImageExportDialog({ current, today, mode, stored, teamKind, offline, re
     {error ? <p role="alert" className={styles.exportError}>{error}</p> : null}
   </dialog>
   {captureSources.length ? createPortal(<div className={styles.exportStage} aria-hidden="true" inert>
-    <div ref={captureRef} className={styles.exportSheet} data-both={Boolean(secondKind) || undefined}>
-      {captureSources.map((source) => <section key={source.content}>
-        <AllianceBattleSheetHeader content={source.content} today={today} />
-        {renderTable(source, firstKind, secondKind)}
-      </section>)}
+    <div ref={captureRef} className={styles.exportSheet} data-both={teamKinds.length === 2 || undefined}>
+      <AllianceBattleImageBoards sources={captureSources} teamKinds={teamKinds} today={today} />
     </div>
   </div>, document.body) : null}</>;
+}
+
+export function AllianceBattleImageBoards({ sources, teamKinds, today }: {
+  sources: ImageBoardSource[]; teamKinds: readonly TeamKind[]; today: string;
+}) {
+  return sources.map(({ content, view }) => <div key={content} className={styles.exportBoards}>
+    {teamKinds.map((kind) => <AllianceBattleBoard key={kind} calendar={view.calendar} content={content} teamKind={kind}
+      roleOverrides={view.roleOverrides} teamsByKey={view.teamsByKey} slotIssues={view.slotIssues} readOnly
+      exportDate={today} />)}
+  </div>);
 }

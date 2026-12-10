@@ -22,7 +22,7 @@ type Props = {
   teamKind: TeamKind; onTeamKindChange?: (kind: TeamKind) => void; onRefresh: () => Promise<unknown>; active: boolean; offline: boolean;
   exportTarget: HTMLElement | null; exportDisabled: boolean;
 };
-type UsageCapture = { scope: ScheduleContent | 'all'; date: string; teamKind: TeamKind; summary: AllianceUsageSummary };
+type UsageCapture = { scopeLabel: string; date: string; teamKind: TeamKind; filters: string[]; summary: AllianceUsageSummary };
 const types: Array<UsageCombatType | 'all'> = ['all', 'Combat', 'Blast', 'Speed', 'Universal', 'Unknown'];
 const modeLabels: Record<ContentMode, string> = { published: '공용 추천', personal: '나의 편집', draft: '공동 초안' };
 
@@ -146,8 +146,13 @@ export function AllianceBattleUsage({ content, today, entities, mode, stored, te
     const play = teamKind === 'tagPlay' ? 'tag' : 'solo';
     const gear = equipment.replace(/[^a-z0-9-]/gi, '');
     const filename = ['MFF', scope, 'usage', play, type !== 'all' && type.toLowerCase(), equipment !== 'all' && gear, today].filter(Boolean).join('-');
+    const filters = [
+      type !== 'all' ? usageTypeLabels[type] : null,
+      equipment !== 'all' ? allianceUsageEquipmentLabel(equipment) : null,
+      deferredQuery.trim() ? `“${deferredQuery.trim()}”` : null,
+    ].filter((item): item is string => Boolean(item));
     setExportError('');
-    flushSync(() => setCapture({ scope: effectiveScope, date: today, teamKind, summary }));
+    flushSync(() => setCapture({ scopeLabel, date: today, teamKind, filters, summary }));
     try {
       const { renderAllianceBattleImage } = await import('@/lib/allianceBattleImage');
       if (!captureRef.current) throw new Error('추출할 사용 순위표 준비 실패');
@@ -185,8 +190,20 @@ export function AllianceBattleUsage({ content, today, entities, mode, stored, te
     <UsageTables summary={summary} />
     {capture ? createPortal(<div className={scheduleStyles.exportStage} aria-hidden="true" inert>
       <div ref={captureRef} className={`${styles.workspace} ${styles.exportSheet}`}>
-        <AllianceBattleSheetHeader content={capture.scope} today={capture.date} exportTeamKind={capture.teamKind} />
-        <div className={styles.card}><UsageNeeds summary={capture.summary} /></div>
+        <div className={styles.card}>
+          <AllianceBattleSheetHeader
+            title={capture.scopeLabel}
+            date={capture.date}
+            teamKind={capture.teamKind}
+            filters={capture.filters}
+            metrics={[
+              { label: '딜러', value: String(capture.summary.dealers.length), unit: '명' },
+              { label: '버퍼', value: String(capture.summary.buffers.length), unit: '명' },
+              { label: '필요 CTP', value: String(capture.summary.equipment.reduce((sum, item) => sum + item.count, 0)), unit: '개', tone: 'accent' },
+            ]}
+          />
+          <UsageNeeds summary={capture.summary} />
+        </div>
         <UsageTables summary={capture.summary} />
       </div>
     </div>, document.body) : null}

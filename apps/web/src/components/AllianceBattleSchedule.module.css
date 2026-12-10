@@ -1,31 +1,6 @@
 .resetButton { min-height:28px; padding:4px 8px; border:1px solid #dfe3e8; border-radius:6px; background:#fff; color:#4e5968; font-size:11px; font-weight:650; }
 .resetButton:disabled { opacity:.55; }
 .resetButton:hover:not(:disabled) { border-color:#b0b8c1; }
-.layout { padding:6px; }
-.roundSplit { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr)); align-items:start; gap:6px; }
-.chunk { min-width:0; overflow-x:auto; }
-.table { width:100%; min-width:540px; border-collapse:collapse; table-layout:fixed; font-size:12px; }
-.restrictionColumn { width:112px; }
-.cancelColumn { width:88px; }
-.table th,.table td { border:1px solid #000; vertical-align:middle; }
-.table td { padding:1px 2px; }
-.chunkTitle { height:22px; padding:2px 6px; background:#020617; color:#fde047; text-align:center; font-size:11px; font-weight:800; }
-.conditionTitle { padding:3px 6px; background:#f2f4f6; color:#4e5968; font-size:11px; font-weight:750; }
-.comboTitle { height:30px; padding:3px 6px; background:#fff; color:#1b64da; text-align:center; font-size:13px; font-weight:800; }
-.columnHeadings th { height:24px; padding:3px 4px; background:#fff; color:#334155; text-align:center; font-size:10px; font-weight:750; }
-.conditionCell,.roundCell { background:#fff; }
-.conditionContent,.emptyContent { display:flex; align-items:center; justify-content:center; min-height:64px; text-align:center; font-size:12px; line-height:1.3; font-weight:750; color:#020617; }
-.emptyContent { color:#64748b; }
-.roundContent { display:flex; min-height:64px; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
-.roundMeta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:76px; max-width:100%; border-top:1px solid #000; text-align:center; font-size:10px; line-height:1; font-weight:750; color:#334155; }
-.roundMeta span { padding-block:2px; }
-.roundMeta span:first-child { border-right:1px solid #000; }
-.noEffects { display:grid; height:24px; place-items:center; color:#94a3b8; font-size:12px; font-weight:750; }
-.iconStrip { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:2px; line-height:1; }
-.icon { display:grid; width:30px; height:30px; flex-shrink:0; place-items:center; padding:2px; background:#fff; }
-.smallIcon { width:24px; height:24px; padding:1px; }
-.team { display:grid; grid-template-columns:42px minmax(0,1fr); align-items:center; gap:4px; min-width:326px; max-width:440px; margin-inline:auto; }
-.members { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:4px; }
 .exportButton { display:inline-flex; min-height:30px; align-items:center; justify-content:center; gap:6px; padding:4px 8px; border:1px solid #bbd8ca; border-radius:5px; color:#08694c; font-size:12px; font-weight:700; white-space:nowrap; }
 .exportButton:hover { background:#edf5f1; }
 .exportDialog { width:min(460px,calc(100vw - 28px)); max-height:calc(100dvh - 28px); margin:auto; padding:22px; overflow:auto; border:1px solid #dce7e1; border-radius:14px; background:#fff; color:#142d23; box-shadow:0 20px 65px #10271d38; }
@@ -53,14 +28,12 @@
 .exportSpinner { animation:exportSpin 1s linear infinite; }
 .exportError { margin:8px 0 0; color:#9d3028; font-size:12px; }
 .exportStage { position:fixed; top:0; left:-10000px; pointer-events:none; }
-.exportSheet { display:grid; gap:8px; width:1100px; background:#fff; --alliance-member-name-size:8px; --alliance-member-name-weight:525; --alliance-member-name-color:#000; --alliance-member-top-padding:1px; }
-.exportSheet[data-both] { width:1780px; }
-.exportSheet .roundSplit { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.exportSheet .chunk { overflow:visible; }
-.exportSheet .team { grid-template-columns:minmax(0,1fr); min-width:0; max-width:350px; }
+.exportSheet { display:grid; gap:16px; width:1120px; padding:20px; background-color:#f4f6f8; }
+.exportSheet[data-both] { width:1920px; }
+.exportBoards { display:grid; align-items:start; gap:16px; }
+.exportSheet[data-both] .exportBoards { grid-template-columns:repeat(2,minmax(0,1fr)); }
 @keyframes exportSpin { to { transform:rotate(360deg); } }
 @media(prefers-reduced-motion:reduce) { .exportSpinner { animation:none; } }
-@media(max-width:550px) { .layout { padding:4px; } }
 
 /* mockup layout: header card · tabs + collab controls */
 .sheet { display: grid; gap: 10px; min-width: 0; color: #14191f; }

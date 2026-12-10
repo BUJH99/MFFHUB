@@ -1,49 +1,54 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { AllianceBattleTables } from './AllianceBattleSchedule';
+import { AllianceBattleImageBoards } from './AllianceBattleImageExport';
 import { buildRotationSheetCalendar, type ScheduleContent, type TeamKind } from '@/lib/allianceBattleSheet';
 import { allianceEntitiesToView, changeAllianceSlot, createAllianceSeed } from '@/lib/collabAlliance';
 
 const calendar = buildRotationSheetCalendar('2026-12-01');
 
-function renderTables(content: ScheduleContent, teamKind: TeamKind, secondaryTeamKind?: TeamKind, entities = createAllianceSeed(content)) {
+function renderBoards(content: ScheduleContent, teamKinds: TeamKind[], entities = createAllianceSeed(content)) {
   const view = allianceEntitiesToView(content, entities, calendar);
-  return renderToStaticMarkup(createElement(AllianceBattleTables, {
-    calendar: view.calendar, content, teamKind, secondaryTeamKind, teamsByKey: view.teamsByKey, roleOverrides: view.roleOverrides, image: true, readOnly: true,
+  return renderToStaticMarkup(createElement(AllianceBattleImageBoards, {
+    sources: [{ content, view }], teamKinds, today: '2026-12-01',
   }));
 }
 
-function findRound(html: string, round: number) {
-  return html.match(/<tr\b[\s\S]*?<\/tr>/g)?.find((row) => row.includes(`>${round}회차<`)) ?? '';
-}
-
 describe('alliance image schedule markup', () => {
-  it('exports every round, the selected play style and Infinity Challenge without the status rail', () => {
-    const html = renderTables('ABL', 'soloDeal');
-    expect(Array.from(html.matchAll(/>(\d+)회차</g), (match) => Number(match[1]))).toEqual(Array.from({ length: 28 }, (_, index) => index + 1));
-    expect(html.includes('ABL · Solo Play')).toBe(true);
-    expect(html.includes('ABL · Tag Play')).toBe(false);
-    expect(html.includes('alliance-battle-team-ready')).toBe(false);
-    const infinity = findRound(html, 3);
-    for (const name of ['인피니티', '챌린지', '메피스토', '사타나', '고스트 팬서']) expect(infinity.includes(name), name).toBe(true);
+  it('exports all 28 rounds without the status column or today highlight', () => {
+    const html = renderBoards('ABL', ['soloDeal']);
+    expect(html).toContain('data-testid="alliance-battle-round-chunk-1–14회"');
+    expect(html).toContain('data-testid="alliance-battle-round-chunk-15–28회"');
+    expect(Array.from(html.matchAll(/aria-label="(\d+)회차 [^"]+ 팀"/g), (match) => Number(match[1]))).toEqual(Array.from({ length: 28 }, (_, index) => index + 1));
+    expect(html).not.toContain('MFF DATA HUB');
+    expect(html).not.toContain('>조합표<');
+    expect(html).toMatch(/<time[^>]+datetime="2026-12-01"[^>]*>.*2026\.12\.01.*<\/time>/i);
+    expect(html).toMatch(/<h2[^>]*><span[^>]*>ABL<\/span> <span[^>]+data-play="soloDeal">.*Solo Play<\/span><\/h2>/i);
+    expect(html).not.toMatch(/>상태<\/span>|aria-label="조합 조건 (완료|보완 필요)/);
+    expect(html).not.toMatch(/>오늘<\/span>|data-today=/);
+    expect(html).toContain('인피니티 챌린지');
+    expect(html).toContain('data-alliance-member-slot="ABL:3:soloDeal:0"');
+    expect(html).toContain('메피스토');
+    expect(html).not.toContain('Tag Play');
+    expect(html).not.toContain('<table');
   });
 
-  it('shares identical teams and preserves different CTPs and roles in their own cells', () => {
-    const entities = createAllianceSeed('ABL');
-    const shared = findRound(renderTables('ABL', 'tagPlay', 'soloDeal', entities), 11);
-    expect(shared.match(/<td colSpan="2">/gi)).toHaveLength(1);
-    expect(shared.match(/data-alliance-member-slot=/g)).toHaveLength(3);
-    const edited = changeAllianceSlot(entities, 'ABL', 'ABL:11:soloDeal:0', { ctpId: 'rage', ctpGrade: 'brilliant', role: 'buffer' });
-    const separate = findRound(renderTables('ABL', 'tagPlay', 'soloDeal', edited), 11);
-    expect(separate.match(/<td colSpan="2">/gi) ?? []).toHaveLength(0);
-    expect(separate.match(/data-alliance-member-slot=/g)).toHaveLength(6);
+  it('keeps each play style and its saved CTP and role on its own board', () => {
+    const soloSlot = 'ABL:11:soloDeal:0';
+    const edited = changeAllianceSlot(createAllianceSeed('ABL'), 'ABL', soloSlot, { ctpId: 'none', role: 'buffer' });
+    const html = renderBoards('ABL', ['tagPlay', 'soloDeal'], edited);
+    const soloMember = html.match(new RegExp(`<li[^>]+data-alliance-member-slot="${soloSlot}"[\\s\\S]*?<\\/li>`))?.[0];
+    expect(html).toMatch(/>ABL<\/span> <span[^>]+data-play="tagPlay">.*Tag Play<\/span><\/h2>/);
+    expect(html).toMatch(/>ABL<\/span> <span[^>]+data-play="soloDeal">.*Solo Play<\/span><\/h2>/);
+    expect(html).toContain('data-alliance-member-slot="ABL:11:tagPlay:0"');
+    expect(soloMember).toContain('data-role="buffer"');
+    expect(soloMember).toContain('lucide-circle-off');
   });
 
-  it('spans both team columns for an empty ABX round', () => {
-    const empty = findRound(renderTables('ABX', 'tagPlay', 'soloDeal'), 3);
-    expect(empty.match(/<td colSpan="2" data-testid="alliance-battle-empty-combo">/gi)).toHaveLength(1);
-    expect(empty.match(/없음/g)).toHaveLength(1);
-    expect(empty.includes('인피니티')).toBe(false);
+  it('shows ABX rest rounds on each selected board', () => {
+    const html = renderBoards('ABX', ['tagPlay', 'soloDeal']);
+    expect(html.match(/data-testid="alliance-battle-empty-combo"/g)).toHaveLength(8);
+    expect(html).toContain('전투 없음');
+    expect(html).not.toContain('인피니티 챌린지');
   });
 });

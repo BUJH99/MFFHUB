@@ -1,5 +1,14 @@
 .workspace { container:alliance-usage / inline-size; display:grid; gap:10px; min-width:0; color:#14191f; --usage-accent:#08694c; --usage-line:#e0e5e9; }
-.exportSheet { width:1324px; padding:12px; background:#f5f6f8; }
+.exportSheet { width:1324px; padding:20px; gap:14px; background-color:#f4f6f8; }
+.exportSheet .card { padding:0; border:1px solid #dce2e8; border-radius:14px; overflow:hidden; box-shadow:0 2px 10px rgb(20 25 31 / 4%); }
+.exportSheet .needs { padding:14px 20px 16px; border-top:0; }
+.exportSheet .needsHeading { margin-bottom:8px; }
+.exportSheet .needsHeading h3,.exportSheet .needsHeading span { white-space:nowrap; }
+.exportSheet .needs li { padding:8px 12px; border-color:#e4eaef; border-radius:9px; background-color:#fafcfd; }
+.exportSheet .needs li span,.exportSheet .needs li strong { white-space:nowrap; }
+.exportSheet .tables { gap:14px; }
+.exportSheet .rolePanel { padding:2px 14px 10px; border-color:#d9e1e7; border-radius:14px; box-shadow:0 2px 10px rgb(20 25 31 / 4%); }
+.exportSheet .roleHeader h3,.exportSheet .roleHeader small { white-space:nowrap; }
 .card { padding:0 12px 10px; border:1px solid var(--usage-line); border-radius:12px; background:#fff; }
 .filters { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; min-height:44px; padding:6px 0; }
 .filters h2 { margin:0 4px 0 0; font-size:16px; font-weight:800; }

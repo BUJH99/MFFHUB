@@ -1,15 +1,11 @@
 'use client';
 
-import Image from '@/components/ui/MffImage';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
-import { AlertTriangle, BarChart3, CheckCircle2, History, LayoutList, LockKeyhole, Pencil, Settings2, Swords } from 'lucide-react';
+import { BarChart3, History, LayoutList, LockKeyhole, Pencil, Settings2, Swords } from 'lucide-react';
 import {
-  getCancelEffectIcons,
   getKstDateKey,
-  getRestrictionIcons,
   type AllianceBattleCalendarDay,
   type AllianceBattleCondition,
-  type AllianceBattleIcon,
   type AllianceBattleRestriction,
 } from '@/lib/allianceBattle';
 import {
@@ -18,10 +14,7 @@ import {
   type TeamKind,
   type PickerState,
   type RoleOverrides,
-  type BattleRoundChunk,
-  type TeamReadiness,
   type SheetCustomizations,
-  allianceBattleTeamTitle,
   allianceCatalogId,
   emptySheetCustomizations,
   readStoredCustomizations,
@@ -33,7 +26,7 @@ import {
   buildRotationSheetCalendar,
   sheetCustomizationStorageKey,
 } from '@/lib/allianceBattleSheet';
-import { allianceEntitiesToView, allianceEntityChanges, allianceMemberPayload, allianceRotationId, allianceTeamKey, applyAllianceCharacterCtps, changeAllianceSlot, createAllianceSeed, makeAllianceCondition, resolveAllianceReadEntities, restrictAlliancePersonalChanges, setPersonalAllianceCharacterCtp, validateAllianceEntities, type AllianceTeams, type AllianceSlotIssues, type BattleConditionPayload } from '@/lib/collabAlliance';
+import { allianceEntitiesToView, allianceEntityChanges, allianceMemberPayload, allianceRotationId, allianceSharedTeamRounds, allianceTeamKey, applyAllianceCharacterCtps, changeAllianceSlot, createAllianceSeed, makeAllianceCondition, resolveAllianceReadEntities, restrictAlliancePersonalChanges, setPersonalAllianceCharacterCtp, validateAllianceEntities, type AllianceSlotIssues, type BattleConditionPayload } from '@/lib/collabAlliance';
 import { CollaborationToolbar } from '@/components/CollaborationToolbar';
 import { AllianceBattleBoard } from '@/components/AllianceBattleBoard';
 import { AllianceAdminView, AllianceRequestWorkspace, AllianceUpdatesView, usePendingRequests } from '@/components/AllianceCollab';
@@ -48,39 +41,9 @@ import { getAccountScope, isCurrentAccountScope, subscribeScopedAccountData } fr
 import type { ContentEntity } from '@/lib/collaborationTypes';
 import styles from './AllianceBattleSchedule.module.css';
 
-function IconStrip({ icons, size = 'md' }: { icons: AllianceBattleIcon[]; size?: 'sm' | 'md' }) {
-  const sizeClass = size === 'sm' ? `${styles.icon} ${styles.smallIcon}` : styles.icon;
-
-  return (
-    <div className={styles.iconStrip}>
-      {icons.map((icon) => (
-        <span key={`${icon.kind}-${icon.key}`} className={sizeClass} title={icon.label}>
-          <Image src={icon.src} alt={icon.label} width={36} height={36} unoptimized className="block h-full w-full object-contain" />
-        </span>
-      ))}
-    </div>
-  );
-}
-
-const emptySlotIssues: AllianceSlotIssues = {};
 const emptyTeam = [null, null, null];
 
-function TeamBlock({
-  content,
-  round,
-  teamKind,
-  members,
-  label,
-  condition,
-  roleOverrides,
-  onToggleRole,
-  onOpenPicker,
-  readOnly,
-  slotIssues = emptySlotIssues,
-  variant = 'table',
-  image = false,
-  onClearSlot,
-}: {
+function EditorTeam({ content, round, teamKind, members, label, condition, roleOverrides, slotIssues, readOnly, onToggleRole, onOpenPicker, onClearSlot }: {
   content: ScheduleContent;
   round: number;
   teamKind: TeamKind;
@@ -88,237 +51,32 @@ function TeamBlock({
   label: string;
   condition?: AllianceBattleCondition;
   roleOverrides: RoleOverrides;
-  onToggleRole?: (slotKey: string) => void;
-  onOpenPicker?: (picker: PickerState) => void;
-  readOnly?: boolean;
-  slotIssues?: AllianceSlotIssues;
-  variant?: 'table' | 'editor';
-  image?: boolean;
-  onClearSlot?: (slotKey: string) => void;
+  slotIssues: AllianceSlotIssues;
+  readOnly: boolean;
+  onToggleRole: (slotKey: string) => void;
+  onOpenPicker: (picker: PickerState) => void;
+  onClearSlot: (slotKey: string) => void;
 }) {
-  let statusRail = null;
-  if (variant === 'table' && !image) {
-    const readiness = evaluateTeamReadiness(content, round, teamKind, members, roleOverrides);
-    const memberIssues = members.flatMap((_, index) => slotIssues[makeSlotKey(content, round, teamKind, index)] ?? []);
-    const visibleReadiness = { ready: readiness.ready && memberIssues.length === 0, reasons: [...readiness.reasons, ...new Set(memberIssues.map((issue) => issue.label))] };
-    statusRail = <TeamStatusRail teamKind={teamKind} readiness={visibleReadiness} />;
-  }
-
-  return (
-    <div className={variant === 'editor' ? 'grid grid-cols-1 gap-3 sm:grid-cols-3' : styles.team}>
-      {statusRail}
-      <div className={variant === 'editor' ? 'contents' : styles.members}>
-        {members.map((member, index) => {
-          const key = makeSlotKey(content, round, teamKind, index);
-          const slotLabel = `${index + 1}번`;
-          return (
-            <AllianceBattleMember
-              key={key}
-              member={member}
-              label={slotLabel}
-              slotKey={key}
-              role={getSlotRole(content, round, teamKind, index, roleOverrides, member)}
-              readOnly={readOnly}
-              issues={slotIssues[key]}
-              variant={variant}
-              onClear={onClearSlot ? () => onClearSlot(key) : undefined}
-              onToggleRole={member && onToggleRole ? () => onToggleRole(key) : undefined}
-              onCharacterClick={onOpenPicker ? () => onOpenPicker({ kind: 'character', slotKey: key, member: member ?? { id: '', name: '빈 슬롯', portraitUrl: '/icon.svg', ctp: 'Rage' }, label: `${round}회차 ${label} ${slotLabel}`, condition }) : undefined}
-              onCtpClick={member && onOpenPicker ? () => onOpenPicker({ kind: 'ctp', slotKey: key, member, label: `${round}회차 ${label} ${slotLabel}` }) : undefined}
-            />
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function TeamStatusRail({ teamKind, readiness }: { teamKind: TeamKind; readiness: TeamReadiness }) {
-  const title = readiness.ready ? '완료: CTP 조건 충족' : readiness.reasons.join(' / ');
-
-  return (
-    <div className="flex min-h-[64px] flex-col items-center justify-center gap-0.5 border-r border-slate-200 pr-0.5 text-center" title={title}>
-      <span className={`w-full rounded px-1 py-0.5 text-[9px] font-black leading-none ${teamKind === 'tagPlay' ? 'bg-blue-50 text-blue-700' : 'bg-purple-50 text-purple-700'}`}>
-        {teamKind === 'tagPlay' ? 'Tag' : 'Solo'}
-      </span>
-      <div className="flex items-center justify-center gap-0.5">
-        <span
-          data-testid="alliance-battle-team-ready-check"
-          className={`grid h-4 w-4 place-items-center rounded-full border ${readiness.ready ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-slate-200 bg-slate-50 text-slate-300'}`}
-          aria-label={readiness.ready ? '조합 조건 완료' : '조합 조건 미완료'}
-        >
-          <CheckCircle2 size={11} strokeWidth={3} />
-        </span>
-        <span
-          data-testid="alliance-battle-team-ready-warning"
-          className={`grid h-4 w-4 place-items-center rounded-full border ${readiness.ready ? 'border-slate-200 bg-slate-50 text-slate-300' : 'border-amber-400 bg-amber-300 text-slate-950'}`}
-          aria-label={readiness.ready ? '보완 없음' : '조합 조건 보완'}
-        >
-          <AlertTriangle size={10} strokeWidth={3} />
-        </span>
-      </div>
-      <span className={`text-[9px] font-black leading-none ${readiness.ready ? 'text-emerald-600' : 'text-amber-700'}`}>
-        {readiness.ready ? '완료' : '보완'}
-      </span>
-    </div>
-  );
-}
-
-function ScheduleRow({
-  day,
-  content,
-  teamKind,
-  roleOverrides,
-  onToggleRole,
-  onOpenPicker,
-  teamsByKey,
-  readOnly,
-  slotIssues,
-  image,
-  secondaryTeamKind,
-}: {
-  day: AllianceBattleCalendarDay;
-  content: ScheduleContent;
-  teamKind: TeamKind;
-  roleOverrides: RoleOverrides;
-  onToggleRole?: (slotKey: string) => void;
-  onOpenPicker?: (picker: PickerState) => void;
-  teamsByKey: AllianceTeams;
-  readOnly?: boolean;
-  slotIssues?: AllianceSlotIssues;
-  image?: boolean;
-  secondaryTeamKind?: TeamKind;
-}) {
-  const condition = content === 'ABX' ? day.abx : day.abl ?? day.infinite;
-  const isInfinityChallenge = condition?.content === 'Infinity Challenge';
-  const cancelIcons = getCancelEffectIcons(condition);
-  const teamKinds = secondaryTeamKind ? [teamKind, secondaryTeamKind] : [teamKind];
-  const teams = teamKinds.map((kind) => teamsByKey[allianceTeamKey(content, day.round, kind)]);
-  const [first, second] = teams;
-  const shared = secondaryTeamKind && (first ?? emptyTeam).every((member, index) => {
-    const other = second?.[index] ?? null;
-    if (!member || !other) return member === other;
-    return member.id === other.id && member.name === other.name && member.portraitUrl === other.portraitUrl && member.ctp === other.ctp
-      && getSlotRole(content, day.round, teamKind, index, roleOverrides, member) === getSlotRole(content, day.round, secondaryTeamKind, index, roleOverrides, other);
-  });
-
-  if (!condition && !teams.some(Boolean)) {
-    return (
-      <tr className={day.isToday ? 'bg-lime-50' : 'bg-white'}>
-        <td className={styles.conditionCell}>
-          <div className={styles.conditionContent}>
-            -
-          </div>
-        </td>
-        <td className={styles.roundCell}>
-          <div className={styles.roundContent}>
-            <div className={styles.noEffects}>-</div>
-            <div className={styles.roundMeta}>
-              <span>{day.round}회차</span>
-              <span>{day.dayName}</span>
-            </div>
-          </div>
-        </td>
-        <td colSpan={secondaryTeamKind ? 2 : undefined} data-testid="alliance-battle-empty-combo">
-          <div className={styles.emptyContent}>없음</div>
-        </td>
-      </tr>
-    );
-  }
-
-  return (
-    <tr className={day.isToday ? 'bg-lime-50' : 'bg-white'}>
-      <td className={styles.conditionCell}>
-        {isInfinityChallenge ? (
-          <div className={styles.conditionContent}>
-            인피니티<br />챌린지
-          </div>
-        ) : (
-          <div className={styles.conditionContent}>
-            <IconStrip icons={getRestrictionIcons(condition)} />
-          </div>
-        )}
-      </td>
-      <td className={styles.roundCell}>
-        <div className={styles.roundContent}>
-          <IconStrip icons={cancelIcons} size="sm" />
-          <div className={styles.roundMeta}>
-            <span>{day.round}회차</span>
-            <span>{day.dayName}</span>
-          </div>
-        </div>
-      </td>
-      {(shared ? teamKinds.slice(0, 1) : teamKinds).map((kind, index) => (
-        <td key={kind} colSpan={shared ? 2 : undefined}>
-          <TeamBlock
-            content={content}
-            round={day.round}
-            teamKind={kind}
-            members={teams[index] ?? emptyTeam}
-            label={usageTeamLabels[kind]}
-            condition={condition}
-            roleOverrides={roleOverrides}
-            onToggleRole={onToggleRole}
-            onOpenPicker={onOpenPicker}
-            readOnly={readOnly || !teams[index]}
-            slotIssues={slotIssues}
-            image={image}
-          />
-        </td>
-      ))}
-    </tr>
-  );
-}
-
-type AllianceTablesProps = { calendar: AllianceBattleCalendarDay[] } & Omit<Parameters<typeof ScheduleRow>[0], 'day'>;
-
-export function AllianceBattleTables({ calendar, ...rowProps }: AllianceTablesProps) {
-  const chunks: BattleRoundChunk[] = [
-    { label: '1-14회', days: calendar.slice(0, 14) },
-    { label: '15-28회', days: calendar.slice(14, 28) },
-  ];
-  return <div data-testid="alliance-battle-compact-table-layout" className={styles.layout}>
-    <div data-testid="alliance-battle-round-split" className={styles.roundSplit}>
-      {chunks.map((chunk) => <AllianceBattleTableChunk key={chunk.label} chunk={chunk} {...rowProps} />)}
-    </div>
+  return <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    {members.map((member, index) => {
+      const key = makeSlotKey(content, round, teamKind, index);
+      const slotLabel = `${index + 1}번`;
+      const pickerLabel = `${round}회차 ${label} ${slotLabel}`;
+      return <AllianceBattleMember
+        key={key}
+        member={member}
+        label={slotLabel}
+        slotKey={key}
+        role={getSlotRole(content, round, teamKind, index, roleOverrides, member)}
+        readOnly={readOnly}
+        issues={slotIssues[key]}
+        onClear={() => onClearSlot(key)}
+        onToggleRole={member ? () => onToggleRole(key) : undefined}
+        onCharacterClick={() => onOpenPicker({ kind: 'character', slotKey: key, member: member ?? { id: '', name: '빈 슬롯', portraitUrl: '/icon.svg', ctp: 'Rage' }, label: pickerLabel, condition })}
+        onCtpClick={member ? () => onOpenPicker({ kind: 'ctp', slotKey: key, member, label: pickerLabel }) : undefined}
+      />;
+    })}
   </div>;
-}
-
-function AllianceBattleTableChunk({ chunk, ...rowProps }: { chunk: BattleRoundChunk } & Omit<AllianceTablesProps, 'calendar'>) {
-  const { content, teamKind, secondaryTeamKind } = rowProps;
-  const teamKinds = secondaryTeamKind ? [teamKind, secondaryTeamKind] : [teamKind];
-  return (
-    <div data-testid={`alliance-battle-round-chunk-${chunk.label}`} className={styles.chunk}>
-      <table className={styles.table}>
-        <colgroup><col className={styles.restrictionColumn} /><col className={styles.cancelColumn} />{teamKinds.map((kind) => <col key={kind} />)}</colgroup>
-        <thead>
-          <tr>
-            <th className={styles.chunkTitle} colSpan={2 + teamKinds.length}>
-              {chunk.label}
-            </th>
-          </tr>
-          <tr>
-            <th className={styles.conditionTitle} colSpan={2}>
-              조건 / 해제
-            </th>
-            {teamKinds.map((kind) => <th key={kind} className={styles.comboTitle}>
-              {allianceBattleTeamTitle(content, kind)}
-            </th>)}
-          </tr>
-          <tr className={styles.columnHeadings}>
-            <th>조건</th>
-            <th>해제/회차</th>
-            <th colSpan={secondaryTeamKind ? 2 : undefined}>Team</th>
-          </tr>
-        </thead>
-        <tbody>
-          {chunk.days.map((day) => (
-            <ScheduleRow key={day.round} day={day} {...rowProps} />
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
 }
 
 type AllianceBattleView = 'schedule' | 'usage' | 'updates' | 'admin';
@@ -370,6 +128,7 @@ function AllianceBattleSheet({
   const [restrictionDraft, setRestrictionDraft] = useState<AllianceBattleRestriction[]>([]);
   const [cancelDraft, setCancelDraft] = useState<string[]>([]);
   const activeTeamLabel = usageTeamLabels[activeTeamKind];
+  const localAdmin = workspace.localAdmin;
 
   useEffect(() => {
     const hydrate = () => {
@@ -407,9 +166,15 @@ function AllianceBattleSheet({
   const commitEntities = (next: ContentEntity[], resetBase = false) => {
     if (readOnly || !isCurrentAccountScope(accountScopeRef.current)) return;
     if (personal) {
+      const previous = stored.documents?.[content];
+      const originalById = new Map(previous?.entities.map((entity) => [entity.id, entity]));
+      const displayedById = new Map(sourceEntities.map((entity) => [entity.id, entity]));
       const nextStored: SheetCustomizations = { ...stored, documents: { ...stored.documents, [content]: {
-        entities: resetBase ? next : restrictAlliancePersonalChanges(sourceEntities, next),
-        baseReleaseId: resetBase ? workspace.document?.publishedReleaseId ?? null : stored.documents?.[content] ? stored.documents[content]!.baseReleaseId : workspace.document?.publishedReleaseId ?? null,
+        entities: resetBase ? next : restrictAlliancePersonalChanges(
+          sourceEntities.map((entity) => originalById.get(entity.id) ?? entity),
+          next.filter((entity) => entity !== displayedById.get(entity.id)),
+        ),
+        baseReleaseId: !resetBase && previous ? previous.baseReleaseId : workspace.document?.publishedReleaseId ?? null,
       } } };
       if (resetBase && nextStored.characterCtpOverrides) {
         const overrides = { ...nextStored.characterCtpOverrides };
@@ -455,7 +220,13 @@ function AllianceBattleSheet({
   const conditionDirty = JSON.stringify([...restrictionDraft].sort()) !== JSON.stringify([...(currentCondition?.restrictions.filter((restriction) => restriction !== 'No Restrictions') ?? [])].sort()) || JSON.stringify([...cancelDraft].sort()) !== JSON.stringify([...(currentCondition?.cancelEffects ?? [])].sort());
   const resetConditionDraft = () => { setRestrictionDraft(currentCondition?.restrictions.filter((restriction) => restriction !== 'No Restrictions') ?? []); setCancelDraft(currentCondition?.cancelEffects ?? []); };
   const addTeam = () => { if (canManageRound && currentConditionEntity && !selectedTeam) commitEntities(changeAllianceSlot(sourceEntities, content, makeSlotKey(content, editingRound, activeTeamKind, 0), {})); };
-  const deleteTeam = () => { if (canManageRound && selectedTeam) commitEntities(sourceEntities.map((entity) => entity.id === selectedTeam.id ? { ...entity, deleted: true } : entity)); };
+  const deleteTeam = () => {
+    if (!canManageRound || !selectedTeam) return;
+    const rounds = allianceSharedTeamRounds(sourceEntities, editingRound);
+    commitEntities(sourceEntities.map((entity) => !entity.deleted && entity.payload.type === 'battle-team'
+      && entity.payload.teamKind === activeTeamKind && entity.payload.rotationId === selectedTeam.payload.rotationId
+      && rounds.includes(Number(entity.payload.roundNo)) ? { ...entity, deleted: true } : entity));
+  };
   const deleteCondition = () => { if (canManageRound && currentConditionEntity && !roundHasTeams) commitEntities(sourceEntities.map((entity) => entity.id === currentConditionEntity.id ? { ...entity, deleted: true } : entity)); };
   const clearSlot = (slotKey: string) => { if (canManageRound && canEditSlot(slotKey)) commitEntities(changeAllianceSlot(sourceEntities, content, slotKey, allianceMemberPayload(null, roleOverrides[slotKey] ?? 'buffer'))); };
   const hasNewPublishedVersion = personal && !workspace.loading && !workspace.offline && stored.documents?.[content] && stored.documents[content]?.baseReleaseId !== workspace.document?.publishedReleaseId;
@@ -467,12 +238,13 @@ function AllianceBattleSheet({
   const pendingRequests = usePendingRequests(workspace, requestRevision);
   const [seenVersion, setSeenVersion] = useState<number | null>(null);
   const latestVersion = workspace.release?.version ?? null;
-  useEffect(() => { try { setSeenVersion(Number(window.localStorage.getItem(seenKey(workspace.documentId))) || 0); } catch { setSeenVersion(0); } }, [workspace.documentId]);
+  const seenVersionKey = seenKey(localAdmin ? `local-admin:${workspace.documentId}` : workspace.documentId);
+  useEffect(() => { try { setSeenVersion(Number(window.localStorage.getItem(seenVersionKey)) || 0); } catch { setSeenVersion(0); } }, [seenVersionKey]);
   useEffect(() => {
     if (latestVersion == null || (activeView !== 'updates' && seenVersion !== 0)) return;
-    try { window.localStorage.setItem(seenKey(workspace.documentId), String(latestVersion)); } catch { /* storage unavailable */ }
+    try { window.localStorage.setItem(seenVersionKey, String(latestVersion)); } catch { /* storage unavailable */ }
     setSeenVersion(latestVersion);
-  }, [activeView, latestVersion, seenVersion, workspace.documentId]);
+  }, [activeView, latestVersion, seenVersion, seenVersionKey]);
   const hasUnseenVersion = Boolean(hasNewPublishedVersion) || (latestVersion != null && seenVersion != null && seenVersion > 0 && latestVersion > seenVersion);
   const tabs = viewTabs.filter((tab) => tab.id !== 'admin' || workspace.canEdit);
   const dayOf = (round: number) => calendar.find((day) => day.round === round);
@@ -494,11 +266,8 @@ function AllianceBattleSheet({
   const requestUpdated = () => setRequestRevision((value) => value + 1);
   const closeRequest = () => { setRequesting(false); requestButton.current?.focus(); };
   const modes = (['published', 'personal', 'draft'] as const).filter((mode) => mode !== 'draft' || workspace.canEdit);
-  const exportButton = <AllianceBattleImageExport current={{ content, entities: sourceEntities }} today={today} mode={workspace.mode} stored={stored} teamKind={activeTeamKind} offline={workspace.offline} disabled={imageExportDisabled}
-    renderTable={(source, teamKind, secondaryTeamKind) => {
-      const table = source.content === content ? view : allianceEntitiesToView(source.content, source.entities, baseCalendar);
-      return <AllianceBattleTables calendar={table.calendar} content={source.content} teamKind={teamKind} secondaryTeamKind={secondaryTeamKind} roleOverrides={table.roleOverrides} teamsByKey={table.teamsByKey} readOnly image />;
-    }} />;
+  const exportButton = <AllianceBattleImageExport current={{ content, view }} baseCalendar={baseCalendar} today={today}
+    mode={workspace.mode} stored={stored} teamKind={activeTeamKind} offline={workspace.offline} disabled={imageExportDisabled} />;
 
   return (
     <section className={styles.sheet}>
@@ -542,8 +311,8 @@ function AllianceBattleSheet({
         <div className={styles.controlsRight}>
           <div role="group" aria-label="보기 기준" className={styles.modeSwitch}>
             {modes.map((mode) => <button key={mode} type="button" aria-pressed={workspace.mode === mode} data-mode={mode} disabled={workspace.saving} onClick={() => { setRequesting(false); workspace.setMode(mode); }}
-              aria-label={mode === 'published' && workspace.release ? `공용 조합 v${workspace.release.version}` : undefined}>
-              {mode === 'published' ? <>공용{workspace.release ? <span className={styles.versionChip}>v{workspace.release.version}</span> : null}</> : mode === 'personal' ? '내 조합' : <><LockKeyhole size={12} aria-hidden="true" />작업실</>}
+              aria-label={mode === 'published' && workspace.release ? `${localAdmin ? '로컬 발행본' : '공용 조합'} v${workspace.release.version}` : undefined}>
+              {mode === 'published' ? <>{localAdmin ? '로컬 발행본' : '공용'}{workspace.release ? <span className={styles.versionChip}>v{workspace.release.version}</span> : null}</> : mode === 'personal' ? '내 조합' : <><LockKeyhole size={12} aria-hidden="true" />작업실</>}
             </button>)}
           </div>
           {workspace.mode !== 'draft' ? <button ref={requestButton} type="button" className={styles.requestToggle} aria-controls={requesting ? 'alliance-request-panel' : undefined} aria-expanded={requesting} disabled={!signedIn || workspace.loading || workspace.saving} title={!signedIn ? '로그인 후 요청' : undefined}
@@ -551,7 +320,7 @@ function AllianceBattleSheet({
           {activeView === 'usage' ? <span ref={setUsageExportTarget} className={styles.exportSlot} /> : activeView === 'schedule' ? exportButton : null}
         </div>
       </div>
-      <CollaborationToolbar workspace={workspace} personalEntities={personalEntities} personalBaseReleaseId={personalBase} compact statusOnly inlineValidation hasUnappliedChanges={workspace.mode === 'draft' && conditionDirty} />
+      <CollaborationToolbar workspace={workspace} personalEntities={personalEntities} personalBaseReleaseId={personalBase} compact statusOnly showPublish={!localAdmin && activeView !== 'admin'} inlineValidation hasUnappliedChanges={workspace.mode === 'draft' && conditionDirty} />
       <div id={`alliance-${content}-schedule`} role="tabpanel" aria-labelledby={`alliance-${content}-tab-schedule`} hidden={activeView !== 'schedule'} className={styles.panel}>
       {hasNewPublishedVersion && !requesting ? <p role="status" className={styles.staleNotice}>새 공용 버전 있음 · 내 조합은 기존 기준 유지 → 업데이트에서 바뀐 곳 가져오기</p> : null}
       {requesting && workspace.mode !== 'draft' ? <AllianceRequestWorkspace key={`${content}:${workspace.mode}:${personalBase ?? workspace.document?.publishedReleaseId ?? ''}`} content={content} baseCalendar={baseCalendar} teamKind={activeTeamKind} onTeamKindChange={setActiveTeamKind}
@@ -564,9 +333,9 @@ function AllianceBattleSheet({
         dirty={conditionDirty} disabled={!canManageRound} hasCondition={Boolean(currentConditionEntity)} hasTeam={Boolean(selectedTeam)} hasTeamsInRound={roundHasTeams}
         onApply={saveCondition} onReset={resetConditionDraft} onAddTeam={addTeam} onDeleteTeam={deleteTeam} onDeleteCondition={deleteCondition}
         roundIssueCounts={view.roundIssueCounts}
-      ><TeamBlock content={content} round={editingRound} teamKind={activeTeamKind}
+      ><EditorTeam content={content} round={editingRound} teamKind={activeTeamKind}
         members={view.teamsByKey[allianceTeamKey(content, editingRound, activeTeamKind)] ?? [null, null, null]}
-        label={activeTeamLabel} condition={currentCondition} roleOverrides={roleOverrides} slotIssues={view.slotIssues} variant="editor"
+        label={activeTeamLabel} condition={currentCondition} roleOverrides={roleOverrides} slotIssues={view.slotIssues}
         onToggleRole={toggleSlotRole} onOpenPicker={(next) => { if (canManageRound) setPicker(next); }} onClearSlot={clearSlot} readOnly={!canManageRound}
       /></AllianceBattleEditor> :
       <AllianceBattleBoard calendar={calendar} content={content} teamKind={activeTeamKind} onTeamKindChange={setActiveTeamKind} roleOverrides={roleOverrides} teamsByKey={view.teamsByKey} slotIssues={view.slotIssues}

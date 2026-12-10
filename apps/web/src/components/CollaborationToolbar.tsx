@@ -163,11 +163,13 @@ function PublishOrPropose({ kind, workspace, personalEntities, personalBaseRelea
   );
 }
 
-export function CollaborationToolbar({ workspace, personalEntities, personalBaseReleaseId, compact = false, statusOnly = false, inlineValidation = false, hasUnappliedChanges = false, inlineVersion = false, afterModeTabs, inlineNavigation = false }: {
+export function CollaborationToolbar({ workspace, personalEntities, personalBaseReleaseId, compact = false, statusOnly = false, showPublish = false, inlineValidation = false, hasUnappliedChanges = false, inlineVersion = false, afterModeTabs, inlineNavigation = false }: {
   workspace: CollaborativeWorkspace; personalEntities?: ContentEntity[]; personalBaseReleaseId?: string | null; compact?: boolean;
   inlineValidation?: boolean; hasUnappliedChanges?: boolean; inlineVersion?: boolean; afterModeTabs?: ReactNode;
   /** Page renders its own mode switch and collab buttons; show only draft actions + status. */
   statusOnly?: boolean;
+  /** Show the publish button alongside draft save even when statusOnly is enabled. */
+  showPublish?: boolean;
   inlineNavigation?: boolean;
 }) {
   const [panel, setPanel] = useState<'manage' | 'publish' | 'request' | 'changelog' | null>(null);
@@ -220,7 +222,7 @@ export function CollaborationToolbar({ workspace, personalEntities, personalBase
         <div className={styles.actions}>
           {workspace.mode === 'draft' ? <>
             <button type="button" disabled={hasUnappliedChanges || !workspace.dirty || workspace.saving || workspace.loading || workspace.offline || workspace.requiresCommandRetry} title={hasUnappliedChanges ? '회차 조건 먼저 적용 필요' : undefined} onClick={() => void run(() => workspace.saveDraft())}><Upload size={15} />초안 저장{workspace.dirty ? ` (${workspace.pendingChanges.length})` : ''}</button>
-            {!statusOnly && workspace.canPublish ? <button type="button" className={styles.primary} disabled={hasUnappliedChanges || workspace.dirty || workspace.saving || workspace.loading || workspace.validationIssues.length > 0 || workspace.serverEntities.length === 0} title={hasUnappliedChanges ? '회차 조건 먼저 적용 필요' : inlineValidation && workspace.validationIssues.length ? '캐릭터 옆 확인 표시를 검토한 뒤 발행 가능' : undefined} onClick={() => setPanel('publish')}><Send size={15} />발행</button> : null}
+            {(!statusOnly || showPublish) && workspace.canPublish ? <button type="button" className={styles.primary} disabled={hasUnappliedChanges || workspace.dirty || workspace.saving || workspace.loading || workspace.validationIssues.length > 0 || workspace.serverEntities.length === 0} title={hasUnappliedChanges ? '회차 조건 먼저 적용 필요' : workspace.dirty ? '초안 저장 후 발행 가능' : inlineValidation && workspace.validationIssues.length ? '캐릭터 옆 확인 표시를 검토한 뒤 발행 가능' : undefined} onClick={() => setPanel('publish')}><Send size={15} />발행</button> : null}
           </> : null}
           {!statusOnly && workspace.mode !== 'draft' ? <button type="button" disabled={!signedIn || workspace.saving} title={!signedIn ? '로그인 후 요청' : undefined} onClick={() => setPanel('request')}>
             <Send size={15} />수정 요청{workspace.mode === 'personal' && proposalChanges.length ? <b className={styles.count}>{proposalChanges.length}</b> : null}</button> : null}
@@ -229,7 +231,7 @@ export function CollaborationToolbar({ workspace, personalEntities, personalBase
           {!statusOnly && !inlineNavigation && workspace.canEdit ? <button type="button" disabled={workspace.saving} onClick={() => setPanel('manage')}><Settings2 size={15} />관리{pendingRequests ? <b className={styles.count} aria-label={`대기 ${pendingRequests}건`}>{pendingRequests}</b> : null}</button> : null}
         </div>
       </div>}
-      {!compact || workspace.loading || workspace.saving || workspace.offline || workspace.dirty ? <div className={styles.statusRow}>
+      {!compact || workspace.mode === 'draft' || workspace.loading || workspace.saving || workspace.offline || workspace.dirty ? <div className={styles.statusRow}>
         <p role="status" aria-live="polite">
           {workspace.loading || workspace.saving ? <Loader2 size={15} className={styles.spinner} /> : workspace.offline ? <WifiOff size={15} /> : workspace.dirty ? <Cloud size={15} /> : <Check size={15} />}
           {workspace.mode === 'personal' ? signedIn ? '내 계정에 저장되는 개인 수정본' : '이 브라우저의 게스트 수정본' : workspace.status}
@@ -239,7 +241,7 @@ export function CollaborationToolbar({ workspace, personalEntities, personalBase
       {workspace.error || actionError ? <p role="alert" className={styles.error}><AlertCircle size={16} />{actionError || workspace.error}</p> : null}
       {workspace.requiresSaveRetry ? <p className={styles.notice}>이전 저장의 결과 확인 실패 · 편집자 작업실에서 초안 저장을 다시 누르면 같은 요청을 확인하며, 확인 후 편집을 이어갈 수 있음</p> : null}
       {workspace.requiresCommandRetry ? <div className={styles.notice}>이전 작업의 결과 확인 실패 · 같은 요청을 다시 확인한 뒤 작업 계속<button type="button" disabled={workspace.saving || workspace.loading} onClick={() => void run(workspace.retryCommand)}>작업 결과 다시 확인</button></div> : null}
-      {!workspace.hasPublished && !workspace.loading && (!compact || (workspace.isAdmin && workspace.document.draftRevision === 0)) ? <div className={styles.notice}>{!compact ? '첫 공용 버전 미발행 · 조회 화면은 기존 기본 자료 표시' : null}
+      {!workspace.hasPublished && !workspace.loading && (!compact || workspace.mode === 'draft' || (workspace.isAdmin && workspace.document.draftRevision === 0)) ? <div className={styles.notice}>{!compact || workspace.mode === 'draft' ? '첫 공용 버전 미발행 · 발행해야 공용 화면에 반영됨' : null}
         {workspace.isAdmin && workspace.document.draftRevision === 0 ? <button type="button" disabled={workspace.saving} onClick={() => void run(workspace.initialize)}>기본 자료로 초안 만들기</button> : null}
       </div> : null}
       {workspace.mode === 'draft' && !inlineValidation && workspace.validationIssues.length ? <details className={styles.validation}><summary>발행 전 확인할 항목 {workspace.validationIssues.length}개</summary><ul>{workspace.validationIssues.slice(0,60).map((issue,index) => <li key={`${index}:${issue}`}>{issue}</li>)}</ul>{workspace.validationIssues.length>60 ? <p>나머지 {workspace.validationIssues.length-60}개도 함께 확인 필요</p> : null}</details> : null}

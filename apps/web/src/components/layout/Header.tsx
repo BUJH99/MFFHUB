@@ -1,5 +1,7 @@
 'use client';
 
+import { isLocalAdmin } from '@/lib/localAdmin';
+
 import { accountStorage, subscribeAccountData } from '@/lib/accountStorage';
 import { notifyPersonalDataHydrated } from '@/lib/personalization';
 import { openOverlayFocus } from '@/lib/useModalDialog';
@@ -521,6 +523,7 @@ function SearchPanel({ onSelect, onClose }: { onSelect?: (section: Section) => v
 }
 
 export function Header({ section, onSelect, onOpenMobileMenu }: { section: Section; onSelect?: (section: Section) => void; onOpenMobileMenu?: () => void }) {
+  const localAdmin = isLocalAdmin();
   const [openPanel, setOpenPanel] = useState<HeaderPanel>(null);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('appearance');
   const [uiPreferences, setUiPreferences] = useState<UiPreferences>(defaultUiPreferences);
@@ -581,8 +584,10 @@ export function Header({ section, onSelect, onOpenMobileMenu }: { section: Secti
             <span className={styles.agentLevel}>Agent Lv. {profile.agentLevel}</span>
             <span className={styles.vip}><Crown size={21} aria-hidden="true" /> VIP {profile.vip}</span>
           </div>
-          <div className={styles.auth}><AuthButton /></div>
-          <PersonalSyncIndicator onOpen={() => openSettings('data')} />
+          {localAdmin ? <div className="flex items-center gap-2 text-sm"><span className="font-semibold text-emerald-800">로컬 관리자</span><button type="button" onClick={() => window.location.assign('/')} className="rounded border border-slate-200 px-2 py-1 text-slate-700">나가기</button></div> : <>
+            <div className={styles.auth}><AuthButton /></div>
+            <PersonalSyncIndicator onOpen={() => openSettings('data')} />
+          </>}
           <IconButton label="메뉴 검색" active={openPanel === 'search'} onClick={() => setOpenPanel('search')}>
             <Search size={22} aria-hidden="true" />
           </IconButton>

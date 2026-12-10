@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 import { accountStorage, getAccountScope, isCurrentAccountScope } from './accountStorage';
 import { getScopedAccessToken } from './personalDataScope';
+import { isLocalAdmin } from './localAdmin';
 import type { ContentChange, ContentCommandResult, ContentEntity, ContentManagement, ContentSnapshot } from './collaborationTypes';
 
 const unconfiguredServerMessage = '공동 편집 서버가 설정 안 됨';
@@ -8,6 +9,7 @@ const publishedCacheKey = (documentId: string) => `mff-data-hub:collab-cache:v1:
 let supportsConditionalRead = true;
 
 export function readCachedPublishedContent(documentId: string): ContentSnapshot | null {
+  if (isLocalAdmin()) return null;
   try {
     const cached = JSON.parse(accountStorage.getItem(publishedCacheKey(documentId)) ?? 'null') as ContentSnapshot | null;
     // A cached release can be viewed but cannot authorize a server write.
@@ -117,6 +119,10 @@ async function rpc<T>(name: string, params: Record<string, unknown>, authenticat
 }
 
 export async function readContent(documentId: string, mode: 'published' | 'draft') {
+  if (isLocalAdmin()) {
+    const { readLocalContent } = await import('./localContent');
+    return readLocalContent(documentId, mode);
+  }
   const owner = getAccountScope();
   const cached = mode === 'published' ? readCachedPublishedContent(documentId) : null;
   type SnapshotResponse = Omit<ContentSnapshot, 'entities'> & { entities: ContentEntity[] | null };
@@ -155,15 +161,18 @@ export async function readContent(documentId: string, mode: 'published' | 'draft
 }
 
 export function commandContent(documentId: string, operation: string, payload: Record<string, unknown>, requestId = crypto.randomUUID()) {
+  if (isLocalAdmin()) return import('./localContent').then(({ commandLocalContent }) => commandLocalContent(documentId, operation, payload, requestId));
   return rpc<ContentCommandResult>('collab_command', { p_document_id: documentId, p_operation: operation, p_payload: payload, p_request_id: requestId }, true);
 }
 
 /** Release history and the caller's own proposals (anyone who can read the document). */
 export function historyContent(documentId: string) {
+  if (isLocalAdmin()) return import('./localContent').then(({ localContentHistory }) => localContentHistory(documentId));
   return rpc<Pick<ContentManagement, 'releases' | 'proposals'>>('collab_history', { p_document_id: documentId }, false);
 }
 
 export function manageContent(documentId: string) {
+  if (isLocalAdmin()) return import('./localContent').then(({ manageLocalContent }) => manageLocalContent(documentId));
   return rpc<ContentManagement>('collab_manage', { p_document_id: documentId }, true);
 }
 
