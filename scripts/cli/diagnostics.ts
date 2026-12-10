@@ -194,8 +194,6 @@ export async function collectDoctorChecks(host: string, port: number): Promise<C
   const thanosGenerated = path.join(ROOT, "packages", "data", "generated", "thanosvibs.json");
   const worldbossGenerated = path.join(ROOT, "packages", "data", "generated", "worldboss.json");
   const csvDir = path.join(ROOT, "supabase", "imports");
-  const preview = path.join(ROOT, "OPEN_ME_FIRST.html");
-  const standalone = path.join(ROOT, "standalone", "index.html");
   const portAvailable = await isPortAvailable(host, port);
 
   addCheck(checks, existsSync(packageJson) ? "ok" : "fail", "repo root", existsSync(packageJson) ? ROOT : "package.json not found");
@@ -223,8 +221,6 @@ export async function collectDoctorChecks(host: string, port: number): Promise<C
   addCheck(checks, existsSync(thanosGenerated) ? "ok" : "warn", "thanosvibs.json", existsSync(thanosGenerated) ? "present" : "run mff sync thanosvibs");
   addCheck(checks, existsSync(worldbossGenerated) ? "ok" : "warn", "worldboss.json", existsSync(worldbossGenerated) ? "present" : "run mff sync worldboss");
   addCheck(checks, existsSync(csvDir) ? "ok" : "warn", "supabase imports", existsSync(csvDir) ? `${readdirSync(csvDir).filter((name) => name.endsWith(".csv")).length} csv files` : "missing supabase/imports");
-  addCheck(checks, existsSync(preview) ? "ok" : "warn", "root preview", existsSync(preview) ? "OPEN_ME_FIRST.html exists" : "missing");
-  addCheck(checks, existsSync(standalone) ? "ok" : "warn", "standalone preview", existsSync(standalone) ? "standalone/index.html exists" : "missing");
 
   return checks;
 }

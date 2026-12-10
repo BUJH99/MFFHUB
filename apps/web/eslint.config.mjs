@@ -13,7 +13,6 @@ const eslintConfig = [
       'next-env.d.ts',
       'tsconfig.tsbuildinfo',
       'public/**',
-      'standalone/**',
       'supabase/**',
     ],
   },

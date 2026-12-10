@@ -1,11 +1,9 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { TEST_ALIASES, MAP_TOPICS } from './registry';
 import { hasFlag, getOption } from './arguments';
 import {
   ROOT,
-  WEB_DIR,
   MOBILE_DIR,
   DEFAULT_HOST,
   DEFAULT_PORT,
@@ -176,24 +174,6 @@ export async function commandOpen(args: string[]): Promise<number> {
   return 0;
 }
 
-export async function commandPreview(args: string[]): Promise<number> {
-  const target = args.find((arg) => !arg.startsWith("-")) ?? "root";
-  const previewPath = target === "standalone"
-    ? path.join(ROOT, "standalone", "index.html")
-    : target === "web"
-      ? path.join(WEB_DIR, "OPEN_ME_FIRST.html")
-      : path.join(ROOT, "OPEN_ME_FIRST.html");
-
-  if (!existsSync(previewPath)) {
-    console.error(`[mff] Preview file not found: ${path.relative(ROOT, previewPath)}`);
-    return 1;
-  }
-
-  console.log(`[mff] Opening static preview: ${path.relative(ROOT, previewPath)}`);
-  openTarget(pathToFileURL(previewPath).href);
-  return 0;
-}
-
 export async function commandMobile(args: string[]): Promise<number> {
   const subcommand = args.find((arg) => !arg.startsWith("-")) ?? "start";
   if (!existsSync(path.join(MOBILE_DIR, "package.json"))) {
@@ -256,7 +236,6 @@ Core:
   doctor [--strict] [--json] [--host 127.0.0.1] [--port 3700]
   dev [--host 127.0.0.1] [--port 3700] [--open]
   open [--host 127.0.0.1] [--port 3700]
-  preview [root|web|standalone]
   install
   build
   start [--port 3700]

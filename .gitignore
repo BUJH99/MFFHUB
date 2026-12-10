@@ -16,6 +16,8 @@ packages/data/generated/debug/
 supabase/.temp/
 
 .playwright-cli/
+.wrangler/
+paseo_progress/
 *.log
 
 # Local mockups, browser captures, scratch work, and cleanup archives.

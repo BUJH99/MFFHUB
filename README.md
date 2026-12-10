@@ -15,10 +15,10 @@
 npm install
 ```
 
-Windows에서는 더블클릭용 설치 파일도 있습니다. 🪟
+Windows 터미널에서는 전용 CLI로 의존성을 설치할 수 있습니다.
 
 ```powershell
-.\INSTALL_DEPENDENCIES_WINDOWS.bat
+.\mff.bat install
 ```
 
 ### 🧪 개발 서버 실행
@@ -41,21 +41,11 @@ npm run dev
 http://127.0.0.1:3700
 ```
 
-### 🪄 무설치 프리뷰
+Windows에서는 `MFF_GUI.bat` 또는 `MFF_HUB.bat`를 열어 개발 서버, 검증, 빌드 및 배포를 실행할 수 있습니다.
 
-Next.js 서버 없이 정적 미리보기만 보고 싶을 때:
+### 로컬 관리자 점검
 
-```powershell
-.\mff.bat preview root
-```
-
-직접 열 수 있는 파일도 있습니다.
-
-```txt
-OPEN_ME_FIRST.html
-standalone/index.html
-apps/web/OPEN_ME_FIRST.html
-```
+개발 서버의 시작 화면에서 **로컬 관리자**를 선택하면 테스트용 관리자 콘솔이 열립니다. 테스트 계정, 공용 자료 편집과 발행, 게시판을 점검할 수 있으며 변경 내용은 브라우저에 저장됩니다.
 
 ---
 
@@ -144,7 +134,7 @@ apps/web/OPEN_ME_FIRST.html
 
 ## 🤝 티어리스트·ABX/ABL 공동 편집
 
-공용 추천 자료와 개인 수정본을 분리하고, 편집자가 함께 초안을 만든 뒤 발행자가 검토해 공개하는 구조입니다. 아래 운영 상태는 **2026-10-17 기준**입니다. DB 마이그레이션 `20261017131821_collaborative_content.sql`, `20261017135117_allow_tier_context_roles.sql`은 적용되었으며, **새 협업 UI는 아직 배포하지 않았습니다.** 로컬 개발 화면에서 확인할 수 있고, 운영 웹사이트 반영에는 별도 웹앱 배포가 필요합니다.
+공용 추천 자료와 개인 수정본을 분리하고, 편집자가 함께 초안을 만든 뒤 발행자가 검토해 공개하는 구조입니다. 아래 표는 2026-10-17에 협업 자료를 처음 초기화할 때의 기록입니다.
 
 | 문서 ID | 화면 | 초기 데이터 | 현재 서버 상태 |
 |---|---|---|---|
@@ -293,17 +283,14 @@ MFF_DATA_HUB/
 │  ├─ schema.sql                   # 🧱 Supabase SQL 스냅샷
 │  └─ imports/                     # 📥 CSV import / seed SQL
 │
-├─ standalone/                     # 🪄 서버 없이 여는 정적 HTML 프리뷰
 ├─ output/<작업명>/                # 📦 목업·QA 캡처·임시 스크립트·로그 (Git/테스트 제외)
+├─ MFF_GUI.bat                     # 🪟 Windows GUI 런처
+├─ MFF_HUB.bat                     # 🪟 Windows 터미널 런처
 ├─ mff.bat                         # 🧨 Windows 전용 MFF CLI 런처
 ├─ package.json                    # 🧵 루트 workspace / npm scripts
 ├─ vitest.config.ts                # 🧪 실제 React 모듈 테스트·별칭·산출물 제외
 ├─ drizzle.config.ts               # 🗄️ Drizzle Kit 설정
 ├─ .env.example                    # 🔐 환경변수 예시
-├─ OPEN_ME_FIRST.html              # 👀 루트 정적 프리뷰
-├─ INSTALL_DEPENDENCIES_WINDOWS.bat# 🪟 Windows 설치 helper
-├─ START_DEV_WINDOWS.bat           # 🪟 Windows dev helper
-├─ SYNC_THANOSVIBS_WINDOWS.bat     # 🪟 Windows sync helper
 └─ README.md                       # 📘 이 문서
 ```
 
@@ -368,9 +355,6 @@ npm run hub -- <command> [options]
 .\mff.bat dev
 .\mff.bat dev --host 127.0.0.1 --port 3700 --open
 .\mff.bat open
-.\mff.bat preview root
-.\mff.bat preview web
-.\mff.bat preview standalone
 .\mff.bat install
 .\mff.bat build
 .\mff.bat start --port 3700

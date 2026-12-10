@@ -9,7 +9,7 @@ Work from the checkout containing `mff.bat`, `apps/web`, `packages/data`, and `s
 
 ## Boundaries that matter
 
-- The product is the Next.js static-export web app in `apps/web`. `apps/mobile` is an independent Expo shell. `standalone/index.html` and `OPEN_ME_FIRST.html` are legacy convenience previews.
+- The product is the Next.js static-export web app in `apps/web`. `apps/mobile` is an independent Expo shell. Windows launchers live in `MFF_GUI.bat`, `MFF_HUB.bat`, `mff.bat`, and `scripts/windows/`.
 - Account data crosses guest, signed-in, and offline states. Use `apps/web/src/lib/accountStorage.ts` for scoped access and `personalDataScope.ts` for identity checks. Preserve logical keys, legacy reads, and pending-write recovery. ABX/ABL and tier lists also have separate personal and collaborative document flows. Verify the reader and writer for the path you change.
 - Reuse the existing selection, identity, and asset helpers. PvP formation rules are owned by each mode. Team Battle Arena's Lineup and BEST have separate order, names, and slot keys. Older shared members seed BEST before a Lineup write or reset. An explicit empty slot is valid persisted data.
 - Catalog sync and a release are separate. Runtime catalog JSON and hashed public images are generated from checked-in inputs. The production app can render the catalog from its static bundle. Live Supabase seed tables, collaborative documents, and personal storage have their own owners and update paths.

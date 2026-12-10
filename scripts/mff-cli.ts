@@ -11,7 +11,6 @@ import {
   commandDb,
   commandTest,
   commandOpen,
-  commandPreview,
   commandMobile,
   commandMap,
   printHelp,
@@ -68,9 +67,6 @@ async function main(): Promise<number> {
   }
   if (command === "open") {
     return commandOpen(args);
-  }
-  if (command === "preview") {
-    return commandPreview(args);
   }
   if (command === "ios") {
     const [subcommand = "note"] = args;
