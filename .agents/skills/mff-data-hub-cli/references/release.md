@@ -34,8 +34,7 @@ The local and production versions below identify the same named migrations. Comp
 | `tier_release_request_notices` | `20261204011730` | `20261203180952` |
 | `require_account_invitations` | `20261203043648` | `20261203182041` |
 | `compact_personal_sync_requests` | `20261203043651` | `20261203182043` |
-| `require_account_invitations` | `20261203043648` | `20261203182041` |
-| `compact_personal_sync_requests` | `20261203043651` | `20261203182043` |
+| `fix_alliance_species_tag_validation` | `20261210073000` | `20261210073037` |
 
 ## Publish and verify
 
