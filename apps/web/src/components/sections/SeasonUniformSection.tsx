@@ -18,6 +18,7 @@ type SeasonName = '봄' | '여름' | '할로윈' | '홀리데이';
 
 type SeasonHero = {
   name: string;
+  portraitId: string;
   imageUrl: string;
 };
 
@@ -37,17 +38,17 @@ type RecommendationRow = {
   heroes: SeasonHero[];
 };
 
-const portrait = (slug: string) => `/mff-assets/characters/${slug}.webp`;
-const hero = (name: string, slug: string): SeasonHero => ({ name, imageUrl: portrait(slug) });
+/** `portraitId` is the catalog uniform id; its image lives under mff-assets/uniforms. */
+const hero = (name: string, portraitId: string): SeasonHero => ({ name, portraitId, imageUrl: `/mff-assets/uniforms/${portraitId}.webp` });
 
-const seasonUniforms: SeasonBlock[] = [
+export const seasonUniforms: SeasonBlock[] = [
   {
     name: '봄',
     rows: [
       {
         gender: '여성',
         heroes: {
-          2022: hero('그웬풀', 'gwenpool4'),
+          2022: hero('그웬풀', 'gwenpool3'),
           2023: hero('스쿼럴 걸', 'squirrelgirl2'),
           2024: hero('사타나', 'satana2'),
           2025: hero('크레센트', 'crescent3'),
@@ -57,8 +58,8 @@ const seasonUniforms: SeasonBlock[] = [
       {
         gender: '남성',
         heroes: {
-          2022: hero('데드풀', 'deadpool7'),
-          2023: hero('타노스', 'thanos6'),
+          2022: hero('데드풀', 'deadpool6'),
+          2023: hero('타노스', 'thanos5'),
           2024: hero('엔젤', 'angel3'),
           2025: hero('에인션트 원', 'ancientone3'),
           2026: hero('스트라이프', 'stryfe2'),
@@ -72,10 +73,10 @@ const seasonUniforms: SeasonBlock[] = [
       {
         gender: '여성',
         heroes: {
-          2020: hero('인챈트리스', 'enchantress2'),
+          2020: hero('인챈트리스', 'enchantress1'),
           2021: hero('실크', 'silk2'),
-          2022: hero('스톰', 'storm5'),
-          2023: hero('루나 스노우', 'lunasnow5'),
+          2022: hero('스톰', 'storm4'),
+          2023: hero('루나 스노우', 'lunasnow4'),
           2024: hero('사일록', 'psylocke4'),
           2025: hero('엠마 프로스트', 'emmafrost4'),
           2026: hero('진 그레이', 'jeangrey4'),
@@ -84,11 +85,11 @@ const seasonUniforms: SeasonBlock[] = [
       {
         gender: '남성',
         heroes: {
-          2020: hero('케이블', 'cable5'),
-          2021: hero('퀵실버', 'quicksilver4'),
+          2020: hero('케이블', 'cable3'),
+          2021: hero('퀵실버', 'quicksilver3'),
           2022: hero('아이스맨', 'iceman2'),
           2023: hero('미스테리오', 'mysterio2'),
-          2024: hero('온두', 'yondu3'),
+          2024: hero('욘두', 'yondu3'),
           2025: hero('그루트', 'groot6'),
           2026: hero('샌드맨', 'sandman1'),
         },
@@ -112,7 +113,7 @@ const seasonUniforms: SeasonBlock[] = [
         gender: '남성',
         heroes: {
           2022: hero('블랙 볼트', 'blackbolt4'),
-          2023: hero('고스트 라이더', 'ghostrider5'),
+          2023: hero('고스트 라이더', 'ghostrider4'),
           2024: hero('어보미네이션', 'abomination1'),
           2025: hero('마일즈 모랄레스', 'milesmorales5'),
           2026: hero('레드 스컬', 'redskull3'),
@@ -126,10 +127,10 @@ const seasonUniforms: SeasonBlock[] = [
       {
         gender: '여성',
         heroes: {
-          2019: hero('그웬풀', 'gwenpool4'),
+          2019: hero('그웬풀', 'gwenpool2'),
           2020: hero('화이트 폭스', 'whitefox2'),
           2021: hero('블랙 캣', 'blackcat3'),
-          2022: hero('매직', 'magik3'),
+          2022: hero('매직', 'magik2'),
           2023: hero('로그', 'rogue4'),
           2024: hero('샤론 로저스', 'sharonrogers6'),
           2025: hero('매들린 프라이어', 'madelynepryor1'),
@@ -138,9 +139,9 @@ const seasonUniforms: SeasonBlock[] = [
       {
         gender: '남성',
         heroes: {
-          2019: hero('데드풀', 'deadpool'),
-          2020: hero('그루트', 'groot6'),
-          2021: hero('킹핀', 'kingpin3'),
+          2019: hero('데드풀', 'deadpool3'),
+          2020: hero('그루트', 'groot4'),
+          2021: hero('킹핀', 'kingpin2'),
           2022: hero('매그니토', 'magneto3'),
           2023: hero('필 콜슨', 'philcoulson2'),
           2024: hero('갬빗', 'gambit2'),
@@ -161,7 +162,7 @@ const pvpRecommendations: RecommendationRow[] = [
 const pveRecommendations: RecommendationRow[] = [
   { season: '봄', gender: '여성', heroes: [hero('사타나', 'satana2'), hero('크레센트', 'crescent3'), hero('크리스탈', 'crystal3')] },
   { season: '봄', gender: '남성', heroes: [hero('에인션트 원', 'ancientone3')] },
-  { season: '여름', gender: '남성', heroes: [hero('온두', 'yondu3'), hero('미스테리오', 'mysterio2')] },
+  { season: '여름', gender: '남성', heroes: [hero('욘두', 'yondu3'), hero('미스테리오', 'mysterio2')] },
   { season: '할로윈', gender: '여성', heroes: [hero('신', 'sin1'), hero('모건 르 페이', 'morganlefay1'), hero('메두사', 'medusa3')] },
   { season: '할로윈', gender: '남성', heroes: [hero('마일즈 모랄레스', 'milesmorales5'), hero('어보미네이션', 'abomination1')] },
   { season: '홀리데이', gender: '여성', heroes: [hero('화이트 폭스', 'whitefox2'), hero('블랙 캣', 'blackcat3'), hero('로그', 'rogue4')] },
@@ -174,6 +175,8 @@ const totalUniforms = seasonUniforms.reduce(
 );
 
 const seasonUniformOwnershipStorageKey = 'mff-data-hub:season-uniform-ownership:v1';
+/** Keys saved before a name fix, mapped to the current key so ownership survives. */
+const legacyOwnershipKeys: Record<string, string> = { '여름:남성:2024:온두': '여름:남성:2024:욘두' };
 
 const getSeasonUniformKey = (season: SeasonName, gender: Gender, year: Year, character: SeasonHero) =>
   `${season}:${gender}:${year}:${character.name}`;
@@ -346,7 +349,8 @@ export function SeasonUniformSection() {
       try {
         const storedKeys = accountStorage.getItem(seasonUniformOwnershipStorageKey);
         const parsedKeys: unknown = storedKeys ? JSON.parse(storedKeys) : [];
-        if (Array.isArray(parsedKeys)) keys = parsedKeys.filter((key): key is string => typeof key === 'string' && seasonUniformKeySet.has(key));
+        if (Array.isArray(parsedKeys)) keys = parsedKeys.map((key) => typeof key === 'string' ? legacyOwnershipKeys[key] ?? key : key)
+          .filter((key): key is string => typeof key === 'string' && seasonUniformKeySet.has(key));
       } catch {
         keys = [];
       }
