@@ -2,13 +2,13 @@
 
 import Image from '@/components/ui/MffImage';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ArrowRight, Check, ChevronRight, GripVertical, RefreshCw, Search, Shield, Swords, UserRoundPlus, X } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Check, ChevronDown, GripVertical, RefreshCw, Search, Shield, Swords, UserRoundPlus, X } from 'lucide-react';
 import { getRestrictionIcons, restrictionIconSrc, restrictionLabels, type AllianceBattleCondition } from '@/lib/allianceBattle';
 import { applyUniformToMember, getSlotRole, makeSlotKey, usageTeamLabels, type RoleOverrides, type ScheduleContent, type SheetMember, type TeamKind, type UsageRoleGroup } from '@/lib/allianceBattleSheet';
-import type { AllianceMemberIssue } from '@/lib/collabAlliance';
+import { allianceNoCtpId, type AllianceMemberIssue } from '@/lib/collabAlliance';
 import { pickerCharacterKey } from '@/lib/allianceBattlePicker';
 import { allianceUsageEquipmentLabel } from '@/lib/allianceUsage';
-import { allianceConditionValues, allianceCtpId, allianceMemberAttributes, allianceUniformFix, workshopCandidates, workshopCtpChoices, type WorkshopCandidate } from '@/lib/allianceWorkshop';
+import { allianceConditionValues, allianceCtpId, allianceMemberAttributes, allianceRestrictionGroups, allianceUniformFix, workshopCandidates, workshopCtpChoices, type WorkshopCandidate } from '@/lib/allianceWorkshop';
 import { CtpIcon, RoleIcon } from './AllianceBattleBoard';
 import { SlotSwapProvider, SlotSwapTeam, useSlotSwap } from './AllianceSlotSwap';
 import styles from './AllianceWorkshop.module.css';
@@ -30,14 +30,48 @@ type TeamProps = {
   characterCtp: (member: SheetMember) => string | undefined; ctpApplyBlocked?: string; actions: WorkshopTeamActions;
 };
 
-function SlotCard({ slotKey, index, member, role, issues, condition, active, disabled, onOpen, actions }: {
+const ctpChoicesFor = (current?: string) => current && !workshopCtpChoices.some((value) => allianceCtpId(value) === allianceCtpId(current)) ? [...workshopCtpChoices, current] : workshopCtpChoices;
+
+/** Per-character CTP dropdown: picks gear in place without opening the character picker. */
+function CtpMenu({ member, disabled, blocked, onPick }: { member: SheetMember; disabled: boolean; blocked?: string; onPick: (ctp: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { setOpen(false); trigger.current?.focus(); } };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('pointerdown', onPointer); document.removeEventListener('keydown', onKey); };
+  }, [open]);
+  const label = allianceUsageEquipmentLabel(member.ctp);
+  const currentId = allianceCtpId(member.ctp);
+  return <div className={styles.ctpMenu} ref={root}>
+    <button ref={trigger} type="button" className={styles.ctpButton} disabled={disabled} aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((value) => !value)} aria-label={`${member.name} CTP · ${label}`} title={label}>
+      <span className={styles.ctpGlyph}><CtpIcon ctp={member.ctp} size={22} /></span><span>{label}</span><ChevronDown size={14} aria-hidden="true" />
+    </button>
+    {open ? <div className={styles.ctpPop} role="group" aria-label={`${member.name} CTP 선택`}>
+      {ctpChoicesFor(member.ctp).map((value) => {
+        const on = allianceCtpId(value) === currentId;
+        return <button key={value} type="button" aria-pressed={on} disabled={!on && Boolean(blocked)} title={allianceUsageEquipmentLabel(value)} onClick={() => { setOpen(false); trigger.current?.focus(); if (!on) onPick(value); }}>
+          <span className={styles.ctpGlyph}><CtpIcon ctp={value} size={22} /></span><span>{allianceCtpId(value) === allianceNoCtpId ? '없음' : allianceUsageEquipmentLabel(value)}</span>
+        </button>;
+      })}
+      {blocked ? <p role="status">{blocked}</p> : null}
+    </div> : null}
+  </div>;
+}
+
+function SlotCard({ slotKey, index, member, role, issues, condition, active, disabled, ctpApplyBlocked, onOpen, actions }: {
   slotKey: string; index: number; member: SheetMember | null; role: UsageRoleGroup; issues: AllianceMemberIssue[]; condition?: AllianceBattleCondition;
-  active: boolean; disabled: boolean; onOpen: () => void; actions: WorkshopTeamActions;
+  active: boolean; disabled: boolean; ctpApplyBlocked?: string; onOpen: () => void; actions: WorkshopTeamActions;
 }) {
   const { nodeProps, handleProps } = useSlotSwap(slotKey, { draggable: !disabled && Boolean(member), droppable: !disabled });
   const attributes = useMemo(() => member ? allianceMemberAttributes(member) : [], [member]);
   const fix = useMemo(() => allianceUniformFix(member, condition), [member, condition]);
   const required = allianceConditionValues(condition);
+  const missing = (value: AllianceBattleCondition['restrictions'][number]) => allianceRestrictionGroups.some(({ values }) => values.includes(value) && values.some((entry) => required.includes(entry)) && !values.some((entry) => required.includes(entry) && attributes.includes(entry)));
   const slotLabel = `${index + 1}번`;
   return <li className={styles.slot} data-active={active || undefined} data-warn={issues.length > 0 || undefined} data-editor-slot={slotKey} {...nodeProps}>
     <div className={styles.slotTop}>
@@ -55,14 +89,12 @@ function SlotCard({ slotKey, index, member, role, issues, condition, active, dis
           <strong title={member.name}>{member.name}</strong>
           {member.uniformName ? <span title={member.uniformName}>{member.uniformName}</span> : null}
           {attributes.length ? <span className={styles.attrs} aria-label={`속성 ${attributes.map((value) => restrictionLabels[value]).join(' · ')}`}>
-            {attributes.map((value) => <span key={value} className={styles.attr} data-required={required.includes(value) || undefined} title={restrictionLabels[value]}><Image src={restrictionIconSrc[value]} alt="" width={16} height={16} draggable={false} unoptimized /></span>)}
+            {attributes.map((value) => <span key={value} className={styles.attr} data-miss={missing(value) || undefined} title={restrictionLabels[value]}><Image src={restrictionIconSrc[value]} alt="" width={16} height={16} draggable={false} unoptimized /></span>)}
           </span> : null}
         </div>
       </div>
       <div className={styles.gear}>
-        <button type="button" className={styles.ctpButton} disabled={disabled} onClick={onOpen} aria-label={`${member.name} CTP 교체 · ${allianceUsageEquipmentLabel(member.ctp)}`}>
-          <CtpIcon ctp={member.ctp} size={24} /><span>{allianceUsageEquipmentLabel(member.ctp)}</span><ChevronRight size={14} aria-hidden="true" />
-        </button>
+        <CtpMenu member={member} disabled={disabled} blocked={ctpApplyBlocked} onPick={(ctp) => actions.applyMember(slotKey, { ...member, ctp }, role)} />
         <div role="group" aria-label={`${member.name} 역할`} className={styles.roles}>
           {(['dealer', 'buffer'] as const).map((value) => <button key={value} type="button" data-role={value} disabled={disabled} aria-pressed={role === value} aria-label={`${member.name} ${roleName(value)} 지정`} title={roleName(value)} onClick={() => { if (role !== value) actions.setRole(slotKey, value); }}>
             {value === 'dealer' ? <Swords size={16} strokeWidth={2.4} aria-hidden="true" /> : <Shield size={16} strokeWidth={2.4} aria-hidden="true" />}
@@ -104,7 +136,7 @@ function InlinePicker({ slotKey, index, current, team, role: currentRole, condit
   const ctpChanged = Boolean(selected && allianceCtpId(ctp) !== allianceCtpId(baseCtp(selected)));
   const changed = Boolean(pending && (!sameCharacter || pending.appearanceId !== current?.appearanceId || allianceCtpId(ctp) !== allianceCtpId(current?.ctp) || role !== currentRole));
   const blocked = ctpChanged ? ctpApplyBlocked : undefined;
-  const ctpChoices = current?.ctp && !workshopCtpChoices.some((value) => allianceCtpId(value) === allianceCtpId(current.ctp)) ? [...workshopCtpChoices, current.ctp] : workshopCtpChoices;
+  const ctpChoices = ctpChoicesFor(current?.ctp);
   const select = (candidate: WorkshopCandidate) => {
     setSelectedKey(candidate.key);
     setUniformId(candidateUniform(candidate, current)?.portraitId ?? null);
@@ -148,7 +180,7 @@ function InlinePicker({ slotKey, index, current, team, role: currentRole, condit
       <div role="group" aria-label="CTP">
         <span>CTP</span>
         {ctpChoices.map((value) => <button key={value} type="button" className={styles.ctpChoice} aria-pressed={allianceCtpId(value) === allianceCtpId(ctp)} title={allianceUsageEquipmentLabel(value)} aria-label={`CTP ${allianceUsageEquipmentLabel(value)}`}
-          onClick={() => { setCtpTouched(true); setCtp(allianceCtpId(value) === allianceCtpId(current?.ctp) && current ? current.ctp : value); }}><CtpIcon ctp={value} size={26} /></button>)}
+          onClick={() => { setCtpTouched(true); setCtp(allianceCtpId(value) === allianceCtpId(current?.ctp) && current ? current.ctp : value); }}><span className={styles.ctpGlyph}><CtpIcon ctp={value} size={24} /></span></button>)}
       </div>
       <div role="group" aria-label="역할" className={styles.segment}>
         {(['dealer', 'buffer'] as const).map((value) => <button key={value} type="button" aria-pressed={role === value} onClick={() => setRole(value)}>{roleName(value)}</button>)}
@@ -158,7 +190,7 @@ function InlinePicker({ slotKey, index, current, team, role: currentRole, condit
           {pending && current && !sameCharacter ? <><Image src={current.portraitUrl} alt="" width={30} height={30} draggable={false} unoptimized /><ArrowRight size={14} aria-hidden="true" /></> : null}
           {pending ? <span className={styles.previewCard}>
             <Image src={pending.portraitUrl} alt="" width={30} height={30} draggable={false} unoptimized data-to={!sameCharacter || pending.appearanceId !== current?.appearanceId || undefined} />
-            <span className={styles.previewCtp} data-to={allianceCtpId(ctp) !== allianceCtpId(current?.ctp) || undefined}><CtpIcon ctp={ctp} size={22} /></span>
+            <span className={styles.previewCtp} data-to={allianceCtpId(ctp) !== allianceCtpId(current?.ctp) || undefined}><CtpIcon ctp={ctp} size={20} /></span>
             <span className={styles.roleDot} data-role={role} data-to={role !== currentRole || undefined}><RoleIcon role={role} size={14} /></span>
             <strong>{pending.name}</strong>
           </span> : <span>후보 선택</span>}
@@ -180,7 +212,7 @@ export function WorkshopTeam({ content, round, teamKind, members, condition, rol
       <SlotSwapTeam slotKeys={slotKeys}>
         <ol className={styles.slots} aria-label={`${round}회차 ${usageTeamLabels[teamKind]} 조합`}>
           {team.map((member, index) => <SlotCard key={slotKeys[index]} slotKey={slotKeys[index]} index={index} member={member} role={roleOf(index)} issues={slotIssues[slotKeys[index]] ?? []}
-            condition={condition} active={picker === index} disabled={disabled} onOpen={() => onPickerChange(picker === index ? null : index)} actions={actions} />)}
+            condition={condition} active={picker === index} disabled={disabled} ctpApplyBlocked={ctpApplyBlocked} onOpen={() => onPickerChange(picker === index ? null : index)} actions={actions} />)}
         </ol>
       </SlotSwapTeam>
     </SlotSwapProvider>
