@@ -23,7 +23,9 @@
 .row[data-tone='b'] { --ink: #0f766e; --tint: #effaf8; }
 .row[data-tone='c'] { --ink: #1d4ed8; --tint: #f1f5ff; }
 .row[data-tone='poop'] { --ink: #64748b; --tint: #f5f7f9; }
-.badge { display: grid; place-items: center; padding: 12px 8px; border-top: 1px solid #eef1f4; background: var(--tint); color: var(--ink); font-size: 15px; font-weight: 900; text-align: center; }
+.badge { display: grid; place-items: center; padding: 12px 8px; border-top: 1px solid #eef1f4; background: var(--tint); }
+.badge b { display: grid; place-items: center; box-sizing: border-box; min-width: 52px; height: 42px; padding: 0 8px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 22px; font-weight: 900; letter-spacing: .02em; white-space: nowrap; }
+.badge b[data-long] { font-size: 13px; }
 .cell { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px 4px; min-height: 76px; padding: 10px 12px; border-top: 1px solid #eef1f4; border-left: 1px solid #eef1f4; }
 .cell figure { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 62px; margin: 0; }
 .cell img { display: block; width: 52px; height: 52px; border-radius: 12px; object-fit: cover; background: #eef2f6; }

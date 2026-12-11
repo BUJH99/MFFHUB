@@ -10,6 +10,7 @@ import { appliedTierRequests, tierChangeLabels, tierChangeMarks, tierReleaseChan
 import type { CollaborativeWorkspace } from '@/lib/useCollaborativeDocument';
 import { useModalDialog } from '@/lib/useModalDialog';
 import type { EditableTierEntry, EditableTierRow } from '@/lib/tierListEditor';
+import { tierShort, tierTone } from './TierEntryDetails';
 import styles from './TierListSection.module.css';
 
 export function useTierHistory(workspace: CollaborativeWorkspace, view: string) {
@@ -51,12 +52,27 @@ function TierChangedRows({ changes, before, after, source, onUndo }: {
   return changes.size ? <ol className={styles.versionChanges}>{[...changes].map(([key, change]) => {
     const entry = entries.get(key);
     const fromRequest = source?.(key);
+    const name = entry?.displayName ?? key;
+    const requester = fromRequest && fromRequest !== '요청 반영' ? fromRequest : undefined;
+    const pill = (tier: string | undefined, empty: string, from?: boolean) => tier
+      ? <span className={styles.rankPill} data-tone={tierTone(tier)} data-from={from || undefined} title={tier}>{tierShort(tier)}</span>
+      : <span className={styles.plainPill}>{empty}</span>;
     return <li key={key} data-kind={change.kind}>
-      {entry ? <Image src={entry.imageUrl} alt="" width={40} height={40} unoptimized /> : null}
-      <div><strong>{entry?.displayName ?? key}</strong><span>{change.from ?? '신규'}<ArrowRight size={12} aria-hidden="true" />{change.to ?? '제외'}</span></div>
-      <div className={styles.versionRowActions}><span className={styles.versionKind} title={fromRequest}>{fromRequest ? '요청 반영' : tierChangeLabels[change.kind]}</span>
-        {onUndo ? <button type="button" aria-label={`${entry?.displayName ?? key} 변경 되돌리기`} title="되돌리기" onClick={() => onUndo(key)}><Undo2 size={14} aria-hidden="true" /></button> : null}
+      {entry ? <Image src={entry.imageUrl} alt="" width={40} height={40} unoptimized /> : <span className={styles.changeFace} aria-hidden="true" />}
+      <div>
+        <strong>{name}</strong>
+        <span className={styles.changePath}>
+          <span className="sr-only">{tierChangeLabels[change.kind]}</span>
+          {change.from ? pill(change.from, '', true) : null}
+          {change.from && change.to ? <ArrowRight size={12} aria-hidden="true" /> : null}
+          {pill(change.to, '제외')}
+          {!change.from ? <span className={styles.plainPill}>신규</span> : null}
+          {change.kind === 'up' || change.kind === 'down' ? <b className={styles.changeDir} data-kind={change.kind} aria-hidden="true">{change.kind === 'up' ? '▲' : '▼'}</b>
+            : change.kind === 'edit' ? <span className={styles.plainPill}>수정</span> : null}
+          {fromRequest ? <span className={styles.requestChip} title={`${requester ?? ''} 요청 반영`.trim()}>{requester ? <i aria-hidden="true">{requester.charAt(0)}</i> : null}요청</span> : null}
+        </span>
       </div>
+      {onUndo ? <button type="button" className={styles.undoButton} aria-label={`${name} 변경 되돌리기`} title="되돌리기" onClick={() => onUndo(key)}><Undo2 size={14} aria-hidden="true" /></button> : null}
     </li>;
   })}</ol> : <p className={styles.versionEmpty}>바뀐 캐릭터 없음</p>;
 }
@@ -119,10 +135,10 @@ export function TierNextDetails({ changes, before, after, management, accepted, 
     return proposal ? management?.members.find((member) => member.userId === proposal.createdBy)?.nickname ?? '요청 반영' : undefined;
   };
   return <aside className={styles.nextDetails}>
-    <section className={styles.versionCard}><h3>바뀐 캐릭터 <small>{changes.size}명</small></h3>
+    <section className={styles.versionCard}><div className={styles.cardTitle}><h3>바뀐 캐릭터</h3><span className={styles.countChip}>{changes.size}</span></div>
       <TierChangedRows changes={changes} before={before} after={after} source={name} onUndo={onUndo} />
     </section>
-    <section className={styles.versionCard}><div className={styles.versionTitle}><h3>발행 노트</h3><button type="button" onClick={onAutofill}><Sparkles size={14} aria-hidden="true" />자동 작성</button></div>
+    <section className={styles.versionCard}><div className={styles.cardTitle}><h3>발행 노트</h3><button type="button" className={styles.autoNote} onClick={onAutofill}><Sparkles size={13} aria-hidden="true" />자동 작성</button></div>
       <textarea aria-label="발행 노트" value={note} maxLength={1000} rows={5} onChange={(event) => onNote(event.target.value)} />
       {recipientCount ? <label className={styles.requestNotice}><input type="checkbox" checked={notifyRequesters} onChange={(event) => onNotifyRequesters(event.currentTarget.checked)} />요청한 {recipientCount}명에게 반영 알림</label> : null}
       {issues.length ? <ul className={styles.versionIssues}>{issues.slice(0, 10).map((issue, index) => <li key={index}>{issue}</li>)}</ul>

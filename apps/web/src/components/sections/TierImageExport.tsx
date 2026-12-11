@@ -40,7 +40,7 @@ export function TierImageExport({ title, meta, columns, rows, fileName, disabled
           <span className={styles.colHead}>티어</span>
           {columns.map((column) => <span key={column} className={styles.colHead}>{column}</span>)}
           {rows.map((row) => <div key={row.id} className={styles.row} data-tone={row.tone}>
-            <span className={styles.badge}>{row.title}</span>
+            <span className={styles.badge}><b data-long={row.title.length > 2 || undefined}>{row.title}</b></span>
             {row.cells.map((entries, index) => <div key={index} className={styles.cell} style={row.cells.length === 1 && columns.length > 1 ? { gridColumn: `2 / span ${columns.length}` } : undefined}>
               {entries.map((entry) => <figure key={entry.key}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}

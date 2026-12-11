@@ -8,7 +8,7 @@ describe('season uniform tables', () => {
 
   it('renders every year through 2030 in the season matrix', () => {
     expect(html).toContain('aria-label="연도별 시즌 유니폼"');
-    const yearHeadings = [...html.matchAll(/<th scope="col">(\d{4})<\/th>/g)].map((match) => Number(match[1]));
+    const yearHeadings = [...html.matchAll(/<th scope="col"[^>]*>(\d{4})<\/th>/g)].map((match) => Number(match[1]));
     expect(yearHeadings).toEqual(Array.from({ length: 8 }, (_, index) => 2019 + index));
     expect(html.match(/scope="rowgroup"/g)).toHaveLength(4); expect(html.match(/scope="row"/g)).toHaveLength(8);
   });

@@ -2,7 +2,7 @@
 
 import Image from '@/components/ui/MffImage';
 import { defaultRangeExtractor, useVirtualizer, type Range } from '@tanstack/react-virtual';
-import { BarChart3, ChevronDown, Columns3, GripVertical, History, RotateCcw, Rows3, Search, Settings2 } from 'lucide-react';
+import { BarChart3, ChevronDown, ChevronUp, Columns3, GripVertical, History, RotateCcw, Rows3, Search, Settings2, Trash2 } from 'lucide-react';
 import {
   closestCenter,
   pointerWithin,
@@ -49,7 +49,7 @@ import { applyTierEditorState, createTierEntry, createTierSeed, hideLegacySuppor
 import type { ContentEntity, ContentMode } from '@/lib/collaborationTypes';
 import { getAccountScope, isCurrentAccountScope, subscribeScopedAccountData } from '@/lib/accountStorage';
 import { TierCharacterCard, TierDragOverlayCard, TierSortableGrid } from './TierListCards';
-import { detailWidth, TierEntryDetails, type TierCharacterChoice } from './TierEntryDetails';
+import { detailWidth, TierEntryDetails, tierShort, tierTone, type TierCharacterChoice } from './TierEntryDetails';
 import { makeTierNote, TierChangeCounts, TierNextDetails, TierNextSummary, TierRequestDialog, TierUpdatesPanel, useTierHistory } from './TierVersionPanels';
 import { TierImageExport } from './TierImageExport';
 import styles from './TierListSection.module.css';
@@ -90,7 +90,6 @@ type BoardRow = { id: string; title: string; cells: BoardCell[] };
 
 const tierModeOptions = [{ value: 'pve', label: 'PVE' }, { value: 'pvp', label: 'PVP' }, { value: 'support', label: 'Support' }] as const;
 const tierViewOptions = [{ value: 'all', label: '통합' }, { value: 'type', label: '타입별' }] as const;
-const tierTone = (title?: string) => ({ META: 'meta', 'NICHE META': 'niche', NICHE: 'niche', S: 's', A: 'a', B: 'b', C: 'c', POOP: 'poop' } as Record<string, string>)[(title ?? '').toUpperCase()] ?? 'other';
 const columnEntries = (row: FilteredTierRow, column: TierBoardColumn) => column === 'all' ? row.entries : row.entriesByType[column];
 
 const comparisonBoardMinWidth = 940;
@@ -211,9 +210,10 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
   }, [mode, workspace.mode]);
 
   useEffect(() => {
-    if (!inlineDetails || mode !== 'pve' || !selectedEntryKey || otherRanks) return;
+    const otherMode = mode === 'pve' ? 'pvp' : mode === 'pvp' ? 'pve' : null;
+    if (!otherMode || !selectedEntryKey || otherRanks) return;
     let current = true;
-    void readContent('tier-pvp', 'published').then((snapshot) => snapshot.release ? snapshot.entities : createTierSeed('pvp'), () => createTierSeed('pvp'))
+    void readContent(`tier-${otherMode}`, 'published').then((snapshot) => snapshot.release ? snapshot.entities : createTierSeed(otherMode), () => createTierSeed(otherMode))
       .then((entries) => {
         if (!current) return;
         const lookup = new Map<string, string>();
@@ -223,7 +223,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
         setOtherRanks(lookup);
       });
     return () => { current = false; };
-  }, [inlineDetails, mode, otherRanks, selectedEntryKey]);
+  }, [mode, otherRanks, selectedEntryKey]);
 
   const resolvedRows = useMemo(() => dragPreviewRows ? applyEditorRows(rows, dragPreviewRows) : rows, [rows, dragPreviewRows]);
   const tierLookup = useMemo(() => buildTierLookup(resolvedRows), [resolvedRows]);
@@ -624,7 +624,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
           meta={`${personal ? '내 티어' : currentRelease ? `공용 v${currentRelease.version}` : '공용'} · ${new Date().toLocaleDateString('ko-KR')}`}
           fileName={`MFF-tier-${mode}${support ? '' : `-${view}`}`}
           columns={support ? ['PVE', 'PVP'] : visibleColumns.map((column) => column === 'all' ? '전체 캐릭터' : typeLabels[column])}
-          rows={boardRows.map((row) => ({ id: row.id, title: row.title, tone: tierTone(row.title), cells: row.cells.map((cell) => cell.segments.flatMap((segment) => segment.entries)
+          rows={boardRows.map((row) => ({ id: row.id, title: tierShort(row.title), tone: tierTone(row.title), cells: row.cells.map((cell) => cell.segments.flatMap((segment) => segment.entries)
             .map((entry) => ({ key: entry.key, name: entry.displayName, imageUrl: entry.imageUrl }))) }))} /> : null}
       </div>
       {screen === 'updates' ? <TierUpdatesPanel releases={history?.releases} proposals={history?.proposals} error={history?.error} /> : null}
@@ -710,12 +710,18 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
             return (
             <div key={virtualRow.key} data-index={virtualRow.index} ref={tierVirtualizer.measureElement} className={styles.virtualRow}>
             <section className={styles.tierRow} aria-label={`${row.title} 티어`} data-tone={tierTone(row.title)} data-collapsed={isCollapsed(row) || undefined}>
-              <header className={styles.tierHeader} data-meta={row.title.toUpperCase() === 'META' ? 'true' : undefined}>
+              <header className={styles.tierHeader}>
                 <div className={styles.tierHeading}>
-                  <h3 className={styles.tierBadge}>{row.title}</h3>
-                  <span className={styles.tierCount}>{rowCount(row)}명</span>
-                  <button type="button" className={styles.collapseTier} aria-expanded={!isCollapsed(row)} onClick={() => toggleTier(row.id)}>{isCollapsed(row) ? '펼치기' : '접기'}</button>
-                  {!support && !readOnly && !rows.find((item) => item.tier === row.id)?.entries.length && rows.length > 1 ? <button type="button" className={styles.deleteTier} aria-label={`${row.title} 빈 티어 삭제`} onClick={() => commitEntities(sourceEntities.map((entity) => entity.id === row.id ? { ...entity, deleted: true } : entity))}>빈 티어 삭제</button> : null}
+                  <h3 className={styles.tierBadge} title={row.title} data-long={tierShort(row.title).length > 2 || undefined}>
+                    <span aria-hidden="true">{tierShort(row.title)}</span><span className="sr-only">{row.title}</span>
+                  </h3>
+                  {isCollapsed(row) ? null : <span className={styles.tierCount}>{rowCount(row)}명</span>}
+                  <span className={styles.tierActions}>
+                    <button type="button" className={styles.collapseTier} aria-expanded={!isCollapsed(row)} aria-label={`${row.title} ${isCollapsed(row) ? '펼치기' : '접기'}`} title={isCollapsed(row) ? '펼치기' : '접기'} onClick={() => toggleTier(row.id)}>
+                      {isCollapsed(row) ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronUp size={14} aria-hidden="true" />}
+                    </button>
+                    {!support && !readOnly && !rows.find((item) => item.tier === row.id)?.entries.length && rows.length > 1 ? <button type="button" className={styles.deleteTier} aria-label={`${row.title} 빈 티어 삭제`} title="빈 티어 삭제" onClick={() => commitEntities(sourceEntities.map((entity) => entity.id === row.id ? { ...entity, deleted: true } : entity))}><Trash2 size={14} aria-hidden="true" /></button> : null}
+                  </span>
                 </div>
               </header>
 
