@@ -11,7 +11,7 @@ export type AllianceChangeItem = {
   key: string; entityId: string; round: number; teamKind?: TeamKind; slot?: number; kind: AllianceChangeKind;
   subject?: string; fromImg?: string; fromText: string; toImg?: string; toText: string;
   before: Array<SheetMember | null>; after: Array<SheetMember | null>;
-  cancelBefore?: string[]; cancelAfter?: string[];
+  cancelBefore?: string[]; cancelAfter?: string[]; restrictionsBefore?: string[]; restrictionsAfter?: string[];
   afterPayload?: ContentPayload | null;
 };
 
@@ -36,7 +36,8 @@ export function allianceEntityChangeItems(entityId: string, before?: ContentPayl
   if (payload.type === 'battle-condition') {
     const a = conditionOf(before); const b = conditionOf(after);
     return [{ key: `${entityId}:cond`, entityId, round, kind: 'condition', afterPayload: after, fromText: before ? restrictionText(a) : '없음', toText: after ? restrictionText(b) : '삭제',
-      before: [], after: [], cancelBefore: a?.cancelEffects ?? [], cancelAfter: b?.cancelEffects ?? [] }];
+      before: [], after: [], cancelBefore: a?.cancelEffects ?? [], cancelAfter: b?.cancelEffects ?? [],
+      restrictionsBefore: a?.restrictions.filter((value) => value !== 'No Restrictions') ?? [], restrictionsAfter: b?.restrictions.filter((value) => value !== 'No Restrictions') ?? [] }];
   }
   if (payload.type !== 'battle-team') return [];
   const teamKind = payload.teamKind as TeamKind;
@@ -137,6 +138,12 @@ export function applyAllianceItems(target: ContentEntity[], source: ContentEntit
     else next.delete(id);
   }
   return [...next.values()];
+}
+
+/** Revert items in `current` to `base`; entities absent from `base` become deleted so the change can be staged. */
+export function revertAllianceItems(current: ContentEntity[], base: ContentEntity[], items: AllianceChangeItem[]): ContentEntity[] {
+  const next = new Map(applyAllianceItems(current, base, items).map((entity) => [entity.id, entity]));
+  return current.map((entity) => next.get(entity.id) ?? { ...entity, deleted: true }).concat([...next.values()].filter((entity) => !current.some(({ id }) => id === entity.id)));
 }
 
 export function adoptAllianceChanges(base: ContentEntity[], latest: ContentEntity[], personal: ContentEntity[]) {

@@ -8,6 +8,7 @@ export const TEST_ALIASES: Record<string, string[]> = {
     "apps/web/src/lib/allianceBattleSheet.test.ts",
     "apps/web/src/lib/collabAlliance.test.ts",
     "apps/web/src/lib/localContent.test.ts",
+    "apps/web/src/lib/allianceWorkshop.test.ts",
     "apps/web/src/components/AllianceBattleSchedule.test.ts",
   ],
   analysis: ["apps/web/src/lib/characterAnalysis", "apps/web/src/components/analysis", "apps/web/src/components/sections/AnalysisSection.test.ts"],

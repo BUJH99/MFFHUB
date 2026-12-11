@@ -79,3 +79,10 @@
   .board:not([data-export]) .row > .team { grid-column:1 / -1; grid-row:2; }
   .board:not([data-export]) .condCell { flex-direction:row; align-items:center; flex-wrap:wrap; }
 }
+.member[data-swappable] { cursor:grab; touch-action:manipulation; }
+.member[data-swappable] img { -webkit-user-drag:none; user-select:none; }
+.member[data-dragging] { cursor:grabbing; filter:drop-shadow(0 6px 12px rgb(20 25 31 / .24)); }
+.member[data-drop-target] .portrait { border-color:var(--ab-accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--ab-accent) 26%,transparent); }
+.memberName[tabindex],.warnChip[tabindex] { cursor:grab; }
+.memberName[tabindex]:focus-visible,.warnChip[tabindex]:focus-visible { outline:2px solid var(--ab-accent); outline-offset:1px; border-radius:4px; }
+.swapHint { display:inline-flex; align-items:center; gap:4px; color:#5f6b78; font-size:11px; font-weight:700; }

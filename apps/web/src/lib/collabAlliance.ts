@@ -316,11 +316,29 @@ export function restrictAlliancePersonalChanges(previous: ContentEntity[], next:
   });
 }
 
-export function changeAllianceSlot(entities: ContentEntity[], content: ScheduleContent, slotKey: string, change: Partial<BattleMemberPayload>): ContentEntity[] {
+const parseSlotKey = (content: ScheduleContent, slotKey: string) => {
   const [slotContent, roundText, teamKind, indexText] = slotKey.split(':');
   const roundNo = Number(roundText);
   const index = Number(indexText);
-  if (slotContent !== content || (teamKind !== 'tagPlay' && teamKind !== 'soloDeal') || !Number.isInteger(index) || index < 0 || index > 2) return entities;
+  if (slotContent !== content || (teamKind !== 'tagPlay' && teamKind !== 'soloDeal') || !Number.isInteger(roundNo) || !Number.isInteger(index) || index < 0 || index > 2) return null;
+  return { roundNo, teamKind: teamKind as TeamKind, index };
+};
+
+export function changeAllianceSlot(entities: ContentEntity[], content: ScheduleContent, slotKey: string, change: Partial<BattleMemberPayload>): ContentEntity[] {
+  const slot = parseSlotKey(content, slotKey);
+  if (!slot) return entities;
+  return updateAllianceTeamMembers(entities, slot.roundNo, slot.teamKind, (members) => members.map((member, index) => index === slot.index ? { ...member, ...change } : member));
+}
+
+/** Swap two members of one team (character, uniform, CTP and role move together). */
+export function swapAllianceSlots(entities: ContentEntity[], content: ScheduleContent, fromKey: string, toKey: string): ContentEntity[] {
+  const from = parseSlotKey(content, fromKey);
+  const to = parseSlotKey(content, toKey);
+  if (!from || !to || from.roundNo !== to.roundNo || from.teamKind !== to.teamKind || from.index === to.index) return entities;
+  return updateAllianceTeamMembers(entities, from.roundNo, from.teamKind, (members) => members.map((member, index) => index === from.index ? members[to.index] : index === to.index ? members[from.index] : member));
+}
+
+function updateAllianceTeamMembers(entities: ContentEntity[], roundNo: number, teamKind: TeamKind, update: (members: BattleMemberPayload[]) => BattleMemberPayload[]): ContentEntity[] {
   const rounds = allianceSharedTeamRounds(entities, roundNo);
   const candidates = entities.filter(({ deleted, payload }) => !deleted && payload.type === 'battle-team' && payload.teamKind === teamKind && rounds.includes(Number(payload.roundNo)));
   const current = candidates.find(({ payload }) => payload.roundNo === roundNo);
@@ -330,11 +348,10 @@ export function changeAllianceSlot(entities: ContentEntity[], content: ScheduleC
     .map((entity) => [Number(entity.payload.roundNo), entity]));
   const source = rounds.map((round) => teams.get(round)).find((entity) => entity && activeBattleTeam(entity));
   const sourceMembers = Array.isArray(source?.payload.members) ? source.payload.members : [];
-  const members = Array.from({ length: 3 }, (_, memberIndex) => {
+  const members = update(Array.from({ length: 3 }, (_, memberIndex) => {
     const candidate = sourceMembers[memberIndex];
-    const member = isBattleMember(candidate) ? candidate : allianceMemberPayload(null, memberIndex === 1 ? 'dealer' : 'buffer');
-    return memberIndex === index ? { ...member, ...change } : member;
-  });
+    return isBattleMember(candidate) ? candidate : allianceMemberPayload(null, memberIndex === 1 ? 'dealer' : 'buffer');
+  }));
   const ids = new Set([...teams.values()].map(({ id }) => id));
   const next = entities.map((entity) => ids.has(entity.id) ? { ...entity, payload: { ...entity.payload, members } } : entity);
   if (current) return next;
