@@ -22,7 +22,7 @@ import {
   buildRotationSheetCalendar,
   sheetCustomizationStorageKey,
 } from '@/lib/allianceBattleSheet';
-import { allianceEntitiesToView, allianceEntityChanges, allianceMemberPayload, allianceRotationId, allianceSharedTeamRounds, allianceTeamKey, applyAllianceCharacterCtps, changeAllianceSlot, createAllianceSeed, makeAllianceCondition, resolveAllianceReadEntities, restrictAlliancePersonalChanges, setPersonalAllianceCharacterCtp, swapAllianceSlots, validateAllianceEntities, type BattleConditionPayload } from '@/lib/collabAlliance';
+import { alignAllianceInfinityRounds, allianceEntitiesToView, allianceEntityChanges, allianceMemberPayload, allianceRotationId, allianceSharedTeamRounds, allianceTeamKey, applyAllianceCharacterCtps, changeAllianceSlot, createAllianceSeed, makeAllianceCondition, resolveAllianceReadEntities, restrictAlliancePersonalChanges, setPersonalAllianceCharacterCtp, swapAllianceSlots, validateAllianceEntities, type BattleConditionPayload } from '@/lib/collabAlliance';
 import { revertAllianceItems, type AllianceChangeItem } from '@/lib/allianceChanges';
 import { allianceCtpId } from '@/lib/allianceWorkshop';
 import { pickerCharacterKey } from '@/lib/allianceBattlePicker';
@@ -76,7 +76,8 @@ function AllianceBattleSheet({
   const { canEdit: canEditCompanion, mode: companionMode, setMode: setCompanionMode } = companionWorkspace;
   const personalEntities = useMemo(() => resolveAllianceReadEntities(content, workspace.entities, stored), [stored, content, workspace.entities]);
   const publishedEntities = useMemo(() => resolveAllianceReadEntities(content, workspace.entities), [content, workspace.entities]);
-  const sourceEntities = personal ? personalEntities : workspace.mode === 'published' ? publishedEntities : workspace.entities;
+  const draftEntities = useMemo(() => alignAllianceInfinityRounds(content, workspace.entities, companionWorkspace.entities), [content, workspace.entities, companionWorkspace.entities]);
+  const sourceEntities = personal ? personalEntities : workspace.mode === 'published' ? publishedEntities : draftEntities;
   const view = useMemo(() => allianceEntitiesToView(content, sourceEntities, baseCalendar), [content, sourceEntities, baseCalendar]);
   const calendar = view.calendar;
   const roleOverrides = view.roleOverrides;
@@ -125,10 +126,10 @@ function AllianceBattleSheet({
     if (!draftMode || !hasPublished) { setBaseline(null); return; }
     let live = true;
     readContent(documentId, 'published').then((snapshot) => {
-      if (live) setBaseline({ entities: snapshot.entities, version: snapshot.release?.version ?? null, releaseId: snapshot.release?.id ?? null });
+      if (live) setBaseline({ entities: alignAllianceInfinityRounds(content, snapshot.entities), version: snapshot.release?.version ?? null, releaseId: snapshot.release?.id ?? null });
     }).catch(() => { if (live) setBaseline(null); });
     return () => { live = false; };
-  }, [draftMode, hasPublished, documentId, publishedReleaseId]);
+  }, [content, draftMode, hasPublished, documentId, publishedReleaseId]);
 
   const commitEntities = (next: ContentEntity[], resetBase = false) => {
     if (readOnly || !isCurrentAccountScope(accountScopeRef.current)) return;
@@ -150,7 +151,7 @@ function AllianceBattleSheet({
       }
       setStored(nextStored);
       writeStoredCustomizations(nextStored);
-    } else workspace.stageChanges(allianceEntityChanges(sourceEntities, next));
+    } else workspace.stageChanges(allianceEntityChanges(draftMode ? workspace.entities : sourceEntities, next));
   };
   const canEditSlot = (slotKey: string) => !readOnly && sourceEntities.some((entity) => !entity.deleted && entity.payload.type === 'battle-team' && allianceTeamKey(content, Number(entity.payload.roundNo), entity.payload.teamKind as TeamKind) === slotKey.split(':').slice(0, 3).join(':'));
   const selectCharacter = (member: SheetMember) => {

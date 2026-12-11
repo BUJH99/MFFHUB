@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { allianceEntitiesToView, allianceEntityChanges, allianceMemberPayload, allianceNoCtpId, applyAllianceCharacterCtps, applyLegacyAllianceCustomizations, battlePayloadMember, changeAllianceSlot, createAllianceSeed, getAllianceMemberIssues, resolveAllianceReadEntities, restrictAlliancePersonalChanges, setPersonalAllianceCharacterCtp, validateAllianceEntities, type BattleConditionPayload, type BattleTeamPayload } from './collabAlliance';
+import { alignAllianceInfinityRounds, allianceEntitiesToView, allianceEntityChanges, allianceMemberPayload, allianceNoCtpId, applyAllianceCharacterCtps, applyLegacyAllianceCustomizations, battlePayloadMember, changeAllianceSlot, createAllianceSeed, getAllianceMemberIssues, resolveAllianceReadEntities, restrictAlliancePersonalChanges, setPersonalAllianceCharacterCtp, validateAllianceEntities, type BattleConditionPayload, type BattleTeamPayload } from './collabAlliance';
 import { buildRotationSheetCalendar, emptySheetCustomizations } from './allianceBattleSheet';
 import { summarizeAllianceUsage } from './allianceUsage';
 import { adoptAllianceChanges, allianceChangeItems, allianceProposalMatches, allianceReviewSelection, applyAllianceItems, linkedAllianceChangeItems } from './allianceChanges';
+import type { ContentEntity } from './collaborationTypes';
 
 describe('shared unrestricted alliance teams', () => {
   const rounds = [2, 9, 16, 23];
@@ -182,6 +183,25 @@ describe('canonical collaborative alliance documents', () => {
     expect(view.calendar.filter((day) => day.infinite).map((day) => day.round)).toEqual(infinityRounds);
     expect(view.teamsByKey['ABL:3:soloDeal'][0]).toMatchObject({ id: 'mephisto', ctp: 'Rage' });
     expect(view.teamsByKey['ABL:2:soloDeal'][1]).toMatchObject({ id: 'odin' });
+  });
+
+  it('shows shared-document Infinity teams in the ABL editor instead of ABX', () => {
+    const infinityRounds = [3, 10, 17, 24];
+    const isInfinity = (entity: ContentEntity) => infinityRounds.includes(Number(entity.payload.roundNo));
+    const ablSeed = createAllianceSeed('ABL');
+    const abxDoc = [...createAllianceSeed('ABX'), ...ablSeed.filter(isInfinity)].map((entity) => ({ ...entity, version: 4 }));
+    const curated = changeAllianceSlot(abxDoc, 'ABX', 'ABX:10:tagPlay:1', { characterId: 'cyclops' });
+    const ablDoc = ablSeed.filter((entity) => !isInfinity(entity)).map((entity) => ({ ...entity, version: 2 }));
+
+    expect(alignAllianceInfinityRounds('ABX', curated).some(isInfinity)).toBe(false);
+    const aligned = alignAllianceInfinityRounds('ABL', ablDoc, curated);
+    const view = allianceEntitiesToView('ABL', aligned);
+    expect(view.calendar.filter((day) => day.infinite).map((day) => day.round)).toEqual(infinityRounds);
+    expect(view.teamsByKey['ABL:10:tagPlay'][1]).toMatchObject({ id: 'cyclops' });
+    expect(aligned.filter(isInfinity).every((entity) => entity.version === 0)).toBe(true);
+    expect(alignAllianceInfinityRounds('ABL', ablDoc).filter(isInfinity)).toHaveLength(12);
+    expect(alignAllianceInfinityRounds('ABL', aligned, curated)).toBe(aligned);
+    expect(alignAllianceInfinityRounds('ABL', [], curated)).toEqual([]);
   });
 
   it('changes a whole team atomically, preserving other members and the server version', () => {

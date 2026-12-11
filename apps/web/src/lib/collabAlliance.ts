@@ -212,6 +212,23 @@ export function applyLegacyAllianceCustomizations(content: ScheduleContent, enti
   });
 }
 
+/** Editor view of one shared document: Infinity rounds belong to ABL, filled from the ABX document's Infinity teams or the default. */
+export function alignAllianceInfinityRounds(content: ScheduleContent, entities: ContentEntity[], companion: ContentEntity[] = []): ContentEntity[] {
+  const inInfinityRound = (entity: ContentEntity) => infinityRounds.has(Number(entity.payload.roundNo));
+  if (content === 'ABX') return entities.some(inInfinityRound) ? entities.filter((entity) => !inInfinityRound(entity)) : entities;
+  if (!entities.some((entity) => !entity.deleted && entity.payload.type === 'battle-condition' && entity.payload.rotationId === allianceRotationId)) return entities;
+  const present = new Set(entities.map((entity) => Number(entity.payload.roundNo)));
+  const missing = [...infinityRounds].filter((round) => !present.has(round));
+  if (!missing.length) return entities;
+  const companionRounds = new Set(companion
+    .filter((entity) => !entity.deleted && entity.payload.type === 'battle-condition' && (entity.payload as BattleConditionPayload).condition?.content === 'Infinity Challenge')
+    .map((entity) => Number(entity.payload.roundNo)));
+  const seed = createAllianceSeed('ABL');
+  return [...entities, ...missing.flatMap((round) => (companionRounds.has(round) ? companion : seed)
+    .filter((entity) => !entity.deleted && Number(entity.payload.roundNo) === round)
+    .map((entity) => ({ ...entity, version: 0 })))];
+}
+
 /** Present earlier saved rotations in the current tables while preserving personal Infinity teams. */
 export function resolveAllianceReadEntities(content: ScheduleContent, base: ContentEntity[], stored?: SheetCustomizations): ContentEntity[] {
   const personal = stored?.documents?.[content];
