@@ -8,8 +8,8 @@ const plainReplacements: Array<[RegExp, string]> = [
   [/when HP is below/gi, 'HP가 다음보다 낮을 때'],
   [/when debuffed/gi, '디버프 상태일 때'],
   [/when attacking/gi, '공격 시'],
-  [/Allies with Symbiote Ability/gi, '심비오트 능력 아군'],
-  [/Gamma Radiation Allies/gi, '감마선 능력 아군'],
+  [/Allies with Symbiote Ability/gi, '심비오트 능력 팀원'],
+  [/Gamma Radiation Allies/gi, '감마선 능력 팀원'],
   [/SUPER VILLAIN faction/gi, '슈퍼 빌런 진영'],
   [/SUPER HERO faction/gi, '슈퍼 영웅 진영'],
   [/Self/gi, '자신'],
@@ -96,7 +96,7 @@ export function translateMffEffectText(effect: string) {
     .replace(/받는 기본 피해량 from 슈퍼 영웅 진영/gi, '슈퍼 영웅 진영에게 받는 기본 피해량')
     .replace(/to ALIEN Characters/gi, '외계인 캐릭터에게')
     .replace(/ALIEN Characters/gi, '외계인 캐릭터')
-    .replace(/Allies with FLAME Ability/gi, '화염 능력 아군')
+    .replace(/Allies with FLAME Ability/gi, '화염 능력 팀원')
     .replace(/when skill \(regular attacks excluded\) is used/gi, '일반 공격 제외 스킬 사용 시')
     .replace(/Guard Break Immunity/gi, '가드 브레이크 면역')
     .replace(/HP does not drop to 1 or below\. Restores HP by ([^,.]+?) of Max HP when the buff ends/gi, '생명력이 1 이하로 떨어지지 않음. 효과 종료 시 최대 생명력의 $1 회복')

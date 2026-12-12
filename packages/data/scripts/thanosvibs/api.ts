@@ -788,10 +788,23 @@ export function parseApiCharacterSkills(
       const parsedEffects: SyncedAppearanceAbilityEffect[] = [];
       const seenEffects = new Set<string>();
 
+      // A stage published without effects lends its target / activation to the next stage (rocketraccoon2).
+      let pendingTarget = '';
+      let pendingActivation = '';
       for (let stageOrder = 0; stageOrder < stages.length; stageOrder += 1) {
         const stage = stages[stageOrder];
         const stageId = clean(stage.id) || `stage-${stageOrder}`;
         const effects = Array.isArray(stage.abils) ? stage.abils : [];
+        // Targets and activations belong to a stage, not to the whole skill.
+        const stageTarget = clean(stage.target) || pendingTarget || clean(skill.target);
+        const stageActivation = clean(stage.activation) || pendingActivation || clean(skill.activation);
+        if (!effects.length) {
+          pendingTarget = stageTarget;
+          pendingActivation = stageActivation;
+          continue;
+        }
+        pendingTarget = '';
+        pendingActivation = '';
         for (let effectOrder = 0; effectOrder < effects.length; effectOrder += 1) {
           const effect = effects[effectOrder];
           const effectId = clean(effect.id) || `effect-${effectOrder}`;
@@ -822,6 +835,8 @@ export function parseApiCharacterSkills(
             tick: normalizedScalar(effect.tick),
             persistent: normalizedScalar(effect.persistent),
             valueMetadata,
+            ...(stageTarget ? { target: stageTarget } : {}),
+            ...(stageActivation ? { activation: stageActivation } : {}),
           });
         }
       }

@@ -182,7 +182,7 @@
 .effectFinderGroup > span { font-size: 11px; font-weight: 800; color: #64748b; }
 .effectFinderGroup > div { display: flex; flex-wrap: wrap; gap: 3px; }
 .effectFinderGroup button { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #e4eaf0; border-radius: 7px; background: #fff; cursor: pointer; }
-.effectFinderGroup button[aria-pressed="true"] { background: #0f172a; border-color: #0f172a; }
+.effectFinderGroup button[aria-pressed="true"] { background: #fff7e0; border-color: #e5a50a; box-shadow: inset 0 0 0 1px #e5a50a; }
 .effectFinderClear { align-self: flex-end; min-height: 30px; padding: 0 10px; border: 0; border-radius: 7px; background: #f1f5f9; font-size: 12px; font-weight: 750; color: #334155; }
 .detailPanel { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: 10px; padding: 10px; }
 .uniformList { display: flex; flex-direction: column; gap: 2px; max-height: 340px; margin: 0; padding: 4px; overflow-y: auto; list-style: none; border: 1px solid #e4eaf0; border-radius: 8px; background: #fff; }
@@ -230,6 +230,12 @@
 .effectFinder h3 { margin: 0; font-size: 16px; font-weight: 800; }
 .effectFinderGroup > div { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); }
 .effectFinderGroup button { width: 100%; aspect-ratio: 1; height: auto; }
+.effectReceivers { display: grid; gap: 4px; }
+.effectReceivers > span { font-size: 11px; font-weight: 800; color: #64748b; }
+.effectReceivers > div { display: flex; flex-wrap: wrap; gap: 3px; }
+.effectReceivers button { display: inline-flex; align-items: center; gap: 3px; height: 28px; padding: 0 7px 0 3px; border: 1px solid #e4eaf0; border-radius: 7px; background: #fff; font-size: 11.5px; font-weight: 750; color: #475569; cursor: pointer; }
+.effectReceivers button[aria-pressed="true"] { background: #fff7e0; border-color: #e5a50a; box-shadow: inset 0 0 0 1px #e5a50a; color: #7a4d00; }
+.finderHit { display: inline-flex; align-items: center; gap: 2px; }
 .effectThreshold { display: grid; gap: 8px; padding-top: 9px; border-top: 1px solid #e9edf1; font-size: 12px; font-weight: 750; }
 .effectThreshold input { width: 63px; margin: 0 4px; padding: 2px 4px; border: 1px solid #e0e5e9; border-radius: 6px; }
 .effectThreshold > div { display: flex; flex-wrap: wrap; gap: 4px; }

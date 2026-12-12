@@ -1,11 +1,12 @@
 'use client';
 
-import type { CatalogCharacter } from '@mff-data-hub/data';
+import type { CatalogCharacter, CatalogSkill, CatalogUniform } from '@mff-data-hub/data';
+import { useId } from 'react';
 import { translateMffEffectText } from '@/lib/mffTextKorean';
-import { C, E, art, cats, chip, glyph, iconTile, parseSkill, type ParsedEffect, type ParsedSkill } from '@/lib/effectParse';
+import { C, E, art, cats, chip, glyph, iconTile, parseCatalogSkill, parseSkill, targetArt, targetKey, triggerKey, type ParsedEffect, type ParsedSkill, type SkillTarget, type SkillTrigger } from '@/lib/effectParse';
 import styles from './EffectIcons.module.css';
 
-export type { ParsedEffect, ParsedSkill } from '@/lib/effectParse';
+export type { ParsedEffect, ParsedSkill, SkillTarget, SkillTrigger } from '@/lib/effectParse';
 export type ChipSize = 'sm' | 'md' | 'lg';
 
 export const effectKeys = Object.keys(E).filter((key) => key !== 'etc');
@@ -22,39 +23,67 @@ export function parseSkillLine(line: string): ParsedSkill {
   return parsed;
 }
 
-const characterKeyCache = new WeakMap<CatalogCharacter, Set<string>>();
-/** Effect keys found in any uniform's leader, passive or uniform effect. */
-export function characterEffectKeys(character: CatalogCharacter) {
-  let keys = characterKeyCache.get(character);
-  if (!keys) {
-    keys = new Set();
-    for (const uniform of character.uniforms) {
-      for (const line of [...(uniform.leader ?? []), ...(uniform.passive ?? []), ...(uniform.uniformEffect ?? [])]) {
-        for (const effect of parseSkillLine(line).effects) if (effect.key !== 'etc') keys.add(effect.key);
-      }
+export type SkillKind = 'leader' | 'passive' | 'uniform';
+export const skillKinds: SkillKind[] = ['leader', 'passive', 'uniform'];
+const skillCache = new WeakMap<CatalogSkill, ParsedSkill>();
+const uniformCache = new WeakMap<CatalogUniform, Record<SkillKind, ParsedSkill[]>>();
+const emptySkills: Record<SkillKind, ParsedSkill[]> = { leader: [], passive: [], uniform: [] };
+/** Parsed leader / passive / uniform skills of one appearance: synced stage structure when present, text rows otherwise. */
+export function uniformSkills(uniform?: CatalogUniform): Record<SkillKind, ParsedSkill[]> {
+  if (!uniform) return emptySkills;
+  let parsed = uniformCache.get(uniform);
+  if (!parsed) {
+    if (uniform.skills?.length) {
+      const all = uniform.skills.map((skill) => {
+        let value = skillCache.get(skill);
+        if (!value) { value = parseCatalogSkill(skill); skillCache.set(skill, value); }
+        return [skill.kind, value] as const;
+      });
+      parsed = { leader: [], passive: [], uniform: [] };
+      for (const [kind, value] of all) parsed[kind].push(value);
+    } else {
+      parsed = { leader: (uniform.leader ?? []).map(parseSkillLine), passive: (uniform.passive ?? []).map(parseSkillLine), uniform: (uniform.uniformEffect ?? []).map(parseSkillLine) };
     }
-    characterKeyCache.set(character, keys);
+    uniformCache.set(uniform, parsed);
   }
-  return keys;
+  return parsed;
 }
 
-/** Unique effect keys of skill lines, in order of appearance. */
-export function lineEffectKeys(lines: string[] = []) {
-  const keys: string[] = [];
-  for (const line of lines) for (const effect of parseSkillLine(line).effects) if (effect.key !== 'etc' && !keys.includes(effect.key)) keys.push(effect.key);
-  return keys;
+const characterIndexCache = new WeakMap<CatalogCharacter, Map<string, Set<SkillTarget['kind']>>>();
+/** Effect key → receivers (자신 · 전체 팀원 · 특정 팀원 · 적) across every uniform's leader, passive and uniform skills. */
+export function characterEffectIndex(character: CatalogCharacter) {
+  let index = characterIndexCache.get(character);
+  if (!index) {
+    index = new Map();
+    for (const uniform of character.uniforms) for (const kind of skillKinds) for (const skill of uniformSkills(uniform)[kind]) for (const effect of skill.effects) {
+      if (effect.key === 'etc') continue;
+      const kinds = index.get(effect.key) ?? new Set();
+      kinds.add(effect.to?.kind ?? 'self');
+      index.set(effect.key, kinds);
+    }
+    characterIndexCache.set(character, index);
+  }
+  return index;
 }
+/** Effect keys found in any uniform's leader, passive or uniform effect. */
+export const characterEffectKeys = (character: CatalogCharacter) => new Set(characterEffectIndex(character).keys());
 
-export function EffectArt({ effectKey, size = 20, mono = false }: { effectKey: string; size?: number; mono?: boolean }) {
-  return <span className={styles.raw} aria-hidden="true" dangerouslySetInnerHTML={{ __html: art(effectKey, size, { mono }) }} />;
+// Each icon gets its own SVG ids (gradient, glow) so a hidden copy elsewhere on the page never blanks it.
+const useArtId = () => `mffe${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+
+export function EffectArt({ effectKey, size = 20 }: { effectKey: string; size?: number }) {
+  const id = useArtId();
+  return <span className={styles.raw} aria-hidden="true" dangerouslySetInnerHTML={{ __html: art(effectKey, size, { id }) }} />;
 }
 
 export function EffectTile({ effectKey, size = 22 }: { effectKey: string; size?: number }) {
-  return <span className={styles.raw} role="img" aria-label={effectLabel(effectKey)} dangerouslySetInnerHTML={{ __html: iconTile(effectKey, size) }} />;
+  const id = useArtId();
+  return <span className={styles.raw} role="img" aria-label={effectLabel(effectKey)} dangerouslySetInnerHTML={{ __html: iconTile(effectKey, size, id) }} />;
 }
 
 export function EffectChip({ effect, size = 'md', highlight = false }: { effect: ParsedEffect; size?: ChipSize; highlight?: boolean }) {
-  return <span className={styles.raw} dangerouslySetInnerHTML={{ __html: chip(effect, size, { highlight }) }} />;
+  const id = useArtId();
+  return <span className={styles.raw} dangerouslySetInnerHTML={{ __html: chip(effect, size, { highlight, id }) }} />;
 }
 
 export function EffectTiles({ keys, size = 22, max = 6 }: { keys: string[]; size?: number; max?: number }) {
@@ -67,21 +96,58 @@ export function EffectTiles({ keys, size = 22, max = 6 }: { keys: string[]; size
 
 const conditionGlyph = (name: keyof typeof C, size = 13) => <span className={styles.raw} aria-hidden="true" dangerouslySetInnerHTML={{ __html: glyph(C[name], size, 'currentColor', 2.2) }} />;
 
-/** 대상 · 발동 · 쿨타임 */
-export function SkillCondition({ skill }: { skill: ParsedSkill }) {
-  const parts = [];
-  if (skill.target) parts.push(<span key="t" className={styles.cond}>{conditionGlyph(skill.target.kind === 'self' ? 'self' : 'allies')}{skill.target.attr ? <b>{skill.target.attr}</b> : null}{skill.target.label}</span>);
-  if (skill.trigger) parts.push(<span key="w" className={styles.cond}>{conditionGlyph('trigger')}{skill.trigger.when}{skill.trigger.chance != null ? <b>{skill.trigger.chance}%</b> : null}</span>);
-  if (skill.cooldown > 0) parts.push(<span key="c" className={styles.cond}>{conditionGlyph('cooldown')}{skill.cooldown}초</span>);
-  return parts.length ? <span className={styles.conds}>{parts}</span> : <span className={styles.none}>상시</span>;
+/** Who receives the effect: the attribute's game icon (블래스트, 영웅 …) or a 자신 · 전체 팀원 · 적 tile. */
+export function TargetIcon({ target, size = 16 }: { target: SkillTarget; size?: number }) {
+  const id = useArtId();
+  return <span className={styles.raw} aria-hidden="true" dangerouslySetInnerHTML={{ __html: targetArt(target, size, id) }} />;
 }
 
-/** Icon chips for one skill line; unparsed sentences stay as short Korean text. */
+export function TargetTag({ target, size = 16, label = true }: { target: SkillTarget; size?: number; label?: boolean }) {
+  const id = useArtId();
+  return <span className={styles.target} data-target={target.kind} data-compact={label ? undefined : ''} title={target.label}>
+    <span className={styles.raw} aria-hidden="true" dangerouslySetInnerHTML={{ __html: targetArt(target, size, id) }} />
+    {label ? target.label : <span className={styles.srOnly}>{target.label}</span>}
+  </span>;
+}
+
+/** Activation condition chip; the source sentence shows on hover. */
+export function TriggerTag({ trigger }: { trigger: SkillTrigger }) {
+  return <span className={styles.cond} title={trigger.raw}>{conditionGlyph('trigger')}{trigger.when}{trigger.chance != null ? <b>{trigger.chance}%</b> : null}</span>;
+}
+
+/** 대상 · 발동 · 쿨타임 (target and activation show here only when every effect shares them). */
+export function SkillCondition({ skill }: { skill: ParsedSkill }) {
+  const parts = [];
+  if (skill.target) parts.push(<TargetTag key="t" target={skill.target} />);
+  if (skill.trigger) parts.push(<TriggerTag key="w" trigger={skill.trigger} />);
+  if (skill.cooldown > 0) parts.push(<span key="c" className={styles.cond}>{conditionGlyph('cooldown')}{skill.cooldown}초</span>);
+  if (parts.length) return <span className={styles.conds}>{parts}</span>;
+  return skill.effects.some((effect) => effect.when) ? null : <span className={styles.none}>상시</span>;
+}
+
+/** Consecutive effects with the same receiver (and activation, when `byTrigger`). */
+export function targetGroups(effects: ParsedEffect[], byTrigger = false) {
+  const groups: { target?: SkillTarget; trigger?: SkillTrigger | null; effects: ParsedEffect[] }[] = [];
+  const key = (effect: ParsedEffect) => `${targetKey(effect.to)}|${byTrigger ? triggerKey(effect.when) : ''}`;
+  for (const effect of effects) {
+    const last = groups[groups.length - 1];
+    if (last && key(last.effects[0]) === key(effect)) last.effects.push(effect);
+    else groups.push({ target: effect.to, trigger: effect.when, effects: [effect] });
+  }
+  return groups;
+}
+
+/** Icon chips for one skill line; effects split between receivers get a target tag per group. Unparsed sentences stay as short Korean text. */
 export function SkillEffects({ skill, size = 'md', highlight = [] }: { skill: ParsedSkill; size?: ChipSize; highlight?: string[] }) {
   const matched = skill.effects.filter((effect) => effect.key !== 'etc');
   const rest = skill.effects.filter((effect) => effect.key === 'etc' && !/\$\w+/.test(effect.raw ?? ''));
+  const chips = (effects: ParsedEffect[]) => effects.map((effect, index) => <EffectChip key={`${effect.key}-${index}`} effect={effect} size={size} highlight={highlight.includes(effect.key)} />);
+  const grouped = !skill.target || !skill.trigger && matched.some((effect) => effect.when);
   return <span className={styles.chips}>
-    {matched.map((effect, index) => <EffectChip key={`${effect.key}-${index}`} effect={effect} size={size} highlight={highlight.includes(effect.key)} />)}
+    {!grouped ? chips(matched) : targetGroups(matched, !skill.trigger).map((group, index) => <span key={index} className={styles.group}>
+      {!skill.target && group.target ? <TargetTag target={group.target} size={size === 'lg' ? 18 : 16} /> : null}
+      {!skill.trigger && group.trigger ? <TriggerTag trigger={group.trigger} /> : null}{chips(group.effects)}
+    </span>)}
     {rest.map((effect, index) => <span key={`etc-${index}`} className={styles.text}>{translateMffEffectText(effect.raw ?? '')}</span>)}
     {!matched.length && !rest.length ? <span className={styles.none}>—</span> : null}
   </span>;

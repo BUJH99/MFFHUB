@@ -5,6 +5,11 @@ import { buildRuntimeCatalog } from './catalogBuilder';
 import type { SyncPayload } from './thanosvibs/types';
 import { validateCatalogIdentities } from './thanosvibs/catalogJoin';
 import { buildStudioCatalogEntities } from '../src/studioCatalogAssets';
+import { withoutCatalogSkillLines } from '../src/catalogSkills';
+import type { CatalogCharacter } from '../src/catalogTypes';
+
+/** Structured skills are the stored form; text rows are rebuilt by `catalog.ts` on load. */
+const compactCharacter = (character: CatalogCharacter): CatalogCharacter => ({ ...character, uniforms: character.uniforms.map(withoutCatalogSkillLines) });
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -35,7 +40,7 @@ export async function writeRuntimeCatalog(payload?: unknown, destination = path.
   const diagnostics = {
     manualCatalogCharacters: result.manualCatalogCharacters,
     placeholderCatalogCharacters: result.placeholderCatalogCharacters,
-    additionalCharacters: result.catalogCharactersWithPlaceholders.filter((character) => !ids.has(character.id)),
+    additionalCharacters: result.catalogCharactersWithPlaceholders.filter((character) => !ids.has(character.id)).map(compactCharacter),
     characterOrder: result.catalogCharactersWithPlaceholders.map((character) => character.id),
     syncedCatalogCharacterCount: result.syncedCatalogCharacterCount,
     duplicateCharacterIds: result.duplicateCharacterIds,
@@ -53,7 +58,7 @@ export async function writeRuntimeCatalog(payload?: unknown, destination = path.
   };
   await mkdir(destination, { recursive: true });
   const [catalogBytes, diagnosticBytes] = await Promise.all([
-    writeIfChanged(path.join(destination, 'catalog-runtime.json'), result.catalogCharacters),
+    writeIfChanged(path.join(destination, 'catalog-runtime.json'), result.catalogCharacters.map(compactCharacter)),
     writeIfChanged(path.join(destination, 'catalog-diagnostics.json'), diagnostics),
     writeIfChanged(path.join(destination, 'comic-cards-runtime.json'), comicCards),
     writeIfChanged(path.join(destination, 'studio-catalog-images.json'), studioImages),

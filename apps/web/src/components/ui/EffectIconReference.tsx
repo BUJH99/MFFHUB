@@ -22,9 +22,9 @@ export function EffectIconReference() {
       <dl className={styles.metrics}><div><dt>효과 문장</dt><dd>{conversion.total.toLocaleString('ko-KR')}</dd></div>
         <div><dt>효과 아이콘</dt><dd>{effectCategories.reduce((count, category) => count + category.effects.length, 0)}종</dd></div>
         <div><dt>자동 변환</dt><dd>{conversion.pct}%</dd></div></dl></header>
-    <section><h4>물리 vs 에너지</h4><div className={styles.attack}>{['phys', 'energy', 'allAtk'].map((key, index) => <article key={key}>
-      <EffectArt effectKey={key} size={35} /><strong>{effectLabel(key)}</strong><span>{['주먹', '마법봉', '주먹과 마법봉'][index]}</span>
-      <div><EffectChip effect={{ key, v: [60, 45, 40][index] }} /><EffectArt effectKey={key} size={19} mono /></div>
+    <section><h4>공격력</h4><div className={styles.attack}>{['phys', 'energy', 'allAtk'].map((key, index) => <article key={key}>
+      <EffectArt effectKey={key} size={35} /><strong>{effectLabel(key)}</strong><span>{['원본 · 괴력', '원본 · 에너지 투사', '괴력 + 에너지 궤도'][index]}</span>
+      <div><EffectChip effect={{ key, v: [60, 45, 40][index] }} /></div>
     </article>)}</div></section>
     <section><h4>피해 증가 계열</h4><div className={styles.catalog}>{['skill', 'boss', 'faction', 'bonus', 'chain', 'vsDebuff'].map((key) => {
       const available = effectCategories.some((category) => category.effects.includes(key));

@@ -17,6 +17,7 @@ export const TEST_ALIASES: Record<string, string[]> = {
   cli: ["scripts/cli"],
   "character-names": ["packages/data/src/characterNames.test.ts"],
   "comic-card": ["apps/web/src/lib/comicCardEditor.test.ts"],
+  effects: ["apps/web/src/lib/effectIcons.test.ts"],
   ctp: [
     "apps/web/src/lib/ctpInventory.test.ts",
     "apps/web/src/lib/ctpInventoryView.test.ts",
@@ -115,6 +116,17 @@ export const MAP_TOPICS: Record<string, { title: string; files: string[]; note?:
       "packages/core/src/optimizer.test.ts",
       "apps/web/src/components/DamageCalculator.tsx",
     ],
+  },
+  effects: {
+    title: "Effect icons (skill text -> icon chips)",
+    files: [
+      "apps/web/src/lib/effectParse.ts",
+      "apps/web/src/lib/effectArt.ts",
+      "apps/web/src/lib/effectAssets.ts",
+      "apps/web/src/components/ui/EffectIcons.tsx",
+      "apps/web/src/components/ui/EffectIconReference.tsx",
+    ],
+    note: "Original attribute icons come from effectAssets.ts and are cached by scripts/sync-web-assets.ts; other effects are asset-tone SVG tiles.",
   },
   abx: {
     title: "ABX / ABL schedule and rotations",

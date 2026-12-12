@@ -1,12 +1,16 @@
 import preparedCharacters from '../generated/catalog-runtime.json';
 import diagnostics from '../generated/catalog-diagnostics.json';
+import { withCatalogSkillLines } from './catalogSkills';
 import type { CatalogCharacter, CatalogUniform } from './catalogTypes';
 
-export type { CatalogArtifact, CatalogCharacter, CatalogCombatType, CatalogSide, CatalogUniform } from './catalogTypes';
+export type { CatalogArtifact, CatalogCharacter, CatalogCombatType, CatalogSide, CatalogSkill, CatalogSkillEffect, CatalogSkillKind, CatalogSkillStage, CatalogUniform } from './catalogTypes';
+export { catalogSkillLine } from './catalogSkills';
 export { slugify } from './identity';
 export { catalogPortraitUrl as portraitUrl } from './imageUrls';
 
-export const catalogCharacters = preparedCharacters as CatalogCharacter[];
+// The runtime JSON stores structured skills only; text rows (search, translation) are rebuilt here.
+const withSkillLines = (character: CatalogCharacter): CatalogCharacter => ({ ...character, uniforms: character.uniforms.map(withCatalogSkillLines) });
+export const catalogCharacters = (preparedCharacters as CatalogCharacter[]).map(withSkillLines);
 export const manualCatalogCharacters = diagnostics.manualCatalogCharacters as CatalogCharacter[];
 export const placeholderCatalogCharacters = diagnostics.placeholderCatalogCharacters as CatalogCharacter[];
 export const syncedCatalogCharacterCount = diagnostics.syncedCatalogCharacterCount;
@@ -44,5 +48,5 @@ export function getLatestUniform(character: CatalogCharacter, uniforms: readonly
 }
 
 // Share production objects instead of bundling their full skills a second time.
-const diagnosticCharacters = new Map([...catalogCharacters, ...diagnostics.additionalCharacters as CatalogCharacter[]].map((character) => [character.id, character]));
+const diagnosticCharacters = new Map([...catalogCharacters, ...(diagnostics.additionalCharacters as CatalogCharacter[]).map(withSkillLines)].map((character) => [character.id, character]));
 export const catalogCharactersWithPlaceholders = diagnostics.characterOrder.map((id) => diagnosticCharacters.get(id)!);

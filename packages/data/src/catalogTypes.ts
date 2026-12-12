@@ -1,6 +1,13 @@
 export type CatalogCombatType = 'Combat' | 'Blast' | 'Speed' | 'Universal' | 'Unknown';
 export type CatalogSide = 'Hero' | 'Villain' | 'Neutral' | 'Unknown';
 
+export type CatalogSkillKind = 'leader' | 'passive' | 'uniform';
+/** One effect as THANO$VIB$ publishes it: ability code + English sentence. */
+export type CatalogSkillEffect = { code?: number; text: string; duration?: number };
+/** Effects that share a target and activation. "first effect / second effect" in `target` count this stage's effects. */
+export type CatalogSkillStage = { target?: string; activation?: string; effects: CatalogSkillEffect[] };
+export type CatalogSkill = { kind: CatalogSkillKind; name: string; cooldown?: number | string; stages: CatalogSkillStage[] };
+
 export type CatalogUniform = {
   name: string;
   portraitId?: string;
@@ -17,6 +24,8 @@ export type CatalogUniform = {
   leader?: string[];
   passive?: string[];
   uniformEffect?: string[];
+  /** Structured leader / passive / uniform skills. The runtime JSON stores only this; the text rows above are derived on load. */
+  skills?: CatalogSkill[];
 };
 
 export type CatalogArtifact = {

@@ -1,7 +1,8 @@
 import { koreanCharacterNames } from '../src/characterNames';
 import { catalogPortraitUrl as portraitUrl } from '../src/imageUrls';
 import { slugify } from '../src/identity';
-import type { CatalogArtifact, CatalogCharacter, CatalogCombatType, CatalogSide, CatalogUniform } from '../src/catalogTypes';
+import type { CatalogArtifact, CatalogCharacter, CatalogCombatType, CatalogSide, CatalogSkill, CatalogSkillStage, CatalogUniform } from '../src/catalogTypes';
+import { catalogSkillLine, mergeCatalogSkills } from '../src/catalogSkills';
 
 const commonLeader = (amount = 45) => [`All Basic Attacks +${amount}%`, '조건 일치 시 ABX/ABL 추천 점수 보너스'];
 const commonPassive = (damage = 35) => [`Basic Damage Dealt +${damage}%`, 'Ignore Dodge / Chain Hit 계열 버프 후보'];
@@ -116,6 +117,10 @@ type GeneratedSync = {
     stageOrder: number;
     effectOrder: number;
     description: string;
+    abilityCode?: string | number;
+    duration?: string | number | boolean | null;
+    target?: string;
+    activation?: string;
   }>;
   appearanceAbilityCoverage?: Array<{
     portraitId: string;
@@ -128,6 +133,8 @@ type GeneratedSync = {
 /** The complete source join runs during build/sync, never in the browser. */
 export function buildRuntimeCatalog(syncedPayload: unknown) {
   const synced = syncedPayload as GeneratedSync;
+  // Payloads synced before stage targets existed only carry the merged skill target and activation.
+  const stagedPayload = (synced.appearanceAbilityEffects ?? []).some((effect) => effect.target != null || effect.activation != null);
 
   const baseAttributeByCharacter = new Map<string, GeneratedAttribute>();
   for (const attribute of synced.attributes ?? []) {
@@ -157,36 +164,51 @@ export function buildRuntimeCatalog(syncedPayload: unknown) {
     return portraitId ? `portrait:${portraitId}` : `name:${uniformAttributeKey(characterId, uniform)}`;
   }
 
-  function abilitySummary(
+  const skillKinds = { leader: 'leader', passive: 'passive', uniform_effect: 'uniform' } as const;
+  const numberOrUndefined = (value: unknown) => {
+    const number = typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) : NaN;
+    return Number.isFinite(number) ? number : undefined;
+  };
+
+  /** Skill → stages (own target and activation) → effects, in THANO$VIB$ order. */
+  function catalogSkill(
     ability: GeneratedAppearanceAbility,
     effectsByAbility: Map<string, GeneratedAppearanceAbilityEffect[]>,
-  ) {
+  ): CatalogSkill {
     const effects = [...(effectsByAbility.get(ability.id) ?? [])]
-      .sort((left, right) => left.stageOrder - right.stageOrder || left.effectOrder - right.effectOrder)
-      .map((effect) => effect.description)
-      .filter(Boolean);
-    return [
-      ability.skillName,
-      ability.target ? `Target: ${ability.target}` : undefined,
-      ability.activation ? `Activation: ${ability.activation}` : undefined,
-      ability.cooldown != null && ability.cooldown !== '' ? `Cooldown ${ability.cooldown}s` : undefined,
-      ...effects,
-    ].filter(Boolean).join(' | ');
+      .sort((left, right) => left.stageOrder - right.stageOrder || left.effectOrder - right.effectOrder);
+    const stages: Array<CatalogSkillStage & { order: number }> = [];
+    for (const effect of effects) {
+      let stage = stages[stages.length - 1];
+      if (!stage || stage.order !== effect.stageOrder) {
+        const target = stagedPayload ? effect.target : ability.target;
+        const activation = stagedPayload ? effect.activation : ability.activation;
+        stage = { order: effect.stageOrder, ...(target ? { target } : {}), ...(activation ? { activation } : {}), effects: [] };
+        stages.push(stage);
+      }
+      const code = numberOrUndefined(effect.abilityCode);
+      const duration = numberOrUndefined(effect.duration);
+      stage.effects.push({ ...(code != null ? { code } : {}), text: effect.description, ...(duration != null ? { duration } : {}) });
+    }
+    return {
+      kind: skillKinds[ability.kind],
+      name: ability.skillName,
+      ...(ability.cooldown != null && ability.cooldown !== '' ? { cooldown: ability.cooldown } : {}),
+      stages: stages.map(({ order: _order, ...stage }) => stage),
+    };
   }
 
-  function appearanceAbilityRows(
+  function appearanceSkills(
     portraitId: string | undefined,
-    kind: GeneratedAppearanceAbility['kind'],
     abilitiesByPortrait: Map<string, GeneratedAppearanceAbility[]>,
     effectsByAbility: Map<string, GeneratedAppearanceAbilityEffect[]>,
   ) {
     if (!portraitId || !abilitiesByPortrait.has(portraitId)) return undefined;
-    return mergeStringList(
-      ...(abilitiesByPortrait.get(portraitId) ?? [])
-        .filter((ability) => ability.kind === kind)
-        .sort((left, right) => left.sortOrder - right.sortOrder)
-        .map((ability) => [abilitySummary(ability, effectsByAbility)]),
-    );
+    const order = Object.keys(skillKinds);
+    return mergeCatalogSkills((abilitiesByPortrait.get(portraitId) ?? [])
+      .filter((ability) => ability.kind in skillKinds)
+      .sort((left, right) => order.indexOf(left.kind) - order.indexOf(right.kind) || left.sortOrder - right.sortOrder)
+      .map((ability) => catalogSkill(ability, effectsByAbility))) ?? [];
   }
 
   function supportRowsForAppearance(
@@ -205,14 +227,16 @@ export function buildRuntimeCatalog(syncedPayload: unknown) {
     supportRows: GeneratedSupport[],
     abilitiesByPortrait: Map<string, GeneratedAppearanceAbility[]>,
     effectsByAbility: Map<string, GeneratedAppearanceAbilityEffect[]>,
-  ): Pick<CatalogUniform, 'leader' | 'passive' | 'uniformEffect'> {
+  ): Pick<CatalogUniform, 'leader' | 'passive' | 'uniformEffect' | 'skills'> {
+    const skills = appearanceSkills(portraitId, abilitiesByPortrait, effectsByAbility);
+    if (skills) {
+      const rows = (kind: CatalogSkill['kind']) => mergeStringList(skills.filter((skill) => skill.kind === kind).map(catalogSkillLine));
+      return { leader: rows('leader'), passive: rows('passive'), uniformEffect: rows('uniform'), ...(skills.length ? { skills } : {}) };
+    }
     return {
-      leader: appearanceAbilityRows(portraitId, 'leader', abilitiesByPortrait, effectsByAbility)
-        ?? mergeStringList(...supportRows.map((row) => row.leadership ?? [])),
-      passive: appearanceAbilityRows(portraitId, 'passive', abilitiesByPortrait, effectsByAbility)
-        ?? mergeStringList(...supportRows.map((row) => row.passive ?? [])),
-      uniformEffect: appearanceAbilityRows(portraitId, 'uniform_effect', abilitiesByPortrait, effectsByAbility)
-        ?? mergeStringList(...supportRows.map((row) => row.uniformEffect ?? [])),
+      leader: mergeStringList(...supportRows.map((row) => row.leadership ?? [])),
+      passive: mergeStringList(...supportRows.map((row) => row.passive ?? [])),
+      uniformEffect: mergeStringList(...supportRows.map((row) => row.uniformEffect ?? [])),
     };
   }
 
@@ -559,6 +583,7 @@ export function buildRuntimeCatalog(syncedPayload: unknown) {
         leader: mergeStringList(prev.leader ?? [], uniform.leader ?? []),
         passive: mergeStringList(prev.passive ?? [], uniform.passive ?? []),
         uniformEffect: mergeStringList(prev.uniformEffect ?? [], uniform.uniformEffect ?? []),
+        skills: mergeCatalogSkills(prev.skills, uniform.skills),
       });
     });
     return Array.from(byName.values());

@@ -10,6 +10,7 @@ import type { SyncPayload } from '../packages/data/scripts/thanosvibs/types';
 import { ctpDefinitions, getCtpIconSrc } from '../apps/web/src/lib/ctpInventory';
 import { xSwordElements } from '../packages/account/src/xSwords';
 import { filterIconGroups } from '../apps/web/src/lib/mffAttributeIcons';
+import { effectAssetNames, effectAssetSource } from '../apps/web/src/lib/effectAssets';
 import { cacheImage, isImageDowngrade, runImageJobs, sha256, type CachedImage } from './assets/cache';
 import { cacheWebFonts } from './assets/fonts';
 import { jsonBytes, PUBLIC_ROOT, readJson, readOptional, replaceFiles, workspacePath } from './assets/files';
@@ -101,9 +102,8 @@ async function main() {
   xSwordElements.forEach((item) => addRemote(item.sourceImageUrl));
   uniformPortraitAliases.forEach(({ full }) => addRemote(full));
   filterIconGroups.forEach((group) => group.options.forEach((item) => addRemote(item.src)));
-  for (const name of ['nores', 'buff_silence', 'buff_paralyze', 'buff_burn', 'buff_snare', 'buff_shock', 'buff_fracture']) {
-    addRemote(`https://thanosvibs.money/images/attributes/${name}.png`);
-  }
+  addRemote('https://thanosvibs.money/images/attributes/nores.png');
+  effectAssetNames.forEach((name) => addRemote(effectAssetSource(name)));
   for (const character of catalogCharacters) {
     addRemote(character.imageUrl); addRemote(character.artifact?.imageUrl);
     character.uniforms.forEach((uniform) => addRemote(uniform.imageUrl));

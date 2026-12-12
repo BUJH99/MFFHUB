@@ -90,6 +90,8 @@ function effectMetadata(
 ) {
   return {
     ...(row.valueMetadata ?? {}),
+    ...(row.target ? { stageTarget: row.target } : {}),
+    ...(row.activation ? { stageActivation: row.activation } : {}),
     ...(row.duration != null && nonnegativeSeconds(row.duration) == null ? { rawDuration: row.duration } : {}),
     ...(row.tick != null && nonnegativeSeconds(row.tick) == null ? { rawTick: row.tick } : {}),
     ...(row.persistent != null && typeof row.persistent !== 'boolean'

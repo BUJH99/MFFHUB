@@ -117,6 +117,10 @@ export type SyncedAppearanceAbilityEffect = {
   tick?: string | number | boolean | null;
   persistent?: string | number | boolean | null;
   valueMetadata?: Record<string, unknown>;
+  /** The stage's target ("All Allies for the first effect, Self for the second effect"); first/second count this stage's effects. */
+  target?: string;
+  /** The stage's activation condition ("when HP is below 99 %"). */
+  activation?: string;
 };
 
 export type SyncedAppearanceAbilityCoverage = {

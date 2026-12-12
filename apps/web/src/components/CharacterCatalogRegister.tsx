@@ -2,15 +2,15 @@
 
 import Image from '@/components/ui/MffImage';
 import { ArrowDownUp, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Crown, Gem, LibraryBig, RotateCcw, Search, Shirt, SlidersHorizontal, Sparkles, X } from 'lucide-react';
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { EffectArt, EffectChip, EffectTiles, SkillCondition, SkillEffects, characterEffectKeys, effectCategories, effectLabel, parseSkillLine } from '@/components/ui/EffectIcons';
+import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { EffectArt, EffectChip, EffectTiles, SkillCondition, SkillEffects, TargetIcon, TargetTag, characterEffectIndex, effectCategories, effectLabel, parseSkillLine, targetGroups, uniformSkills, type ParsedSkill, type SkillKind, type SkillTarget } from '@/components/ui/EffectIcons';
 import { EffectIconReference } from '@/components/ui/EffectIconReference';
 import { catalogCharacters, getLatestUniform, uniformReleaseScore, type CatalogCharacter } from '@mff-data-hub/data';
 import { PageHero } from '@/components/ui/PageHero';
 import { filterIconGroups, normalizeAttributeKey, type FilterIconGroup, type MffAttributeIcon } from '@/lib/mffAttributeIcons';
 import { getCharacterTraitGroups } from '@/lib/myCharacterLedger';
 import {
-  catalogArtifactStars, catalogEffectParts, catalogEntryMatches, catalogPageNumbers,
+  catalogArtifactSkillLine, catalogArtifactStars, catalogEntryMatches, catalogPageNumbers,
   catalogPageSizes, catalogUniformIndex, createCatalogFilters,
   createCatalogSearchIndex, type CatalogArtifactStar, type CatalogFilters,
 } from '@/lib/characterCatalog';
@@ -69,16 +69,8 @@ function IconFilter({ group, selected, onToggle }: { group: FilterIconGroup; sel
   </div>;
 }
 
-function artifactLine(artifact: NonNullable<CatalogCharacter['artifact']>, star: CatalogArtifactStar) {
-  const lines = artifact.effects.filter((effect) => !/^\d+★:/.test(effect) || effect.startsWith(`${star}★:`))
-    .map((effect) => effect.replace(/^\d+★:\s*/, '').replace(/^•\s*/, '').trim()).filter(Boolean);
-  const target = lines.find((line) => /^Applies to:/i.test(line))?.replace(/^Applies to:\s*/i, '');
-  return [artifact.skill, ...(target ? [`Target: ${target}`] : []), ...lines.filter((line) => !/^Applies to:/i.test(line))].join(' | ');
-}
-
-function SkillRow({ label, line, highlight, lead, tail }: { label: string; line: string; highlight: string[]; lead?: ReactNode; tail?: ReactNode }) {
-  const skill = parseSkillLine(line);
-  const name = catalogEffectParts(line).name;
+function SkillRow({ label, skill, highlight, lead, tail }: { label: string; skill: ParsedSkill; highlight: string[]; lead?: ReactNode; tail?: ReactNode }) {
+  const name = skill.name;
   return <div className={styles.skillRow} data-skill-label={label}>
     <span className={styles.skillLabel}>{label}</span>
     <strong className={styles.skillName} title={name}>{lead}{name}</strong>
@@ -92,10 +84,11 @@ function CatalogDetails({ character, selectedIndex, onSelect, star, onStarChange
 }) {
   const uniform = character.uniforms[selectedIndex];
   const artifact = character.artifact;
+  const skills = uniformSkills(uniform);
   const rows = [
-    ...(uniform?.leader ?? []).map((line) => ['리더', line] as const),
-    ...(uniform?.passive ?? []).map((line, index, all) => [all.length > 1 ? `패시브 ${index + 1}` : '패시브', line] as const),
-    ...(uniform?.uniformEffect ?? []).map((line) => ['유니폼', line] as const),
+    ...skills.leader.map((skill) => ['리더', skill] as const),
+    ...skills.passive.map((skill, index, all) => [all.length > 1 ? `패시브 ${index + 1}` : '패시브', skill] as const),
+    ...skills.uniform.map((skill) => ['유니폼', skill] as const),
   ];
   return <div id={`catalog-details-${character.id}`} className={styles.detailPanel} data-testid={`catalog-expanded-${character.id}`}>
     <ol className={styles.uniformList} aria-label={`${character.name} 유니폼 ${character.uniforms.length}개`}>
@@ -106,8 +99,8 @@ function CatalogDetails({ character, selectedIndex, onSelect, star, onStarChange
       </button></li>)}
     </ol>
     <div className={styles.skillRows} data-testid={`catalog-uniform-effects-${character.id}`} aria-label={`${uniform?.name ?? character.name} 스킬·효과`}>
-      {rows.map(([label, line], index) => <SkillRow key={`${label}-${index}`} label={label} line={line} highlight={highlight} />)}
-      {artifact ? <SkillRow label="아티팩트" line={artifactLine(artifact, star)} highlight={highlight}
+      {rows.map(([label, skill], index) => <SkillRow key={`${label}-${index}`} label={label} skill={skill} highlight={highlight} />)}
+      {artifact ? <SkillRow label="아티팩트" skill={parseSkillLine(catalogArtifactSkillLine(artifact, star))} highlight={highlight}
         lead={<CatalogImage src={artifact.imageUrl} alt="" size={22} className={styles.artifactThumbnail} />}
         tail={<span className={styles.artifactStars} role="group" aria-label={`${character.name} 아티팩트 성급`} data-testid={`catalog-artifact-effects-${character.id}`}>
           {catalogArtifactStars.map((value) => <button type="button" key={value} aria-pressed={star === value} aria-label={`${character.name} 아티팩트 ${value}성 효과`} onClick={() => onStarChange(value)}>{value}★</button>)}
@@ -117,32 +110,47 @@ function CatalogDetails({ character, selectedIndex, onSelect, star, onStarChange
   </div>;
 }
 
-const sources = [{ key: 'leader', title: '리더' }, { key: 'passive', title: '패시브' }, { key: 'uniformEffect', title: '유니폼' }] as const;
-type EffectSource = typeof sources[number]['key'];
+const sources: { key: SkillKind; title: string }[] = [{ key: 'leader', title: '리더' }, { key: 'passive', title: '패시브' }, { key: 'uniform', title: '유니폼' }];
+type EffectSource = SkillKind;
+/** Receiver filter of the effect finder; 특정 팀원 covers type, faction, ability and team-limited teammates. */
+const receivers: { key: SkillTarget['kind']; title: string; target: SkillTarget }[] = [
+  { key: 'self', title: '자신', target: { kind: 'self', label: '자신' } },
+  { key: 'all', title: '전체 팀원', target: { kind: 'all', label: '전체 팀원' } },
+  { key: 'attr', title: '특정 팀원', target: { kind: 'attr', label: '특정 팀원 · 타입·진영·능력 한정' } },
+  { key: 'enemy', title: '적', target: { kind: 'enemy', label: '적' } },
+];
+type EffectReceiver = SkillTarget['kind'];
+const receiverMatches = (target: SkillTarget | undefined, enabled: EffectReceiver[]) => !enabled.length || enabled.includes(target?.kind ?? 'self');
 
-function findAppearanceEffects(character: CatalogCharacter, keys: string[], minimum: number, enabled: EffectSource[]) {
+function findAppearanceEffects(character: CatalogCharacter, keys: string[], minimum: number, enabled: EffectSource[], receiving: EffectReceiver[]) {
   const matches = character.uniforms.flatMap((uniform, uniformIndex) => {
     const all = sources.filter(({ key }) => !enabled.length || enabled.includes(key)).flatMap(({ key, title }) =>
-      (uniform[key] ?? []).flatMap((line) => parseSkillLine(line).effects.filter(({ key }) => key !== 'etc').map((effect) => ({ effect, title }))));
-    const hits = all.filter(({ effect }) => keys.includes(effect.key) && (!minimum || (!effect.unit && (effect.v ?? 0) >= minimum)));
+      uniformSkills(uniform)[key].flatMap((skill) => skill.effects.filter(({ key }) => key !== 'etc').map((effect) => ({ effect, title: `${title} · ${skill.name}` }))));
+    const hits = all.filter(({ effect }) => keys.includes(effect.key) && receiverMatches(effect.to, receiving) && (!minimum || (!effect.unit && (effect.v ?? 0) >= minimum)));
     if (!keys.every((key) => hits.some(({ effect }) => effect.key === key))) return [];
     return [{ uniform, uniformIndex, all, hits, score: Math.max(0, ...hits.map(({ effect }) => effect.v ?? 0)) }];
   });
   return matches.sort((a, b) => b.score - a.score)[0];
 }
 
-function EffectFinder({ selected, enabled, minimum, onEnabled, onMinimum, onToggle, onClear }: {
-  selected: string[]; enabled: EffectSource[]; minimum: number; onEnabled: (key: EffectSource) => void; onMinimum: (value: number) => void;
-  onToggle: (key: string) => void; onClear: () => void;
+function EffectFinder({ selected, enabled, receiving, minimum, onEnabled, onReceiving, onMinimum, onToggle, onClear }: {
+  selected: string[]; enabled: EffectSource[]; receiving: EffectReceiver[]; minimum: number; onEnabled: (key: EffectSource) => void; onReceiving: (key: EffectReceiver) => void;
+  onMinimum: (value: number) => void; onToggle: (key: string) => void; onClear: () => void;
 }) {
   return <div className={styles.effectFinder} role="group" aria-label="효과로 찾기" data-testid="catalog-effect-finder">
     <header><h3>효과로 찾기</h3><button type="button" className={styles.effectFinderClear} onClick={onClear}>초기화</button></header>
     {effectCategories.filter((category) => category.effects.length).map((category) => <div key={category.key} className={styles.effectFinderGroup}>
       <span>{category.label}</span>
       <div>{category.effects.map((key) => <button type="button" key={key} aria-pressed={selected.includes(key)} title={effectLabel(key)} aria-label={effectLabel(key)} onClick={() => onToggle(key)}>
-        <EffectArt effectKey={key} size={20} mono={selected.includes(key)} />
+        <EffectArt effectKey={key} size={22} />
       </button>)}</div>
     </div>)}
+    <div className={styles.effectReceivers} role="group" aria-label="적용 대상">
+      <span>적용 대상</span>
+      <div>{receivers.map(({ key, title, target }) => <button type="button" key={key} aria-pressed={receiving.includes(key)} title={target.label} onClick={() => onReceiving(key)}>
+        <TargetIcon target={target} size={18} />{title}
+      </button>)}</div>
+    </div>
     <div className={styles.effectThreshold}>
       <label>최소 수치 <input type="number" min={0} max={9999} value={minimum || ''} placeholder="0" onChange={(event) => onMinimum(Math.max(0, Math.min(9999, Number(event.target.value) || 0)))} />%</label>
       <div role="group" aria-label="효과 출처">{sources.map(({ key, title }) => <button type="button" key={key} aria-pressed={enabled.includes(key)} onClick={() => onEnabled(key)}>{title}</button>)}</div>
@@ -168,15 +176,17 @@ function Rating({ label, value }: { label: string; value?: keyof typeof ratingSt
   return <span className={styles.rating}>{label}<span title={value ?? '정보 없음'} aria-label={`${label} ${value ?? '정보 없음'}`}>{[1, 2, 3].map((step) => <i key={step} data-on={step <= steps || undefined} />)}</span></span>;
 }
 
-/** Row summary: target chip + value chips, clipped with +N. */
-function RowEffects({ lines, target = false, max = 4 }: { lines: string[]; target?: boolean; max?: number }) {
-  const skills = lines.map(parseSkillLine);
+/** Row summary: value chips clipped with +N; leader rows name the receiver of each group (전체 팀원 → 자신 …). */
+function RowEffects({ skills, target = false, max = 4 }: { skills: ParsedSkill[]; target?: boolean; max?: number }) {
   const effects = skills.flatMap((skill) => skill.effects.filter((effect) => effect.key !== 'etc'));
-  const first = skills.find((skill) => skill.target);
-  if (!effects.length && !first) return <span className={styles.rowNone}>—</span>;
+  if (!effects.length) return target && skills[0]?.target ? <span className={styles.rowEffects}><TargetTag target={skills[0].target} /></span> : <span className={styles.rowNone}>—</span>;
+  const shown = effects.slice(0, max);
+  const groups = target ? targetGroups(shown) : [{ target: undefined, effects: shown }];
   return <span className={styles.rowEffects}>
-    {target && first ? <SkillCondition skill={{ ...first, trigger: null, cooldown: 0 }} /> : null}
-    {effects.slice(0, max).map((effect, index) => <EffectChip key={`${effect.key}-${index}`} effect={effect} size="sm" />)}
+    {groups.map((group, groupIndex) => <Fragment key={groupIndex}>
+      {group.target ? <TargetTag target={group.target} label={groups.length === 1} /> : null}
+      {group.effects.map((effect, index) => <EffectChip key={`${effect.key}-${index}`} effect={effect} size="sm" />)}
+    </Fragment>)}
     {effects.length > max ? <span className={styles.rowMore}>+{effects.length - max}</span> : null}
   </span>;
 }
@@ -194,19 +204,23 @@ export function CharacterCatalogRegister({ selectedId, onSelect, onSelectCatalog
   const [finderOpen, setFinderOpen] = useState(false);
   const [kitOpen, setKitOpen] = useState(false);
   const [effectSources, setEffectSources] = useState<EffectSource[]>([]);
+  const [effectReceivers, setEffectReceivers] = useState<EffectReceiver[]>([]);
   const [effectMinimum, setEffectMinimum] = useState(0);
   const [artifactStars, setArtifactStars] = useState<Record<string, CatalogArtifactStar>>({});
   const listRef = useRef<HTMLElement>(null);
   const deferredQuery = useDeferredValue(query);
   const results = useMemo(() => sortCharacters(catalogIndex.filter((entry) => catalogEntryMatches(entry, deferredQuery, 'ALL', filters)).map((entry) => entry.character)
-    .filter((character) => !effectFilter.length || effectFilter.every((key) => characterEffectKeys(character).has(key))), sort), [deferredQuery, filters, sort, effectFilter]);
+    .filter((character) => !effectFilter.length || effectFilter.every((key) => {
+      const kinds = characterEffectIndex(character).get(key);
+      return kinds && (!effectReceivers.length || effectReceivers.some((kind) => kinds.has(kind)));
+    })), sort), [deferredQuery, filters, sort, effectFilter, effectReceivers]);
   const foundEffects = useMemo(() => {
     if (!finderOpen || !effectFilter.length) return [];
     return results.flatMap((character) => {
-      const appearance = findAppearanceEffects(character, effectFilter, effectMinimum, effectSources);
+      const appearance = findAppearanceEffects(character, effectFilter, effectMinimum, effectSources, effectReceivers);
       return appearance ? [{ character, ...appearance }] : [];
     }).sort((a, b) => b.score - a.score || a.character.name.localeCompare(b.character.name, 'ko'));
-  }, [finderOpen, effectFilter, effectMinimum, effectSources, results]);
+  }, [finderOpen, effectFilter, effectMinimum, effectSources, effectReceivers, results]);
   const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
   const currentPage = Math.min(page, pageCount - 1);
   const pageStart = currentPage * pageSize;
@@ -258,15 +272,17 @@ export function CharacterCatalogRegister({ selectedId, onSelect, onSelectCatalog
       {panelGroups.map((group) => <IconFilter key={group.key} group={group} selected={filters[group.key]} onToggle={(value) => toggleFilter(group.key, value)} />)}
     </div> : null}
     {kitOpen ? <EffectIconReference /> : finderOpen ? <div className={styles.finderLayout} id="catalog-effect-finder">
-      <EffectFinder selected={effectFilter} enabled={effectSources} minimum={effectMinimum} onMinimum={setEffectMinimum}
+      <EffectFinder selected={effectFilter} enabled={effectSources} receiving={effectReceivers} minimum={effectMinimum} onMinimum={setEffectMinimum}
         onEnabled={(key) => setEffectSources((current) => current.includes(key) ? current.filter((value) => value !== key) : [...current, key])}
-        onClear={() => { setEffectFilter([]); setEffectMinimum(0); setEffectSources([]); changePage(0); }}
+        onReceiving={(key) => { setEffectReceivers((current) => current.includes(key) ? current.filter((value) => value !== key) : [...current, key]); changePage(0); }}
+        onClear={() => { setEffectFilter([]); setEffectMinimum(0); setEffectSources([]); setEffectReceivers([]); changePage(0); }}
         onToggle={(key) => { setEffectFilter((current) => current.includes(key) ? current.filter((value) => value !== key) : [...current, key]); changePage(0); }} />
       <section className={styles.finderResults} aria-label="효과 검색 결과">
         <div className={styles.finderHead}><span>순위</span><span>캐릭터 · 유니폼</span><span>일치 효과 · 기타 유니폼 효과</span><span>최고 수치</span></div>
         {foundEffects.map(({ character, uniform, uniformIndex, all, hits, score }, index) => <details key={character.id} className={styles.finderMatch}>
           <summary><strong>{index + 1}</strong><span className={styles.finderIdentity}><CatalogImage src={uniform.imageUrl} fallbackSrc={character.imageUrl} alt="" size={42} /><span><strong>{character.name}</strong><small>{uniform.name}</small></span></span>
-            <span className={styles.finderChips}>{hits.map(({ effect, title }, hitIndex) => <span key={hitIndex} title={title}><EffectChip effect={effect} highlight /></span>)}
+            <span className={styles.finderChips}>{hits.map(({ effect, title }, hitIndex) => <span key={hitIndex} className={styles.finderHit} title={`${title} → ${effect.to?.label ?? '자신'}`}>
+              {effect.to ? <TargetTag target={effect.to} size={16} label={false} /> : null}<EffectChip effect={effect} highlight /></span>)}
               <EffectTiles keys={[...new Set(all.map(({ effect }) => effect.key).filter((key) => !effectFilter.includes(key)))]} max={5} /></span>
             <span className={styles.finderScore}>{score ? <>{score}<small>{hits.some(({ effect }) => effect.v === score && !effect.unit) ? '%' : ''}</small></> : '—'}</span>
           </summary>
@@ -292,8 +308,8 @@ export function CharacterCatalogRegister({ selectedId, onSelect, onSelectCatalog
             </span>
             <span className={styles.traits}>{groups.map((group) => <span key={group.key} className={styles.traitGroup} data-trait-group={group.key}>{group.icons.map((icon) =>
               <Image key={icon.key} src={icon.src} alt={icon.label} title={icon.label} width={20} height={20} unoptimized />)}</span>)}</span>
-            <span data-testid={`catalog-leader-${character.id}`}><RowEffects lines={uniform?.leader ?? []} target max={3} /></span>
-            <RowEffects lines={[...(uniform?.passive ?? []), ...(uniform?.uniformEffect ?? [])]} />
+            <span data-testid={`catalog-leader-${character.id}`}><RowEffects skills={uniformSkills(uniform).leader} target max={3} /></span>
+            <RowEffects skills={[...uniformSkills(uniform).passive, ...uniformSkills(uniform).uniform]} />
             <span className={styles.dbArtifact}>{character.artifact ? <><strong title={character.artifact.name}>{character.artifact.name}</strong>
               <span><Rating label="PvE" value={character.artifact.pve} /><Rating label="PvP" value={character.artifact.pvp} /></span></> : <span className={styles.rowNone}>—</span>}</span>
             <ChevronDown size={16} className={styles.dbChevron} aria-hidden="true" />

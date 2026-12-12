@@ -2,6 +2,7 @@ import type { CatalogCharacter, CatalogUniform } from '@mff-data-hub/data';
 import { filterIconGroups, normalizeAttributeKey, type AttributeFilterKey } from './mffAttributeIcons';
 import { getCharacterTraitGroups } from './myCharacterLedger';
 import { translateMffEffectText } from './mffTextKorean';
+import { parseCatalogSkill, targetKey, triggerKey } from './effectParse';
 
 export type CatalogFilters = Record<AttributeFilterKey, string[]>;
 export type CatalogSourceFilter = 'ALL' | 'synced';
@@ -57,18 +58,26 @@ export function catalogArtifactEffects(effects: string[], star: CatalogArtifactS
   return [...common, ...selected].map(translateMffEffectText);
 }
 
+/** An artifact's effects at one star as a skill line ("Skill | Target: X | …") so it parses like leader and passive skills. */
+export function catalogArtifactSkillLine(artifact: NonNullable<CatalogCharacter['artifact']>, star: CatalogArtifactStar) {
+  const lines = artifact.effects.filter((effect) => !/^\d+★:/.test(effect) || effect.startsWith(`${star}★:`))
+    .map((effect) => effect.replace(/^\d+★:\s*/, '').replace(/^•\s*/, '').trim()).filter(Boolean);
+  const target = lines.find((line) => /^Applies to:/i.test(line))?.replace(/^Applies to:\s*/i, '');
+  return [artifact.skill, ...(target ? [`Target: ${target}`] : []), ...lines.filter((line) => !/^Applies to:/i.test(line))].join(' | ');
+}
+
 export function catalogEffectParts(row: string) {
   const [name, ...details] = row.split(/\s*\|\s*/);
   const translate = (value: string) => translateMffEffectText(value)
     .replace(/^Target:\s*/i, '적용 대상: ')
     .replace(/^Activation:\s*/i, '발동 조건: ')
     .replace(/^Cooldown\s+(\d+(?:\.\d+)?)s$/i, '재사용 시간: $1초')
-    .replace(/^(적용 대상: )All Allies$/i, '$1모든 아군')
+    .replace(/^(적용 대상: )All Allies$/i, '$1모든 팀원')
     .replace(/^(적용 대상: )Self$/i, '$1자신')
-    .replace(/^(적용 대상: )Speed Type Allies$/i, '$1스피드 타입 아군')
-    .replace(/^(적용 대상: )Combat Type Allies$/i, '$1컴뱃 타입 아군')
-    .replace(/^(적용 대상: )Blast Type Allies$/i, '$1블래스트 타입 아군')
-    .replace(/^(적용 대상: )Universal Type Allies$/i, '$1유니버셜 타입 아군')
+    .replace(/^(적용 대상: )Speed Type Allies$/i, '$1스피드 타입 팀원')
+    .replace(/^(적용 대상: )Combat Type Allies$/i, '$1컴뱃 타입 팀원')
+    .replace(/^(적용 대상: )Blast Type Allies$/i, '$1블래스트 타입 팀원')
+    .replace(/^(적용 대상: )Universal Type Allies$/i, '$1유니버셜 타입 팀원')
     .replace(/^Attack Speed increases by ([\d.]+)%\.?$/i, '공격 속도 $1% 증가.')
     .replace(/^발동 조건: ([\d.]+)\s*% chance 공격 시$/i, '발동 조건: 공격 시 $1% 확률')
     .replace(/^Bleed: Deals additional ([\d.]+)% Damage every ([\d.]+) 초 \(Removes Elasticity\)$/i, '출혈: $2초마다 $1% 추가 피해 (탄력 제거)')
@@ -77,17 +86,38 @@ export function catalogEffectParts(row: string) {
 }
 
 const teamEffectGroups = [
-  { key: 'leader', label: '리더 스킬' },
-  { key: 'passive', label: '팀 적용 패시브' },
-  { key: 'uniformEffect', label: '팀 적용 유니폼 효과' },
+  { key: 'leader', kind: 'leader', label: '리더 스킬' },
+  { key: 'passive', kind: 'passive', label: '팀 적용 패시브' },
+  { key: 'uniformEffect', kind: 'uniform', label: '팀 적용 유니폼 효과' },
 ] as const;
 
+/** Effects a skill gives teammates, read stage by stage so "first / second effect" targets split exactly. */
+function structuredTeamEffects(uniform: CatalogUniform, kind: 'leader' | 'passive' | 'uniform') {
+  return (uniform.skills ?? []).filter((skill) => skill.kind === kind).flatMap((skill) => {
+    const groups = new Map<string, { target: string; when?: string; lines: string[] }>();
+    for (const effect of parseCatalogSkill(skill).effects) {
+      // Teammates only; effects given "for $TIME sec." have no published duration.
+      if (!effect.to || !['all', 'attr', 'summon'].includes(effect.to.kind) || effect.timed || !effect.raw || /\$\w+/.test(effect.raw)) continue;
+      const id = `${targetKey(effect.to)}|${triggerKey(effect.when)}`;
+      const group = groups.get(id) ?? { target: effect.to.label, when: effect.when ? `${effect.when.when}${effect.when.chance != null ? ` ${effect.when.chance}%` : ''}` : undefined, lines: [] };
+      const line = translateMffEffectText(effect.raw);
+      if (!group.lines.includes(line)) group.lines.push(line);
+      groups.set(id, group);
+    }
+    return [...groups.values()].map(({ target, when, lines }) => ({ target, summary: [...(when ? [`발동 조건: ${when}`] : []), ...lines].join(' · ') }));
+  });
+}
+
 export function catalogTeamEffects(uniform?: CatalogUniform | null) {
-  return teamEffectGroups.flatMap(({ key, label }) => {
+  return teamEffectGroups.flatMap(({ key, kind, label }) => {
+    if (uniform?.skills?.length) {
+      const effects = structuredTeamEffects(uniform, kind);
+      return effects.length ? [{ key, label, effects }] : [];
+    }
     const effects = [...new Set(uniform?.[key] ?? [])].flatMap((row) => {
       const { details } = catalogEffectParts(row.replace(/\\n|\r?\n/g, ' | '));
       const target = details.find((part) => part.startsWith('적용 대상: '))?.slice('적용 대상: '.length);
-      if (!target || !/\ballies\b|아군/i.test(target) || /자신|\bself\b|\b(?:first|second) effect\b/i.test(target)) return [];
+      if (!target || !/\ballies\b|아군|팀원/i.test(target) || /자신|\bself\b|\b(?:first|second) effect\b/i.test(target)) return [];
 
       const unresolvedDuration = details.findIndex((part) => /^Acquires the following effect\b/i.test(part) && /\$\w+/.test(part));
       const lines = details.slice(0, unresolvedDuration === -1 ? undefined : unresolvedDuration)
@@ -96,9 +126,9 @@ export function catalogTeamEffects(uniform?: CatalogUniform | null) {
       if (!lines.some((part) => !/^(?:발동 조건|재사용 시간):/.test(part))) return [];
 
       return [{
-        target: target.replace(/^Super Hero Allies$/i, '영웅 아군')
-          .replace(/^Super Villain Allies$/i, '빌런 아군')
-          .replace(/^Mutant Allies$/i, '뮤턴트 아군'),
+        target: target.replace(/^Super Hero Allies$/i, '영웅 팀원')
+          .replace(/^Super Villain Allies$/i, '빌런 팀원')
+          .replace(/^Mutant Allies$/i, '뮤턴트 팀원'),
         summary: lines.join(' · '),
       }];
     });

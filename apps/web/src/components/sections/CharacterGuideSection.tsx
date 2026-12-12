@@ -3,11 +3,11 @@
 import Image from '@/components/ui/MffImage';
 import { ArrowLeft, ArrowRight, BookOpen, ChevronLeft, ChevronRight, Search, Sparkles, X } from 'lucide-react';
 import { Fragment, useDeferredValue, useMemo, useState } from 'react';
-import { EffectChip, EffectTile, SkillCondition, SkillEffects, effectCategories, effectLabel, parseSkillLine, type ParsedEffect } from '@/components/ui/EffectIcons';
+import { EffectChip, EffectTile, SkillCondition, SkillEffects, effectCategories, effectLabel, parseSkillLine, uniformSkills, type ParsedEffect, type ParsedSkill } from '@/components/ui/EffectIcons';
 import { catalogCharacters, type CatalogCharacter } from '@mff-data-hub/data';
 import { type CatalogUniform } from '@mff-data-hub/data';
 import { thanosvibsAttributeIconUrl } from '@mff-data-hub/data/images';
-import { catalogArtifactEffects, catalogArtifactStars, catalogEffectParts, catalogUniformIndex, createCatalogSearchIndex, type CatalogArtifactStar } from '@/lib/characterCatalog';
+import { catalogArtifactEffects, catalogArtifactSkillLine, catalogArtifactStars, catalogEffectParts, catalogUniformIndex, createCatalogSearchIndex, type CatalogArtifactStar } from '@/lib/characterCatalog';
 import { getCharacterTraitGroups } from '@/lib/myCharacterLedger';
 import { portraitFallback } from '@/lib/imageFallback';
 import { SkillRotationPanel } from '@/components/SkillRotationPanel';
@@ -20,14 +20,13 @@ const combatTypes = [{ value: 'all', label: '전체' }, { value: 'Combat', label
 const tabOptions = [{ value: 'effects', label: '스킬·효과' }, { value: 'uniforms', label: '유니폼 비교' }, { value: 'rotations', label: '로테이션' }, { value: 'artifact', label: '아티팩트' }] as const;
 const kindLabels = { leader: '리더', passive: '패시브', uniform: '유니폼' } as const;
 type SkillKind = keyof typeof kindLabels;
-const skillLines = (uniform?: CatalogUniform) => ({ leader: uniform?.leader ?? [], passive: uniform?.passive ?? [], uniform: uniform?.uniformEffect ?? [] });
 const effectId = (effect: ParsedEffect) => `${effect.key}${effect.sub ? `:${effect.sub}` : ''}`;
 const effectCategory = (key: string) => effectCategories.find((category) => category.effects.includes(key))?.key ?? 'ele';
 
 /** Sum of always-on values (chance effects excluded), grouped by category. */
 function effectTotals(uniform?: CatalogUniform) {
   const totals = new Map<string, ParsedEffect>();
-  for (const line of Object.values(skillLines(uniform)).flat()) for (const effect of parseSkillLine(line).effects) {
+  for (const skill of Object.values(uniformSkills(uniform)).flat()) for (const effect of skill.effects) {
     if (effect.chance || effect.key === 'etc') continue;
     const add = (effect.v ?? 0) * (effect.times ?? 1);
     const previous = totals.get(effectId(effect));
@@ -37,29 +36,27 @@ function effectTotals(uniform?: CatalogUniform) {
   return ['atk', 'crit', 'spd', 'def', 'hp', 'imm', 'deb', 'ele'].map((category) => ({ category, effects: [...totals.values()].filter((effect) => effectCategory(effect.key) === category) })).filter((lane) => lane.effects.length);
 }
 
-export function GuideSkillCard({ kind, line }: { kind: SkillKind; line: string }) {
+export function GuideSkillCard({ kind, skill }: { kind: SkillKind; skill: ParsedSkill }) {
   const [raw, setRaw] = useState(false);
-  const skill = parseSkillLine(line);
-  const parts = catalogEffectParts(line);
   return <article className={styles.skillCard} data-kind={kind}>
-    <div className={styles.skillCardHead}><span className={styles.kindBadge} data-kind={kind}>{kindLabels[kind]}</span><strong title={parts.name}>{parts.name}</strong></div>
+    <div className={styles.skillCardHead}><span className={styles.kindBadge} data-kind={kind}>{kindLabels[kind]}</span><strong title={skill.name}>{skill.name}</strong></div>
     <div className={styles.skillCardCond}><SkillCondition skill={skill} /></div>
     <SkillEffects skill={skill} size="lg" />
     <div className={styles.skillCardRaw}><button type="button" aria-expanded={raw} onClick={() => setRaw((value) => !value)}>원문{raw ? <ChevronLeft size={12} /> : <ChevronRight size={12} />}</button>
-      {raw ? <p>{parts.details.join(' · ')}</p> : null}</div>
+      {raw ? <p>{skill.details.join(' · ')}</p> : null}</div>
   </article>;
 }
 
 function UniformCompare({ character, selectedIndex }: { character: CatalogCharacter; selectedIndex: number }) {
   const [diffOnly, setDiffOnly] = useState(false);
-  const data = character.uniforms.map((uniform) => skillLines(uniform));
+  const data = character.uniforms.map((uniform) => uniformSkills(uniform));
   const sections = (Object.keys(kindLabels) as SkillKind[]).map((kind) => {
     const rows: { id: string; effect: ParsedEffect; values: Array<number | 'on' | null> }[] = [];
-    for (const lines of data) for (const line of lines[kind]) for (const effect of parseSkillLine(line).effects) {
+    for (const skills of data) for (const skill of skills[kind]) for (const effect of skill.effects) {
       if (effect.key !== 'etc' && !rows.some((row) => row.id === effectId(effect))) rows.push({ id: effectId(effect), effect, values: [] });
     }
-    for (const row of rows) row.values = data.map((lines) => {
-      const found = lines[kind].flatMap((line) => parseSkillLine(line).effects).filter((effect) => effectId(effect) === row.id);
+    for (const row of rows) row.values = data.map((skills) => {
+      const found = skills[kind].flatMap((skill) => skill.effects).filter((effect) => effectId(effect) === row.id);
       if (!found.length) return null;
       return found.reduce((sum, effect) => sum + (effect.v ?? 0) * (effect.times ?? 1), 0) || 'on';
     });
@@ -67,14 +64,14 @@ function UniformCompare({ character, selectedIndex }: { character: CatalogCharac
   });
   const columns = { gridTemplateColumns: `180px repeat(${character.uniforms.length}, minmax(64px, 1fr))` };
   return <div className={styles.tabPanel} data-testid="guide-uniforms">
-    <div className={styles.compareTools}><span>유니폼 {character.uniforms.length}종 · 최고값 강조</span><label><input type="checkbox" checked={diffOnly} onChange={(event) => setDiffOnly(event.currentTarget.checked)} />차이만</label></div>
+    <div className={styles.compareTools}><label><input type="checkbox" checked={diffOnly} onChange={(event) => setDiffOnly(event.currentTarget.checked)} />차이만</label></div>
     <div className={styles.compareScroll}><div className={styles.compareTable} role="table" aria-label={`${character.name} 유니폼별 효과 비교`}>
       <div className={styles.compareRow} style={columns} role="row"><span role="columnheader" />{character.uniforms.map((uniform, index) => <span key={`${index}:${uniform.name}`} role="columnheader" className={styles.compareHead} data-selected={index === selectedIndex}>
         <Image src={uniform.imageUrl ?? character.imageUrl} data-fallback={character.imageUrl} alt="" width={36} height={36} unoptimized onError={portraitFallback} /><small title={uniform.name}>{uniform.baseCharacter ? '기본' : uniform.name}</small>
       </span>)}</div>
       {sections.map(({ kind, rows }) => <Fragment key={kind}>
         <div className={styles.compareSection} style={columns} role="row"><span role="rowheader"><span className={styles.kindBadge} data-kind={kind}>{kindLabels[kind]}</span></span>
-          {data.map((lines, index) => <span key={index} data-selected={index === selectedIndex} title={lines[kind].map((line) => catalogEffectParts(line).name).join(' · ')}>{lines[kind].map((line) => catalogEffectParts(line).name).join(' · ') || '—'}</span>)}</div>
+          {data.map((skills, index) => <span key={index} data-selected={index === selectedIndex} title={skills[kind].map((skill) => skill.name).join(' · ')}>{skills[kind].map((skill) => skill.name).join(' · ') || '—'}</span>)}</div>
         {rows.map((row) => {
           const numbers = row.values.filter((value): value is number => typeof value === 'number');
           const max = numbers.length ? Math.max(...numbers) : null;
@@ -91,6 +88,16 @@ function UniformCompare({ character, selectedIndex }: { character: CatalogCharac
   </div>;
 }
 type GuideTab = (typeof tabOptions)[number]['value'];
+
+/** Type icon + "UNIFORMS n" pill under a library row's name. */
+function GuideRowMeta({ character }: { character: CatalogCharacter }) {
+  const type = combatTypes.find((item) => item.value === character.type);
+  const count = character.uniforms.filter((entry) => !entry.baseCharacter).length;
+  return <small className={styles.rowMeta}>
+    {type ? <span className={styles.rowType} title={type.label} aria-label={type.label}><GuideAttributeIcon src={thanosvibsAttributeIconUrl(type.value.toLowerCase())} /></span> : null}
+    {count ? <span className={styles.uniformCount} aria-label={`유니폼 ${count}개`}><em>{count === 1 ? 'UNIFORM' : 'UNIFORMS'}</em><b>{count}</b></span> : null}
+  </small>;
+}
 
 export function GuideAttributeIcon({ src }: { src: string }) {
   return <Image src={src} alt="" width={21} height={21} unoptimized loading="eager" className={styles.attributeIcon}
@@ -123,6 +130,7 @@ export function CharacterGuideSection({ onNavigate }: { onNavigate?: (section: '
   const traits = selected ? getCharacterTraitGroups(selected, uniform) : [];
   const totals = useMemo(() => effectTotals(uniform), [uniform]);
   const artifactEffects = selected?.artifact ? catalogArtifactEffects(selected.artifact.effects, star) : [];
+  const artifactSkill = selected?.artifact && artifactEffects.length ? parseSkillLine(catalogArtifactSkillLine(selected.artifact, star)) : null;
   const selectCharacter = (character: CatalogCharacter) => { setSelectedId(character.id); setUniformIndex(0); setTab((current) => current === 'rotations' ? current : 'effects'); setMobileDetail(true); };
 
   return <section className={styles.guide} data-testid="character-guide-section" aria-label="캐릭터 가이드">
@@ -136,7 +144,7 @@ export function CharacterGuideSection({ onNavigate }: { onNavigate?: (section: '
           </button>)}</div>
         <div className={styles.listTools}><span>{query || combatType !== 'all' ? '검색 결과' : '캐릭터 목록'} <strong>{filtered.length}</strong></span></div>
         <div className={styles.characterList}>{visible.map((character) => <button type="button" key={character.id} className={styles.characterRow} aria-pressed={selected?.id === character.id} onClick={() => selectCharacter(character)}>
-          <Image src={character.imageUrl} alt="" width={48} height={48} unoptimized onError={portraitFallback} /><span><strong>{character.name}</strong><small>{combatTypes.find((item) => item.value === character.type)?.label ?? '타입 미등록'}<i />유니폼 {character.uniforms.filter((entry) => !entry.baseCharacter).length}</small></span><ArrowRight size={14} />
+          <Image src={character.imageUrl} alt="" width={48} height={48} unoptimized onError={portraitFallback} /><span><strong>{character.name}</strong><GuideRowMeta character={character} /></span><ArrowRight size={14} />
         </button>)}{!visible.length ? <div className={styles.searchEmpty}><Search size={25} /><strong>검색 결과 없음</strong></div> : null}</div>
         <nav className={styles.pagination} aria-label="가이드 캐릭터 페이지"><span>{currentPage + 1} / {pageCount}</span><div><button type="button" aria-label="이전 캐릭터 목록" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}><ChevronLeft size={17} /></button><button type="button" aria-label="다음 캐릭터 목록" disabled={currentPage >= pageCount - 1} onClick={() => setPage(currentPage + 1)}><ChevronRight size={17} /></button></div></nav>
       </aside>
@@ -163,15 +171,18 @@ export function CharacterGuideSection({ onNavigate }: { onNavigate?: (section: '
           {totals.length ? <section className={styles.totals} aria-label="효과 합계"><h4>효과 합계</h4><div>{totals.map((lane) => <div key={lane.category} className={styles.totalLane}>
             <span data-category={lane.category}>{effectCategories.find((category) => category.key === lane.category)?.label}</span>{lane.effects.map((effect) => <EffectChip key={effectId(effect)} effect={effect} />)}
           </div>)}</div></section> : null}
-          <div className={styles.skillCards}>{(Object.entries(skillLines(uniform)) as [SkillKind, string[]][]).flatMap(([kind, lines]) => lines.map((line, index) => <GuideSkillCard key={`${uniform?.name}-${kind}-${index}`} kind={kind} line={line} />))}</div>
-          {!Object.values(skillLines(uniform)).flat().length ? <p className={styles.noEffect}>이 외형에 등록된 효과 없음</p> : null}
+          <div className={styles.skillCards}>{(Object.entries(uniformSkills(uniform)) as [SkillKind, ParsedSkill[]][]).flatMap(([kind, skills]) => skills.map((skill, index) => <GuideSkillCard key={`${uniform?.name}-${kind}-${index}`} kind={kind} skill={skill} />))}</div>
+          {!Object.values(uniformSkills(uniform)).flat().length ? <p className={styles.noEffect}>이 외형에 등록된 효과 없음</p> : null}
           {traits.find((group) => group.key === 'ability')?.icons.length ? <section className={styles.abilities}><h4>능력 태그</h4><div>{traits.find((group) => group.key === 'ability')?.icons.map((icon) => <span key={icon.key}><GuideAttributeIcon key={icon.src} src={icon.src} />{icon.label}</span>)}</div></section> : null}
         </div> : null}
         {tab === 'uniforms' ? <UniformCompare character={selected} selectedIndex={catalogUniformIndex(selected, uniformIndex)} /> : null}
         {tab === 'artifact' ? <div className={styles.tabPanel} data-testid="guide-artifact">{selected.artifact ? <>
           <div className={styles.artifactHeading}>{selected.artifact.imageUrl ? <Image src={selected.artifact.imageUrl} alt="" width={76} height={76} unoptimized onError={portraitFallback} /> : <Sparkles size={40} />}<div><h4>{selected.artifact.name}</h4><p>{selected.artifact.skill}</p></div></div>
           <div className={styles.artifactToolbar}><span>효과 미리보기</span><div role="group" aria-label="가이드 아티팩트 성급">{catalogArtifactStars.map((value) => <button type="button" key={value} aria-pressed={star === value} onClick={() => setStar(value)}>{value}성</button>)}</div></div>
-          <div className={styles.artifactEffects}>{artifactEffects.length ? artifactEffects.map((effect, index) => <p key={`${star}:${index}`}>{effect}</p>) : <p>해당 성급의 효과가 미등록</p>}</div>
+          <div className={styles.artifactEffects}>{artifactSkill ? <>
+            <div className={styles.artifactIcons}><SkillCondition skill={artifactSkill} /><SkillEffects skill={artifactSkill} size="lg" /></div>
+            <details className={styles.artifactRaw}><summary>원문</summary>{artifactEffects.map((effect, index) => <p key={`${star}:${index}`}>{effect}</p>)}</details>
+          </> : <p>해당 성급의 효과가 미등록</p>}</div>
         </> : <div className={styles.searchEmpty}><Sparkles size={28} /><strong>등록된 전용 아티팩트 없음</strong></div>}</div> : null}
         <footer className={styles.detailFooter}>{onNavigate ? <div><button type="button" onClick={() => onNavigate('db')}>전체 DB 보기<ArrowRight size={13} /></button><button type="button" onClick={() => onNavigate('myCharacters')}>내 캐릭터 관리<ArrowRight size={13} /></button></div> : null}</footer>
       </div> : <div className={styles.searchEmpty}>표시할 캐릭터 정보 없음</div>}

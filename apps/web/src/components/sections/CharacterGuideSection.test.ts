@@ -36,7 +36,7 @@ function guide() {
   return {
     text: () => textContent(tree),
     navigate: onNavigate,
-    effects: () => elementTree(tree).filter((element) => element.type === GuideSkillCard).map((element) => `${element.props.kind}:${element.props.line}`),
+    effects: () => elementTree(tree).filter((element) => element.type === GuideSkillCard).map((element) => `${element.props.kind}:${(element.props.skill as { name: string }).name}`),
     uniform: (index: number) => { (elementTree(find((element) => element.props['aria-label'] === '루나 스노우 가이드 유니폼')).filter((element) => element.type === 'button')[index].props.onClick as () => void)(); render(); },
     firstCharacterSelected: () => elementTree(find((element) => element.props['aria-label'] === '가이드 캐릭터 목록')).find((element) =>
       element.type === 'button' && 'aria-pressed' in element.props && !element.props['aria-label'])?.props['aria-pressed'],
@@ -54,9 +54,9 @@ describe('character guide catalogue interactions', () => {
     expect(view.text()).toContain('루나 스노우');
     expect(view.text()).not.toContain('예시 캐릭터');
     expect(view.firstCharacterSelected()).toBe(true);
-    expect(view.effects()).toEqual(['leader:기본 리더 | All Basic Attacks +10%']);
+    expect(view.effects()).toEqual(['leader:기본 리더']);
     view.uniform(1);
-    expect(view.effects()).toEqual(['leader:무대 리더 | All Basic Attacks +40%', 'passive:무대 패시브', 'uniform:무대 효과']);
+    expect(view.effects()).toEqual(['leader:무대 리더', 'passive:무대 패시브', 'uniform:무대 효과']);
     view.click('아티팩트');
     expect(view.text()).toContain('여섯 성급 효과');
     expect(view.text()).not.toContain('세 성급 효과');

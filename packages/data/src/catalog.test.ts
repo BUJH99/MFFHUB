@@ -7,6 +7,7 @@ import {
   slugify,
 } from './catalog';
 import syncedPayload from '../generated/thanosvibs.json';
+import runtimeCatalog from '../generated/catalog-runtime.json';
 import studioImages from '../generated/studio-catalog-images.json';
 
 type NormalizedAppearancePayload = {
@@ -272,5 +273,26 @@ describe('catalog source layering', () => {
       .toBe('/mff-assets/characters/philcoulson2.webp');
     expect(catalogCharacters.some((character) => character.id === 'coulson')).toBe(false);
     expect(catalogCharacters.some((character) => character.id === 'cullobsidian')).toBe(false);
+  });
+});
+
+describe('structured appearance skills', () => {
+  it('stores skills by stage and rebuilds the text rows on load', () => {
+    const stored = (runtimeCatalog as Array<{ uniforms: Array<Record<string, unknown>> }>).flatMap((character) => character.uniforms);
+    expect(stored.filter((uniform) => uniform.skills).every((uniform) => !('leader' in uniform) && !('passive' in uniform) && !('uniformEffect' in uniform))).toBe(true);
+    const ancientCurse = catalogAppearanceByPortrait('milesmorales5');
+    const leader = ancientCurse?.skills?.find((skill) => skill.kind === 'leader');
+    expect(leader?.stages).toEqual([{ target: 'All Allies for the first effect, Self for the second effect', effects: [
+      { code: 37, text: 'Increases All Speeds by 6%.' }, { code: 9, text: 'Increases all Basic Attacks by 70%' },
+    ] }]);
+    expect(ancientCurse?.leader).toEqual(['True Courage | Target: All Allies for the first effect, Self for the second effect | Cooldown 0s | Increases All Speeds by 6%. | Increases all Basic Attacks by 70%']);
+  });
+
+  it('keeps each stage target and activation from THANO$VIB$ (Merc With A Mouth)', () => {
+    const merc = catalogAppearanceByPortrait('deadpool2')?.skills?.find((skill) => skill.name === 'Merc With A Mouth');
+    expect(merc?.stages.map((stage) => [stage.target, stage.activation, stage.effects.length])).toEqual([
+      [undefined, 'by default and reactivates 1 sec. after removed', 3],
+      ['All Allies for the first effect, Self for the second effect', undefined, 2],
+    ]);
   });
 });

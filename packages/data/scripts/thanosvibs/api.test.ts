@@ -553,4 +553,44 @@ describe('THANO$VIB$ JSON API adapter', () => {
     expect(result.coverage.find((row) => row.portraitId === 'testhero1' && row.kind === 'uniform_effect'))
       .toMatchObject({ status: 'complete', abilityCount: 1, effectCount: 0 });
   });
+
+  it('keeps each stage target and activation on its own effects, lending an empty stage to the next', () => {
+    const hero = { ...baseCharacter, uniform: 'Test Suit', uniformed: 'True', portrait: 'testhero1' };
+    const result = parseApiCharacterSkills([{
+      portrait: 'testhero1',
+      skills: {
+        Passive: {
+          id: 1, type: 'Passive', name: 'Merc',
+          stages: [
+            { id: 10, activation: 'by default and reactivates <b>1</b> sec. after removed', abils: [
+              { id: 101, abilityId: 304, description: 'Increases Skill damage by <b>32%</b>.' },
+              { id: 102, abilityId: 325, description: 'Acquires the following effect for $TIME sec.' },
+            ] },
+            { id: 20, target: 'All Allies for the first effect, Self for the second effect', abils: [
+              { id: 201, abilityId: 29, description: '<b>1%</b> increase of Recovery Rate.' },
+              { id: 202, abilityId: 9, description: 'Increases all Basic Attacks by <b>30%</b>' },
+            ] },
+          ],
+        },
+        'Uniform Passive': {
+          id: 2, type: 'Uniform Passive', name: 'Test Suit', cooldown: 15,
+          stages: [
+            { id: 30, activation: '<b>20</b> % chance when attacking' },
+            { id: 31, abils: [{ id: 311, abilityId: 18, description: 'Recovers <b>5%</b> of HP.' }] },
+          ],
+        },
+      },
+    }], [hero]);
+    const rows = (name: string) => {
+      const ability = result.appearanceAbilities.find((row) => row.skillName === name);
+      return result.appearanceAbilityEffects.filter((row) => row.appearanceAbilityId === ability?.id).map((row) => [row.stageOrder, row.target, row.activation]);
+    };
+    expect(rows('Merc')).toEqual([
+      [0, undefined, 'by default and reactivates 1 sec. after removed'],
+      [0, undefined, 'by default and reactivates 1 sec. after removed'],
+      [1, 'All Allies for the first effect, Self for the second effect', undefined],
+      [1, 'All Allies for the first effect, Self for the second effect', undefined],
+    ]);
+    expect(rows('Test Suit')).toEqual([[1, undefined, '20 % chance when attacking']]);
+  });
 });

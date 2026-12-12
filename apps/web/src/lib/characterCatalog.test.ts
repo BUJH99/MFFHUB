@@ -86,7 +86,7 @@ describe('Character catalog details', () => {
     expect(result.details[3]).toContain('13.5%');
   });
   it('keeps exact numerical values while compacting common catalog effect wording', () => {
-    expect(catalogEffectParts(gamora.uniforms[0].leader![0]).details).toEqual(['적용 대상: 스피드 타입 아군', '재사용 시간: 0초', '공격 속도 13.5% 증가.']);
+    expect(catalogEffectParts(gamora.uniforms[0].leader![0]).details).toEqual(['적용 대상: 스피드 타입 팀원', '재사용 시간: 0초', '공격 속도 13.5% 증가.']);
     const passive = catalogEffectParts(gamora.uniforms[0].passive![0]);
     expect(passive.details).toEqual(['발동 조건: 공격 시 5% 확률', '재사용 시간: 20초', '출혈: 1초마다 40% 추가 피해 (탄력 제거)']);
   });
@@ -104,8 +104,8 @@ describe('Catalog team effects', () => {
       ],
       uniformEffect: ['Unknown | Increases All Basic Attacks by 10%.'],
     })).toEqual([
-      { key: 'leader', label: '리더 스킬', effects: [{ target: '스피드 타입 아군', summary: '공격 속도 13.5% 증가.' }] },
-      { key: 'passive', label: '팀 적용 패시브', effects: [{ target: '모든 아군', summary: '발동 조건: Combat Type Ally enters · 정신 저항 50% 증가.' }] },
+      { key: 'leader', label: '리더 스킬', effects: [{ target: '스피드 타입 팀원', summary: '공격 속도 13.5% 증가.' }] },
+      { key: 'passive', label: '팀 적용 패시브', effects: [{ target: '모든 팀원', summary: '발동 조건: Combat Type Ally enters · 정신 저항 50% 증가.' }] },
     ]);
   });
 
