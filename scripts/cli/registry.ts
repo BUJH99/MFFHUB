@@ -57,6 +57,7 @@ export const TEST_ALIASES: Record<string, string[]> = {
     "apps/web/src/lib/worldBossTeams.test.ts",
     "apps/web/src/components/sections/WorldBossSection.test.ts",
     "apps/web/src/components/WorldBossTeamPicker.test.ts",
+    "apps/web/src/lib/worldBossTeamEffects.test.ts",
   ],
   xsword: ["apps/web/src/lib/xSwordEditor.test.ts"],
 };
@@ -193,6 +194,9 @@ export const MAP_TOPICS: Record<string, { title: string; files: string[]; note?:
       "packages/data/generated/worldboss.json",
       "packages/data/src/worldBoss.ts",
       "apps/web/src/components/sections/WorldBossSection.tsx",
+      "apps/web/src/components/WorldBossTeamPicker.tsx",
+      "apps/web/src/lib/worldBossTeams.ts",
+      "apps/web/src/lib/worldBossTeamEffects.ts",
     ],
   },
   tier: {

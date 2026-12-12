@@ -67,11 +67,11 @@ describe('WorldBossSection workbench and preserved team behavior', () => {
   it('adds a complete three-character set instead of appending one hero immediately', () => {
     expect(source).toContain('aria-label={`${selectedBoss.name} ${selectedStage.range}층 캐릭터 Team 추가`}');
     expect(source).toContain('title="팀 추가"');
-    expect(pickerSource).toContain('Team 저장');
-    expect(pickerSource).toContain('draftMembers.length !== WORLD_BOSS_TEAM_SIZE');
-    expect(pickerSource).toContain('onSubmit(draftMembers)');
-    expect(pickerSource).toContain('current.some((member, index) => index !== activeSlot && member?.characterId === selectedPick.characterId)');
-    expect(pickerSource).toContain('disabled={added || (activeSlot === null && full)}');
+    expect(pickerSource).toContain('팀 저장');
+    expect(pickerSource).toContain('const canSave = full ||');
+    expect(pickerSource).toContain('onSave(slots.filter(');
+    expect(pickerSource).toContain('next.some((member, index) => index !== activeSlot && member?.characterId === selectedPick.characterId)');
+    expect(pickerSource).toContain('disabled={added}');
     expect(pickerSource).toContain('disabled={!canApply}');
     expect(pickerSource).toContain('data-testid="world-boss-picker-add-member"');
     expect(source).not.toContain('DB {stageOptionCounts.get(stageKey) ?? 0}명');
@@ -111,22 +111,23 @@ describe('WorldBossSection workbench and preserved team behavior', () => {
     expect(unlockSource).toContain('title={`${stage.range}층 · ${unlock.character}`}');
     expect(unlockSource).toContain('aria-label="해금 캐릭터 없음"');
     expect(unlockSource).not.toMatch(/>\s*\{unlock\.character\}\s*</);
-    expect(source).toContain('<StageUnlockIcons boss={boss} stage={stage} />');
+    expect(source).toContain('<StageUnlockIcons boss={boss} stage={stage} variant="compact" />');
     expect(source).toContain('<StageUnlockIcons boss={selectedBoss} stage={selectedStage} variant="detail" />');
   });
 
   it('opens the shared character picker from a saved portrait and limits it to valid candidates', () => {
     const memberSource = source.slice(source.indexOf('function StageTeamMember'), source.indexOf('function StageTeamCard'));
-    const replacementSource = source.slice(source.indexOf('function StageMemberPicker'), source.indexOf('function StageRuleList'));
+    const panelSource = source.slice(source.indexOf('function StagePickerPanel'), source.indexOf('function StageRuleList'));
     expect(memberSource).toContain('aria-label={`${slot}번 ${pick.characterName} 캐릭터 교체`}');
     expect(memberSource).toContain('aria-haspopup="dialog"');
     expect(memberSource).toContain('onClick={onReplace}');
     expect(memberSource).not.toContain('<select');
-    expect(replacementSource).toContain('<WorldBossTeamPicker');
-    expect(replacementSource).toContain('getCharacterOptions(stage)');
+    expect(source).not.toContain('function StageMemberPicker');
+    expect(source).toContain('onReplace={(slot) => openTeamEditor(team, slot, index + 1)}');
+    expect(panelSource).toContain('initialMembers={picker.team?.members}');
+    expect(panelSource).toContain('initialSlot={picker.slot}');
     expect(pickerSource).toContain('assignedElsewhere.has(option.character.id)');
-    expect(replacementSource).toContain('replacement={{ members: team.members, initialSlot: slot, onApply: onSubmit }}');
-    expect(source).toContain('replaceWorldBossStageTeamMember(stored, stageKey, team.id, slot, current, member)');
+    expect(source).toContain('updateWorldBossStageTeamMembers(stored, stageKey, team.id, team.members, members)');
   });
 
   it('uses a versioned team store and migrates legacy individual picks', () => {
@@ -145,12 +146,15 @@ describe('WorldBossSection workbench and preserved team behavior', () => {
     expect(pickerSource).toContain('data-testid="world-boss-set-selection-count"');
     expect(pickerSource).toContain('role="status"');
     expect(pickerSource).toContain('data-testid="world-boss-set-confirm"');
-    expect(pickerSource).toContain('>Clear</button>');
-    expect(pickerSource).toContain('Team 저장');
-    expect(pickerSource).toContain('Slot {index + 1}');
+    expect(pickerSource).not.toContain('>Clear</button>');
+    expect(pickerSource).toContain('팀 저장');
+    expect(pickerSource).toContain('`Slot ${index + 1} · ${member.characterName}`');
     expect(pickerSource).toContain('<footer className={styles.teamDock}');
     expect(pickerStyles).toMatch(/\.teamDock\s*\{[^}]*flex:\s*0 0 auto/);
-    expect(pickerStyles).toMatch(/\.slotStrip\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+    // Slot 2 above, the leader slot 1 in the middle, slot 3 below; members swap by drag or the swap button.
+    expect(pickerSource).toContain('const slotOrder = [1, 0, 2];');
+    expect(pickerSource).toContain('onDrop: (event: DragEvent)');
+    expect(pickerSource).toContain('슬롯 교체');
     // Escape is the native dialog cancel event, delegated to the parent's close handler.
     expect(pickerSource).toContain('onCancel={(event) => { event.preventDefault(); onClose(); }}');
   });
@@ -159,11 +163,11 @@ describe('WorldBossSection workbench and preserved team behavior', () => {
     const panelSource = source.slice(source.indexOf('function StagePickerPanel'), source.indexOf('function StageRuleList'));
     expect(panelSource).toContain('getCharacterOptions(picker.stage)');
     expect(panelSource).toContain('<WorldBossTeamPicker');
-    expect(panelSource).toContain('key={picker.stageKey}');
+    expect(panelSource).toContain("key={`${picker.stageKey}:${picker.team?.id ?? 'new'}:${picker.slot ?? ''}`}");
     expect(panelSource).toContain('options={options}');
-    expect(panelSource).toContain('restrictions={<RestrictionIcons stage={picker.stage} />}');
-    expect(panelSource).toContain('unlocks={<StageUnlockIcons boss={boss} stage={picker.stage} />}');
-    expect(panelSource).toContain('onSubmit={onSubmit}');
+    expect(panelSource).toContain('restrictions={<RestrictionIcons stage={picker.stage} iconsOnly />}');
+    expect(panelSource).toContain('unlocks={hasUnlocks ? <StageUnlockIcons boss={boss} stage={picker.stage} variant="detail" /> : null}');
+    expect(panelSource).toContain('onSave={onSave}');
     expect(panelSource).toContain('return null');
     expect(pickerSource).not.toContain('localStorage');
   });

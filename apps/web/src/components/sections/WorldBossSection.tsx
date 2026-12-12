@@ -14,7 +14,7 @@ import {
   hasWorldBossStageTeams,
   migrateLegacyWorldBossStagePicks,
   normalizeWorldBossStageTeamStore,
-  replaceWorldBossStageTeamMember,
+  updateWorldBossStageTeamMembers,
   WORLD_BOSS_TEAM_SIZE,
   type WorldBossStagePick,
   type WorldBossStageTeam,
@@ -42,16 +42,16 @@ type BossProgress = {
 };
 type BossProgressStore = Record<string, BossProgress>;
 type BossProgressField = keyof BossProgress;
+/** A new team (no `team`) or a saved team opened at one slot. */
 type PickerState = {
   stageKey: string;
   bossName: string;
   stage: WorldBossStageRule;
+  teamNumber: number;
+  team?: WorldBossStageTeam;
+  slot?: number;
+  owner?: AccountScope;
 } | null;
-type MemberReplacement = NonNullable<PickerState> & {
-  team: WorldBossStageTeam;
-  slot: number;
-  owner: AccountScope;
-};
 
 function makeStageKey(bossId: string, stageRange: string) {
   return `${bossId}:${stageRange}`;
@@ -342,53 +342,32 @@ function StageTeamCard({
 function StagePickerPanel({
   picker,
   onClose,
-  onSubmit,
+  onSave,
 }: {
   picker: PickerState;
   onClose: () => void;
-  onSubmit: (members: WorldBossStagePick[]) => void;
+  onSave: (members: WorldBossStagePick[]) => void;
 }) {
   const options = useMemo(() => picker ? getCharacterOptions(picker.stage) : [], [picker]);
   if (!picker) return null;
   const boss = worldBosses.find((item) => item.name === picker.bossName);
   if (!boss) return null;
+  const hasUnlocks = getWorldBossStageUnlocks(boss.unlocks, picker.stage.range).length > 0;
   return (
     <WorldBossTeamPicker
-      key={picker.stageKey}
+      key={`${picker.stageKey}:${picker.team?.id ?? 'new'}:${picker.slot ?? ''}`}
       boss={boss}
       stage={picker.stage}
       options={options}
-      restrictions={<RestrictionIcons stage={picker.stage} />}
-      unlocks={<StageUnlockIcons boss={boss} stage={picker.stage} />}
+      restrictions={<RestrictionIcons stage={picker.stage} iconsOnly />}
+      unlocks={hasUnlocks ? <StageUnlockIcons boss={boss} stage={picker.stage} variant="detail" /> : null}
+      teamLabel={`Team ${picker.teamNumber}`}
+      initialMembers={picker.team?.members}
+      initialSlot={picker.slot}
       onClose={onClose}
-      onSubmit={onSubmit}
+      onSave={onSave}
     />
   );
-}
-
-function StageMemberPicker({ target, onClose, onSubmit }: {
-  target: MemberReplacement;
-  onClose: () => void;
-  onSubmit: (slot: number, member: Omit<WorldBossStagePick, 'id'>) => void;
-}) {
-  const { stage, team, slot } = target;
-  const initialCharacterId = team.members[slot]?.characterId;
-  const options = useMemo(() => getCharacterOptions(stage)
-    .sort((a, b) => Number(b.key === initialCharacterId) - Number(a.key === initialCharacterId)
-      || a.character.name.localeCompare(b.character.name, 'ko')), [stage, initialCharacterId]);
-  const boss = worldBosses.find((item) => item.name === target.bossName);
-  if (!boss) return null;
-
-  return <WorldBossTeamPicker
-    key={`${target.stageKey}:${team.id}:${slot}`}
-    boss={boss}
-    stage={stage}
-    options={options}
-    restrictions={<RestrictionIcons stage={stage} />}
-    unlocks={<StageUnlockIcons boss={boss} stage={stage} />}
-    replacement={{ members: team.members, initialSlot: slot, onApply: onSubmit }}
-    onClose={onClose}
-  />;
 }
 
 function StageRuleList({
@@ -536,7 +515,6 @@ export function WorldBossSection() {
   const lastPersistedTeams = useRef<string | null>(null);
   const lastPersistedProgress = useRef<string | null>(null);
   const [picker, setPicker] = useState<PickerState>(null);
-  const [memberReplacement, setMemberReplacement] = useState<MemberReplacement | null>(null);
   const selectedBoss = useMemo(
     () => worldBosses.find((boss) => boss.id === selectedId) ?? worldBosses[0],
     [selectedId],
@@ -600,13 +578,19 @@ export function WorldBossSection() {
   const selectedStageKey = makeStageKey(selectedBoss.id, selectedStage.range);
   const selectedTeams = stageTeams[selectedStageKey] ?? [];
 
-  const addTeam = (members: WorldBossStagePick[]) => {
+  const saveTeam = (members: WorldBossStagePick[]) => {
     if (!picker) return;
-    const teamId = `${picker.stageKey}:team:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
-    const team = createWorldBossStageTeam(teamId, members);
+    const { stageKey, team, owner } = picker;
+    if (team) {
+      setStageTeams((stored) => owner && isCurrentAccountScope(owner) ? updateWorldBossStageTeamMembers(stored, stageKey, team.id, team.members, members) : stored);
+      setPicker(null);
+      return;
+    }
+    const teamId = `${stageKey}:team:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
+    const created = createWorldBossStageTeam(teamId, members);
     setStageTeams((current) => ({
       ...current,
-      [picker.stageKey]: [...(current[picker.stageKey] ?? []), team],
+      [stageKey]: [...(current[stageKey] ?? []), created],
     }));
     setPicker(null);
   };
@@ -618,16 +602,8 @@ export function WorldBossSection() {
     }));
   };
 
-  const openMemberReplacement = (team: WorldBossStageTeam, slot: number) => {
-    setMemberReplacement({ stageKey: selectedStageKey, stage: selectedStage, bossName: selectedBoss.name, team, slot: Math.min(slot, team.members.length), owner: getAccountScope() });
-  };
-
-  const applyMemberReplacement = (slot: number, member: Omit<WorldBossStagePick, 'id'>) => {
-    if (!memberReplacement) return;
-    const { stageKey, team, owner } = memberReplacement;
-    const current = team.members[slot];
-    setStageTeams((stored) => isCurrentAccountScope(owner) ? replaceWorldBossStageTeamMember(stored, stageKey, team.id, slot, current, member) : stored);
-    setMemberReplacement(null);
+  const openTeamEditor = (team: WorldBossStageTeam, slot: number, teamNumber: number) => {
+    setPicker({ stageKey: selectedStageKey, stage: selectedStage, bossName: selectedBoss.name, teamNumber, team, slot: Math.min(slot, team.members.length), owner: getAccountScope() });
   };
 
   const updateBossProgress = (bossId: string, field: BossProgressField, value: string) => {
@@ -698,19 +674,18 @@ export function WorldBossSection() {
           <section className={styles.savedTeams} aria-labelledby="world-boss-teams-heading">
             <div className={styles.teamsHeading}>
               <h3 id="world-boss-teams-heading" className={styles.columnHeading}>조합 <span>{selectedTeams.length}</span></h3>
-              <button type="button" className={styles.addTeam} title="팀 추가" aria-label={`${selectedBoss.name} ${selectedStage.range}층 캐릭터 Team 추가`} onClick={() => setPicker({ stageKey: selectedStageKey, bossName: selectedBoss.name, stage: selectedStage })}><Plus size={16} aria-hidden="true" />팀 추가</button>
+              <button type="button" className={styles.addTeam} title="팀 추가" aria-label={`${selectedBoss.name} ${selectedStage.range}층 캐릭터 Team 추가`} onClick={() => setPicker({ stageKey: selectedStageKey, bossName: selectedBoss.name, stage: selectedStage, teamNumber: selectedTeams.length + 1 })}><Plus size={16} aria-hidden="true" />팀 추가</button>
             </div>
             <div data-testid="world-boss-set-list" data-stage-key={selectedStageKey} className={styles.teamList}>
               {selectedTeams.map((team, index) => (
-                <StageTeamCard key={team.id} bossName={selectedBoss.name} stageRange={selectedStage.range} team={team} teamNumber={index + 1} onRemove={() => removeTeam(selectedStageKey, team.id)} onReplace={(slot) => openMemberReplacement(team, slot)} />
+                <StageTeamCard key={team.id} bossName={selectedBoss.name} stageRange={selectedStage.range} team={team} teamNumber={index + 1} onRemove={() => removeTeam(selectedStageKey, team.id)} onReplace={(slot) => openTeamEditor(team, slot, index + 1)} />
               ))}
               {!selectedTeams.length && <div className={styles.emptyTeams}><Users size={26} aria-hidden="true" /><p>저장한 팀 없음</p><span>조건 맞는 캐릭터 3명 → 팀 구성</span></div>}
             </div>
           </section>
         </section>
       </div>
-      <StagePickerPanel picker={picker} onClose={() => setPicker(null)} onSubmit={addTeam} />
-      {memberReplacement ? <StageMemberPicker target={memberReplacement} onClose={() => setMemberReplacement(null)} onSubmit={applyMemberReplacement} /> : null}
+      <StagePickerPanel picker={picker} onClose={() => setPicker(null)} onSave={saveTeam} />
     </section>
   );
 }

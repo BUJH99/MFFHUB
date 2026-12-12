@@ -145,3 +145,25 @@ export function replaceWorldBossStageTeamMember(
     } : entry),
   };
 }
+
+const samePick = (a: WorldBossStagePick | undefined, b: WorldBossStagePick | undefined) =>
+  a?.id === b?.id && a?.characterId === b?.characterId && a?.uniformName === b?.uniformName && a?.uniformImageUrl === b?.uniformImageUrl;
+
+/** Save a whole edited team (order = slot, slot 1 leads). Ignores a stale edit whose team changed meanwhile. */
+export function updateWorldBossStageTeamMembers(
+  store: WorldBossStageTeamStore,
+  stageKey: string,
+  teamId: string,
+  expected: readonly WorldBossStagePick[],
+  members: readonly WorldBossStagePick[],
+): WorldBossStageTeamStore {
+  const teams = store[stageKey];
+  const team = teams?.find((entry) => entry.id === teamId);
+  if (!team || team.members.length !== expected.length || team.members.some((member, index) => !samePick(member, expected[index]))) return store;
+  if (!members.length || members.length > WORLD_BOSS_TEAM_SIZE
+    || new Set(members.map((member) => member.characterId)).size !== members.length) return store;
+  return {
+    ...store,
+    [stageKey]: teams.map((entry) => entry === team ? { ...team, members: [...members] } : entry),
+  };
+}

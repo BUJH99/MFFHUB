@@ -12,7 +12,7 @@ import type { WorldBossPickerCharacter, WorldBossTeamPicker } from './WorldBossT
 import * as teamHelpers from '../lib/worldBossTeams';
 import { getWorldBossRestrictionLabel } from '../lib/worldBossView';
 import { normalizeCatalogPickerKey } from '../lib/catalogCharacterPicker';
-import { catalogTeamEffects } from '../lib/characterCatalog';
+import { teamEffectGroups } from '../lib/worldBossTeamEffects';
 import * as attributeIcons from '../lib/mffAttributeIcons';
 import * as imageFallback from '../lib/imageFallback';
 
@@ -48,14 +48,13 @@ const options: WorldBossPickerCharacter[] = Array.from({ length: 100 }, (_, inde
 // Run the component's actual handlers against in-memory hooks and DOM refs.
 // Browser QA owns layout, native focus trapping, and deferred scheduling; this
 // harness never opens a browser or reads/writes the user's saved teams.
-function interactivePicker(characterOptions = options, initiallyCompact = false, current?: teamHelpers.WorldBossStagePick) {
+function interactivePicker(characterOptions = options, initiallyCompact = false, current?: teamHelpers.WorldBossStagePick[]) {
   const states: unknown[] = [];
   const refs: Array<{ current: unknown }> = [];
   const effectDependencies: unknown[][] = [];
   const cleanups: Array<(() => void) | undefined> = [];
   const pendingEffects: Array<() => void> = [];
   const submitted: teamHelpers.WorldBossStagePick[][] = [];
-  const replacements: Omit<teamHelpers.WorldBossStagePick, 'id'>[] = [];
   let stateIndex = 0;
   let refIndex = 0;
   let effectIndex = 0;
@@ -138,22 +137,21 @@ function interactivePicker(characterOptions = options, initiallyCompact = false,
       if (request === '@/lib/mffAttributeIcons') return attributeIcons;
       if (request === '@/lib/imageFallback') return imageFallback;
       if (request === '@/lib/catalogCharacterPicker') return { normalizeCatalogPickerKey };
-      if (request === '@/lib/characterCatalog') return { catalogTeamEffects };
+      if (request === '@/lib/worldBossTeamEffects') return { teamEffectGroups };
+      if (request === '@/components/ui/EffectIcons') {
+        const none = () => null;
+        return { EffectChip: none, SkillCondition: none, SkillEffects: none, TargetTag: none, TriggerTag: none, skillKinds: ['leader', 'passive', 'uniform'], uniformSkills: () => ({ leader: [], passive: [], uniform: [] }) };
+      }
       if (request.endsWith('.module.css')) return styleNames;
       return nodeRequire(request);
     },
   });
   const Component = exports.WorldBossTeamPicker as (props: PickerProps) => React.ReactElement;
   const props: PickerProps = {
-    boss, stage, options: characterOptions, restrictions: '제한 없음', unlocks: '—',
+    boss, stage, options: characterOptions, restrictions: '제한 없음', unlocks: null, teamLabel: 'Team 1',
     onClose: () => { closeCalls += 1; },
-    ...(current
-      ? { replacement: {
-        members: [current],
-        initialSlot: 0,
-        onApply: (_slot: number, member: Omit<teamHelpers.WorldBossStagePick, 'id'>) => replacements.push(member),
-      } }
-      : { onSubmit: (members: teamHelpers.WorldBossStagePick[]) => submitted.push(members.map((member) => ({ ...member }))) }),
+    onSave: (members: teamHelpers.WorldBossStagePick[]) => submitted.push(members.map((member) => ({ ...member }))),
+    ...(current ? { initialMembers: current, initialSlot: 0 } : {}),
   };
   let tree: React.ReactElement;
   const render = () => {
@@ -187,11 +185,14 @@ function interactivePicker(characterOptions = options, initiallyCompact = false,
   };
   const characters = () => elements().filter((element) => element.props['data-testid'] === 'world-boss-picker-character');
   const character = (index: number) => find((element) => element.props['data-testid'] === 'world-boss-picker-character' && element.key === options[index].key);
-  const slots = () => elements().filter((element) => element.props.className === 'slotButton');
+  const slots = () => elements().filter((element) => String(element.props.className ?? '').split(' ').includes('slotButton'));
+  const slot = (number: number) => find((element) => String(element.props.className ?? '').split(' ').includes('slotButton') && String(element.props['aria-label']).startsWith(`Slot ${number} ·`));
+  const slotItem = (number: number) => find((element) => element.type === 'li' && element.key === String(number - 1));
+  const order = () => [1, 2, 3].map((number) => String(slot(number).props['aria-label']).split(' · ')[1]);
   render();
 
   return {
-    submitted, replacements, focused, elements, find, invoke, testId, characters, character, slots,
+    submitted, focused, elements, find, invoke, testId, characters, character, slots, slot, slotItem, order,
     browse: (index: number) => invoke(character(index)),
     chooseUniform: (index: number) => invoke(elements().filter((element) => element.type === 'input' && element.props.type === 'radio')[index], 'onChange'),
     add: () => invoke(testId('world-boss-picker-add-member')),
@@ -199,25 +200,26 @@ function interactivePicker(characterOptions = options, initiallyCompact = false,
     count: () => textContent(testId('world-boss-set-selection-count')).replace(/\s+/g, ''),
     search: (value: string) => invoke(find((element) => element.type === 'input' && element.props['aria-label'] === '월드보스 세트 캐릭터 검색'), 'onChange', { target: { value } }),
     more: () => invoke(find((element) => element.type === 'button' && element.props.className === 'more')),
-    clear: () => invoke(find((element) => element.type === 'button' && textContent(element) === 'Clear')),
-    remove: (slot: number) => invoke(find((element) => element.type === 'button' && String(element.props['aria-label']).startsWith(`${slot}번 `))),
+    remove: (number: number) => invoke(find((element) => element.type === 'button' && String(element.props['aria-label']).startsWith(`${number}번 `) && String(element.props['aria-label']).endsWith(' 빼기'))),
+    swap: (number: number) => invoke(find((element) => element.type === 'button' && String(element.props['aria-label']).startsWith(`${number}번 `) && String(element.props['aria-label']).endsWith(' 슬롯 교체'))),
     resize: (compact: boolean) => { media.matches = compact; mediaListeners.forEach((listener) => listener()); render(); },
     unmount: () => cleanups.forEach((cleanup) => cleanup?.()),
     modalState: () => ({ open: dialog.open, showCalls, dialogCloseCalls, closeCalls }),
   };
 }
 
+const dragEvent = () => ({ preventDefault: () => undefined, dataTransfer: { effectAllowed: '', dropEffect: '', setData: () => undefined } });
+const fill = (picker: ReturnType<typeof interactivePicker>, ...indexes: number[]) => indexes.forEach((index) => { picker.browse(index); picker.add(); });
+
 describe('WorldBossTeamPicker explicit selection flow with actual handlers', () => {
-  it('browses characters and selects a uniform without adding anything until the explicit add action', () => {
+  it('browses characters and fills a slot only through the explicit slot action', () => {
     const picker = interactivePicker();
     expect(picker.count()).toBe('0/3');
-    expect(picker.slots().map((slot) => slot.props['aria-pressed'])).toEqual([false, false, false]);
+    expect([1, 2, 3].map((number) => picker.slot(number).props['aria-pressed'])).toEqual([true, false, false]);
     expect(picker.testId('world-boss-set-confirm').props.disabled).toBe(true);
     picker.browse(0);
-    expect(picker.slots()[0].props['aria-pressed']).toBe(true);
     expect(picker.character(0).props['aria-pressed']).toBe(true);
     expect(picker.character(0).props['data-added']).toBe(false);
-    expect(picker.count()).toBe('0/3');
     picker.chooseUniform(1);
     expect(picker.count()).toBe('0/3');
     expect(picker.submitted).toHaveLength(0);
@@ -225,30 +227,33 @@ describe('WorldBossTeamPicker explicit selection flow with actual handlers', () 
     expect(picker.count()).toBe('1/3');
     expect(picker.character(0).props['data-added']).toBe(true);
     expect(picker.character(0).props.disabled).toBe(true);
+    expect(picker.slot(1).props.title).toContain('대체 유니폼');
+    expect(picker.slot(2).props['aria-pressed']).toBe(true);
     expect(picker.elements().some((element) => element.props.type === 'radio')).toBe(false);
-    expect(picker.slots()[0].props.title).toContain('대체 유니폼');
     expect(picker.focused.at(-1)).toBe('search');
   });
 
-  it('rejects duplicate and fourth members even when a stale add handler is invoked again', () => {
+  it('shows slot 2 above the leader slot 1 and slot 3 below', () => {
+    const picker = interactivePicker();
+    expect(picker.slots().map((element) => String(element.props['aria-label']).split(' · ')[0])).toEqual(['Slot 2', 'Slot 1', 'Slot 3']);
+  });
+
+  it('rejects duplicates even when a stale add handler runs again, then saves in slot order', () => {
     const picker = interactivePicker();
     picker.browse(0);
     const duplicateAdd = picker.testId('world-boss-picker-add-member');
     picker.invoke(duplicateAdd);
     picker.invoke(duplicateAdd);
     expect(picker.count()).toBe('1/3');
-    picker.browse(3);
-    const fourthAdd = picker.testId('world-boss-picker-add-member');
-    picker.browse(1); picker.add();
-    picker.browse(2); picker.add();
-    picker.invoke(fourthAdd);
+    fill(picker, 1, 2);
     expect(picker.count()).toBe('3/3');
-    expect(picker.characters().every((element) => element.props.disabled === true)).toBe(true);
+    expect(picker.character(0).props.disabled).toBe(true);
+    expect(picker.character(1).props.disabled).toBe(true);
     picker.submit();
     expect(picker.submitted[0].map((member) => member.characterId)).toEqual(['hero-0', 'hero-1', 'hero-2']);
   });
 
-  it('submits only a complete three-character team and retains chosen names and images', () => {
+  it('saves only a complete new team and keeps chosen names and images', () => {
     const picker = interactivePicker();
     picker.submit();
     picker.browse(0); picker.chooseUniform(1); picker.add();
@@ -258,8 +263,6 @@ describe('WorldBossTeamPicker explicit selection flow with actual handlers', () 
     picker.browse(2); picker.chooseUniform(1); picker.add();
     expect(picker.testId('world-boss-set-confirm').props.disabled).toBe(false);
     picker.submit();
-    expect(picker.submitted).toHaveLength(1);
-    expect(picker.submitted[0]).toHaveLength(3);
     expect(picker.submitted[0].map(({ characterId, characterName, uniformName, uniformImageUrl }) => ({ characterId, characterName, uniformName, uniformImageUrl }))).toEqual([
       { characterId: 'hero-0', characterName: '테스트영웅 001', uniformName: '대체 유니폼', uniformImageUrl: '/test/hero-0-alternate.webp' },
       { characterId: 'hero-1', characterName: '테스트영웅 002', uniformName: '기본 유니폼', uniformImageUrl: '/test/hero-1-base.webp' },
@@ -267,63 +270,95 @@ describe('WorldBossTeamPicker explicit selection flow with actual handlers', () 
     ]);
   });
 
-  it('removes and clears draft members without saving, then allows the removed character again', () => {
+  it('removes a member, frees the character and points the editor at the emptied slot', () => {
     const picker = interactivePicker();
-    picker.browse(0); picker.add();
-    picker.browse(1); picker.add();
+    fill(picker, 0, 1);
     picker.remove(1);
     expect(picker.count()).toBe('1/3');
+    expect(picker.slot(1).props['aria-pressed']).toBe(true);
     expect(picker.character(0).props.disabled).toBe(false);
     expect(picker.character(1).props.disabled).toBe(true);
     picker.browse(0); picker.add();
     expect(picker.count()).toBe('2/3');
-    picker.clear();
-    expect(picker.count()).toBe('0/3');
-    expect(picker.characters().every((element) => !element.props.disabled)).toBe(true);
     expect(picker.submitted).toHaveLength(0);
-    expect(picker.testId('world-boss-set-confirm').props.disabled).toBe(true);
   });
 });
 
-describe('WorldBossTeamPicker saved-slot replacement', () => {
+describe('WorldBossTeamPicker slot swapping', () => {
+  it('swaps two slots with the swap button, so the new slot 1 leads', () => {
+    const picker = interactivePicker();
+    fill(picker, 0, 1, 2);
+    expect(picker.order()).toEqual(['테스트영웅 001', '테스트영웅 002', '테스트영웅 003']);
+    picker.swap(2);
+    expect(picker.find((element) => element.props.role === 'status' && textContent(element).includes('바꿀 슬롯 선택'))).toBeTruthy();
+    picker.invoke(picker.find((element) => String(element.props['aria-label']).startsWith('2번과 1번')));
+    expect(picker.order()).toEqual(['테스트영웅 002', '테스트영웅 001', '테스트영웅 003']);
+    picker.submit();
+    expect(picker.submitted[0].map((member) => member.characterId)).toEqual(['hero-1', 'hero-0', 'hero-2']);
+  });
+
+  it('cancels a pending swap from the same button', () => {
+    const picker = interactivePicker();
+    fill(picker, 0, 1);
+    picker.swap(1);
+    picker.invoke(picker.find((element) => element.props['aria-label'] === '슬롯 교체 취소'));
+    expect(picker.elements().some((element) => textContent(element).includes('바꿀 슬롯 선택'))).toBe(false);
+    expect(picker.order()).toEqual(['테스트영웅 001', '테스트영웅 002', '빈 슬롯']);
+  });
+
+  it('drags a member onto another slot or into an empty one', () => {
+    const picker = interactivePicker();
+    fill(picker, 0, 1);
+    picker.invoke(picker.slotItem(2), 'onDragStart', dragEvent());
+    expect(picker.slotItem(2).props['data-state']).toBe('dragging');
+    picker.invoke(picker.slotItem(1), 'onDragOver', dragEvent());
+    expect(picker.slotItem(1).props['data-state']).toBe('over');
+    picker.invoke(picker.slotItem(1), 'onDrop', dragEvent());
+    expect(picker.order()).toEqual(['테스트영웅 002', '테스트영웅 001', '빈 슬롯']);
+    picker.invoke(picker.slotItem(1), 'onDragStart', dragEvent());
+    picker.invoke(picker.slotItem(3), 'onDragOver', dragEvent());
+    picker.invoke(picker.slotItem(3), 'onDrop', dragEvent());
+    expect(picker.order()).toEqual(['빈 슬롯', '테스트영웅 001', '테스트영웅 002']);
+    expect(picker.slotItem(1).props.draggable).toBe(false);
+  });
+});
+
+describe('WorldBossTeamPicker editing a saved team', () => {
   const current: teamHelpers.WorldBossStagePick = {
     id: 'saved-slot', characterId: 'hero-0', characterName: '테스트영웅 001',
     characterImageUrl: '/test/hero-0.webp', uniformName: '기본 유니폼', uniformImageUrl: '/test/hero-0-base.webp',
   };
-  const applyButton = (picker: ReturnType<typeof interactivePicker>) =>
-    picker.find((element) => element.type === 'button' && textContent(element) === '교체 적용');
+  const applyButton = (picker: ReturnType<typeof interactivePicker>) => picker.testId('world-boss-picker-add-member');
 
-  it('indicates the current member and applies a new uniform only after confirmation', () => {
-    const picker = interactivePicker(options, false, current);
-    expect(picker.slots().map((slot) => slot.props['aria-pressed'])).toEqual([true, false, false]);
-    const inspector = picker.find((element) => element.type === 'aside');
-    expect(textContent(inspector)).toContain('현재 캐릭터테스트영웅 001');
-    picker.browse(0);
+  it('opens on the saved member and applies a new uniform only after confirmation', () => {
+    const picker = interactivePicker(options, false, [current]);
+    expect(picker.slot(1).props['aria-pressed']).toBe(true);
+    expect(textContent(picker.find((element) => element.props.id === 'world-boss-info-heading'))).toBe('테스트영웅 001');
     expect(applyButton(picker).props.disabled).toBe(true);
     picker.chooseUniform(1);
     expect(applyButton(picker).props.disabled).toBe(false);
-    expect(picker.replacements).toHaveLength(0);
-    picker.invoke(applyButton(picker));
-    expect(picker.replacements).toEqual([{
-      characterId: 'hero-0', characterName: '테스트영웅 001', characterImageUrl: '/test/hero-0.webp',
+    picker.add();
+    picker.submit();
+    expect(picker.submitted).toEqual([[{
+      id: 'saved-slot', characterId: 'hero-0', characterName: '테스트영웅 001', characterImageUrl: '/test/hero-0.webp',
       uniformName: '대체 유니폼', uniformImageUrl: '/test/hero-0-alternate.webp',
-    }]);
+    }]]);
   });
 
-  it('waits for an explicit uniform choice on a new character and discards the draft on cancel', () => {
-    const picker = interactivePicker(options, true, current);
+  it('discards the draft on cancel', () => {
+    const picker = interactivePicker(options, true, [current]);
     picker.browse(1);
-    expect(applyButton(picker).props.disabled).toBe(true);
     picker.chooseUniform(0);
     expect(applyButton(picker).props.disabled).toBe(false);
+    picker.add();
     picker.invoke(picker.find((element) => element.type === 'button' && textContent(element) === '취소'));
     expect(picker.modalState().closeCalls).toBe(1);
-    expect(picker.replacements).toHaveLength(0);
+    expect(picker.submitted).toHaveLength(0);
   });
 });
 
 describe('WorldBossTeamPicker browsing and accessible dialog contract', () => {
-  it('pages the full eligible catalog in batches of 48 and searches past the first page', () => {
+  it('pages the eligible catalog in batches of 48, searches past the first page and filters by type', () => {
     const picker = interactivePicker();
     expect(picker.characters()).toHaveLength(48);
     picker.more();
@@ -334,30 +369,24 @@ describe('WorldBossTeamPicker browsing and accessible dialog contract', () => {
     expect(picker.characters()).toHaveLength(1);
     expect(picker.characters()[0].key).toBe('hero-99');
     picker.search('');
-    expect(picker.characters()).toHaveLength(48);
+    picker.invoke(picker.find((element) => element.type === 'button' && String(element.props['aria-label']).startsWith('컴뱃 ')));
+    expect(picker.characters()).toHaveLength(25);
+    expect(picker.characters().every((element) => String(element.key).match(/hero-(\d+)/)![1] as unknown as number % 4 === 0)).toBe(true);
     picker.search('찾을 수 없는 이름');
     expect(picker.characters()).toHaveLength(0);
     expect(textContent(picker.find((element) => element.props.className === 'emptySearch'))).toContain('검색 결과 없음');
   });
 
-  it('shows character information below the uniform choices without changing the draft', () => {
+  it('shows trait icons and uniform choices for the browsed character without changing the draft', () => {
     const picker = interactivePicker();
     picker.browse(0);
-    const details = elementTree(picker.testId('world-boss-uniform-scroll'));
-    const uniformIndex = details.findIndex((element) => element.type === 'fieldset');
-    const panel = picker.find((element) => element.props.id === 'world-boss-info-content');
-    expect(uniformIndex).toBeGreaterThanOrEqual(0);
-    expect(details.indexOf(panel)).toBeGreaterThan(uniformIndex);
-    expect(panel.props['aria-labelledby']).toBe('world-boss-info-heading');
-    expect(textContent(panel)).toContain('테스트영웅 001');
-    expect(elementTree(panel).map((element) => element.props.alt)).toEqual(expect.arrayContaining(['컴뱃', '영웅']));
-    expect(textContent(panel)).toContain('남성');
-    expect(textContent(panel)).toContain('인간');
-    expect(textContent(panel)).not.toContain('lead-support-data');
-    expect(textContent(panel)).not.toContain('artifact-data');
+    const traits = picker.find((element) => element.props.id === 'world-boss-info-content');
+    expect(elementTree(traits).map((element) => element.props.alt)).toEqual(expect.arrayContaining(['컴뱃', '영웅', '남성', '인간']));
+    expect(textContent(picker.find((element) => element.type === 'aside'))).not.toContain('lead-support-data');
+    expect(textContent(picker.find((element) => element.props.id === 'world-boss-info-heading'))).toBe('테스트영웅 001');
     expect(picker.count()).toBe('0/3');
     picker.browse(1);
-    expect(textContent(picker.find((element) => element.props.id === 'world-boss-info-content'))).toContain('테스트영웅 002');
+    expect(textContent(picker.find((element) => element.props.id === 'world-boss-info-heading'))).toBe('테스트영웅 002');
     expect(picker.elements().filter((element) => element.type === 'input' && element.props.type === 'radio').map((element) => element.props.checked)).toEqual([true, false]);
   });
 
@@ -369,9 +398,9 @@ describe('WorldBossTeamPicker browsing and accessible dialog contract', () => {
     expect(dialog.type).toBe('dialog');
     expect(dialog.props).toMatchObject({ 'aria-labelledby': 'world-boss-set-picker-title' });
     expect(textContent(picker.find((element) => element.props.id === 'world-boss-set-picker-title'))).toBe(boss.name);
-    expect(textContent(dialog)).toContain('난이도');
-    expect(textContent(picker.find((element) => element.props.id === 'world-boss-catalog-heading'))).toBe('캐릭터 선택');
-    expect(textContent(dialog)).not.toContain('팀에 추가할 캐릭터를 검색하고 유니폼 선택');
+    expect(textContent(dialog)).toContain('구간');
+    expect(textContent(dialog)).toContain('팀 편집 · Team 1');
+    expect(textContent(picker.find((element) => element.props.id === 'world-boss-catalog-heading'))).toBe('1번 슬롯');
     let prevented = false;
     picker.invoke(dialog, 'onCancel', { preventDefault: () => { prevented = true; } });
     expect(prevented).toBe(true);
@@ -380,9 +409,7 @@ describe('WorldBossTeamPicker browsing and accessible dialog contract', () => {
     picker.unmount();
     expect(picker.modalState()).toMatchObject({ open: false, dialogCloseCalls: 1 });
     expect(picker.focused.at(-1)).toBe('open-picker');
-    const reopened = interactivePicker();
-    expect(reopened.count()).toBe('0/3');
-    expect(reopened.slots().every((slot) => slot.props['aria-pressed'] === false)).toBe(true);
+    expect(interactivePicker().count()).toBe('0/3');
   });
 
   it('ignores a stale native close event while the dialog has already reopened', () => {
@@ -391,21 +418,20 @@ describe('WorldBossTeamPicker browsing and accessible dialog contract', () => {
     expect(picker.modalState().closeCalls).toBe(0);
     picker.invoke(picker.testId('world-boss-picker'), 'onClose', { currentTarget: { open: false } });
     expect(picker.modalState().closeCalls).toBe(1);
-    expect(picker.submitted).toHaveLength(0);
   });
 
-  it('makes the covered compact catalog inert and moves focus to the inspector until it closes', () => {
+  it('makes the covered compact panes inert and moves focus to the detail until it closes', () => {
     const picker = interactivePicker(options, true);
     const catalog = () => picker.find((element) => element.props.className === 'catalog');
     expect(catalog().props.inert).toBe(false);
     picker.browse(0);
     expect(catalog().props.inert).toBe(true);
-    expect(picker.focused.at(-1)).toBe('world-boss-uniforms-heading');
+    expect(picker.find((element) => element.props.className === 'team').props.inert).toBe(true);
+    expect(picker.focused.at(-1)).toBe('world-boss-info-heading');
     picker.resize(false);
     expect(catalog().props.inert).toBe(false);
     picker.resize(true);
     expect(catalog().props.inert).toBe(true);
-    expect(picker.focused.at(-1)).toBe('world-boss-uniforms-heading');
     picker.invoke(picker.find((element) => element.props['aria-label'] === '유니폼 선택 닫기'));
     expect(catalog().props.inert).toBe(false);
     expect(picker.focused.at(-1)).toBe('search');

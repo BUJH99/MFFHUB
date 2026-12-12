@@ -2,13 +2,14 @@
 
 import Image from '@/components/ui/MffImage';
 import { RosterPickerPortrait } from '@/components/ui/RosterPickerPortrait';
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowLeftRight, Search, UserPlus, X } from 'lucide-react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { ArrowDownUp, ArrowLeft, ArrowRight, Check, Crown, GripVertical, Plus, Search, UserRound, X } from 'lucide-react';
 import type { CatalogCharacter, CatalogUniform, WorldBoss, WorldBossStageRule } from '@mff-data-hub/data';
 import { WORLD_BOSS_TEAM_SIZE, type WorldBossStagePick } from '@/lib/worldBossTeams';
 import { getMffAttributeIcon, type MffAttributeIcon } from '@/lib/mffAttributeIcons';
 import { normalizeCatalogPickerKey } from '@/lib/catalogCharacterPicker';
-import { catalogTeamEffects } from '@/lib/characterCatalog';
+import { EffectChip, SkillCondition, SkillEffects, TargetTag, TriggerTag, skillKinds, uniformSkills, type SkillKind } from '@/components/ui/EffectIcons';
+import { teamEffectGroups, type TeamEffectGroup } from '@/lib/worldBossTeamEffects';
 import { useModalDialog } from '@/lib/useModalDialog';
 import { avatarTones, initialsAvatarUrl } from '@/lib/imageFallback';
 import styles from './WorldBossTeamPicker.module.css';
@@ -25,28 +26,68 @@ type Props = {
   stage: WorldBossStageRule;
   options: WorldBossPickerCharacter[];
   restrictions: ReactNode;
+  /** Stage unlock portraits; null hides the chip. */
   unlocks: ReactNode;
+  teamLabel: string;
+  /** The saved team being edited (slot order, slot 1 leads); omitted for a new team. */
+  initialMembers?: readonly WorldBossStagePick[];
+  initialSlot?: number;
   onClose: () => void;
-} & (
-  | { onSubmit: (members: WorldBossStagePick[]) => void; replacement?: never }
-  | { onSubmit?: never; replacement: {
-    members: readonly WorldBossStagePick[];
-    initialSlot: number;
-    onApply: (slot: number, member: Omit<WorldBossStagePick, 'id'>) => void;
-  } }
-);
+  onSave: (members: WorldBossStagePick[]) => void;
+};
+
+type Slot = WorldBossStagePick | null;
 
 const pageSize = 48;
-const emptySlots = () => Array.from({ length: WORLD_BOSS_TEAM_SIZE }, (): WorldBossStagePick | null => null);
+/** Slot 2 above, the leader (slot 1) in the middle, slot 3 below. */
+const slotOrder = [1, 0, 2];
+const combatTypes = ['Combat', 'Blast', 'Speed', 'Universal'] as const;
+const kindLabels: Record<SkillKind, string> = { leader: '리더', passive: '패시브', uniform: '유니폼' };
+const uniformKey = (index: number, uniform: CatalogUniform) => `${index}:${uniform.name}`;
+const draftSlots = (members?: readonly WorldBossStagePick[]): Slot[] =>
+  Array.from({ length: WORLD_BOSS_TEAM_SIZE }, (_, index) => members?.[index] ?? null);
 
-/** One mounted instance is one draft; the parent keys it to the opened boss/range. */
-export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlocks, onClose, onSubmit, replacement }: Props) {
+function uniformIndexOf(option: WorldBossPickerCharacter, member: WorldBossStagePick | null | undefined) {
+  if (!member || member.characterId !== option.character.id) return -1;
+  return option.uniforms.findIndex((uniform) => uniform.name === member.uniformName &&
+    (!member.uniformImageUrl || uniform.imageUrl === member.uniformImageUrl));
+}
+
+function TeamEffectRows({ groups }: { groups: TeamEffectGroup[] }) {
+  return <>{groups.map((group) => (
+    <div key={group.key} className={styles.effectRow}>
+      <TargetTag target={group.target} />
+      {group.trigger ? <TriggerTag trigger={group.trigger} /> : null}
+      {group.effects.map((effect, index) => <EffectChip key={`${effect.key}-${index}`} effect={effect} size="sm" />)}
+    </div>
+  ))}</>;
+}
+
+/** One mounted instance is one draft; the parent keys it to the opened boss/range/team. */
+export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlocks, teamLabel, initialMembers, initialSlot, onClose, onSave }: Props) {
+  const editing = Boolean(initialMembers?.length);
+  const [slots, setSlots] = useState<Slot[]>(() => draftSlots(initialMembers));
+  const [activeSlot, setActiveSlot] = useState(() => {
+    const start = draftSlots(initialMembers);
+    if (initialSlot !== undefined) return Math.min(Math.max(initialSlot, 0), WORLD_BOSS_TEAM_SIZE - 1);
+    const empty = start.indexOf(null);
+    return empty < 0 ? 0 : empty;
+  });
+  const [selectedCharacterKey, setSelectedCharacterKey] = useState<string | null>(() => {
+    const member = initialSlot === undefined ? null : initialMembers?.[initialSlot];
+    return member && options.some((option) => option.key === member.characterId) ? member.characterId : null;
+  });
+  const [selectedUniformKey, setSelectedUniformKey] = useState<string | null>(() => {
+    const member = initialSlot === undefined ? null : initialMembers?.[initialSlot];
+    const option = member ? options.find((entry) => entry.key === member.characterId) : undefined;
+    const index = option ? uniformIndexOf(option, member) : -1;
+    return option && index >= 0 ? uniformKey(index, option.uniforms[index]) : null;
+  });
   const [query, setQuery] = useState('');
+  const [typeFilter, setTypeFilter] = useState<string>('all');
   const [visibleLimit, setVisibleLimit] = useState(pageSize);
-  const [selectedCharacterKey, setSelectedCharacterKey] = useState<string | null>(null);
-  const [selectedUniformKey, setSelectedUniformKey] = useState<string | null>(null);
-  const [draftSlots, setDraftSlots] = useState(emptySlots);
-  const [activeSlot, setActiveSlot] = useState<number | null>(replacement?.initialSlot ?? null);
+  const [swapFrom, setSwapFrom] = useState<number | null>(null);
+  const [drag, setDrag] = useState<{ from: number; over: number | null } | null>(null);
   const [compact, setCompact] = useState(false);
   const deferredQuery = useDeferredValue(query);
   const dialogRef = useModalDialog({ initialFocus: '[data-initial-focus]' });
@@ -54,13 +95,18 @@ export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlock
   const uniformHeadingRef = useRef<HTMLHeadingElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const uniformScrollRef = useRef<HTMLDivElement>(null);
-  const slots = replacement?.members ?? draftSlots;
-  const currentMember = activeSlot === null ? null : slots[activeSlot] ?? null;
+
+  const optionById = useMemo(() => new Map(options.map((option) => [option.character.id, option])), [options]);
+  const currentMember = slots[activeSlot] ?? null;
   const selectedCharacter = options.find((option) => option.key === selectedCharacterKey) ?? null;
   const assignedElsewhere = new Set(slots.flatMap((member, index) => member && index !== activeSlot ? [member.characterId] : []));
-  const draftMembers = draftSlots.filter((member) => member !== null);
-  const full = draftMembers.length === WORLD_BOSS_TEAM_SIZE;
-  const filteredCharacters = useMemo(() => {
+  const slotOfCharacter = new Map(slots.flatMap((member, index) => member ? [[member.characterId, index] as const] : []));
+  const filled = slots.filter(Boolean).length;
+  const full = filled === WORLD_BOSS_TEAM_SIZE;
+  const moving = drag !== null || swapFrom !== null;
+  const moveSource = drag?.from ?? swapFrom;
+
+  const searched = useMemo(() => {
     const q = normalizeCatalogPickerKey(deferredQuery);
     if (!q) return options;
     return options.filter((option) => {
@@ -69,9 +115,12 @@ export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlock
         .join(' ')).includes(q);
     });
   }, [deferredQuery, options]);
+  const filteredCharacters = typeFilter === 'all' ? searched : searched.filter((option) => option.character.type === typeFilter);
   const visibleCharacters = filteredCharacters.slice(0, visibleLimit);
-  const selectedUniform = selectedCharacter?.uniforms.find((uniform, index) => `${index}:${uniform.name}` === selectedUniformKey) ?? null;
-  const teamEffects = useMemo(() => catalogTeamEffects(selectedUniform), [selectedUniform]);
+  const typeCounts = new Map<string, number>(combatTypes.map((type) => [type, options.filter((option) => option.character.type === type).length]));
+
+  const selectedUniform = selectedCharacter?.uniforms.find((uniform, index) => uniformKey(index, uniform) === selectedUniformKey) ?? null;
+  const selectedSkills = uniformSkills(selectedUniform ?? undefined);
   const character = selectedCharacter?.character;
   const selectedPick = character && selectedUniform ? {
     characterId: character.id,
@@ -85,10 +134,33 @@ export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlock
     currentMember.uniformName !== selectedPick.uniformName ||
     (currentMember.uniformImageUrl && selectedPick.uniformImageUrl && currentMember.uniformImageUrl !== selectedPick.uniformImageUrl)
   ));
-  const canApply = activeSlot !== null && Boolean(selectedPick && changed && !assignedElsewhere.has(selectedPick.characterId));
+  const canApply = Boolean(selectedPick && changed && !assignedElsewhere.has(selectedPick.characterId));
+  const takenSlot = selectedPick ? slotOfCharacter.get(selectedPick.characterId) : undefined;
+  const applyText = takenSlot !== undefined && takenSlot !== activeSlot ? `${takenSlot + 1}번 슬롯에 편성됨`
+    : selectedPick && !changed ? `${activeSlot + 1}번 슬롯 · 편성됨`
+      : `${activeSlot + 1}번 슬롯에 ${currentMember ? '교체' : '배치'}`;
+
+  // A saved legacy team may hold fewer than three; it can be saved again once nothing it had is lost.
+  const initialCount = initialMembers?.length ?? 0;
+  const contiguous = slots.slice(0, filled).every(Boolean);
+  const canSave = full || (editing && filled >= initialCount && contiguous && filled > 0);
+
+  const memberUniform = (member: WorldBossStagePick | null) => {
+    const option = member ? optionById.get(member.characterId) : undefined;
+    const index = option ? uniformIndexOf(option, member) : -1;
+    return option && index >= 0 ? option.uniforms[index] : undefined;
+  };
+  const leaderUniform = memberUniform(slots[0]);
+  const leaderGroups = teamEffectGroups(uniformSkills(leaderUniform).leader);
+  const passiveGroups = teamEffectGroups(slots.flatMap((member) => {
+    const skills = uniformSkills(memberUniform(member));
+    return [...skills.passive, ...skills.uniform];
+  }));
+
   const typeIcon = getMffAttributeIcon(character?.type, 'type');
   const sideIcon = getMffAttributeIcon(character?.side, 'side');
   const characterTraits = new Map<string, MffAttributeIcon>();
+  for (const icon of [typeIcon, sideIcon]) if (icon) characterTraits.set(icon.src, icon);
   for (const tag of character?.tags ?? []) {
     const attribute = tag.startsWith('Gender:') ? getMffAttributeIcon(tag.slice(7), 'gender')
       : tag.startsWith('Species:') ? getMffAttributeIcon(tag.slice(8), 'species')
@@ -110,23 +182,6 @@ export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlock
     else searchRef.current?.focus();
   }, [compact, selectedCharacterKey]);
 
-  const browseCharacter = (option: WorldBossPickerCharacter) => {
-    if (assignedElsewhere.has(option.character.id)) return;
-    if (activeSlot === null) {
-      const firstEmpty = draftSlots.indexOf(null);
-      if (firstEmpty < 0) return;
-      setActiveSlot(firstEmpty);
-    }
-    const currentUniformIndex = currentMember?.characterId === option.character.id
-      ? option.uniforms.findIndex((uniform) => uniform.name === currentMember.uniformName &&
-        (!currentMember.uniformImageUrl || uniform.imageUrl === currentMember.uniformImageUrl))
-      : -1;
-    const index = currentUniformIndex < 0 && !replacement ? 0 : currentUniformIndex;
-    setSelectedCharacterKey(option.key);
-    setSelectedUniformKey(option.uniforms[index] ? `${index}:${option.uniforms[index].name}` : null);
-    uniformScrollRef.current?.scrollTo({ top: 0 });
-  };
-
   const clearCandidate = () => {
     setSelectedCharacterKey(null);
     setSelectedUniformKey(null);
@@ -137,39 +192,88 @@ export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlock
     searchRef.current?.focus();
   };
 
-  const chooseSlot = (index: number) => {
-    if (activeSlot === index) return;
-    setActiveSlot(index);
-    clearCandidate();
+  const showMember = (member: Slot) => {
+    const option = member ? optionById.get(member.characterId) : undefined;
+    const index = option ? uniformIndexOf(option, member) : -1;
+    if (!option) { clearCandidate(); return; }
+    setSelectedCharacterKey(option.key);
+    setSelectedUniformKey(index >= 0 ? uniformKey(index, option.uniforms[index]) : null);
   };
 
-  const applySlot = () => {
-    if (!canApply || activeSlot === null || !selectedPick) return;
-    if (replacement) {
-      replacement.onApply(activeSlot, selectedPick);
-      return;
-    }
-    const id = currentMember?.id ?? `${selectedPick.characterId}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
-    setDraftSlots((current) => {
-      if (current[activeSlot] !== currentMember ||
-        current.some((member, index) => index !== activeSlot && member?.characterId === selectedPick.characterId)) return current;
-      return current.map((member, index) => index === activeSlot ? { id, ...selectedPick } : member);
+  const browseCharacter = (option: WorldBossPickerCharacter) => {
+    if (assignedElsewhere.has(option.character.id)) return;
+    const current = uniformIndexOf(option, currentMember);
+    const index = current < 0 ? 0 : current;
+    setSelectedCharacterKey(option.key);
+    setSelectedUniformKey(option.uniforms[index] ? uniformKey(index, option.uniforms[index]) : null);
+    uniformScrollRef.current?.scrollTo({ top: 0 });
+  };
+
+  const swapSlots = (from: number, to: number) => {
+    setSlots((current) => {
+      const next = [...current];
+      [next[from], next[to]] = [next[to], next[from]];
+      return next;
     });
-    setActiveSlot(null);
+    setActiveSlot((active) => active === from ? to : active === to ? from : active);
+    setSwapFrom(null);
+    setDrag(null);
+  };
+
+  const chooseSlot = (index: number) => {
+    if (swapFrom !== null && swapFrom !== index) { swapSlots(swapFrom, index); return; }
+    setSwapFrom(null);
+    setActiveSlot(index);
+    showMember(slots[index]);
+  };
+
+  const removeMember = (index: number) => {
+    setSlots((current) => current.map((member, slot) => slot === index ? null : member));
+    setSwapFrom(null);
+    setActiveSlot(index);
     closeInspector();
   };
 
-  const removeDraftMember = (slot: number) => {
-    setDraftSlots((current) => current.map((member, index) => index === slot ? null : member));
-    if (activeSlot === slot) closeInspector();
-    else if (compact && selectedCharacterKey) uniformHeadingRef.current?.focus();
-    else searchRef.current?.focus();
+  const applySlot = () => {
+    if (!canApply || !selectedPick) return;
+    const id = currentMember?.id ?? `${selectedPick.characterId}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
+    const next = slots.map((member, index) => index === activeSlot ? { id, ...selectedPick } : member);
+    if (next.some((member, index) => index !== activeSlot && member?.characterId === selectedPick.characterId)) return;
+    setSlots(next);
+    const empty = next.indexOf(null);
+    if (empty >= 0) {
+      setActiveSlot(empty);
+      closeInspector();
+    }
   };
 
-  const submitDraft = () => {
-    if (!onSubmit || draftMembers.length !== WORLD_BOSS_TEAM_SIZE) return;
-    onSubmit(draftMembers);
+  const save = () => {
+    if (!canSave) return;
+    onSave(slots.filter((member): member is WorldBossStagePick => member !== null));
   };
+
+  const dragHandlers = (index: number) => ({
+    draggable: Boolean(slots[index]),
+    onDragStart: (event: DragEvent) => {
+      if (!slots[index]) return;
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', String(index + 1));
+      setSwapFrom(null);
+      setDrag({ from: index, over: null });
+    },
+    onDragOver: (event: DragEvent) => {
+      if (!drag) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+      if (drag.over !== index) setDrag({ ...drag, over: index });
+    },
+    onDrop: (event: DragEvent) => {
+      event.preventDefault();
+      if (drag && drag.from !== index) swapSlots(drag.from, index);
+      else setDrag(null);
+    },
+    onDragEnd: () => setDrag(null),
+  });
 
   return (
     <dialog
@@ -182,30 +286,112 @@ export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlock
     >
       <header className={styles.header}>
         <div className={styles.bossIdentity}>
-          <Image src={boss.portraitUrl} alt="" width={52} height={52} unoptimized className={styles.bossPortrait} />
+          <Image src={boss.portraitUrl} alt="" width={44} height={44} unoptimized className={styles.bossPortrait} />
           <div>
-            <h2 id="world-boss-set-picker-title">{boss.name}</h2>
-            <span className={`${bossStyles.modeBadge} ${boss.mode === 'Mythic' ? bossStyles.mythic : boss.mode === 'Legend+' ? bossStyles.legendPlus : ''}`}>{boss.mode}</span>
+            <div className={styles.bossLine}>
+              <h2 id="world-boss-set-picker-title">{boss.name}</h2>
+              <span className={`${bossStyles.modeBadge} ${boss.mode === 'Mythic' ? bossStyles.mythic : boss.mode === 'Legend+' ? bossStyles.legendPlus : ''}`}>{boss.mode}</span>
+            </div>
+            <span className={styles.subtitle}>팀 편집 · {teamLabel}</span>
           </div>
         </div>
-        <div className={styles.contextItem}><span className={styles.contextLabel}>난이도</span><span className={styles.range}>{stage.range}층</span></div>
-        <div className={`${styles.contextItem} ${styles.entryContext}`}><span className={styles.contextLabel}>입장 조건</span>{restrictions}</div>
-        <div className={`${styles.contextItem} ${styles.unlockContext}`}><span className={styles.contextLabel}>해금 캐릭터</span>{unlocks}</div>
-        <button type="button" className={styles.close} onClick={onClose} aria-label={replacement ? '캐릭터 교체 창 닫기' : '팀 추가 창 닫기'}>닫기</button>
+        <dl className={styles.context}>
+          <div className={styles.rangeChip}><dt>구간</dt><dd>{stage.range}층</dd></div>
+          <div className={styles.contextChip}><dt>입장 조건</dt><dd>{restrictions}</dd></div>
+          {unlocks ? <div className={`${styles.contextChip} ${styles.unlockChip}`}><dt>해금</dt><dd>{unlocks}</dd></div> : null}
+        </dl>
+        <button type="button" className={styles.close} onClick={onClose} aria-label="팀 편집 닫기" title="닫기"><X size={20} aria-hidden="true" /></button>
       </header>
 
       <div className={styles.workspace} data-inspector-open={Boolean(selectedCharacter)}>
+        <section className={styles.team} aria-labelledby="world-boss-team-heading" inert={compact && Boolean(selectedCharacter)}>
+          <div className={styles.teamHead}>
+            <h3 id="world-boss-team-heading">{teamLabel}</h3>
+            <span className={styles.count} data-complete={full} data-testid="world-boss-set-selection-count">{filled}<span> / {WORLD_BOSS_TEAM_SIZE}</span></span>
+          </div>
+          {swapFrom !== null ? <div className={styles.swapBar} role="status">
+            <ArrowDownUp size={15} aria-hidden="true" />{swapFrom + 1}번 ↔ 바꿀 슬롯 선택
+            <button type="button" onClick={() => setSwapFrom(null)}>취소</button>
+          </div> : null}
+          <ol className={styles.slotList} aria-label="팀 슬롯">
+            {slotOrder.map((index) => {
+              const member = slots[index];
+              const active = index === activeSlot;
+              const target = moving && moveSource !== index;
+              const over = drag?.over === index && drag.from !== index;
+              const state = drag?.from === index ? 'dragging' : swapFrom === index ? 'source' : over ? 'over' : target ? 'target' : active ? 'active' : undefined;
+              return (
+                <li key={index} className={styles.slot} data-state={state} data-filled={Boolean(member)} {...dragHandlers(index)}>
+                  {member ? <>
+                    <span className={styles.grip} aria-hidden="true" title="끌어서 교체"><GripVertical size={14} /></span>
+                    <button type="button" className={styles.slotButton} aria-pressed={active}
+                      aria-label={target ? `${moveSource! + 1}번과 ${index + 1}번 ${member.characterName} 교체` : `Slot ${index + 1} · ${member.characterName}`}
+                      title={`${member.characterName} · ${member.uniformName}`} onClick={() => chooseSlot(index)}>
+                      <RosterPickerPortrait src={member.uniformImageUrl ?? member.characterImageUrl} fallbackUrl={member.characterImageUrl} size={56} className={styles.slotPortrait} />
+                      <span className={styles.slotNumber} data-leader={index === 0}>{index + 1}</span>
+                    </button>
+                    <span className={styles.slotText}>
+                      <strong>{index === 0 ? <Crown size={14} aria-label="리더" className={styles.crown} /> : null}<span>{member.characterName}</span></strong>
+                      <small title={member.uniformName}>{member.uniformName}</small>
+                    </span>
+                    <span className={styles.slotActions}>
+                      <button type="button" aria-pressed={swapFrom === index} aria-label={swapFrom === index ? '슬롯 교체 취소' : `${index + 1}번 ${member.characterName} 슬롯 교체`} title="슬롯 교체"
+                        onClick={() => swapFrom === null ? setSwapFrom(index) : swapFrom === index ? setSwapFrom(null) : swapSlots(swapFrom, index)}><ArrowDownUp size={15} aria-hidden="true" /></button>
+                      <button type="button" aria-label={`${index + 1}번 ${member.characterName} 빼기`} title="빼기" onClick={() => removeMember(index)}><X size={15} aria-hidden="true" /></button>
+                    </span>
+                  </> : (
+                    <button type="button" className={`${styles.slotButton} ${styles.emptySlot}`} aria-pressed={active}
+                      aria-label={target ? `${moveSource! + 1}번 캐릭터를 ${index + 1}번으로 이동` : `Slot ${index + 1} · 빈 슬롯`} onClick={() => chooseSlot(index)}>
+                      <span className={styles.slotIcon}><Plus size={20} aria-hidden="true" /></span>
+                      <span className={styles.slotText}>
+                        <strong>{index + 1}번 빈 슬롯</strong>
+                        {target ? <small>여기로 이동</small> : !active ? <small>눌러서 채우기</small> : null}
+                      </span>
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+          <section className={styles.teamEffects} aria-labelledby="world-boss-team-effects-heading">
+            <h4 id="world-boss-team-effects-heading">팀 효과</h4>
+            {leaderGroups.length ? <div className={styles.effectBlock}>
+              <span className={styles.effectLabel}><Crown size={12} aria-hidden="true" className={styles.crown} />리더 · {slots[0]?.characterName}</span>
+              <TeamEffectRows groups={leaderGroups} />
+            </div> : null}
+            {passiveGroups.length ? <div className={styles.effectBlock}>
+              <span className={styles.effectLabel}>패시브 · 합산</span>
+              <TeamEffectRows groups={passiveGroups} />
+            </div> : null}
+            {!leaderGroups.length && !passiveGroups.length ? <p className={styles.effectEmpty}>{filled ? '팀원 대상 효과 없음' : '—'}</p> : null}
+          </section>
+        </section>
+
         <section className={styles.catalog} aria-labelledby="world-boss-catalog-heading" inert={compact && Boolean(selectedCharacter)}>
           <div className={styles.catalogHeader}>
-            <h3 id="world-boss-catalog-heading">캐릭터 선택</h3>
-            <span className={styles.resultCount} aria-live="polite">{visibleCharacters.length}<span>/{filteredCharacters.length}명</span></span>
+            <h3 id="world-boss-catalog-heading">{activeSlot + 1}번 슬롯</h3>
+            <span className={styles.resultCount} aria-live="polite">후보 {filteredCharacters.length}</span>
+            <label className={styles.search}><Search size={15} aria-hidden="true" /><input ref={searchRef} data-initial-focus aria-label="월드보스 세트 캐릭터 검색" placeholder="캐릭터·유니폼 검색" value={query} onChange={(event) => { setQuery(event.target.value); setVisibleLimit(pageSize); resultsRef.current?.scrollTo({ top: 0 }); }} /></label>
           </div>
-          <label className={styles.search}><Search size={16} aria-hidden="true" /><input ref={searchRef} data-initial-focus aria-label="월드보스 세트 캐릭터 검색" placeholder="캐릭터, 유니폼 검색" value={query} onChange={(event) => { setQuery(event.target.value); setVisibleLimit(pageSize); resultsRef.current?.scrollTo({ top: 0 }); }} /></label>
+          <div className={styles.typeFilter} role="group" aria-label="전투 타입">
+            <button type="button" aria-pressed={typeFilter === 'all'} onClick={() => setTypeFilter('all')}>전체</button>
+            {combatTypes.map((type) => {
+              const icon = getMffAttributeIcon(type, 'type');
+              const count = typeCounts.get(type) ?? 0;
+              return <button key={type} type="button" aria-pressed={typeFilter === type} disabled={!count} aria-label={`${icon?.label ?? type} ${count}`} title={`${icon?.label ?? type} ${count}`}
+                onClick={() => { setTypeFilter(type); setVisibleLimit(pageSize); resultsRef.current?.scrollTo({ top: 0 }); }}>
+                {icon ? <Image src={icon.src} alt="" width={20} height={20} unoptimized /> : type}
+              </button>;
+            })}
+          </div>
           <div ref={resultsRef} className={styles.characterScroll} data-testid="world-boss-character-scroll" aria-busy={query !== deferredQuery}>
             <div className={styles.characterGrid}>
               {visibleCharacters.map((option) => {
                 const active = option.key === selectedCharacterKey;
                 const added = assignedElsewhere.has(option.character.id);
+                const slot = slotOfCharacter.get(option.character.id);
+                const type = getMffAttributeIcon(option.character.type, 'type');
+                const side = getMffAttributeIcon(option.character.side, 'side');
                 return (
                   <button
                     key={option.key}
@@ -215,124 +401,87 @@ export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlock
                     data-active={active}
                     data-added={added}
                     aria-pressed={active}
-                    aria-label={`${option.character.name} 캐릭터 선택${added ? ' · 다른 슬롯에 편성됨' : ''}`}
+                    aria-label={`${option.character.name} 캐릭터 선택${slot !== undefined ? ` · ${slot + 1}번 편성됨` : ''}`}
                     title={option.character.name}
                     aria-controls="world-boss-uniform-panel"
-                    disabled={added || (activeSlot === null && full)}
+                    disabled={added}
                     onClick={() => browseCharacter(option)}
                   >
-                    <RosterPickerPortrait src={option.character.imageUrl} fallbackUrl={initialsAvatarUrl(option.character.name, avatarTones.green)} size={52} selected={active || added} className={styles.characterPortrait} />
+                    <RosterPickerPortrait src={option.character.imageUrl} fallbackUrl={initialsAvatarUrl(option.character.name, avatarTones.green)} size={56} className={styles.characterPortrait} />
                     <span className={styles.characterName}>{option.character.name}</span>
+                    <span className={styles.characterIcons} aria-hidden="true">
+                      {type ? <Image src={type.src} alt="" width={14} height={14} unoptimized /> : null}
+                      {side ? <Image src={side.src} alt="" width={14} height={14} unoptimized /> : null}
+                    </span>
+                    {slot !== undefined ? <span className={styles.slotBadge}>{slot + 1}</span> : null}
                   </button>
                 );
               })}
             </div>
-            {!visibleCharacters.length ? <p className={styles.emptySearch}>검색 결과 없음 · 캐릭터나 유니폼 이름 확인 필요</p> : null}
+            {!visibleCharacters.length ? <p className={styles.emptySearch}>검색 결과 없음</p> : null}
             {visibleCharacters.length < filteredCharacters.length ? <button type="button" className={styles.more} onClick={() => setVisibleLimit((current) => current + pageSize)}>캐릭터 더 보기 ({filteredCharacters.length - visibleCharacters.length}명 남음)</button> : null}
           </div>
         </section>
 
-        <aside id="world-boss-uniform-panel" className={styles.inspector} aria-label="유니폼 선택 패널">
-            {selectedCharacter ? <button type="button" className={styles.closeInspector} aria-label="유니폼 선택 닫기" onClick={closeInspector}><ArrowLeft size={16} aria-hidden="true" />캐릭터 목록</button> : null}
-            <div className={styles.slotStrip} role="group" aria-label="팀 슬롯">
-              {Array.from({ length: WORLD_BOSS_TEAM_SIZE }, (_, index) => {
-                const member = slots[index];
-                return (
-                  <div key={index} className={styles.teamSlot} data-active={index === activeSlot}>
-                    <button type="button" className={styles.slotButton} aria-pressed={index === activeSlot} aria-label={`Slot ${index + 1} · ${member?.characterName ?? '빈 슬롯'}`} title={member ? `${member.characterName} · ${member.uniformName}` : undefined} disabled={Boolean(replacement && !member)} onClick={() => chooseSlot(index)}>
-                      {member
-                        ? <RosterPickerPortrait src={member.uniformImageUrl ?? member.characterImageUrl} fallbackUrl={member.characterImageUrl} size={38} className={styles.slotPortrait} />
-                        : <span className={styles.slotIcon}><UserPlus size={18} aria-hidden="true" /></span>}
-                      <span className={styles.slotText}><small>Slot {index + 1}</small><strong>{member?.characterName ?? '빈 슬롯'}</strong></span>
-                    </button>
-                    {!replacement && member ? <button type="button" className={styles.removeSlot} aria-label={`${index + 1}번 ${member.characterName} 선택 취소`} onClick={() => removeDraftMember(index)}><X size={13} aria-hidden="true" /></button> : null}
+        <aside id="world-boss-uniform-panel" className={styles.inspector} aria-label="캐릭터 상세">
+          {selectedCharacter && character ? <>
+            {compact ? <button type="button" className={styles.closeInspector} aria-label="유니폼 선택 닫기" onClick={closeInspector}><ArrowLeft size={16} aria-hidden="true" />캐릭터 목록</button> : null}
+            <div className={styles.identity}>
+              <RosterPickerPortrait src={selectedUniform?.imageUrl ?? character.imageUrl} fallbackUrl={character.imageUrl} size={64} className={styles.identityPortrait} />
+              <div>
+                <h3 ref={uniformHeadingRef} id="world-boss-info-heading" tabIndex={-1}>{character.name}</h3>
+                <span className={styles.traits} id="world-boss-info-content">
+                  {Array.from(characterTraits.values(), (trait) => <Image key={trait.src} src={trait.src} width={18} height={18} alt={trait.label} title={trait.label} unoptimized />)}
+                </span>
+              </div>
+            </div>
+            <div ref={uniformScrollRef} className={styles.uniformScroll} data-testid="world-boss-uniform-scroll">
+              <fieldset className={styles.uniformList}>
+                <legend>유니폼 <span>{selectedCharacter.uniforms.length === 1 ? '1 UNIFORM' : `${selectedCharacter.uniforms.length} UNIFORMS`}</span></legend>
+                {selectedCharacter.uniforms.map((uniform, index) => {
+                  const key = uniformKey(index, uniform);
+                  const checked = selectedUniformKey === key;
+                  return (
+                    <label key={key} className={styles.uniform} data-selected={checked} title={uniform.name}>
+                      <input type="radio" name="world-boss-picker-uniform" value={key} checked={checked} onChange={() => setSelectedUniformKey(key)} aria-label={`${character.name} · ${uniform.name}`} />
+                      <RosterPickerPortrait src={uniform.imageUrl ?? character.imageUrl} fallbackUrl={character.imageUrl} size={36} className={styles.uniformPortrait} />
+                      <span className={styles.uniformName}>{uniform.name}</span>
+                      <span className={styles.radioDot} aria-hidden="true" />
+                    </label>
+                  );
+                })}
+              </fieldset>
+              {selectedUniform ? <section className={styles.skills} aria-label="스킬 효과">
+                {skillKinds.flatMap((kind) => selectedSkills[kind].map((skill, index) => (
+                  <div key={`${kind}-${index}`} className={styles.skillRow} title={skill.name}>
+                    <span className={styles.skillHead}><b data-kind={kind}>{kindLabels[kind]}</b><SkillCondition skill={skill} /></span>
+                    <SkillEffects skill={skill} size="sm" />
                   </div>
-                );
-              })}
+                )))}
+              </section> : null}
             </div>
-            <div className={styles.previewComparison}>
-              <div className={styles.preview}>
-                <span className={styles.previewLabel}>현재 캐릭터</span>
-                {currentMember ? <div className={styles.previewIdentity}>
-                  <RosterPickerPortrait src={currentMember.uniformImageUrl ?? currentMember.characterImageUrl} fallbackUrl={currentMember.characterImageUrl} size={52} className={styles.previewPortrait} />
-                  <strong title={currentMember.characterName}>{currentMember.characterName}</strong>
-                </div> : <p className={styles.previewEmpty}>{activeSlot === null ? '슬롯 선택' : '빈 슬롯'}</p>}
-              </div>
-              <ArrowLeftRight className={styles.previewArrow} size={16} aria-hidden="true" />
-              <div className={styles.preview}>
-                <span className={styles.previewLabel}>교체할 캐릭터</span>
-                {character ? <div className={styles.previewIdentity}>
-                  <RosterPickerPortrait src={selectedUniform?.imageUrl ?? character.imageUrl} fallbackUrl={character.imageUrl} size={52} className={styles.previewPortrait} />
-                  <strong title={character.name}>{character.name}</strong>
-                </div> : <p className={styles.previewEmpty}>캐릭터 선택</p>}
-              </div>
+            <button type="button" data-testid="world-boss-picker-add-member" className={styles.apply} disabled={!canApply} onClick={applySlot}>
+              {selectedPick && !canApply ? <Check size={17} aria-hidden="true" /> : <ArrowRight size={17} aria-hidden="true" />}{applyText}
+            </button>
+          </> : (
+            <div className={styles.inspectorEmpty}>
+              <UserRound size={28} aria-hidden="true" />
+              <p>캐릭터 선택 → 유니폼·효과 확인</p>
             </div>
-            {selectedCharacter && <>
-              <div ref={uniformScrollRef} className={styles.uniformScroll} data-testid="world-boss-uniform-scroll">
-                <h3 ref={uniformHeadingRef} id="world-boss-uniforms-heading" tabIndex={-1} className={styles.detailHeading}>유니폼 <span>{selectedCharacter.uniforms.length}</span></h3>
-                <fieldset className={styles.uniformList}>
-                  <legend className={styles.srOnly}>{replacement ? '교체할 유니폼' : '팀에 추가할 유니폼'}</legend>
-                  {selectedCharacter.uniforms.map((uniform, index) => {
-                    const key = `${index}:${uniform.name}`;
-                    return (
-                      <label key={key} className={styles.uniform} data-selected={selectedUniformKey === key} title={uniform.name}>
-                        <input type="radio" name="world-boss-picker-uniform" value={key} checked={selectedUniformKey === key} onChange={() => setSelectedUniformKey(key)} aria-label={`${selectedCharacter.character.name} · ${uniform.name}`} />
-                        <RosterPickerPortrait src={uniform.imageUrl ?? selectedCharacter.character.imageUrl} fallbackUrl={selectedCharacter.character.imageUrl} size={34} selected={selectedUniformKey === key} className={styles.uniformPortrait} />
-                      </label>
-                    );
-                  })}
-                </fieldset>
-                <section className={styles.infoSection} id="world-boss-info-content" aria-labelledby="world-boss-info-heading">
-                  <h3 className={styles.detailHeading} id="world-boss-info-heading">캐릭터 정보</h3>
-                  <dl className={styles.characterInfo}>
-                    <div><dt>이름</dt><dd>{selectedCharacter.character.name}</dd></div>
-                    <div><dt className={styles.srOnly}>타입</dt><dd className={styles.infoIcon}>
-                      {typeIcon ? <Image src={typeIcon.src} width={22} height={22} alt={typeIcon.label} title={typeIcon.label} unoptimized /> : '—'}
-                    </dd></div>
-                    <div><dt className={styles.srOnly}>진영</dt><dd className={styles.infoIcon}>
-                      {sideIcon ? <Image src={sideIcon.src} width={22} height={22} alt={sideIcon.label} title={sideIcon.label} unoptimized /> : '—'}
-                    </dd></div>
-                    <div className={styles.traitGroup}><dt>특성</dt><dd className={styles.traits}>
-                      {characterTraits.size ? Array.from(characterTraits.values(), (trait) => (
-                        <span key={trait.src}><Image src={trait.src} width={16} height={16} alt="" unoptimized />{trait.label}</span>
-                      )) : '—'}
-                    </dd></div>
-                  </dl>
-                </section>
-                {teamEffects.length > 0 && (
-                  <section className={styles.infoSection} aria-labelledby="world-boss-team-effects-heading">
-                    <h3 className={styles.detailHeading} id="world-boss-team-effects-heading">팀 효과</h3>
-                    {teamEffects.map((group) => (
-                      <div key={group.key} className={styles.effectGroup}>
-                        <h4>{group.label}</h4>
-                        <dl>
-                          {group.effects.map(({ target, summary }, index) => (
-                            <div key={index}><dt>{target}</dt><dd>{summary}</dd></div>
-                          ))}
-                        </dl>
-                      </div>
-                    ))}
-                  </section>
-                )}
-              </div>
-              <div className={styles.detailActions}>
-                {replacement && <button type="button" className={styles.clear} onClick={onClose}>취소</button>}
-                <button type="button" data-testid="world-boss-picker-add-member" className={styles.save} disabled={!canApply} onClick={applySlot}>{replacement ? '교체 적용' : '슬롯 적용'}</button>
-              </div>
-            </>}
+          )}
         </aside>
       </div>
 
-      {!replacement && <footer className={styles.teamDock}>
-        <div className={styles.selectionSummary}>
-          <p data-testid="world-boss-set-selection-count" role="status" aria-live="polite">{draftMembers.length}<span> / {WORLD_BOSS_TEAM_SIZE}</span></p>
-          <button type="button" className={styles.clearDraft} disabled={!draftMembers.length} onClick={() => { setDraftSlots(emptySlots()); setActiveSlot(null); closeInspector(); }}>Clear</button>
-        </div>
+      <footer className={styles.teamDock}>
+        <p className={styles.status} role="status" aria-live="polite" data-complete={full}>
+          <span className={styles.pips} aria-hidden="true">{slots.map((member, index) => <i key={index} data-filled={Boolean(member)} />)}</span>
+          {full ? `${filled} / ${WORLD_BOSS_TEAM_SIZE}` : `${filled} / ${WORLD_BOSS_TEAM_SIZE} · 빈 슬롯 ${WORLD_BOSS_TEAM_SIZE - filled}`}
+        </p>
         <div className={styles.dockActions}>
-          <button type="button" className={styles.clear} onClick={onClose}>취소</button>
-          <button type="button" data-testid="world-boss-set-confirm" className={styles.save} disabled={!full} onClick={submitDraft}>Team 저장</button>
+          <button type="button" className={styles.cancel} onClick={onClose}>취소</button>
+          <button type="button" data-testid="world-boss-set-confirm" className={styles.save} disabled={!canSave} onClick={save}><Check size={16} aria-hidden="true" />팀 저장</button>
         </div>
-      </footer>}
+      </footer>
     </dialog>
   );
 }

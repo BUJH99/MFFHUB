@@ -5,6 +5,7 @@ import {
   migrateLegacyWorldBossStagePicks,
   normalizeWorldBossStageTeamStore,
   replaceWorldBossStageTeamMember,
+  updateWorldBossStageTeamMembers,
   WORLD_BOSS_TEAM_SIZE,
   type WorldBossStagePick,
 } from './worldBossTeams';
@@ -65,5 +66,24 @@ describe('World Boss three-character team storage', () => {
     expect(updated['boss:11-14']).toBe(store['boss:11-14']);
     expect(replaceWorldBossStageTeamMember(updated, 'boss:1-10', team.id, 0, picks[0], newMember)).toBe(updated);
     expect(replaceWorldBossStageTeamMember(store, 'boss:1-10', team.id, 0, picks[0], picks[1])).toBe(store);
+  });
+});
+
+describe('updateWorldBossStageTeamMembers', () => {
+  const pick = (id: string): WorldBossStagePick => ({ id, characterId: `char-${id}`, characterName: id, characterImageUrl: `/${id}.webp`, uniformName: 'Modern' });
+  const team = { id: 'team-1', members: [pick('a'), pick('b'), pick('c')] };
+  const store = { 'boss:45-49': [team] };
+
+  it('saves a reordered team so the new first member leads', () => {
+    const updated = updateWorldBossStageTeamMembers(store, 'boss:45-49', 'team-1', team.members, [pick('b'), pick('a'), pick('c')]);
+    expect(updated['boss:45-49'][0].members.map((member) => member.id)).toEqual(['b', 'a', 'c']);
+    expect(store['boss:45-49'][0].members.map((member) => member.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('ignores stale edits, duplicates and empty teams', () => {
+    expect(updateWorldBossStageTeamMembers(store, 'boss:45-49', 'team-1', [pick('a'), pick('b')], [pick('c')])).toBe(store);
+    expect(updateWorldBossStageTeamMembers(store, 'boss:45-49', 'team-1', team.members, [pick('a'), pick('a')])).toBe(store);
+    expect(updateWorldBossStageTeamMembers(store, 'boss:45-49', 'team-1', team.members, [])).toBe(store);
+    expect(updateWorldBossStageTeamMembers(store, 'boss:45-49', 'missing', team.members, [pick('a')])).toBe(store);
   });
 });
