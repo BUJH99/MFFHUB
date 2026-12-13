@@ -10,7 +10,7 @@ import { getMffAttributeIcon, type MffAttributeIcon } from '@/lib/mffAttributeIc
 import { findPvpMemberOption, getPvpUniformIndex, getPvpUniforms, isPvpOptionRestricted, isPvpSelectionChanged, orderPvpOptions } from '@/lib/pvpSelection';
 import type { PvpDeckSlot } from '@/lib/pvpDeckState';
 import { useModalDialog } from '@/lib/useModalDialog';
-import picker from '../WorldBossTeamPicker.module.css';
+import picker from './PvpPickerFrame.module.css';
 import styles from './PvpCharacterPicker.module.css';
 
 type Props = {
