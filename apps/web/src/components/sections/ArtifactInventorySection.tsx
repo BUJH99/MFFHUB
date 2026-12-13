@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { CardSelect, type CardSelectOption } from '@/components/ui/CardSelect';
 import { accountStorage, getAccountScope, isCurrentAccountScope, subscribeScopedAccountData } from '@/lib/accountStorage';
 import { artifactCatalog, artifactCategories, artifactMemoMaxLength, artifactStatuses, getArtifactMemo, getArtifactRecord, normalizeArtifactSearch, updateArtifactMemo, updateArtifactRecord, type ArtifactCatalogEntry, type ArtifactCategory, type ArtifactRecord, type ArtifactStatus } from '@/lib/artifactInventory';
-import { catalogArtifactEffects, catalogArtifactStars } from '@/lib/characterCatalog';
+import { catalogArtifactEffects, catalogArtifactSkillLine, catalogArtifactStars, type CatalogArtifactStar } from '@/lib/characterCatalog';
+import { SkillCondition, SkillEffects, parseSkillLine } from '@/components/ui/EffectIcons';
 import { myCharacterStorageKey, readStoredMyBuilds } from '@/lib/myCharacterBuild';
 import { useModalDialog } from '@/lib/useModalDialog';
 import { AccountSectionHeader } from '@/components/AccountSectionHeader';
@@ -126,6 +127,7 @@ export function ArtifactInventorySection() {
   const [status, setStatus] = useState('all');
   const [page, setPage] = useState(0);
   const [selectedId, setSelectedId] = useState('');
+  const [starPick, setStarPick] = useState<{ id: string; star: CatalogArtifactStar } | null>(null);
   const [registering, setRegistering] = useState(false);
   const [inlineSaveError, setInlineSaveError] = useState(false);
   const [memoDraft, setMemoDraft] = useState<{ id: string; value: string } | null>(null);
@@ -158,8 +160,9 @@ export function ArtifactInventorySection() {
   const visible = filtered.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
   const selected = visible.find((entry) => entry.character.id === selectedId) ?? visible[0];
   const recordedGrade = catalogArtifactStars.find((star) => star === selected?.grade);
-  const previewGrade = recordedGrade ?? 3;
+  const previewGrade = selected && starPick?.id === selected.character.id ? starPick.star : recordedGrade ?? 3;
   const effects = selected ? catalogArtifactEffects(selected.artifact.effects, previewGrade) : [];
+  const effectSkill = selected && effects.length ? parseSkillLine(catalogArtifactSkillLine(selected.artifact, previewGrade)) : null;
   const selectedMemo = selected ? (memoDraft?.id === selected.character.id ? memoDraft.value : selected.memo) : '';
 
   function writeBuild(id: string, change: (current: ReturnType<typeof readStoredMyBuilds>) => ReturnType<typeof readStoredMyBuilds>[string]) {
@@ -327,9 +330,17 @@ export function ArtifactInventorySection() {
             onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); flushMemo(); } }} />
         </label>
         <section className={styles.effects} aria-labelledby="artifact-effects-title">
-          <h3 id="artifact-effects-title">{selected.artifact.skill}{recordedGrade ? <ArtifactGrade grade={recordedGrade} /> : <span className={styles.effectReference}>{previewGrade}성 기준</span>}</h3>
-          {effects.length ? <ul>{effects.map((effect, index) => <li key={index}>{effect.replace(/^•\s*/, '')}</li>)}</ul>
-            : <p>이 등급의 효과 정보 없음</p>}
+          <div className={styles.effectHead}>
+            <h3 id="artifact-effects-title">{selected.artifact.skill}</h3>
+            <div className={styles.starToggle} role="group" aria-label={`${selected.artifact.name} 효과 성급`}>
+              {catalogArtifactStars.map((value) => <button type="button" key={value} aria-pressed={previewGrade === value} data-owned={recordedGrade === value || undefined}
+                aria-label={`${value}성 효과${recordedGrade === value ? ' · 보유 등급' : ''}`} onClick={() => setStarPick({ id: selected.character.id, star: value })}>{value}★</button>)}
+            </div>
+          </div>
+          {effectSkill ? <>
+            <div className={styles.effectIcons} data-testid="artifact-effect-icons"><SkillCondition skill={effectSkill} /><SkillEffects skill={effectSkill} size="sm" /></div>
+            <details className={styles.effectRaw}><summary>원문</summary><ul>{effects.map((effect, index) => <li key={index}>{effect.replace(/^•\s*/, '')}</li>)}</ul></details>
+          </> : <p>이 등급의 효과 정보 없음</p>}
         </section>
       </aside> : null}
     </div>

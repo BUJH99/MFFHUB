@@ -370,7 +370,6 @@ export function WorldBossTeamPicker({ boss, stage, options, restrictions, unlock
         <section className={styles.catalog} aria-labelledby="world-boss-catalog-heading" inert={compact && Boolean(selectedCharacter)}>
           <div className={styles.catalogHeader}>
             <h3 id="world-boss-catalog-heading">{activeSlot + 1}번 슬롯</h3>
-            <span className={styles.resultCount} aria-live="polite">후보 {filteredCharacters.length}</span>
             <label className={styles.search}><Search size={15} aria-hidden="true" /><input ref={searchRef} data-initial-focus aria-label="월드보스 세트 캐릭터 검색" placeholder="캐릭터·유니폼 검색" value={query} onChange={(event) => { setQuery(event.target.value); setVisibleLimit(pageSize); resultsRef.current?.scrollTo({ top: 0 }); }} /></label>
           </div>
           <div className={styles.typeFilter} role="group" aria-label="전투 타입">
