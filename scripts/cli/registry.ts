@@ -148,6 +148,7 @@ export const MAP_TOPICS: Record<string, { title: string; files: string[]; note?:
       "apps/web/src/lib/pvpDeck.ts",
       "apps/web/src/lib/pvpSelection.ts",
       "apps/web/src/lib/pvpDeckState.ts",
+      "apps/web/src/lib/pvpTeamDraft.ts",
       "apps/web/src/lib/usePvpDeckOverrides.ts",
     ],
   },

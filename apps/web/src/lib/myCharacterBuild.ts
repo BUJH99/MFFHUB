@@ -19,14 +19,29 @@ export const maxMyCharacterLevel = 90;
 
 export const uniformOwnershipPageSize = 6;
 
+/** Ranks in game order; colours follow the in-game grade palette (grey, green, blue, purple, orange, red). */
 export const uniformRankOptions = [
-  { value: 'normal', label: '일반' },
-  { value: 'advanced', label: '고급' },
-  { value: 'rare', label: '희귀' },
-  { value: 'heroic', label: '영웅' },
-  { value: 'legendary', label: '전설' },
-  { value: 'mythic', label: '신화' },
+  { value: 'normal', label: '일반', color: '#475569' },
+  { value: 'advanced', label: '고급', color: '#15803d' },
+  { value: 'rare', label: '희귀', color: '#1d4ed8' },
+  { value: 'heroic', label: '영웅', color: '#7c3aed' },
+  { value: 'legendary', label: '전설', color: '#b45309' },
+  { value: 'mythic', label: '신화', color: '#dc2626' },
 ] as const;
+
+/** The highest saved rank of one uniform; saved data may hold several ranks. */
+export function highestUniformRank(ranks: readonly string[] = []) {
+  return [...uniformRankOptions].reverse().find((option) => ranks.includes(option.value));
+}
+
+export const artifactSixStarIconSrc = '/mff-assets/sheets/items/selector-6-star-artifact.png';
+
+const typeEnhancementTones: Record<string, string> = { Combat: '#c8424f', Blast: '#2f74c4', Speed: '#17806b', Universal: '#7d5fb0' };
+
+/** Fill colour for type-enhancement steps, dark enough for white digits. */
+export function typeEnhancementTone(type?: string) {
+  return (type && typeEnhancementTones[type]) || '#475569';
+}
 
 export type UniformRankValue = (typeof uniformRankOptions)[number]['value'];
 
@@ -109,6 +124,19 @@ export const iso8SetOptions = [
 
 export type Iso8SetValue = (typeof iso8SetOptions)[number]['value'];
 
+const iso8SetColors: Record<Iso8SetValue, string> = {
+  'power-of-angry-hulk': '#16a34a',
+  overdrive: '#dc2626',
+  'hawks-eye': '#2563eb',
+  'binary-power': '#7c3aed',
+  'protect-the-captain': '#0f766e',
+};
+
+/** No ISO-8 set icons exist in the asset pack, so each set gets a colour dot. */
+export function iso8SetColor(value?: string) {
+  return iso8SetColors[value as Iso8SetValue] ?? '#64748b';
+}
+
 export const ultimateObeliskOption = {
   value: 'Ultimate Obelisk',
   label: '궁극의 오벨리스크',
@@ -132,9 +160,9 @@ export const ctpBaseOptions = [
 ];
 
 export const ctpGradeOptions = [
-  { value: 'normal', label: '일반' },
-  { value: 'mighty', label: '강력' },
-  { value: 'brilliant', label: '찬란' },
+  { value: 'normal', label: '일반', iconSrc: '/mff-assets/sheets/ctp/ctp-selector-normal.png' },
+  { value: 'mighty', label: '강력', iconSrc: '/mff-assets/sheets/ctp/ctp-selector-mighty.png' },
+  { value: 'brilliant', label: '찬란', iconSrc: '/mff-assets/sheets/ctp/ctp-selector-brilliant.png' },
 ] as const;
 
 export type CtpBuildGrade = (typeof ctpGradeOptions)[number]['value'];
@@ -337,9 +365,20 @@ export function countUruStats(slots: UruSlotValue[]) {
   return Array.from(statCounts, ([stat, count]) => ({
     stat,
     label: translateMffEffectText(stat),
+    shortLabel: uruStatShortLabels[stat] ?? translateMffEffectText(stat),
+    iconSrc: normalUruOptions.find((option) => option.stats[0] === stat)?.iconSrc as string | undefined,
+    color: uruStatColors[stat] ?? '#64748b',
     count,
   })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'ko'));
 }
+
+const uruStatShortLabels: Record<string, string> = Object.fromEntries([
+  ...normalUruOptions.map((option) => [option.stats[0], option.label]),
+  ['All Basic Attacks', '모공'], ['Fire Damage', '화염'], ['Cold Damage', '냉기'], ['Lightning Damage', '번개'], ['Poison Damage', '독'], ['Mind Damage', '정신'],
+]);
+const uruStatColors: Record<string, string> = {
+  'All Basic Attacks': '#475569', 'Fire Damage': '#dc2626', 'Cold Damage': '#0284c7', 'Lightning Damage': '#ca8a04', 'Poison Damage': '#16a34a', 'Mind Damage': '#9333ea',
+};
 
 export function normalizeUniformRanks(uniformRanks?: Record<string, string[]>) {
   return Object.entries(uniformRanks ?? {}).reduce<Record<string, UniformRankValue[]>>((normalized, [key, ranks]) => {

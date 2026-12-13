@@ -3,11 +3,12 @@
 import { accountStorage, subscribeAccountData } from '@/lib/accountStorage';
 
 import Image from '@/components/ui/MffImage';
-import { ChevronDown, ChevronLeft, ChevronRight, LockKeyhole, LockKeyholeOpen } from 'lucide-react';
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, RotateCcw } from 'lucide-react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { initialsAvatarFallback } from '@/lib/imageFallback';
 import {
   filterIconGroups,
+  getMffAttributeIcon,
   normalizeAttributeKey,
   type AttributeFilterKey,
   type FilterIconGroup as AttributeIconGroup,
@@ -15,11 +16,10 @@ import {
 import { catalogCharacters, type CatalogCharacter } from '@mff-data-hub/data';
 import {
   countEquippedUru,
-  getCharacterTraitGroups,
   ledgerCharacterMatchesFilters,
   selectedBuildUniformIndex,
 } from '@/lib/myCharacterLedger';
-import { CharacterEditorDialog, MyCharactersLedger, type LedgerRow } from './MyCharactersLedger';
+import { MyCharactersLedger, type LedgerRow, type LedgerSort, type LedgerTypeFilter } from './MyCharactersLedger';
 import ledgerStyles from './MyCharactersLedger.module.css';
 import { CharacterCatalogRegister } from './CharacterCatalogRegister';
 import { CharacterUruEditor } from './CharacterUruEditor';
@@ -28,9 +28,10 @@ import {
   myCharacterStorageKey,
   uniformOwnershipPageSize,
   uniformRankOptions,
-  type UniformRankValue,
+  highestUniformRank,
   tierIconOptions,
   iso8SetOptions,
+  iso8SetColor,
   type Iso8SetValue,
   ultimateObeliskOption,
   ctpBaseOptions,
@@ -61,6 +62,7 @@ import {
   countMyRosterFilters,
   hasMyArtifact,
   myBuildMatchesRosterFilters,
+  typeEnhancementTone,
 } from '@/lib/myCharacterBuild';
 
 type Props = {
@@ -71,6 +73,14 @@ type Props = {
   openEditorToken?: number;
   onEditorRequestHandled?: () => void;
 };
+
+const minLedgerLevel = 60;
+const typeFilterOptions = (['Combat', 'Blast', 'Speed', 'Universal'] as const).map((value) => {
+  const icon = getMffAttributeIcon(value, 'type');
+  return { value, label: icon?.label ?? value, iconSrc: icon?.src };
+});
+const totalUniformCount = catalogCharacters.reduce((sum, character) => sum + character.uniforms.filter((uniform) => !uniform.baseCharacter).length, 0);
+const buildChangeKeys: (keyof MyCharacterBuild)[] = ['tier', 'level', 'typeEnhancement', 'eliteGearUnlocked', 'eliteGearLevel', 'artifactStars', 'artifactOwned', 'ctp', 'iso8Set', 'uruSlots', 'ownedUniforms', 'uniformRanks', 'selectedUniformKey'];
 
 function CtpIconFrame({ option, grade, size, active = false }: { option: CtpOption; grade: CtpBuildGrade; size: 'sm' | 'md' | 'lg'; active?: boolean }) {
   const sizeClasses = {
@@ -91,194 +101,109 @@ function CtpIconFrame({ option, grade, size, active = false }: { option: CtpOpti
   );
 }
 
-function CtpIconButton({
-  character,
-  option,
-  selectedGrade,
-  active,
-  onClick,
-}: {
-  character: CatalogCharacter;
-  option: CtpOption;
-  selectedGrade: CtpBuildGrade;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      data-testid={`my-character-ctp-button-${character.id}-${option.value}`}
-      aria-label={option.label}
-      aria-pressed={active}
-      title={option.label}
-      onClick={onClick}
-      className={`grid min-w-0 justify-items-center gap-1 rounded-lg border p-1 text-center transition ${active ? 'border-purple-400 bg-purple-50 ring-1 ring-purple-100' : 'border-slate-200 bg-white hover:border-purple-300 hover:bg-purple-50'}`}
-    >
-      <CtpIconFrame option={option} grade={active ? selectedGrade : 'normal'} size="md" active={active} />
-      <span className="w-full truncate text-[8px] font-black text-slate-700">{option.label}</span>
-    </button>
-  );
-}
-
-function EquippedCtpCell({ character, ctp, onCtpChange }: { character: CatalogCharacter; ctp: string; onCtpChange: (ctp: string) => void }) {
-  const [openCtpPicker, setOpenCtpPicker] = useState(false);
-  const selectedBaseValue = ctpBaseValueFor(ctp);
-  const selectedOption = ctpOptionForValue(selectedBaseValue);
-  const selectedGrade = ctpGradeForValue(ctp);
-  const canReforge = selectedBaseValue !== '미장착' && selectedBaseValue !== ultimateObeliskOption.value;
-  return (
-    <div className={ledgerStyles.equipmentCompact}>
-      <button type="button" data-testid={`my-character-ctp-slot-${character.id}`} aria-label={`${character.name} 특수장비 변경`} aria-haspopup="dialog" aria-expanded={openCtpPicker} onClick={() => setOpenCtpPicker((current) => !current)}>
-        {selectedBaseValue !== '미장착' ? <Image src={selectedOption.iconSrc} alt="" width={27} height={27} unoptimized /> : null}
-        <span>{selectedOption.label}</span><ChevronDown size={14} />
-      </button>
-      {canReforge ? <div className={ledgerStyles.gradeButtons} aria-label="특수장비 등급">
-        {ctpGradeOptions.map((grade) => <button key={grade.value} type="button" data-testid={`my-character-ctp-grade-${character.id}-${grade.value}`} aria-pressed={selectedGrade === grade.value} onClick={() => onCtpChange(composeCtpValue(selectedBaseValue, grade.value))}>{grade.label}</button>)}
-      </div> : null}
-      {openCtpPicker ? <CharacterEditorDialog label={`${character.name} 특수장비 선택`} testId={`my-character-ctp-picker-${character.id}`} onClose={() => setOpenCtpPicker(false)}>
-        <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
-          {ctpBaseOptions.map((option) => <CtpIconButton key={option.value} character={character} option={option} selectedGrade={selectedGrade} active={selectedBaseValue === option.value} onClick={() => {
-            onCtpChange(composeCtpValue(option.value, selectedGrade));
-            setOpenCtpPicker(false);
-          }} />)}
-        </div>
-      </CharacterEditorDialog> : null}
-    </div>
-  );
-}
-
-function UniformOwnershipPanel({
-  character,
-  selectedUniformIndex,
-  build,
-  onSelectUniform,
-  onOwnedUniformsChange,
-  onUniformRanksChange,
-}: {
-  character: CatalogCharacter;
-  selectedUniformIndex: number;
-  build: MyCharacterBuild;
-  onSelectUniform: (index: number) => void;
-  onOwnedUniformsChange: (ownedUniforms: Record<string, boolean>) => void;
-  onUniformRanksChange: (uniformRanks: Record<string, UniformRankValue[]>) => void;
-}) {
-  const [uniformCellPage, setUniformCellPage] = useState(() => Math.floor(selectedUniformIndex / uniformOwnershipPageSize));
-  const uniformPageCount = Math.max(1, Math.ceil(character.uniforms.length / uniformOwnershipPageSize));
-  const visibleUniformPage = Math.min(uniformCellPage, uniformPageCount - 1);
-  const visibleUniformStart = visibleUniformPage * uniformOwnershipPageSize;
-  const visibleUniformEntries = character.uniforms
-    .slice(visibleUniformStart, visibleUniformStart + uniformOwnershipPageSize)
-    .map((uniform, offset) => ({ uniform, index: visibleUniformStart + offset }));
-  const hasUniformPages = character.uniforms.length > uniformOwnershipPageSize;
-
+function useDismiss(open: boolean, onClose: () => void) {
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    setUniformCellPage(Math.floor(selectedUniformIndex / uniformOwnershipPageSize));
-  }, [character.id, selectedUniformIndex]);
+    if (!open) return;
+    const dismiss = (event: PointerEvent) => { if (event.target instanceof Node && !ref.current?.contains(event.target)) onClose(); };
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('pointerdown', dismiss); document.removeEventListener('keydown', escape); };
+  }, [open, onClose]);
+  return ref;
+}
 
+function CtpField({ character, ctp, onCtpChange }: { character: CatalogCharacter; ctp: string; onCtpChange: (ctp: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const ref = useDismiss(open, close);
+  const baseValue = ctpBaseValueFor(ctp);
+  const option = ctpOptionForValue(baseValue);
+  const grade = ctpGradeForValue(ctp);
+  const canReforge = baseValue !== '미장착' && baseValue !== ultimateObeliskOption.value;
   return (
-    <div>
-      {hasUniformPages ? (
-        <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1.5">
-          <button
-            type="button"
-            data-testid={`my-character-uniform-page-prev-${character.id}`}
-            aria-label={`${character.name} 유니폼 이전 셀`}
-            disabled={visibleUniformPage <= 0}
-            onClick={() => setUniformCellPage((current) => Math.max(0, current - 1))}
-            className="grid h-7 w-7 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-purple-300 hover:text-purple-700 disabled:opacity-40"
-          >
-            <ChevronLeft size={16} />
-          </button>
-          <span data-testid={`my-character-uniform-page-indicator-${character.id}`} className="text-[11px] font-black text-slate-600">
-            {visibleUniformPage + 1}/{uniformPageCount}
-          </span>
-          <button
-            type="button"
-            data-testid={`my-character-uniform-page-next-${character.id}`}
-            aria-label={`${character.name} 유니폼 다음 셀`}
-            disabled={visibleUniformPage >= uniformPageCount - 1}
-            onClick={() => setUniformCellPage((current) => Math.min(uniformPageCount - 1, current + 1))}
-            className="grid h-7 w-7 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-purple-300 hover:text-purple-700 disabled:opacity-40"
-          >
-            <ChevronRight size={16} />
-          </button>
-        </div>
-      ) : null}
-      <div data-testid={`my-character-uniform-page-grid-${character.id}`} className="grid grid-cols-2 gap-1.5 2xl:grid-cols-3">
-        {visibleUniformEntries.length ? visibleUniformEntries.map(({ uniform, index }) => {
-          const ownedKey = uniformOwnershipKey(uniform, index);
-          const owned = Boolean(build.ownedUniforms[ownedKey]);
-          const selectedRanks = build.uniformRanks[ownedKey] ?? [];
-          return (
-            <div key={`${character.id}-my-uniform-${uniform.name}-${index}`} className={`min-w-0 rounded-lg border p-1 ${index === selectedUniformIndex ? 'border-purple-400 bg-purple-50 ring-1 ring-purple-100' : 'border-slate-200 bg-white'}`}>
-              <button type="button" onClick={() => onSelectUniform(index)} className="grid w-full justify-items-center text-center">
-                {uniform.imageUrl ? (
-                  <Image src={uniform.imageUrl} alt={uniform.name} width={56} height={56} unoptimized onError={(e) => initialsAvatarFallback(e, uniform.name)} className="h-11 w-11 rounded-md border border-slate-200 bg-slate-100 object-cover" />
-                ) : (
-                  <div className="grid h-11 w-11 place-items-center rounded-md border border-slate-200 bg-slate-100 text-[10px] font-black text-slate-400">UNI</div>
-                )}
-                <span className="mt-1 line-clamp-2 min-h-7 break-keep text-[8px] font-black leading-tight text-slate-900">
-                  {uniform.name}{uniform.baseCharacter ? ' · Default' : ''}
-                </span>
-              </button>
-              {uniform.baseCharacter ? (
-                <p
-                  data-testid={`my-character-base-form-${character.id}-${index}`}
-                  className="mt-1 rounded-md bg-slate-100 px-1 py-1 text-center text-[9px] font-black text-slate-500"
-                >
-                  유니폼 없음 · 보유/등급 제외
-                </p>
-              ) : (
-                <>
-                  <label className="mt-1 flex items-center justify-center gap-1 rounded-md bg-slate-50 px-1 py-1 text-[10px] font-black text-slate-600">
-                    <input
-                      type="checkbox"
-                      checked={owned}
-                      onChange={(event) => {
-                        const ownedNext = event.target.checked;
-                        onOwnedUniformsChange({ ...build.ownedUniforms, [ownedKey]: ownedNext });
-                        if (!ownedNext) onUniformRanksChange({ ...build.uniformRanks, [ownedKey]: [] });
-                      }}
-                      data-testid={`my-character-uniform-owned-${character.id}-${index}`}
-                      aria-label={`${character.name} ${uniform.name} 보유`}
-                      className="h-3 w-3 accent-purple-600"
-                    />
-                    {owned ? '보유' : '미보유'}
-                  </label>
-                  <div className="mt-1 grid grid-cols-3 gap-0.5">
-                    {uniformRankOptions.map((rank) => {
-                      const checked = selectedRanks.includes(rank.value);
-                      return (
-                        <label key={`${character.id}-${ownedKey}-${rank.value}`} className={`flex min-w-0 items-center justify-center gap-0.5 rounded-md border px-1 py-0.5 text-[9px] font-black ${checked ? 'border-purple-300 bg-purple-100 text-purple-800' : 'border-slate-200 bg-slate-50 text-slate-500'}`}>
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            data-testid={`my-character-uniform-rank-${character.id}-${index}-${rank.value}`}
-                            aria-label={`${character.name} ${uniform.name} ${rank.label} 체크`}
-                            onChange={(event) => {
-                              const ranksNext = event.target.checked
-                                ? [...new Set([...selectedRanks, rank.value])]
-                                : selectedRanks.filter((value) => value !== rank.value);
-                              onUniformRanksChange({ ...build.uniformRanks, [ownedKey]: ranksNext });
-                              if (ranksNext.length > 0 && !owned) onOwnedUniformsChange({ ...build.ownedUniforms, [ownedKey]: true });
-                            }}
-                            className="h-2.5 w-2.5 accent-purple-600"
-                          />
-                          <span className="truncate">{rank.label}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-            </div>
-          );
-        }) : (
-          <p className="col-span-3 rounded-lg bg-slate-50 p-3 text-center text-xs font-black text-slate-400">유니폼 없음</p>
-        )}
+    <div className={ledgerStyles.ctpRow} ref={ref}>
+      <button type="button" className={ledgerStyles.ctpButton} data-testid={`my-character-ctp-slot-${character.id}`} aria-label={`${character.name} 특수장비 변경`} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
+        <Image src={option.iconSrc} alt="" width={30} height={30} unoptimized data-empty={baseValue === '미장착' || undefined} />
+        <span><small>CTP</small><strong>{canReforge ? `${ctpGradeOptions.find((item) => item.value === grade)?.label} ${option.label}` : option.label}</strong></span>
+        <ChevronDown size={16} aria-hidden="true" />
+      </button>
+      <div className={ledgerStyles.segment} role="group" aria-label="특수장비 등급">
+        {ctpGradeOptions.map((item) => <button key={item.value} type="button" data-testid={`my-character-ctp-grade-${character.id}-${item.value}`} disabled={!canReforge} aria-pressed={canReforge && grade === item.value} title={item.label} onClick={() => onCtpChange(composeCtpValue(baseValue, item.value))}>
+          <Image src={item.iconSrc} alt="" width={18} height={18} unoptimized />{item.label}
+        </button>)}
       </div>
+      {open ? <div className={ledgerStyles.ctpMenu} role="listbox" aria-label={`${character.name} 특수장비 선택`} data-testid={`my-character-ctp-picker-${character.id}`}>
+        {ctpBaseOptions.map((item) => <button key={item.value} type="button" role="option" aria-selected={baseValue === item.value} data-testid={`my-character-ctp-button-${character.id}-${item.value}`} title={item.label} onClick={() => { onCtpChange(composeCtpValue(item.value, grade)); setOpen(false); }}>
+          <Image src={item.iconSrc} alt="" width={30} height={30} unoptimized />{item.label}
+        </button>)}
+      </div> : null}
     </div>
   );
+}
+
+function Stepper({ label, value, min, max, onChange, disabled = false, suffix, testId }: { label: string; value: number; min: number; max: number; onChange: (value: number) => void; disabled?: boolean; suffix?: string; testId?: string }) {
+  return <div className={ledgerStyles.stepper} role="group" aria-label={label} data-disabled={disabled || undefined}>
+    <button type="button" aria-label={`${label} 감소`} disabled={disabled || value <= min} onClick={() => onChange(value - 1)}><Minus size={14} aria-hidden="true" /></button>
+    <input key={`${label}:${value}`} type="number" inputMode="numeric" min={min} max={max} defaultValue={value} disabled={disabled} aria-label={label} data-testid={testId}
+      onBlur={(event) => { const next = clampInteger(event.currentTarget.valueAsNumber, value, min, max); event.currentTarget.value = String(next); if (next !== value) onChange(next); }}
+      onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} />
+    {suffix ? <span>{suffix}</span> : null}
+    <button type="button" aria-label={`${label} 증가`} disabled={disabled || value >= max} onClick={() => onChange(value + 1)}><Plus size={14} aria-hidden="true" /></button>
+  </div>;
+}
+
+function UniformPanel({ character, build, selectedUniformIndex, onSelectUniform, onBuildChange }: {
+  character: CatalogCharacter; build: MyCharacterBuild; selectedUniformIndex: number; onSelectUniform: (index: number) => void; onBuildChange: (patch: Partial<MyCharacterBuild>) => void;
+}) {
+  const [page, setPage] = useState(() => Math.floor(selectedUniformIndex / uniformOwnershipPageSize));
+  useEffect(() => { setPage(Math.floor(selectedUniformIndex / uniformOwnershipPageSize)); }, [character.id, selectedUniformIndex]);
+  const pageCount = Math.max(1, Math.ceil(character.uniforms.length / uniformOwnershipPageSize));
+  const visiblePage = Math.min(page, pageCount - 1);
+  const start = visiblePage * uniformOwnershipPageSize;
+  const entries = character.uniforms.slice(start, start + uniformOwnershipPageSize).map((uniform, offset) => ({ uniform, index: start + offset }));
+  const ownable = character.uniforms.filter((uniform) => !uniform.baseCharacter);
+  const ownedCount = character.uniforms.filter((uniform, index) => !uniform.baseCharacter && build.ownedUniforms[uniformOwnershipKey(uniform, index)]).length;
+  const selected = character.uniforms[selectedUniformIndex];
+  const selectedKey = selected ? uniformOwnershipKey(selected, selectedUniformIndex) : '';
+  const isBase = !selected || selected.baseCharacter;
+  const owned = !isBase && Boolean(build.ownedUniforms[selectedKey]);
+  const rank = highestUniformRank(build.uniformRanks[selectedKey]);
+  const setOwned = (next: boolean) => onBuildChange({ ownedUniforms: { ...build.ownedUniforms, [selectedKey]: next }, ...(next ? {} : { uniformRanks: { ...build.uniformRanks, [selectedKey]: [] } }) });
+
+  return <section className={ledgerStyles.editorSection} aria-labelledby={`uniform-head-${character.id}`}>
+    <div className={ledgerStyles.sectionHead}>
+      <h4 id={`uniform-head-${character.id}`}>유니폼 <small>보유 {ownedCount}/{ownable.length}</small></h4>
+      {pageCount > 1 ? <span className={ledgerStyles.pager}>
+        <button type="button" data-testid={`my-character-uniform-page-prev-${character.id}`} aria-label={`${character.name} 유니폼 이전`} disabled={visiblePage <= 0} onClick={() => setPage(visiblePage - 1)}><ChevronLeft size={14} /></button>
+        <span data-testid={`my-character-uniform-page-indicator-${character.id}`}>{visiblePage + 1}/{pageCount}</span>
+        <button type="button" data-testid={`my-character-uniform-page-next-${character.id}`} aria-label={`${character.name} 유니폼 다음`} disabled={visiblePage >= pageCount - 1} onClick={() => setPage(visiblePage + 1)}><ChevronRight size={14} /></button>
+      </span> : null}
+    </div>
+    <div className={ledgerStyles.uniformGrid} role="group" aria-label="유니폼 선택" data-testid={`my-character-uniform-page-grid-${character.id}`}>
+      {entries.map(({ uniform, index }) => {
+        const isOwned = uniform.baseCharacter || Boolean(build.ownedUniforms[uniformOwnershipKey(uniform, index)]);
+        return <button key={`${uniform.name}-${index}`} type="button" aria-pressed={index === selectedUniformIndex} data-owned={isOwned} aria-label={`${uniform.name}${uniform.baseCharacter ? ' · 기본 외형' : isOwned ? ' · 보유' : ' · 미보유'}`} title={uniform.name} onClick={() => onSelectUniform(index)}>
+          {uniform.imageUrl ? <Image src={uniform.imageUrl} alt="" width={56} height={56} unoptimized onError={(event) => initialsAvatarFallback(event, uniform.name)} /> : <span>{uniform.name.slice(0, 2)}</span>}
+        </button>;
+      })}
+    </div>
+    <div className={ledgerStyles.uniformLine}>
+      <strong>{selected?.name ?? '기본 외형'}</strong>
+      {isBase ? <small>기본 외형 · 보유·등급 제외</small> : <>
+        <button type="button" role="switch" className={ledgerStyles.switch} aria-checked={owned} aria-label={`${character.name} ${selected.name} 보유`} data-testid={`my-character-uniform-owned-${character.id}-${selectedUniformIndex}`} onClick={() => setOwned(!owned)}><span /></button>
+        <span className={ledgerStyles.switchLabel}>보유</span>
+      </>}
+    </div>
+    <div className={ledgerStyles.rankRow} role="group" aria-label="유니폼 등급">
+      {uniformRankOptions.map((option) => {
+        const on = owned && rank?.value === option.value;
+        return <button key={option.value} type="button" aria-pressed={on} disabled={!owned} data-testid={`my-character-uniform-rank-${character.id}-${selectedUniformIndex}-${option.value}`}
+          style={{ '--rank': option.color } as CSSProperties} onClick={() => onBuildChange({ uniformRanks: { ...build.uniformRanks, [selectedKey]: on ? [] : [option.value] } })}>{option.label}</button>;
+      })}
+    </div>
+  </section>;
 }
 
 function FilterIconGroup({
@@ -291,216 +216,142 @@ function FilterIconGroup({
   onToggle: (group: AttributeFilterKey, value: string) => void;
 }) {
   const active = new Set(selected.map(normalizeAttributeKey));
-
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50 p-2">
-      <div className="mb-2 flex items-center gap-2">
-        <span className="min-w-10 text-[11px] font-black text-slate-700">{group.label}</span>
-        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-black text-slate-400">{selected.length}</span>
-      </div>
-      <div className="flex flex-wrap gap-1.5">
+    <div className={ledgerStyles.filterGroup}>
+      <span>{group.label}</span>
+      <div>
         {group.options.map((option) => {
           const isActive = active.has(normalizeAttributeKey(option.key));
-          return (
-            <button
-              key={`${group.key}-${option.key}`}
-              type="button"
-              data-testid={`filter-${group.key}-${normalizeAttributeKey(option.key)}`}
-              aria-pressed={isActive}
-              title={option.label}
-              onClick={() => onToggle(group.key, option.key)}
-              className={`grid h-8 w-8 place-items-center rounded-lg border p-1 transition ${isActive ? 'border-purple-400 bg-purple-100 ring-1 ring-purple-200' : 'border-slate-200 bg-white hover:border-purple-300 hover:bg-purple-50'}`}
-            >
-              <Image src={option.src} alt={option.label} width={20} height={20} unoptimized className="object-contain" style={{ width: 20, height: 20 }} />
-            </button>
-          );
+          return <button key={`${group.key}-${option.key}`} type="button" data-testid={`filter-${group.key}-${normalizeAttributeKey(option.key)}`} aria-pressed={isActive} aria-label={option.label} title={option.label} onClick={() => onToggle(group.key, option.key)}>
+            <Image src={option.src} alt="" width={20} height={20} unoptimized />
+          </button>;
         })}
       </div>
     </div>
   );
 }
 
-function MyRosterFilterPanel({
-  filters,
-  onToggle,
-}: {
-  filters: MyRosterFilters;
-  onToggle: (group: keyof MyRosterFilters, value: string) => void;
+function MoreFilters({ selectedFilters, onToggleTrait, rosterFilters, onToggleRoster, isoFilter, onIsoFilter }: {
+  selectedFilters: SelectedFilters; onToggleTrait: (group: AttributeFilterKey, value: string) => void;
+  rosterFilters: MyRosterFilters; onToggleRoster: (group: keyof MyRosterFilters, value: string) => void;
+  isoFilter: Iso8SetValue | 'all'; onIsoFilter: (value: Iso8SetValue | 'all') => void;
 }) {
-  return (
-    <div data-testid="my-character-build-filters" className="mt-4 grid gap-2 xl:grid-cols-[1fr_2fr_1fr]">
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-2">
-        <div className="mb-2 flex items-center gap-2">
-          <span className="min-w-10 text-[11px] font-black text-slate-700">티어</span>
-          <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-black text-slate-400">{filters.tiers.length}</span>
-        </div>
-        <div className="grid grid-cols-4 gap-1">
-          {tierIconOptions.map(({ value: tier, iconSrc }) => {
-            const active = filters.tiers.includes(tier);
-            return (
-              <button
-                key={`my-character-filter-tier-${tier}`}
-                type="button"
-                data-testid={`my-character-filter-tier-${tier}`}
-                aria-pressed={active}
-                title={`티어 ${tier}`}
-                onClick={() => onToggle('tiers', tier)}
-                className={`grid h-8 min-w-0 place-items-center rounded-lg border p-1 transition ${active ? 'border-purple-400 bg-purple-100 ring-1 ring-purple-200' : 'border-slate-200 bg-white hover:border-purple-300 hover:bg-purple-50'}`}
-              >
-                <Image src={iconSrc} alt={`${tier} 아이콘`} width={22} height={22} unoptimized className="h-5 w-5 object-contain" />
-              </button>
-            );
-          })}
-        </div>
-      </div>
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-2">
-        <div className="mb-2 flex items-center gap-2">
-          <span className="min-w-10 text-[11px] font-black text-slate-700">CTP</span>
-          <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-black text-slate-400">{filters.ctp.length}</span>
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {ctpBaseOptions.map((option) => {
-            const active = filters.ctp.includes(option.value);
-            return (
-              <button
-                key={`my-character-filter-ctp-${option.value}`}
-                type="button"
-                data-testid={`my-character-filter-ctp-${option.value}`}
-                aria-pressed={active}
-                title={option.label}
-                onClick={() => onToggle('ctp', option.value)}
-                className={`grid h-8 w-8 place-items-center rounded-lg border p-1 transition ${active ? 'border-purple-400 bg-purple-100 ring-1 ring-purple-200' : 'border-slate-200 bg-white hover:border-purple-300 hover:bg-purple-50'}`}
-              >
-                <CtpIconFrame option={option} grade="normal" size="sm" active={active} />
-              </button>
-            );
-          })}
-        </div>
-      </div>
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-2">
-        <div className="mb-2 flex items-center gap-2">
-          <span className="min-w-10 text-[11px] font-black text-slate-700">아티팩트</span>
-          <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-black text-slate-400">{filters.artifact.length}</span>
-        </div>
-        <div className="grid grid-cols-2 gap-1">
-          {myArtifactFilterOptions.map((option) => {
-            const active = filters.artifact.includes(option.value);
-            return (
-              <button
-                key={`my-character-filter-artifact-${option.value}`}
-                type="button"
-                data-testid={`my-character-filter-artifact-${option.value}`}
-                aria-pressed={active}
-                title={`아티팩트 ${option.label}`}
-                onClick={() => onToggle('artifact', option.value)}
-                className={`rounded-lg border px-2 py-2 text-[11px] font-black transition ${active ? 'border-amber-400 bg-amber-100 text-amber-800 ring-1 ring-amber-200' : 'border-slate-200 bg-white text-slate-600 hover:border-amber-300 hover:bg-amber-50'}`}
-              >
-                {option.label}
-              </button>
-            );
-          })}
-        </div>
+  return <div className={ledgerStyles.moreFilterBody} data-testid="my-character-build-filters">
+    {filterIconGroups.filter((group) => group.key !== 'type').map((group) => <FilterIconGroup key={group.key} group={group} selected={selectedFilters[group.key]} onToggle={onToggleTrait} />)}
+    <div className={ledgerStyles.filterGroup}>
+      <span>CTP</span>
+      <div>{ctpBaseOptions.map((option) => <button key={option.value} type="button" data-testid={`my-character-filter-ctp-${option.value}`} aria-pressed={rosterFilters.ctp.includes(option.value)} aria-label={option.label} title={option.label} onClick={() => onToggleRoster('ctp', option.value)}>
+        <CtpIconFrame option={option} grade="normal" size="sm" />
+      </button>)}</div>
+    </div>
+    <div className={ledgerStyles.filterGroup}>
+      <span>아티팩트</span>
+      <div>{myArtifactFilterOptions.map((option) => <button key={option.value} type="button" className={ledgerStyles.textFilter} data-testid={`my-character-filter-artifact-${option.value}`} aria-pressed={rosterFilters.artifact.includes(option.value)} onClick={() => onToggleRoster('artifact', option.value)}>{option.label}</button>)}</div>
+    </div>
+    <div className={ledgerStyles.filterGroup}>
+      <span>ISO-8</span>
+      <div role="group" aria-label="ISO-8 필터">
+        <button type="button" className={ledgerStyles.textFilter} aria-pressed={isoFilter === 'all'} onClick={() => onIsoFilter('all')}>전체</button>
+        {iso8SetOptions.map((option) => <button key={option.value} type="button" className={ledgerStyles.textFilter} aria-label={option.label} title={option.label} aria-pressed={isoFilter === option.value} onClick={() => onIsoFilter(option.value)}><i style={{ background: iso8SetColor(option.value) }} />{option.shortLabel}</button>)}
       </div>
     </div>
-  );
+  </div>;
 }
 
-function MyCharacterLedgerEditor({ character, build, selectedUniformIndex, onBuildChange, onSelectUniform, onSave, saveState }: {
+function MyCharacterLedgerEditor({ character, build, selectedUniformIndex, onBuildChange, onSelectUniform, onRetrySave, saveState, onPrev, onNext }: {
   character: CatalogCharacter;
   build: MyCharacterBuild;
   selectedUniformIndex: number;
   onBuildChange: (patch: Partial<MyCharacterBuild>) => void;
   onSelectUniform: (index: number) => void;
-  onSave: () => boolean;
+  onRetrySave: () => boolean;
   saveState: 'loading' | 'saved' | 'error';
+  onPrev?: () => void;
+  onNext?: () => void;
 }) {
-  const [baseline, setBaseline] = useState(build);
-  const [uniformPickerOpen, setUniformPickerOpen] = useState(false);
+  const [baseline] = useState(build);
   const selectedUniform = character.uniforms[selectedUniformIndex];
-  const traits = getCharacterTraitGroups(character, selectedUniform);
-  const uniformKey = selectedUniform ? uniformOwnershipKey(selectedUniform, selectedUniformIndex) : '';
-  const uniformRanks = build.uniformRanks[uniformKey] ?? [];
-  const hasChanges = JSON.stringify(build) !== JSON.stringify(baseline);
+  const type = selectedUniform?.type ?? character.type;
+  const typeIcon = getMffAttributeIcon(type, 'type');
   const portrait = selectedUniform?.imageUrl ?? character.imageUrl;
+  const cap = getMyCharacterLevelCap(build.tier);
+  const changes = buildChangeKeys.filter((key) => JSON.stringify(build[key]) !== JSON.stringify(baseline[key])).length;
+  const tone = typeEnhancementTone(type);
+  const artifactNone = !hasMyArtifact(build);
+  const iso = iso8SetOptionFor(build.iso8Set);
 
   return <>
     <div className={ledgerStyles.editorHeader}>
-      {portrait ? <Image src={portrait} alt={character.name} width={68} height={68} unoptimized onError={(event) => initialsAvatarFallback(event, character.name)} /> : null}
-      <div><h3>{character.name}</h3><p>{traits[0].icons[0]?.label ?? '타입 미등록'} · {build.tier} · Lv.{build.level}</p><span className={ledgerStyles.muted}>성장과 장비 편집</span></div>
+      {portrait ? <Image src={portrait} alt={character.name} width={56} height={56} unoptimized onError={(event) => initialsAvatarFallback(event, character.name)} /> : null}
+      <div className={ledgerStyles.editorTitle}>
+        <h3>{character.name}{typeIcon ? <Image src={typeIcon.src} alt={typeIcon.label} title={typeIcon.label} width={18} height={18} unoptimized /> : null}</h3>
+        <p>{!selectedUniform || selectedUniform.baseCharacter ? '기본 외형' : selectedUniform.name}</p>
+      </div>
+      <div className={ledgerStyles.navButtons} role="group" aria-label="캐릭터 이동">
+        <button type="button" aria-label="이전 캐릭터" title="이전 캐릭터" disabled={!onPrev} onClick={onPrev}><ChevronLeft size={16} /></button>
+        <button type="button" aria-label="다음 캐릭터" title="다음 캐릭터" disabled={!onNext} onClick={onNext}><ChevronRight size={16} /></button>
+      </div>
     </div>
     <div className={ledgerStyles.editorBody}>
-      <section className={ledgerStyles.editorSection} aria-label="성장 정보">
-        <h4 className={ledgerStyles.sectionTitle}>성장 정보</h4>
-        <div className={ledgerStyles.growthGrid}>
-          <div className={ledgerStyles.field}><span>티어</span><div className={ledgerStyles.tierButtons}>{tierIconOptions.map(({ value: tier }) => <button key={tier} type="button" data-testid={`my-character-tier-button-${character.id}-${tier}`} aria-pressed={build.tier === tier} onClick={() => onBuildChange(myTierPatch(tier, build.level))}>{tier}</button>)}</div></div>
-          <label className={ledgerStyles.field}>
-            레벨
-            <input
-              key={`${character.id}:${build.tier}:${build.level}`}
-              type="number"
-              min={60}
-              max={getMyCharacterLevelCap(build.tier)}
-              defaultValue={build.level}
-              aria-label={`${character.name} 레벨`}
-              onBlur={(event) => {
-                const input = event.currentTarget;
-                const level = clampInteger(input.valueAsNumber, build.level, 60, getMyCharacterLevelCap(build.tier));
-                input.value = String(level);
-                if (level !== build.level) onBuildChange({ level });
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') event.currentTarget.blur();
-              }}
-            />
-          </label>
-          <label className={ledgerStyles.field}>타입 강화<input type="number" min={0} max={6} value={build.typeEnhancement} aria-label={`${character.name} 타입강화 수치`} data-testid={`my-character-type-enhancement-input-${character.id}`} onChange={(event) => onBuildChange({ typeEnhancement: clampInteger(event.currentTarget.valueAsNumber, build.typeEnhancement, 0, 6) })} /></label>
+      <section className={ledgerStyles.editorSection} aria-label="성장">
+        <h4 className={ledgerStyles.sectionTitle}>성장</h4>
+        <div className={`${ledgerStyles.segment} ${ledgerStyles.fill}`} role="group" aria-label="티어">
+          {tierIconOptions.map(({ value: tier, iconSrc }) => <button key={tier} type="button" data-testid={`my-character-tier-button-${character.id}-${tier}`} aria-pressed={build.tier === tier} onClick={() => onBuildChange(myTierPatch(tier, build.level))}>
+            <Image src={iconSrc} alt="" width={22} height={22} unoptimized />{tier}
+          </button>)}
         </div>
-        <div className={ledgerStyles.eliteGrid}>
-          <div className={ledgerStyles.field}><span>엘리트장비</span><div className={ledgerStyles.tierButtons}>
-            <button type="button" aria-pressed={build.eliteGearUnlocked} onClick={() => onBuildChange({ eliteGearUnlocked: true, eliteGearLevel: Math.max(1, build.eliteGearLevel) })}><LockKeyholeOpen size={12} className="mr-1 inline" />개방</button>
-            <button type="button" aria-pressed={!build.eliteGearUnlocked} onClick={() => onBuildChange({ eliteGearUnlocked: false, eliteGearLevel: 0 })}><LockKeyhole size={12} className="mr-1 inline" />미개방</button>
-          </div></div>
-          <label className={ledgerStyles.field}>장비 레벨<input type="number" min={0} max={20} disabled={!build.eliteGearUnlocked} value={build.eliteGearUnlocked ? build.eliteGearLevel : 0} aria-label={`${character.name} 엘리트장비 레벨`} data-testid={`my-character-elite-gear-level-input-${character.id}`} onChange={(event) => { const eliteGearLevel = clampInteger(event.currentTarget.valueAsNumber, build.eliteGearLevel, 0, 20); onBuildChange({ eliteGearLevel, eliteGearUnlocked: eliteGearLevel > 0 }); }} /></label>
+        <div className={ledgerStyles.fieldRow}>
+          <span>레벨</span>
+          <Stepper label={`${character.name} 레벨`} value={build.level} min={minLedgerLevel} max={cap} suffix={`/ ${cap}`} onChange={(level) => onBuildChange({ level })} />
+          <button type="button" className={ledgerStyles.ghostButton} disabled={build.level >= cap} onClick={() => onBuildChange({ level: cap })}>최대</button>
         </div>
-        <label className={ledgerStyles.inlineField}>아티팩트<select aria-label={`${character.name} 아티팩트 등급`}
-          value={build.artifactStars === 0 && build.artifactOwned ? 'ungraded' : String(build.artifactStars)}
-          onChange={(event) => onBuildChange({ artifactStars: Number(event.target.value), artifactOwned: undefined })}>
-          {build.artifactOwned && build.artifactStars === 0 ? <option value="ungraded" disabled>보유 · 등급 미입력</option> : null}
-          {myArtifactStarOptions.map((star) => <option key={star} value={star}>{star === 0 ? '미보유' : `${star}성`}</option>)}
-        </select></label>
+        <div className={ledgerStyles.fieldRow}>
+          <span>타입 강화</span>
+          <div className={ledgerStyles.enhCard} style={{ '--type-tone': tone } as CSSProperties}>
+            {typeIcon ? <Image src={typeIcon.src} alt={typeIcon.label} title={typeIcon.label} width={30} height={30} unoptimized /> : null}
+            <div role="group" aria-label={`${character.name} 타입 강화`} data-testid={`my-character-type-enhancement-input-${character.id}`}>
+              {[1, 2, 3, 4, 5, 6].map((step) => <button key={step} type="button" aria-label={`타입 강화 ${step}단계`} aria-pressed={build.typeEnhancement === step} data-on={step <= build.typeEnhancement || undefined}
+                onClick={() => onBuildChange({ typeEnhancement: build.typeEnhancement === step ? step - 1 : step })}>{step}</button>)}
+            </div>
+            <b>+{build.typeEnhancement}</b>
+          </div>
+        </div>
       </section>
-      <section className={ledgerStyles.editorSection} aria-label="특수장비 편집">
-        <h4 className={ledgerStyles.sectionTitle}>특수장비</h4>
-        <EquippedCtpCell character={character} ctp={build.ctp} onCtpChange={(ctp) => onBuildChange({ ctp })} />
-        <div className={ledgerStyles.isoEditor}>
-          <h5>ISO-8 <small>{iso8SetOptionFor(build.iso8Set).effect}</small></h5>
-          <div className={ledgerStyles.isoButtons} role="group" aria-label={`${character.name} ISO-8 세트`}>{iso8SetOptions.map((option) => <button key={option.value} type="button" aria-label={option.label} title={option.label} aria-pressed={build.iso8Set === option.value} onClick={() => onBuildChange({ iso8Set: option.value })}>{option.shortLabel}</button>)}</div>
+      <section className={ledgerStyles.editorSection} aria-label="장비">
+        <h4 className={ledgerStyles.sectionTitle}>장비</h4>
+        <div className={ledgerStyles.eliteRow}>
+          <button type="button" role="switch" className={ledgerStyles.switch} aria-checked={build.eliteGearUnlocked} aria-label={`${character.name} 엘리트 장비`} onClick={() => onBuildChange(build.eliteGearUnlocked ? { eliteGearUnlocked: false, eliteGearLevel: 0 } : { eliteGearUnlocked: true, eliteGearLevel: Math.max(1, build.eliteGearLevel) })}><span /></button>
+          <span>엘리트 장비</span>
+          <Stepper label={`${character.name} 엘리트장비 레벨`} testId={`my-character-elite-gear-level-input-${character.id}`} value={build.eliteGearUnlocked ? build.eliteGearLevel : 0} min={build.eliteGearUnlocked ? 1 : 0} max={20} disabled={!build.eliteGearUnlocked} suffix="/20" onChange={(eliteGearLevel) => onBuildChange({ eliteGearLevel })} />
+        </div>
+        <div className={ledgerStyles.artifactRow} data-owned={!artifactNone}>
+          {character.artifact?.imageUrl ? <Image src={character.artifact.imageUrl} alt="" width={36} height={36} unoptimized /> : <span className={ledgerStyles.portraitEmpty} />}
+          <span className={ledgerStyles.artifactName}><strong>아티팩트</strong><small>{character.artifact?.name ?? '정보 없음'}{build.artifactOwned && build.artifactStars === 0 ? ' · 등급 미입력' : ''}</small></span>
+          <div className={ledgerStyles.segment} role="group" aria-label={`${character.name} 아티팩트 등급`}>
+            {myArtifactStarOptions.map((star) => <button key={star} type="button" aria-pressed={star === 0 ? artifactNone : build.artifactStars === star} aria-label={star === 0 ? '아티팩트 미보유' : `아티팩트 ${star}성`} onClick={() => onBuildChange({ artifactStars: star, artifactOwned: undefined })}>{star === 0 ? '없음' : `${star}★`}</button>)}
+          </div>
+        </div>
+        <CtpField character={character} ctp={build.ctp} onCtpChange={(ctp) => onBuildChange({ ctp })} />
+      </section>
+      <section className={ledgerStyles.editorSection} aria-label="ISO-8">
+        <div className={ledgerStyles.sectionHead}><h4>ISO-8</h4><small>{iso.effect.replace(' / ', ' · ')}</small></div>
+        <div className={ledgerStyles.isoChips} role="group" aria-label={`${character.name} ISO-8 세트`}>
+          {iso8SetOptions.map((option) => <button key={option.value} type="button" aria-label={option.label} title={option.label} aria-pressed={build.iso8Set === option.value} onClick={() => onBuildChange({ iso8Set: option.value })}><i style={{ background: iso8SetColor(option.value) }} />{option.shortLabel}</button>)}
         </div>
       </section>
       <section className={ledgerStyles.editorSection} aria-label="우루 편집"><CharacterUruEditor key={character.id} character={character} slots={build.uruSlots} onApply={(uruSlots) => onBuildChange({ uruSlots })} /></section>
-      <details className={`${ledgerStyles.editorSection} ${ledgerStyles.traitDetails}`}>
-        <summary>캐릭터 특성<small>선택한 유니폼 기준</small><ChevronDown size={13} /></summary>
-        <dl>{traits.map((group) => <div key={group.key} className="contents"><dt>{group.label}</dt><dd>{group.icons.length ? group.icons.map((icon) => <span key={icon.key}><Image src={icon.src} alt="" width={17} height={17} unoptimized />{icon.label}</span>) : '미등록'}</dd></div>)}</dl>
-      </details>
-      <section className={ledgerStyles.editorSection} aria-label="유니폼 편집">
-        <h4 className={ledgerStyles.sectionTitle}>선택한 유니폼</h4>
-        <div className={ledgerStyles.selectedUniform}>
-          {selectedUniform?.imageUrl ? <Image src={selectedUniform.imageUrl} alt="" width={42} height={42} unoptimized /> : null}
-          <div>{selectedUniform?.name ?? '기본 외형'}<small>{selectedUniform?.baseCharacter ? '기본 외형 · 보유/등급 제외' : `${build.ownedUniforms[uniformKey] ? '보유' : '미보유'}${uniformRanks.length ? ` · ${uniformRankOptions.filter((rank) => uniformRanks.includes(rank.value)).map((rank) => rank.label).join(', ')}` : ''}`}</small></div>
-          <button type="button" onClick={() => setUniformPickerOpen(true)} aria-haspopup="dialog">변경</button>
-        </div>
-      </section>
+      <UniformPanel character={character} build={build} selectedUniformIndex={selectedUniformIndex} onSelectUniform={onSelectUniform} onBuildChange={onBuildChange} />
     </div>
     <footer className={ledgerStyles.editorFooter}>
-      <button type="button" disabled={!hasChanges} onClick={() => onBuildChange(baseline)}>변경 되돌리기</button>
-      <button type="button" onClick={() => { if (onSave()) setBaseline(build); }}>저장하기</button>
-      {saveState === 'error' ? <p role="alert">저장 실패 · 저장하기로 다시 시도</p> : null}
+      <i data-state={saveState === 'error' ? 'error' : changes ? 'dirty' : 'clean'} />
+      <span role={saveState === 'error' ? 'alert' : undefined}>{saveState === 'error' ? '저장 실패' : changes ? `변경 ${changes}곳 · 자동 저장` : '변경 없음'}</span>
+      {saveState === 'error' ? <button type="button" onClick={onRetrySave}>다시 시도</button> : null}
+      <button type="button" disabled={!changes} onClick={() => onBuildChange(baseline)}><RotateCcw size={14} aria-hidden="true" />되돌리기</button>
     </footer>
-    {uniformPickerOpen ? <CharacterEditorDialog label={`${character.name} 유니폼 관리`} onClose={() => setUniformPickerOpen(false)} testId={`my-character-uniform-dialog-${character.id}`}>
-      <UniformOwnershipPanel character={character} selectedUniformIndex={selectedUniformIndex} build={build} onSelectUniform={onSelectUniform} onOwnedUniformsChange={(ownedUniforms) => onBuildChange({ ownedUniforms })} onUniformRanksChange={(uniformRanks) => onBuildChange({ uniformRanks })} />
-    </CharacterEditorDialog> : null}
   </>;
 }
+
+const tierRank: Record<string, number> = { T1: 1, T2: 2, T3: 3, T4: 4 };
 
 function MyCharactersDatabase({ selectedId, onSelect, openEditorToken = 0, onEditorRequestHandled }: Props) {
   const [query, setQuery] = useState('');
@@ -512,63 +363,70 @@ function MyCharactersDatabase({ selectedId, onSelect, openEditorToken = 0, onEdi
   const lastPersistedBuilds = useRef<string | null>(null);
   const [ledgerSelectedId, setLedgerSelectedId] = useState(selectedId);
   const [myPageSize, setMyPageSize] = useState(20);
-  const [sortMyByName, setSortMyByName] = useState(false);
+  const [sort, setSort] = useState<LedgerSort>('name');
+  const [tierFilter, setTierFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState<LedgerTypeFilter>('all');
+  const [todoOnly, setTodoOnly] = useState(false);
   const [isoFilter, setIsoFilter] = useState<Iso8SetValue | 'all'>('all');
   const [saveState, setSaveState] = useState<'loading' | 'saved' | 'error'>('loading');
   const deferredQuery = useDeferredValue(query);
   const builds = useMemo(() => new Map(catalogCharacters.map((character) => [character.id, normalizeMyBuild(character, myCharacterBuilds[character.id])])), [myCharacterBuilds]);
   const summary = useMemo(() => {
-    const totals = { owned: 0, tier4: 0, uniforms: 0, uruReady: 0 };
+    const totals = { owned: 0, total: catalogCharacters.length, tier4: 0, uruFull: 0, artifactMax: 0, uniforms: 0, uniformTotal: totalUniformCount };
     for (const character of catalogCharacters) {
       const build = builds.get(character.id)!;
       if (getRosterForCharacter(character)?.owned || myCharacterBuilds[character.id]) totals.owned++;
       if (build.tier === 'T4') totals.tier4++;
+      if (build.artifactStars === 6) totals.artifactMax++;
       totals.uniforms += character.uniforms.filter((uniform, index) => !uniform.baseCharacter && build.ownedUniforms[uniformOwnershipKey(uniform, index)]).length;
-      if (countEquippedUru(build.uruSlots).equipped === build.uruSlots.length) totals.uruReady++;
+      if (countEquippedUru(build.uruSlots).equipped === build.uruSlots.length) totals.uruFull++;
     }
     return totals;
   }, [builds, myCharacterBuilds]);
 
   const filtered = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
-    return catalogSearchIndex
+    const list = catalogSearchIndex
       .filter(({ character, searchText }) => {
         const build = builds.get(character.id)!;
+        const uniform = character.uniforms[selectedBuildUniformIndex(character, build.selectedUniformKey)];
+        const unfinished = countEquippedUru(build.uruSlots).equipped < build.uruSlots.length || build.artifactStars < 6 || ctpBaseValueFor(build.ctp) === '미장착';
         return (!q || searchText.includes(q)) && (isoFilter === 'all' || build.iso8Set === isoFilter) &&
-          ledgerCharacterMatchesFilters(character, character.uniforms[selectedBuildUniformIndex(character, build.selectedUniformKey)], selectedFilters) &&
-          myBuildMatchesRosterFilters(build, myRosterFilters);
+          (tierFilter === 'all' || build.tier === tierFilter) && (typeFilter === 'all' || (uniform?.type ?? character.type) === typeFilter) && (!todoOnly || unfinished) &&
+          ledgerCharacterMatchesFilters(character, uniform, selectedFilters) && myBuildMatchesRosterFilters(build, myRosterFilters);
       })
-      .map(({ character }) => character)
-      .sort((a, b) => sortMyByName ? a.name.localeCompare(b.name, 'ko') : 0);
-  }, [builds, deferredQuery, isoFilter, myRosterFilters, selectedFilters, sortMyByName]);
+      .map(({ character }) => character);
+    if (sort === 'catalog') return list;
+    const byName = (a: CatalogCharacter, b: CatalogCharacter) => a.name.localeCompare(b.name, 'ko');
+    return list.sort((a, b) => {
+      const x = builds.get(a.id)!;
+      const y = builds.get(b.id)!;
+      if (sort === 'growth') return ((tierRank[y.tier] ?? 0) - (tierRank[x.tier] ?? 0)) || (y.level - x.level) || (y.typeEnhancement - x.typeEnhancement) || byName(a, b);
+      if (sort === 'uru') return (countEquippedUru(x.uruSlots).equipped - countEquippedUru(y.uruSlots).equipped) || byName(a, b);
+      return byName(a, b);
+    });
+  }, [builds, deferredQuery, isoFilter, myRosterFilters, selectedFilters, sort, tierFilter, todoOnly, typeFilter]);
 
   const pageSize = myPageSize;
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, pageCount - 1);
   const pageStart = currentPage * pageSize;
   const currentPageCharacters = filtered.slice(pageStart, pageStart + pageSize);
-  const activeFilterCount = filterIconGroups.reduce((count, group) => count + selectedFilters[group.key].length, 0) + countMyRosterFilters(myRosterFilters) + Number(isoFilter !== 'all');
+  const activeMoreFilters = filterIconGroups.some((group) => selectedFilters[group.key].length > 0) || countMyRosterFilters(myRosterFilters) > 0 || isoFilter !== 'all';
 
   const toggleFilter = (group: AttributeFilterKey, value: string) => {
     setSelectedFilters((current) => {
       const selected = current[group];
       const normalized = normalizeAttributeKey(value);
       const exists = selected.some((item) => normalizeAttributeKey(item) === normalized);
-      return {
-        ...current,
-        [group]: exists ? selected.filter((item) => normalizeAttributeKey(item) !== normalized) : [...selected, value],
-      };
+      return { ...current, [group]: exists ? selected.filter((item) => normalizeAttributeKey(item) !== normalized) : [...selected, value] };
     });
   };
 
   const toggleMyRosterFilter = (group: keyof MyRosterFilters, value: string) => {
     setMyRosterFilters((current) => {
       const selected = current[group];
-      const exists = selected.includes(value);
-      return {
-        ...current,
-        [group]: exists ? selected.filter((item) => item !== value) : [...selected, value],
-      };
+      return { ...current, [group]: selected.includes(value) ? selected.filter((item) => item !== value) : [...selected, value] };
     });
   };
 
@@ -576,11 +434,9 @@ function MyCharactersDatabase({ selectedId, onSelect, openEditorToken = 0, onEdi
     setSelectedFilters(createEmptyFilters());
     setMyRosterFilters(createEmptyMyRosterFilters());
     setIsoFilter('all');
-  };
-
-  const selectUniform = (characterId: string, index: number) => {
-    const character = catalogCharacters.find((entry) => entry.id === characterId);
-    if (character?.uniforms[index]) updateMyBuild(character, { selectedUniformKey: uniformOwnershipKey(character.uniforms[index], index) });
+    setTierFilter('all');
+    setTypeFilter('all');
+    setTodoOnly(false);
   };
 
   const updateMyBuild = (character: CatalogCharacter, patch: Partial<MyCharacterBuild>) => {
@@ -596,6 +452,10 @@ function MyCharactersDatabase({ selectedId, onSelect, openEditorToken = 0, onEdi
         },
       };
     });
+  };
+
+  const selectUniform = (character: CatalogCharacter, index: number) => {
+    if (character.uniforms[index]) updateMyBuild(character, { selectedUniformKey: uniformOwnershipKey(character.uniforms[index], index) });
   };
 
   useEffect(() => {
@@ -635,7 +495,7 @@ function MyCharactersDatabase({ selectedId, onSelect, openEditorToken = 0, onEdi
 
   useEffect(() => {
     setPage(0);
-  }, [deferredQuery, selectedFilters, myRosterFilters, isoFilter, myPageSize, sortMyByName]);
+  }, [deferredQuery, selectedFilters, myRosterFilters, isoFilter, myPageSize, sort, tierFilter, typeFilter, todoOnly]);
 
   useEffect(() => {
     if (!openEditorToken || openEditorToken === handledEditorToken.current || !selectedId) return;
@@ -651,21 +511,34 @@ function MyCharactersDatabase({ selectedId, onSelect, openEditorToken = 0, onEdi
     const uniform = character.uniforms[uniformIndex];
     const ctpBase = ctpBaseValueFor(build.ctp);
     const ctp = ctpOptionForValue(ctpBase);
-    const ranks = uniform ? build.uniformRanks[uniformOwnershipKey(uniform, uniformIndex)] ?? [] : [];
-    return { character, uniform, traits: getCharacterTraitGroups(character, uniform), tier: build.tier, level: build.level, artifactStars: build.artifactStars, artifactOwned: hasMyArtifact(build),
-      ctp: { name: ctp.label, iconSrc: ctpBase === '미장착' ? undefined : ctp.iconSrc, grade: ctpBase === '미장착' || ctpBase === ultimateObeliskOption.value ? undefined : ctpGradeForValue(build.ctp) }, iso8: iso8SetOptionFor(build.iso8Set), uru: countEquippedUru(build.uruSlots), uruSlots: build.uruSlots, uniformRank: uniformRankOptions.filter((rank) => ranks.includes(rank.value)).at(-1)?.label };
+    const type = uniform?.type ?? character.type;
+    const typeIcon = getMffAttributeIcon(type, 'type');
+    const rank = uniform && !uniform.baseCharacter && build.ownedUniforms[uniformOwnershipKey(uniform, uniformIndex)] ? highestUniformRank(build.uniformRanks[uniformOwnershipKey(uniform, uniformIndex)]) : undefined;
+    return {
+      character, uniform, type: { key: type, label: typeIcon?.label ?? type, iconSrc: typeIcon?.src },
+      tier: build.tier, level: build.level, typeEnhancement: build.typeEnhancement, artifactStars: build.artifactStars, artifactOwned: hasMyArtifact(build),
+      ctp: { name: ctp.label, iconSrc: ctpBase === '미장착' ? undefined : ctp.iconSrc, grade: ctpBase === '미장착' || ctpBase === ultimateObeliskOption.value ? undefined : ctpGradeForValue(build.ctp) },
+      iso8: iso8SetOptionFor(build.iso8Set), uru: countEquippedUru(build.uruSlots), uruSlots: build.uruSlots,
+      uniformOwned: character.uniforms.filter((item, index) => !item.baseCharacter && build.ownedUniforms[uniformOwnershipKey(item, index)]).length,
+      uniformTotal: character.uniforms.filter((item) => !item.baseCharacter).length,
+      uniformRank: rank ? { label: rank.label, color: rank.color } : undefined,
+    };
   });
   const editorCharacter = filtered.find((character) => character.id === ledgerSelectedId) ?? currentPageCharacters[0];
   const editorBuild = editorCharacter ? builds.get(editorCharacter.id) : undefined;
+  const editorIndex = editorCharacter ? filtered.indexOf(editorCharacter) : -1;
+  const goTo = (offset: number) => {
+    const target = filtered[editorIndex + offset];
+    if (!target) return undefined;
+    return () => { setLedgerSelectedId(target.id); onSelect?.(target.id); setPage(Math.floor((editorIndex + offset) / pageSize)); };
+  };
   return <MyCharactersLedger rows={rows} selectedId={editorCharacter?.id} onSelect={(id) => { setLedgerSelectedId(id); onSelect?.(id); }} query={query} onQueryChange={setQuery} openEditorToken={openEditorToken} onEditorRequestHandled={onEditorRequestHandled}
-    summary={summary} isoFilters={<div className={ledgerStyles.isoButtons} role="group" aria-label="ISO-8 필터">
-      <button type="button" aria-pressed={isoFilter === 'all'} onClick={() => setIsoFilter('all')}>전체</button>
-      {iso8SetOptions.map((option) => <button key={option.value} type="button" aria-label={option.label} title={option.label} aria-pressed={isoFilter === option.value} onClick={() => setIsoFilter(option.value)}>{option.shortLabel}</button>)}
-    </div>}
-    filterGroups={filterIconGroups.map((group) => ({ key: group.key, label: group.label, count: selectedFilters[group.key].length, content: <FilterIconGroup group={group} selected={selectedFilters[group.key]} onToggle={toggleFilter} /> }))}
-    buildFilters={<MyRosterFilterPanel filters={myRosterFilters} onToggle={toggleMyRosterFilter} />} activeFilterCount={activeFilterCount} onResetFilters={resetFilters}
-    page={currentPage} pageCount={pageCount} pageSize={myPageSize} total={filtered.length} onPageChange={setPage} onPageSizeChange={setMyPageSize} sortByName={sortMyByName} onToggleSort={() => setSortMyByName((value) => !value)} saveState={saveState}
-    editor={editorCharacter && editorBuild && myCharacterBuildsLoaded ? <MyCharacterLedgerEditor key={editorCharacter.id} character={editorCharacter} build={editorBuild} selectedUniformIndex={selectedBuildUniformIndex(editorCharacter, editorBuild.selectedUniformKey)} onBuildChange={(patch) => updateMyBuild(editorCharacter, patch)} onSelectUniform={(index) => selectUniform(editorCharacter.id, index)} onSave={persist} saveState={saveState} /> : null} />;
+    summary={summary} tierFilter={tierFilter} onTierFilterChange={setTierFilter} typeFilter={typeFilter} onTypeFilterChange={setTypeFilter} typeOptions={typeFilterOptions}
+    todoOnly={todoOnly} onTodoOnlyChange={setTodoOnly} sort={sort} onSortChange={setSort}
+    moreFilters={<MoreFilters selectedFilters={selectedFilters} onToggleTrait={toggleFilter} rosterFilters={myRosterFilters} onToggleRoster={toggleMyRosterFilter} isoFilter={isoFilter} onIsoFilter={setIsoFilter} />}
+    activeMoreFilters={activeMoreFilters} onResetFilters={resetFilters}
+    page={currentPage} pageCount={pageCount} pageSize={myPageSize} onPageChange={setPage} onPageSizeChange={setMyPageSize} saveState={saveState}
+    editor={editorCharacter && editorBuild && myCharacterBuildsLoaded ? <MyCharacterLedgerEditor key={editorCharacter.id} character={editorCharacter} build={editorBuild} selectedUniformIndex={selectedBuildUniformIndex(editorCharacter, editorBuild.selectedUniformKey)} onBuildChange={(patch) => updateMyBuild(editorCharacter, patch)} onSelectUniform={(index) => selectUniform(editorCharacter, index)} onRetrySave={persist} saveState={saveState} onPrev={goTo(-1)} onNext={goTo(1)} /> : null} />;
 }
 
 export function EnhancedCharacterDB(props: Props) {
