@@ -1,7 +1,6 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CatalogUniform } from '@mff-data-hub/data';
 import type { CatalogCharacterPickerOption } from '@/lib/catalogCharacterPicker';
 import type { PvpDeckMember, PvpDeckOverrides, PvpDeckRow, PvpDeckSlot } from '@/lib/pvpDeckState';
 import type { PvpScoreContent } from '@/lib/scoreDisplay';
@@ -9,14 +8,13 @@ import { deckMemberFromSelection, pvpCatalogOptions } from '@/lib/pvpDeck';
 import type { TeamBattleRow } from '@/lib/teamBattleDeck';
 import { PvpModeSection } from './PvpModeSection';
 
-type SaveMember = (key: string, option: CatalogCharacterPickerOption, uniform: CatalogUniform) => void;
+type SaveMembers = (changes: Record<string, PvpDeckMember | null>) => void;
 type ArenaProps = {
   rows?: PvpDeckRow[];
   bestRows?: TeamBattleRow[];
   slots?: PvpDeckSlot[];
   bestSlots?: PvpDeckSlot[];
-  onSaveMember: SaveMember;
-  onSaveBestMember?: SaveMember;
+  onSaveMembers: SaveMembers;
   onRemoveMember?: (key: string) => void;
   onResetRow?: (row: 0 | 1) => void;
   onResetDeck?: () => void;
@@ -78,19 +76,20 @@ describe('PVP mode routing and callbacks', () => {
     }
   });
 
-  it.each(['Otherworld', 'Timeline Battle'] as const)('uses the shared save adapter for %s', (content) => {
+  it.each(['Otherworld', 'Timeline Battle'] as const)('saves every changed slot of %s in one write', (content) => {
     const { props, onSelectCharacter } = renderMode(content);
     const option = pvpCatalogOptions.find((entry) => entry.appCharacter)!;
-    const uniform = option.uniforms[0];
-    props.onSaveMember('chosen-slot', option, uniform);
-    expect(mocks.setOverride).toHaveBeenCalledWith('chosen-slot', deckMemberFromSelection(option, uniform));
+    const member = deckMemberFromSelection(option, option.uniforms[0]);
+    props.onSaveMembers({ 'chosen-slot': member, 'emptied-slot': null });
+    expect(mocks.updateOverrides).toHaveBeenCalledOnce();
+    expect(mocks.updateOverrides.mock.calls[0][0]({ kept: null })).toEqual({ kept: null, 'chosen-slot': member, 'emptied-slot': null });
     expect(onSelectCharacter).toHaveBeenCalledWith(option.appCharacter!.id);
   });
 
   it('saves catalog-only characters without changing the core-character selection', () => {
     const { props, onSelectCharacter } = renderMode('Team Battle Arena');
     const option = pvpCatalogOptions.find((entry) => !entry.appCharacter)!;
-    props.onSaveMember('Team Battle Arena:best:0:0', option, option.uniforms[0]);
+    props.onSaveMembers({ 'Team Battle Arena:best:0:0': deckMemberFromSelection(option, option.uniforms[0]) });
     expect(mocks.updateOverrides).toHaveBeenCalledOnce();
     expect(onSelectCharacter).not.toHaveBeenCalled();
   });
@@ -99,10 +98,8 @@ describe('PVP mode routing and callbacks', () => {
     const option = pvpCatalogOptions.find((entry) => entry.appCharacter)!;
     const member = deckMemberFromSelection(option, option.uniforms[0]);
     mocks.overrides = { 'Timeline Battle:0:0': member, 'Timeline Battle:best:0': member };
-    const { props, onSelectCharacter } = renderMode('Timeline Battle');
+    const { props } = renderMode('Timeline Battle');
     expect(props.bestSlots?.[0].member).toEqual(member);
-    props.onSaveBestMember!('Timeline Battle:best:0', option, option.uniforms[0]);
-    expect(onSelectCharacter).not.toHaveBeenCalled();
     props.onRemoveMember!('Timeline Battle:0:0');
     expect(mocks.setOverride).toHaveBeenLastCalledWith('Timeline Battle:0:0', null);
     props.onResetDeck!();
@@ -126,14 +123,14 @@ describe('PVP mode routing and callbacks', () => {
     expect(props.bestRows?.[0].members[0].member).toEqual(member);
     expect(props.bestRows?.[0].members[1].member).toBeNull();
 
-    props.onSaveMember('Team Battle Arena:0:0', lineupEdit, lineupEdit.uniforms[0]);
+    props.onSaveMembers({ 'Team Battle Arena:0:0': deckMemberFromSelection(lineupEdit, lineupEdit.uniforms[0]) });
     const saveLineup = mocks.updateOverrides.mock.calls.at(-1)![0];
     mocks.overrides = saveLineup(mocks.overrides);
     expect(onSelectCharacter).toHaveBeenCalledWith(lineupEdit.appCharacter!.id);
     expect(mocks.overrides['Team Battle Arena:best:0:0']).toEqual(member);
     expect(mocks.overrides['Team Battle Arena:best:0:1']).toBeNull();
 
-    renderMode('Team Battle Arena').props.onSaveMember('Team Battle Arena:best:0:0', bestEdit, bestEdit.uniforms[0]);
+    renderMode('Team Battle Arena').props.onSaveMembers({ 'Team Battle Arena:best:0:0': deckMemberFromSelection(bestEdit, bestEdit.uniforms[0]) });
     const saveBest = mocks.updateOverrides.mock.calls.at(-1)![0];
     mocks.overrides = saveBest(mocks.overrides);
     const edited = renderMode('Team Battle Arena').props;

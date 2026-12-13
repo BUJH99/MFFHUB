@@ -3,16 +3,16 @@
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import Image from '@/components/ui/MffImage';
 import { useState } from 'react';
-import type { CatalogUniform } from '@mff-data-hub/data';
 import type { CatalogCharacterPickerOption } from '@/lib/catalogCharacterPicker';
 import { isOtherworldSlotRestricted, otherworldDeckGroupLabels, otherworldLeagues, type OtherworldDeckRow, type OtherworldDeckSlot, type OtherworldLeagueId } from '@/lib/otherworldDeck';
-import type { PvpDeckSlot } from '@/lib/pvpDeckState';
+import type { PvpDeckMember, PvpDeckSlot } from '@/lib/pvpDeckState';
 import type { PvpRestrictionCharacter } from '@/lib/pvpRestrictions';
-import { findPvpMemberOption, getPvpMemberType, isPvpOptionRestricted } from '@/lib/pvpSelection';
+import { findPvpMemberOption, getPvpMemberType } from '@/lib/pvpSelection';
 import { pvpTierIconUrl } from '@/lib/pvpTiers';
 import { useOtherworldSettings } from '@/lib/useOtherworldSettings';
 import { OtherworldControls } from './OtherworldControls';
 import { PvpCharacterPicker } from './PvpCharacterPicker';
+import { PvpTeamPicker, type PvpPickerScope } from './PvpTeamPicker';
 import { PvpModeHeading, PvpResetButton, PvpRestrictionBar, PvpSlotCard, pvpConfirmStyles } from './PvpWorkspace';
 import styles from './PvpWorkspace.module.css';
 
@@ -21,7 +21,8 @@ type Props = {
   options: readonly CatalogCharacterPickerOption[];
   restrictions: PvpRestrictionCharacter[];
   restrictedIds: ReadonlySet<string>;
-  onSaveMember: (slotKey: string, option: CatalogCharacterPickerOption, uniform: CatalogUniform) => void;
+  /** Changed slots of either league deck; an emptied slot is an explicit null. */
+  onSaveMembers: (changes: Record<string, PvpDeckMember | null>) => void;
   onAddRestriction: (option: CatalogCharacterPickerOption) => boolean;
   onRemoveRestriction: (id: string) => void;
   onClearRestrictions: () => void;
@@ -32,7 +33,7 @@ type Picker = { mode: 'deck'; rowIndex: 0 | 1; slotKey: string } | { mode: 'rest
 type Confirmation = { kind: 'row'; rowIndex: 0 | 1; label: string } | { kind: 'restrictions' };
 const noRestrictions: ReadonlySet<string> = new Set();
 
-export function OtherworldArena({ rows, options, restrictions, restrictedIds, onSaveMember, onAddRestriction, onRemoveRestriction, onClearRestrictions, onResetRow }: Props) {
+export function OtherworldArena({ rows, options, restrictions, restrictedIds, onSaveMembers, onAddRestriction, onRemoveRestriction, onClearRestrictions, onResetRow }: Props) {
   const { settings, ready, storageError, updateSettings } = useOtherworldSettings();
   const [picker, setPicker] = useState<Picker | null>(null);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
@@ -41,7 +42,18 @@ export function OtherworldArena({ rows, options, restrictions, restrictedIds, on
   const activeRowIndex = otherworldLeagues.find((item) => item.id === settings.league)?.rowIndex ?? 1;
   const activeRow = rows[activeRowIndex];
   const activeGroupLabel = otherworldDeckGroupLabels[activeRowIndex];
-  const pickerRow = picker?.mode === 'deck' ? rows[picker.rowIndex] : undefined;
+  const pickerScopes: PvpPickerScope[] = rows.slice(0, 2).map((row, rowIndex) => {
+    const label = otherworldDeckGroupLabels[rowIndex] ?? row.rowLabel ?? `${rowIndex + 1}번 덱`;
+    return {
+      key: String(rowIndex),
+      label,
+      iconUrl: pvpTierIconUrl(rowIndex === 0 ? 'bronze' : 'vibranium'),
+      unique: 'team',
+      // Restrictions apply only to the Vibranium–Challenger deck.
+      restrictedIds: rowIndex === 1 ? restrictedIds : noRestrictions,
+      teams: [{ key: row.rowKey, label, short: label, slots: row.members }],
+    };
+  });
   const selectLeague = (league: OtherworldLeagueId) => updateSettings({ league });
   const openSlot = (slot: OtherworldDeckSlot) => {
     const rowIndex = slot.teamIndex === 0 ? 0 : 1;
@@ -103,13 +115,12 @@ export function OtherworldArena({ rows, options, restrictions, restrictedIds, on
         </div>
       </aside>
     </div>
-    {picker?.mode === 'deck' && pickerRow && <PvpCharacterPicker mode="deck" context={`Otherworld · ${otherworldDeckGroupLabels[picker.rowIndex]}`}
-      slots={pickerRow.members} initialSlotKey={picker.slotKey} options={options} includeSavedUniform={false}
-      restrictedIds={picker.rowIndex === 1 ? restrictedIds : noRestrictions} onClose={() => setPicker(null)}
-      onSave={(slotKey, option, uniform) => {
-        if (picker.rowIndex === 1 && isPvpOptionRestricted(option, restrictedIds)) throw new Error('제한 캐릭터 편성 불가');
-        onSaveMember(slotKey, option, uniform);
-        setNotice(`${option.displayName} · ${uniform.name}으로 편성 변경 완료`);
+    {picker?.mode === 'deck' && rows[picker.rowIndex] && <PvpTeamPicker key={`${picker.rowIndex}:${picker.slotKey}`} mode="Otherworld" scopes={pickerScopes}
+      initialScope={String(picker.rowIndex)} initialTeam={rows[picker.rowIndex].rowKey} initialSlotKey={picker.slotKey} options={options} restrictions={restrictions}
+      leader={false} includeSavedUniform={false} onClose={() => setPicker(null)}
+      onSave={(changes) => {
+        onSaveMembers(changes);
+        setNotice(`${Object.keys(changes).length}개 슬롯 편성 변경 완료`);
       }} />}
     {picker?.mode === 'restriction' && <PvpCharacterPicker mode="restriction" context="Otherworld" options={options}
       restrictedIds={restrictedIds} onAdd={addRestriction} onClose={() => setPicker(null)} />}

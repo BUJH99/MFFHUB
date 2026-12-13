@@ -3,15 +3,15 @@
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { CalendarDays, Copy, Plus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import type { CatalogUniform } from '@mff-data-hub/data';
 import { accountStorage, subscribeAccountData } from '@/lib/accountStorage';
 import type { CatalogCharacterPickerOption } from '@/lib/catalogCharacterPicker';
 import type { PvpRestrictionCharacter } from '@/lib/pvpRestrictions';
 import { formatTimelineDate, parseTimelineTier, timelineTierStorageKey, type TimelineDeckTarget } from '@/lib/timelineDeck';
 import { findPvpMemberOption, getPvpMemberType, isPvpMemberRestricted, isPvpOptionRestricted } from '@/lib/pvpSelection';
-import type { PvpDeckSlot } from '@/lib/pvpDeckState';
+import type { PvpDeckMember, PvpDeckSlot } from '@/lib/pvpDeckState';
 import { defaultPvpTier, type PvpTierId } from '@/lib/pvpTiers';
 import { PvpCharacterPicker } from './PvpCharacterPicker';
+import { PvpTeamPicker, type PvpPickerScope } from './PvpTeamPicker';
 import { PvpHeaderMetric, PvpModeHeading, PvpResetButton, PvpRestrictionBar, PvpSlotCard, PvpTierSelect, pvpConfirmStyles } from './PvpWorkspace';
 import styles from './PvpWorkspace.module.css';
 
@@ -21,10 +21,10 @@ type Props = {
   options: readonly CatalogCharacterPickerOption[];
   restrictions: readonly PvpRestrictionCharacter[];
   restrictedIds: ReadonlySet<string>;
-  onSaveMember: (slotKey: string, option: CatalogCharacterPickerOption, uniform: CatalogUniform) => void;
+  /** Changed main or BEST slots; an emptied slot is an explicit null. */
+  onSaveMembers: (changes: Record<string, PvpDeckMember | null>) => void;
   onRemoveMember: (slotKey: string) => void;
   onResetDeck: () => void;
-  onSaveBestMember: (slotKey: string, option: CatalogCharacterPickerOption, uniform: CatalogUniform) => void;
   onResetBestDeck: () => void;
   onCopyLineupToBest: () => void;
   onAddRestriction: (option: CatalogCharacterPickerOption) => boolean;
@@ -43,7 +43,7 @@ function TimelineConfirmDialog({ confirmation, onConfirm, onClose }: { confirmat
     onConfirm={onConfirm} onClose={onClose} />;
 }
 
-export function TimelineArena({ slots, bestSlots, options, restrictions, restrictedIds, onSaveMember, onRemoveMember, onResetDeck, onSaveBestMember, onResetBestDeck, onCopyLineupToBest, onAddRestriction, onRemoveRestriction }: Props) {
+export function TimelineArena({ slots, bestSlots, options, restrictions, restrictedIds, onSaveMembers, onRemoveMember, onResetDeck, onResetBestDeck, onCopyLineupToBest, onAddRestriction, onRemoveRestriction }: Props) {
   const [picker, setPicker] = useState<Picker | null>(null);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [notice, setNotice] = useState('');
@@ -52,8 +52,10 @@ export function TimelineArena({ slots, bestSlots, options, restrictions, restric
   const [tier, setTier] = useState<PvpTierId>(defaultPvpTier);
   const deckSlots = useMemo(() => Array.from({ length: 3 }, (_, index) => slots[index] ?? { slotKey: `Timeline Battle:0:${index}`, slotIndex: index, member: null }), [slots]);
   const bestDeckSlots = useMemo(() => Array.from({ length: 3 }, (_, index) => bestSlots[index] ?? { slotKey: `Timeline Battle:best:${index}`, slotIndex: index, member: null }), [bestSlots]);
-  const pickerTarget = picker?.mode === 'deck' ? picker.target : 'main';
-  const pickerSlots = pickerTarget === 'best' ? bestDeckSlots : deckSlots;
+  const pickerScopes: PvpPickerScope[] = [
+    { key: 'main', label: '편성', unique: 'team', restrictedIds, teams: [{ key: 'main', label: '편성', short: '편성', slots: deckSlots }] },
+    { key: 'best', label: 'BEST', unique: 'team', restrictedIds, teams: [{ key: 'best', label: 'BEST', short: 'BEST', slots: bestDeckSlots }] },
+  ];
   const bestEmpty = !bestDeckSlots.some((slot) => slot.member);
   const memberType = (slot: PvpDeckSlot) => getPvpMemberType(slot.member, findPvpMemberOption(options, slot.member));
 
@@ -79,11 +81,10 @@ export function TimelineArena({ slots, bestSlots, options, restrictions, restric
 
   const openDeckPicker = (slotKey: string, target: TimelineDeckTarget = 'main') => { setError(''); setPicker({ mode: 'deck', target, slotKey }); };
   const openRestrictionPicker = () => { setError(''); setPicker({ mode: 'restriction' }); };
-  const saveMember = (slotKey: string, option: CatalogCharacterPickerOption, uniform: CatalogUniform, target: TimelineDeckTarget = 'main') => {
-    if (isPvpOptionRestricted(option, restrictedIds)) throw new Error('이번 주 제한 캐릭터 선택 불가');
-    (target === 'best' ? onSaveBestMember : onSaveMember)(slotKey, option, uniform);
+  const saveMembers = (changes: Record<string, PvpDeckMember | null>) => {
+    onSaveMembers(changes);
     setError('');
-    setNotice(`${target === 'best' ? 'BEST 덱' : '메인 덱'}을 ${option.displayName}, ${uniform.name}으로 변경 완료`);
+    setNotice(`${Object.keys(changes).length}개 슬롯 편성 변경 완료`);
   };
   const addRestriction = (option: CatalogCharacterPickerOption) => {
     if (isPvpOptionRestricted(option, restrictedIds)) return false;
@@ -111,7 +112,7 @@ export function TimelineArena({ slots, bestSlots, options, restrictions, restric
       </PvpHeaderMetric>
     </PvpModeHeading>
     {error && <p className={styles.error} role="alert">{error}</p>}
-    <div className={styles.workspace}>
+    <div className={styles.workspace} data-timeline="true">
       <PvpRestrictionBar addId="timeline-restriction-add" restrictions={restrictions}
         options={options} onAdd={openRestrictionPicker} onRemove={removeRestriction} />
       <section className={`${styles.panel} ${styles.lineup}`} aria-labelledby="timeline-lineup-title">
@@ -148,9 +149,9 @@ export function TimelineArena({ slots, bestSlots, options, restrictions, restric
         </div>}
       </aside>
     </div>
-    {picker?.mode === 'deck' && <PvpCharacterPicker mode="deck" context={`Timeline Battle · ${pickerTarget === 'best' ? 'BEST' : '편성'}`}
-      slots={pickerSlots} initialSlotKey={picker.slotKey} options={options} restrictedIds={restrictedIds}
-      onSave={(slotKey, option, uniform) => saveMember(slotKey, option, uniform, pickerTarget)} onClose={() => setPicker(null)} />}
+    {picker?.mode === 'deck' && <PvpTeamPicker key={`${picker.target}:${picker.slotKey}`} mode="Timeline Battle" scopes={pickerScopes}
+      initialScope={picker.target} initialTeam={picker.target} initialSlotKey={picker.slotKey} options={options} restrictions={restrictions} leader
+      onSave={saveMembers} onClose={() => setPicker(null)} />}
     {picker?.mode === 'restriction' && <PvpCharacterPicker mode="restriction" context="Timeline Battle" options={options}
       restrictedIds={restrictedIds} onAdd={addRestriction} onClose={() => setPicker(null)} />}
     {confirmation ? <TimelineConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} onConfirm={() => {

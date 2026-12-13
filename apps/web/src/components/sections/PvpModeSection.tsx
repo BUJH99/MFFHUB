@@ -1,10 +1,10 @@
 'use client';
 
-import type { CatalogUniform } from '@mff-data-hub/data';
 import type { CatalogCharacterPickerOption } from '@/lib/catalogCharacterPicker';
 import { pvpDecks, pvpModeRules } from '@/lib/data';
 import { resetOtherworldRowOverrides } from '@/lib/otherworldDeck';
-import { deckMemberFromSelection, getPvpDeckRows, pvpCatalogOptions, restrictionFromSelection } from '@/lib/pvpDeck';
+import { getPvpDeckRows, pvpCatalogOptions, restrictionFromSelection } from '@/lib/pvpDeck';
+import type { PvpDeckMember } from '@/lib/pvpDeckState';
 import { usePvpRestrictionOverrides } from '@/lib/pvpRestrictions';
 import type { Section } from '@/lib/navigation';
 import type { PvpScoreContent } from '@/lib/scoreDisplay';
@@ -31,13 +31,18 @@ export function PvpModeSection({ content, onSelectCharacter, onNavigate }: Props
   const { overrides, setOverride, updateOverrides } = usePvpDeckOverrides(content);
   const rows = deck ? getPvpDeckRows(deck, overrides) : [];
 
+  /** Follow the last placed app character, as a single-slot save used to. */
+  const selectLastPlaced = (changes: Record<string, PvpDeckMember | null>) => {
+    const last = Object.values(changes).filter((member): member is PvpDeckMember => Boolean(member)).at(-1);
+    if (last && !last.id.startsWith('catalog-')) onSelectCharacter(last.id);
+  };
   const shared = {
     options: pvpCatalogOptions,
     restrictions,
     restrictedIds,
-    onSaveMember: (slotKey: string, option: CatalogCharacterPickerOption, uniform: CatalogUniform) => {
-      setOverride(slotKey, deckMemberFromSelection(option, uniform));
-      if (option.appCharacter) onSelectCharacter(option.appCharacter.id);
+    onSaveMembers: (changes: Record<string, PvpDeckMember | null>) => {
+      updateOverrides((current) => ({ ...current, ...changes }));
+      selectLastPlaced(changes);
     },
     onAddRestriction: (option: CatalogCharacterPickerOption) => addRestriction(restrictionFromSelection(content, option)),
     onRemoveRestriction: removeRestriction,
@@ -59,20 +64,18 @@ export function PvpModeSection({ content, onSelectCharacter, onNavigate }: Props
         bestSlots={getTimelineBestSlots(overrides)}
         onRemoveMember={(slotKey) => setOverride(slotKey, null)}
         onResetDeck={() => updateOverrides((current) => resetTimelineDeckOverrides(current, 'main'))}
-        onSaveBestMember={(slotKey, option, uniform) => setOverride(slotKey, deckMemberFromSelection(option, uniform))}
         onResetBestDeck={() => updateOverrides((current) => resetTimelineDeckOverrides(current, 'best'))}
         onCopyLineupToBest={() => updateOverrides((current) => copyTimelineLineupToBest(current, deck ? getPvpDeckRows(deck, current)[0]?.members ?? [] : []))}
       /> : <TeamBattleArena
         {...shared}
         rows={rows}
         bestRows={getTeamBattleBestRows(rows, overrides)}
-        onSaveMember={(slotKey, option, uniform) => {
-          const member = deckMemberFromSelection(option, uniform);
+        onSaveMembers={(changes) => {
           updateOverrides((current) => {
             const lineup = deck ? getPvpDeckRows(deck, current) : [];
-            return { ...snapshotTeamBattleBest(lineup, current), [slotKey]: member };
+            return { ...snapshotTeamBattleBest(lineup, current), ...changes };
           });
-          if (option.appCharacter) onSelectCharacter(option.appCharacter.id);
+          selectLastPlaced(changes);
         }}
         onResetDeck={() => updateOverrides((current) => {
           const lineup = getTeamBattleRows(deck ? getPvpDeckRows(deck, current) : []);

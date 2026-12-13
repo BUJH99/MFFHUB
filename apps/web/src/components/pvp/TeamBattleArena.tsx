@@ -8,15 +8,15 @@ import { defaultAnimateLayoutChanges, SortableContext, sortableKeyboardCoordinat
 import { CSS } from '@dnd-kit/utilities';
 import { ArrowDown, ArrowUp, Bookmark, Check, GripVertical, PencilLine, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { CatalogUniform } from '@mff-data-hub/data';
 import type { CatalogCharacterPickerOption } from '@/lib/catalogCharacterPicker';
 import type { PvpRestrictionCharacter } from '@/lib/pvpRestrictions';
-import { findPvpMemberOption, getPvpMemberType, isPvpMemberRestricted, isPvpOptionRestricted } from '@/lib/pvpSelection';
-import { type PvpDeckSlot } from '@/lib/pvpDeckState';
-import { getTeamBattleBestDiff, getTeamBattleRows, isTeamBattleOptionUsed, moveTeamBattleRow, normalizeTeamBattlePreferences, teamBattlePreferenceKey, type TeamBattlePreferences, type TeamBattleRow } from '@/lib/teamBattleDeck';
+import { findPvpMemberOption, getPvpMemberType, isPvpMemberRestricted } from '@/lib/pvpSelection';
+import type { PvpDeckMember, PvpDeckSlot } from '@/lib/pvpDeckState';
+import { getTeamBattleBestDiff, getTeamBattleRows, moveTeamBattleRow, normalizeTeamBattlePreferences, teamBattlePreferenceKey, type TeamBattlePreferences, type TeamBattleRow } from '@/lib/teamBattleDeck';
 
 import { PvpCharacterPicker } from './PvpCharacterPicker';
 import { PvpScoreField } from './PvpScoreField';
+import { PvpTeamPicker, type PvpPickerScope } from './PvpTeamPicker';
 import { PvpHeaderMetric, PvpModeHeading, PvpResetButton, PvpRestrictionBar, PvpSlotCard, PvpTierSelect, pvpConfirmStyles } from './PvpWorkspace';
 import styles from './PvpWorkspace.module.css';
 
@@ -26,7 +26,8 @@ type Props = {
   options: readonly CatalogCharacterPickerOption[];
   restrictions: readonly PvpRestrictionCharacter[];
   restrictedIds: ReadonlySet<string>;
-  onSaveMember: (slotKey: string, option: CatalogCharacterPickerOption, uniform: CatalogUniform) => void;
+  /** Changed slots of either board; an emptied slot is an explicit null. */
+  onSaveMembers: (changes: Record<string, PvpDeckMember | null>) => void;
   onResetDeck: () => void;
   onAddRestriction: (option: CatalogCharacterPickerOption) => boolean;
   onRemoveRestriction: (id: string) => void;
@@ -102,7 +103,7 @@ function ResetDialog({ kind, onConfirm, onClose }: { kind: 'deck' | 'restriction
     onConfirm={onConfirm} onClose={onClose} />;
 }
 
-export function TeamBattleArena({ rows, bestRows, options, restrictions, restrictedIds, onSaveMember, onResetDeck, onAddRestriction, onRemoveRestriction, onClearRestrictions }: Props) {
+export function TeamBattleArena({ rows, bestRows, options, restrictions, restrictedIds, onSaveMembers, onResetDeck, onAddRestriction, onRemoveRestriction, onClearRestrictions }: Props) {
   const teams = useMemo(() => getTeamBattleRows(rows), [rows]);
   const [preferences, setPreferences] = useState(() => normalizeTeamBattlePreferences(null));
   const preferencesRef = useRef(preferences);
@@ -138,9 +139,6 @@ export function TeamBattleArena({ rows, bestRows, options, restrictions, restric
   const selected = teams.find((team) => team.rowKey === preferences.selectedTeam) ?? teams[0];
   const teamNumber = (key: string) => teams.findIndex((team) => team.rowKey === key) + 1;
   const teamName = (board: Board, key: string) => (board === 'best' ? preferences.bestNames : preferences.names)[key] ?? `${teamNumber(key)}팀`;
-  const pickerTeams = picker?.mode === 'deck' && picker.board === 'best' ? bestRows : teams;
-  const pickerTeam = picker?.mode === 'deck' ? pickerTeams.find((team) => team.rowKey === picker.teamKey) : undefined;
-  const pickerSlots = pickerTeams.flatMap((team) => team.members);
   const chooseTeam = (key: string) => { updatePreferences({ selectedTeam: key }); setRenameDraft(null); };
   const openSlot = (board: Board, team: TeamBattleRow, slot: PvpDeckSlot) => { setError(''); setPicker({ mode: 'deck', board, teamKey: team.rowKey, slotKey: slot.slotKey }); };
   const orderFor = (board: Board) => board === 'best' ? preferencesRef.current.bestOrder : preferencesRef.current.order;
@@ -165,11 +163,21 @@ export function TeamBattleArena({ rows, bestRows, options, restrictions, restric
     <button type="submit" className={styles.iconButton} aria-label="팀 이름 저장"><Check size={16} /></button>
     <button type="button" className={styles.iconButton} aria-label="팀 이름 변경 취소" onClick={() => setRenameDraft(null)}><X size={16} /></button>
   </form>;
-  const saveMember = (slotKey: string, option: CatalogCharacterPickerOption, uniform: CatalogUniform) => {
-    if (isPvpOptionRestricted(option, restrictedIds)) throw new Error('제한 캐릭터 편성 불가');
-    if (isTeamBattleOptionUsed(option, pickerSlots, slotKey)) throw new Error('이미 다른 자리에 편성된 캐릭터');
-    onSaveMember(slotKey, option, uniform);
-    setNotice(`${option.displayName} · ${uniform.name}으로 편성 변경 완료`);
+  const pickerScopes: PvpPickerScope[] = (['lineup', 'best'] as const).map((board) => ({
+    key: board,
+    label: board === 'best' ? 'BEST' : 'Lineup',
+    unique: 'board',
+    restrictedIds,
+    teams: (board === 'best' ? orderedBestTeams : orderedTeams).map((team) => ({
+      key: team.rowKey,
+      label: (board === 'best' ? preferences.bestNames : preferences.names)[team.rowKey] ?? `Team ${teamNumber(team.rowKey)}`,
+      short: `T${teamNumber(team.rowKey)}`,
+      slots: team.members,
+    })),
+  }));
+  const saveMembers = (changes: Record<string, PvpDeckMember | null>) => {
+    onSaveMembers(changes);
+    setNotice(`${Object.keys(changes).length}개 슬롯 편성 변경 완료`);
   };
   const memberType = (slot: PvpDeckSlot) => getPvpMemberType(slot.member, findPvpMemberOption(options, slot.member));
   return <section aria-label="팀배아 팀 편성" data-testid="tba-arena" data-pvp-tier={preferences.tier}>
@@ -266,9 +274,9 @@ export function TeamBattleArena({ rows, bestRows, options, restrictions, restric
       </aside>
     </div>
     <p className="sr-only" role="status" aria-live="polite">{notice}</p>
-    {picker?.mode === 'deck' && pickerTeam && <PvpCharacterPicker mode="deck" context={`${picker.board === 'best' ? 'BEST' : 'Lineup'} · ${teamName(picker.board, pickerTeam.rowKey)}`}
-      slots={pickerTeam.members} initialSlotKey={picker.slotKey} options={options} restrictedIds={restrictedIds} typeFilter
-      isUsed={(option, slotKey) => isTeamBattleOptionUsed(option, pickerSlots, slotKey)} onSave={saveMember} onClose={() => setPicker(null)} />}
+    {picker?.mode === 'deck' && <PvpTeamPicker key={`${picker.board}:${picker.slotKey}`} mode="Team Battle Arena" scopes={pickerScopes}
+      initialScope={picker.board} initialTeam={picker.teamKey} initialSlotKey={picker.slotKey} options={options} restrictions={restrictions} leader
+      onSave={saveMembers} onClose={() => setPicker(null)} />}
     {picker?.mode === 'restriction' && <PvpCharacterPicker mode="restriction" context="Team Battle Arena" options={options}
       restrictedIds={restrictedIds} confirmSelection typeFilter onAdd={(option) => {
         const added = onAddRestriction(option);

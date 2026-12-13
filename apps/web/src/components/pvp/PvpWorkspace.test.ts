@@ -14,7 +14,7 @@ const shared = {
   options: pvpCatalogOptions,
   restrictions: [],
   restrictedIds: new Set<string>(),
-  onSaveMember: vi.fn(),
+  onSaveMembers: vi.fn(),
   onAddRestriction: vi.fn(() => true),
   onRemoveRestriction: vi.fn(),
 };
@@ -68,7 +68,7 @@ describe('PvP formation controls', () => {
     const deck = pvpDecks.find((entry) => entry.content === 'Timeline Battle')!;
     const slots = getPvpDeckRows(deck, {})[0].members;
     const props = {
-      ...shared, slots, onRemoveMember: vi.fn(), onResetDeck: vi.fn(), onSaveBestMember: vi.fn(), onResetBestDeck: vi.fn(), onCopyLineupToBest: vi.fn(),
+      ...shared, slots, onRemoveMember: vi.fn(), onResetDeck: vi.fn(), onResetBestDeck: vi.fn(), onCopyLineupToBest: vi.fn(),
     };
     const html = renderToStaticMarkup(createElement(TimelineArena, { ...props, bestSlots: getTimelineBestSlots({}) }));
     expect(html.match(/data-slot-key="Timeline Battle:0:[0-2]"/g)).toHaveLength(3);
