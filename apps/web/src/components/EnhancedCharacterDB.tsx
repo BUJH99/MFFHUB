@@ -537,7 +537,8 @@ function MyCharactersDatabase({ selectedId, onSelect, openEditorToken = 0, onEdi
         return { key, name: item.name, imageUrl: item.imageUrl, base: Boolean(item.baseCharacter), owned, rank: itemRank ? { label: itemRank.label, color: itemRank.color } : undefined };
       }),
       selectedUniformIndex: uniformIndex,
-      traits: traitGroups.filter((group) => group.key !== 'type' && group.key !== 'instinct').flatMap((group) => group.icons),
+      traits: traitGroups.filter((group) => group.key !== 'type' && group.key !== 'instinct' && group.key !== 'ability').flatMap((group) => group.icons),
+      abilities: traitGroups.find((group) => group.key === 'ability')?.icons ?? [],
       instinct: traitGroups.find((group) => group.key === 'instinct')?.icons[0],
     };
   });

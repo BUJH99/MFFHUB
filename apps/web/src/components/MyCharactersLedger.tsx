@@ -33,8 +33,9 @@ export type LedgerRow = {
   /** Every appearance in catalog order, for the icon strip on roomy screens. */
   uniforms: LedgerUniform[];
   selectedUniformIndex: number;
-  /** Side, gender, species and ability icons (type sits next to the name, instinct has its own column). */
+  /** Species, gender and side icons shown beside the name and type; abilities and instinct have their own columns. */
   traits: MffAttributeIcon[];
+  abilities: MffAttributeIcon[];
   instinct?: MffAttributeIcon;
 };
 
@@ -258,9 +259,9 @@ export function MyCharactersLedger(props: Props) {
           </div>
           <div className={styles.tableScroll} tabIndex={0} aria-label="캐릭터 목록 · 좁은 화면에서는 좌우로 스크롤" data-testid="my-character-table-scroll">
             <table className={styles.table} data-testid="my-character-ledger-table">
-              <colgroup><col className={styles.characterCol} /><col className={styles.instinctCol} /><col className={styles.growthCol} /><col className={styles.artifactCol} /><col className={styles.gearCol} /><col className={styles.isoCol} /><col className={styles.uruCol} /><col className={styles.uniformCol} /></colgroup>
+              <colgroup><col className={styles.characterCol} /><col className={styles.abilityCol} /><col className={styles.instinctCol} /><col className={styles.growthCol} /><col className={styles.artifactCol} /><col className={styles.gearCol} /><col className={styles.isoCol} /><col className={styles.uruCol} /><col className={styles.uniformCol} /></colgroup>
               <thead><tr>
-                <th scope="col">캐릭터</th><th scope="col">천성</th><th scope="col">성장</th><th scope="col">아티팩트</th><th scope="col">CTP</th><th scope="col">ISO-8</th><th scope="col">우루</th><th scope="col" ref={uniformHeadRef}>유니폼</th>
+                <th scope="col">캐릭터</th><th scope="col">능력</th><th scope="col">천성</th><th scope="col">성장</th><th scope="col">아티팩트</th><th scope="col">CTP</th><th scope="col">ISO-8</th><th scope="col">우루</th><th scope="col" ref={uniformHeadRef}>유니폼</th>
               </tr></thead>
               <tbody>{props.rows.map((row) => {
                 const tierIcon = tierIconOptions.find((option) => option.value === row.tier)?.iconSrc;
@@ -270,11 +271,12 @@ export function MyCharactersLedger(props: Props) {
                   <th scope="row"><button type="button" className={styles.characterButton} aria-label={`${row.character.name} 빌드 편집`} aria-pressed={row.character.id === props.selectedId} onClick={(event) => { event.stopPropagation(); selectRow(row.character.id); }}>
                     {portrait ? <Image src={portrait} alt="" width={40} height={40} unoptimized /> : <span className={styles.portraitEmpty} />}
                     <span className={styles.characterText}>
-                      <span className={styles.characterName}><strong>{row.character.name}</strong>{row.type.iconSrc ? <Image src={row.type.iconSrc} alt={row.type.label} title={row.type.label} width={16} height={16} unoptimized /> : null}</span>
+                      <span className={styles.characterName}><strong title={row.character.name}>{row.character.name}</strong>{row.type.iconSrc ? <Image src={row.type.iconSrc} alt={row.type.label} title={row.type.label} width={16} height={16} unoptimized /> : null}
+                        {row.traits.map((trait) => <Image key={`${trait.group}:${trait.key}`} className={styles.nameTrait} src={trait.src} alt={trait.label} title={trait.label} width={16} height={16} unoptimized />)}</span>
                       <small>{uniformName}</small>
                     </span>
-                    {row.traits.length ? <span className={styles.traits} aria-hidden="true">{row.traits.map((trait) => <Image key={`${trait.group}:${trait.key}`} src={trait.src} alt="" title={trait.label} width={20} height={20} unoptimized />)}</span> : null}
                   </button></th>
+                  <td>{row.abilities.length ? <span className={styles.abilities}>{row.abilities.map((ability) => <Image key={ability.key} src={ability.src} alt={ability.label} title={ability.label} width={20} height={20} unoptimized />)}</span> : <span className={styles.instinctNone}>—</span>}</td>
                   <td>{row.instinct ? <span className={styles.instinct} data-instinct={row.instinct.key.toLowerCase()} title={`천성 · ${row.instinct.label}`}>
                     <Image src={row.instinct.src} alt="" width={22} height={22} unoptimized /><span>{row.instinct.label}</span>
                   </span> : <span className={styles.instinctNone} title="천성 정보 없음">—</span>}</td>
@@ -297,7 +299,7 @@ export function MyCharactersLedger(props: Props) {
                     <span><strong>{row.uniformOwned}/{row.uniformTotal}</strong><small style={row.uniformRank ? { color: row.uniformRank.color } : undefined}>{row.uniformRank?.label ?? (row.uniform?.baseCharacter ? '기본' : '미보유')}</small></span>
                   </span>}</td>
                 </tr>;
-              })}{props.rows.length === 0 ? <tr><td colSpan={8} className={styles.empty}>검색 결과 없음<button type="button" onClick={() => { props.onQueryChange(''); props.onResetFilters(); }}>검색·필터 초기화</button></td></tr> : null}</tbody>
+              })}{props.rows.length === 0 ? <tr><td colSpan={9} className={styles.empty}>검색 결과 없음<button type="button" onClick={() => { props.onQueryChange(''); props.onResetFilters(); }}>검색·필터 초기화</button></td></tr> : null}</tbody>
             </table>
           </div>
           <footer className={styles.pagination} data-testid="my-character-ledger-pagination">

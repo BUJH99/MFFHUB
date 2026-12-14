@@ -269,22 +269,30 @@ export function CharacterCatalogRegister({ selectedId, onSelect, onSelectCatalog
       </section>
     </div> : <>
     <section ref={listRef} className={styles.dbList} aria-label="캐릭터 목록" aria-busy={query !== deferredQuery} data-testid="character-db-register-table">
-      <div className={styles.dbHead} aria-hidden="true"><span>캐릭터</span><span>속성</span><span>천성</span><span><Crown size={13} />리더 스킬</span><span><Shirt size={13} />유니폼</span><span><Gem size={13} />아티팩트 <small>6★</small></span><span /></div>
+      <div className={styles.dbHead} aria-hidden="true"><span>캐릭터</span><span>능력</span><span>천성</span><span><Crown size={13} />리더 스킬</span><span><Shirt size={13} />유니폼</span><span><Gem size={13} />아티팩트 <small>6★</small></span><span /></div>
       <ol className={styles.dbRows}>{visible.map((character) => {
         const uniformIndex = uniformIndexOf(character);
         const uniform = character.uniforms[uniformIndex];
         const expanded = expandedId === character.id;
         const groups = getCharacterTraitGroups(character, uniform);
         const instinct = groups.find((group) => group.key === 'instinct')?.icons[0];
+        const nameGroups = groups.filter((group) => group.key !== 'ability' && group.key !== 'instinct');
+        const abilities = groups.find((group) => group.key === 'ability')?.icons ?? [];
         const artifact = character.artifact;
         return <li key={character.id} data-character-id={character.id} data-expanded={expanded || undefined}>
           <div className={styles.dbRow} onClick={() => expand(character)}>
             <button type="button" className={styles.dbIdentity} aria-expanded={expanded} aria-controls={`catalog-details-${character.id}`} aria-label={`${character.name} 상세 ${expanded ? '접기' : '펼치기'}`} onClick={(event) => { event.stopPropagation(); expand(character); }}>
               <CatalogImage src={uniform?.imageUrl ?? character.imageUrl} fallbackSrc={character.imageUrl} alt="" size={42} className={styles.dbPortrait} />
-              <span><strong>{character.name}</strong><small title={uniform?.name}>{uniform?.baseCharacter ? '기본 외형' : uniform?.name}</small></span>
+              <span>
+                <span className={styles.dbName}><strong title={character.name}>{character.name}</strong>
+                  <span className={styles.dbNameIcons}>{nameGroups.map((group) => <span key={group.key} className={styles.traitGroup} data-trait-group={group.key}>{group.icons.map((icon) =>
+                    <Image key={icon.key} src={icon.src} alt={icon.label} title={icon.label} width={18} height={18} unoptimized />)}</span>)}</span>
+                </span>
+                <small title={uniform?.name}>{uniform?.baseCharacter ? '기본 외형' : uniform?.name}</small>
+              </span>
             </button>
-            <span className={styles.traits}>{groups.filter((group) => group.key !== 'instinct').map((group) => <span key={group.key} className={styles.traitGroup} data-trait-group={group.key}>{group.icons.map((icon) =>
-              <Image key={icon.key} src={icon.src} alt={icon.label} title={icon.label} width={20} height={20} unoptimized />)}</span>)}</span>
+            <span className={styles.dbAbilities} data-trait-group="ability">{abilities.length ? abilities.map((icon) =>
+              <Image key={icon.key} src={icon.src} alt={icon.label} title={icon.label} width={22} height={22} unoptimized />) : <span className={styles.rowNone}>—</span>}</span>
             {instinct ? <span className={styles.dbInstinct} data-instinct={instinct.key.toLowerCase()} title={`천성 · ${instinct.label}`}><Image src={instinct.src} alt="" width={20} height={20} unoptimized />{instinct.label}</span> : <span className={styles.dbInstinct} data-instinct="none">—</span>}
             <span data-testid={`catalog-leader-${character.id}`}><RowEffects skills={uniformSkills(uniform).leader} target max={3} /></span>
             <span className={styles.dbUniforms} role="group" aria-label={`${character.name} 유니폼 ${character.uniforms.length}개`} data-testid={`catalog-uniforms-${character.id}`}>

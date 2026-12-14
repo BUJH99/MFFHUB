@@ -57,8 +57,8 @@
 
 /* Table */
 .tableScroll { min-width: 0; flex: 1; overflow: auto; scrollbar-width: thin; scrollbar-color: #ccd5d2 transparent; }
-.table { width: 100%; min-width: 784px; table-layout: fixed; border-collapse: separate; border-spacing: 0; text-align: left; }
-.instinctCol { width: 64px; }.growthCol { width: 96px; }.artifactCol { width: 68px; }.gearCol { width: 70px; }.isoCol { width: 66px; }.uruCol { width: 170px; }.uniformCol { width: 90px; }
+.table { width: 100%; min-width: 880px; table-layout: fixed; border-collapse: separate; border-spacing: 0; text-align: left; }
+.abilityCol { width: 96px; }.instinctCol { width: 64px; }.growthCol { width: 96px; }.artifactCol { width: 68px; }.gearCol { width: 70px; }.isoCol { width: 66px; }.uruCol { width: 170px; }.uniformCol { width: 90px; }
 .table thead { position: sticky; top: 0; z-index: 3; }
 .table thead th { padding: 8px 6px; border-bottom: 1px solid #e9edf1; background: #fafbfc; color: #5f6b78; font-size: 12px; font-weight: 700; }
 .table thead th:first-child { padding-left: 14px; }
@@ -72,8 +72,9 @@
 .characterButton { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; text-align: left; }
 .characterButton > img, .portraitEmpty { width: 40px; height: 40px; flex: 0 0 auto; border-radius: 9px; background: #e9edf1; object-fit: cover; }
 .characterText { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 2px; }
-.traits { display: none; flex: 0 0 auto; align-items: center; gap: 1px; padding: 3px 6px; border-radius: 999px; background: #f3f5f7; }
-.traits img { width: 18px; height: 18px; object-fit: contain; }
+/* Abilities have 1-4 icons, so 96px always fits them. */
+.abilities { display: flex; align-items: center; gap: 2px; }
+.abilities img { width: 20px; height: 20px; flex: 0 0 auto; object-fit: contain; }
 .instinct { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 3px; border-radius: 999px; background: var(--instinct-soft, #f3f5f7); color: var(--instinct-ink, #3f4b59); font-size: 12px; font-weight: 800; white-space: nowrap; }
 .instinct img { width: 22px; height: 22px; object-fit: contain; }
 .instinct[data-instinct='justice'] { --instinct-soft: #e8f1fd; --instinct-ink: #1f5fae; }
@@ -84,6 +85,8 @@
 .characterName { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .characterName strong { overflow: hidden; font-size: 14px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .characterName img { width: 16px; height: 16px; flex: 0 0 auto; object-fit: contain; }
+.characterName .nameTrait { display: none; }
+.characterName img + .nameTrait { margin-left: -2px; }
 .characterText small { overflow: hidden; color: #5f6b78; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .growth { display: flex; align-items: center; gap: 6px; }
 .growth > img { width: 26px; height: 26px; flex: 0 0 auto; object-fit: contain; }
@@ -272,13 +275,13 @@
 }
 /* Roomy rosters: fixed character column, uniforms laid out as icons, traits beside the name. */
 @container ledger-roster (min-width: 900px) {
-  .characterCol { width: 236px; }
+  .characterCol { width: 268px; }
+  .characterName .nameTrait { display: block; }
   .uniformCol { width: auto; }
 }
 @container ledger-roster (min-width: 1160px) {
-  .characterCol { width: 372px; }
+  .characterCol { width: 300px; }
   .characterButton > img, .characterButton > .portraitEmpty { width: 44px; height: 44px; border-radius: 10px; }
-  .traits { display: flex; }
 }
 @media (max-width: 650px) {
   .heading { gap: 10px; padding: 12px; }

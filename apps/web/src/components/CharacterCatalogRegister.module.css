@@ -292,7 +292,7 @@
 .register > .filters { margin: 0; padding: 12px; border: 1px solid #e0e5e9; border-radius: 12px; background: #fff; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 .dbList { overflow: hidden; border: 1px solid #e0e5e9; border-radius: 12px; background: #fff; scroll-margin-top: 80px; }
-.dbHead, .dbRow { display: grid; grid-template-columns: 210px 104px 58px minmax(0, 1fr) 206px minmax(0, .85fr) 16px; align-items: center; gap: 14px; padding: 0 16px; }
+.dbHead, .dbRow { display: grid; grid-template-columns: 262px 98px 58px minmax(0, 1fr) 206px minmax(0, .85fr) 16px; align-items: center; gap: 14px; padding: 0 16px; }
 .dbHead { height: 42px; border-bottom: 1px solid #e9edf1; background: #fafbfc; color: #5f6b78; font-size: 13px; font-weight: 750; }
 .dbHead > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .dbHead svg { color: #8a94a1; }
@@ -307,9 +307,14 @@
 .dbPortrait { width: 42px; height: 42px; flex: 0 0 auto; border-radius: 10px; object-fit: cover; background: #eef2f6; }
 .dbIdentity > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .dbIdentity strong { overflow: hidden; font-size: 15px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.dbName { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.dbName > strong { min-width: 0; flex: 0 1 auto; }
+.dbNameIcons { display: flex; flex: 0 0 auto; align-items: center; gap: 2px; }
+.dbNameIcons img { display: block; width: 18px; height: 18px; object-fit: contain; }
 .dbIdentity small { overflow: hidden; color: #8a94a1; font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
-.dbRow .traits { flex-wrap: nowrap; gap: 4px; overflow: hidden; }
-.dbRow .traits img { display: block; flex: 0 0 auto; }
+/* Abilities have 1-4 icons, so 98px always fits them without clipping. */
+.dbAbilities { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.dbAbilities img { display: block; width: 22px; height: 22px; flex: 0 0 auto; object-fit: contain; }
 .rowEffects { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; white-space: nowrap; }
 .rowEffects > * { flex: 0 0 auto; }
 .rowMore { padding: 0 4px; color: #8a94a1; font-size: 12px; font-weight: 800; }
@@ -348,13 +353,13 @@
 .pageSize .dbSegment button { min-width: 38px; height: 28px; padding: 0 9px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
 
 @media (max-width: 1399px) {
-  .dbHead, .dbRow { grid-template-columns: 200px 92px 58px minmax(0, 1fr) 206px 16px; }
+  .dbHead, .dbRow { grid-template-columns: 250px 98px 58px minmax(0, 1fr) 206px 16px; }
   .dbHead > span:nth-child(6), .dbArtifact { display: none; }
 }
 @media (max-width: 999px) {
   .dbSearch { flex: 1 1 100%; width: auto; }
   .dbHead, .dbRow { grid-template-columns: minmax(0, 1fr) 58px 206px 16px; }
-  .dbHead > span:nth-child(2), .dbHead > span:nth-child(4), .dbRow .traits, .dbRow > span[data-testid^='catalog-leader'] { display: none; }
+  .dbHead > span:nth-child(2), .dbHead > span:nth-child(4), .dbRow > .dbAbilities, .dbRow > span[data-testid^='catalog-leader'] { display: none; }
   .register > .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {

@@ -13,7 +13,7 @@ describe('personal character ledger', () => {
     expect(html.includes('즐겨찾기')).toBe(false);
     expect(html.includes('보유 캐릭')).toBe(false);
     // Instinct has its own column with icon + two-letter name; the uru card drops the edit hint.
-    expect(html).toContain('<th scope="col">천성</th>');
+    expect(html).toContain('<th scope="col">능력</th><th scope="col">천성</th>');
     expect(html).toMatch(/title="천성 · (정의|냉혹|질서|파멸)"/);
     expect(html.includes('편집에서 채우기')).toBe(false);
     expect(html.includes('장착 없음')).toBe(false);
