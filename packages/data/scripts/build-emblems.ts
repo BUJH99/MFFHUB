@@ -11,12 +11,14 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 const audit = 'output/asset-audit/thanosvibs-emblems';
 const sheets = 'output/mff-sheet-assets/MFF-Sheets-Assets/assets/emblems';
 const manifestPath = 'packages/data/asset-overrides.json';
+// Collections THANO$VIB$ does not have yet, read from in-game screenshots.
+const supplementPath = 'packages/data/emblem-supplement.json';
 const readText = (file: string) => readFile(path.join(root, file), 'utf8').then(text => text.replace(/^\uFEFF/, ''));
 const readJson = async <T,>(file: string) => JSON.parse(await readText(file)) as T;
 const json = (value: unknown) => JSON.stringify(value, null, 2) + '\n';
 
 const buffLabels: Record<string, string> = {
-  'All Basic Attacks': '모든 기본 공격력',
+  'All Basic Attacks': '모든 일반 공격력',
   'All Element Damage': '모든 속성 피해량',
   'All Resistances': '모든 저항력',
   'Basic Damage Dealt to Aliens': '외계인 대상 기본 피해량 증가',
@@ -38,10 +40,11 @@ const buffLabels: Record<string, string> = {
   'Decreases Basic Damage Received from Males': '남성에게 받는 기본 피해량 감소',
   'Decreases Basic Damage Received from Strong Ability': '괴력 능력 대상에게 받는 기본 피해량 감소',
   'Decreases Basic Damage Received from Villains': '슈퍼 빌런에게 받는 기본 피해량 감소',
-  Dodge: '회피율', 'Energy Attack': '에너지 공격력', 'Fire Damage': '화염 피해량', HP: '최대 생명력',
-  'Ignore Dodge': '회피 무시', 'Instinct Attack': '본능 공격력', 'Lightning Damage': '전격 피해량',
+  Dodge: '회피율', 'Energy Attack': '에너지 공격력', 'Fire Damage': '화염 피해량', HP: '생명력',
+  'Ignore Dodge': '회피 무시', 'Instinct Attack': '천성 공격력', 'Lightning Damage': '전기 피해량',
   'Mind Damage': '정신 피해량', 'Movement Speed': '이동 속도', 'Physical Attack': '물리 공격력',
   'Poison Damage': '독 피해량', 'Recovery Rate': '회복률',
+  'Physical Defense': '물리 방어력', 'Energy Defense': '에너지 방어력', 'All Basic Defenses': '모든 일반 방어력',
 };
 
 const farmingLabels: Record<string, string> = {
@@ -97,6 +100,14 @@ type SourceCollection = {
 type ReviewedAsset = { id: string; category: string; nameKo: string; nameEn: string; sheet: { cell: string; sha256: string }; preferred?: { publicUrl: string; sha256: string } };
 type EmblemStatic = { modes: Record<string, string>; farming: Record<string, string>; buffs: Record<string, [string, string[], string[]?]> };
 type SourceLevel = { level: number; stars: number } & Record<`${'data' | 'kits' | 'gold'}_${'cost' | 'cumulative'}`, number>;
+type Supplement = {
+  collections: { id: EmblemCollection['id']; nameKo: string; nameEn: string; modeScope: EmblemCollection['modeScope']; emblemCount: number }[];
+  collectionLogos: Partial<Record<EmblemCollection['id'], string>>;
+  unaffiliatedLogo: string;
+  emblems: (Pick<Emblem, 'id' | 'nameKo' | 'nameEn' | 'rarity' | 'modeScope' | 'buffEn' | 'buffCategory' | 'levels'>
+    & { verified: { level: number; value: number }; levelsEstimated: boolean })[];
+};
+const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
 function translate(labels: Record<string, string>, name: string) {
   const label = labels[name];
@@ -105,13 +116,14 @@ function translate(labels: Record<string, string>, name: string) {
 }
 
 async function main() {
-  const [source, collectionSource, levels, staticData, csv, manifestText] = await Promise.all([
+  const [source, collectionSource, levels, staticData, csv, manifestText, supplement] = await Promise.all([
     readJson<SourceEmblem[]>(`${audit}/emblems.json`),
     readJson<SourceCollection[]>(`${audit}/emblems-collections.json`),
     readJson<SourceLevel[]>(`${audit}/emblems-levels.json`),
     readJson<EmblemStatic>(`${audit}/emblems-static.json`),
     readText(`${audit}/emblem-matches.csv`),
     readText(manifestPath),
+    readJson<Supplement>(supplementPath),
   ]);
   const manifest = JSON.parse(manifestText) as { reviewed: { assets: ReviewedAsset[] } };
   const [columns, ...rows] = parseCsv(csv);
@@ -119,7 +131,9 @@ async function main() {
     const match = Object.fromEntries(columns.map((column, index) => [column, row[index]]));
     return [Number(match.emblem_id), match];
   }));
-  const reviewed = new Map(manifest.reviewed.assets.filter(asset => asset.category === 'emblems').map(asset => [asset.id, asset]));
+  const supplementIds = new Set(supplement.emblems.map(emblem => emblem.id));
+  const reviewedEmblems = new Map(manifest.reviewed.assets.filter(asset => asset.category === 'emblems').map(asset => [asset.id, asset]));
+  const reviewed = new Map([...reviewedEmblems].filter(([id]) => !supplementIds.has(id) && !id.startsWith('emblem-collection-')));
   const materials = Object.fromEntries(manifest.reviewed.assets.filter(asset => asset.category === 'materials').map(asset => [asset.nameEn, asset.nameKo]));
   assert.equal(source.length, 63);
   assert.equal(matches.size, source.length);
@@ -182,7 +196,43 @@ async function main() {
     assert(emblem.farmingSources.length > 0, id);
     return { asset, preferred, bytes, emblem };
   }));
-  assert.equal(new Set(assets.map(({ emblem }) => emblem.id)).size, 63);
+  // Supplement: verified against its reviewed image record and the one level read in game.
+  const verifiedPublic = async (publicUrl: string, label: string) => {
+    const review = [...reviewedEmblems.values()].find(asset => asset.preferred?.publicUrl === publicUrl);
+    assert(review?.preferred, `Missing reviewed image for ${label}`);
+    const bytes = await readFile(path.join(root, 'apps/web/public', publicUrl));
+    assert.equal(sha(bytes), review.preferred.sha256, label);
+    return review;
+  };
+  assert.equal(supplement.collections.length, 1, 'Supplement emblems belong to one collection');
+  for (const entry of supplement.collections) {
+    assert(!collections.some(collection => collection.id === entry.id), entry.id);
+    collections.push({ ...entry, maxStars: entry.emblemCount * 6, passiveRewards: [], unlockRewards: [] });
+  }
+  for (const collection of collections) {
+    const logoUrl = supplement.collectionLogos[collection.id];
+    assert(logoUrl, `Missing logo for ${collection.id}`);
+    await verifiedPublic(logoUrl, collection.id);
+    collection.logoUrl = logoUrl;
+  }
+  await verifiedPublic(supplement.unaffiliatedLogo, 'WBL+ logo');
+  const supplementCollection = supplement.collections[0].id;
+  const extra: Emblem[] = await Promise.all(supplement.emblems.map(async (entry, index) => {
+    const { id, nameKo, nameEn, rarity, modeScope, buffEn, buffCategory, levels: values, verified, levelsEstimated } = entry;
+    const imageUrl = `/mff-assets/emblems/${id}.png`;
+    const review = await verifiedPublic(imageUrl, id);
+    assert.deepEqual([review.nameKo, review.nameEn], [nameKo, nameEn], id);
+    assert(rarityOrder.includes(rarity), id);
+    assert.equal(values.length, 60, id);
+    assert.equal(values[verified.level - 1], verified.value, id);
+    assert.equal(modeScope === 'all', rarity === 'Mythic', id);
+    return {
+      id, numericId: source.length + index + 1, nameKo, nameEn, imageUrl, rarity, collectionId: supplementCollection, modeScope,
+      buffEn, buffKo: translate(buffLabels, buffEn), buffCategory, farmingSources: [], levels: values, ...(levelsEstimated ? { levelsEstimated } : {}),
+    };
+  }));
+  assert.equal(extra.length, supplement.collections.reduce((sum, entry) => sum + entry.emblemCount, 0));
+  assert.equal(new Set([...assets.map(({ emblem }) => emblem.id), ...extra.map(emblem => emblem.id)]).size, source.length + extra.length);
   assert.equal(levels.length, 60);
   const levelTable: EmblemLevel[] = levels.map((row, index) => {
     assert.equal(row.level, index + 1);
@@ -191,10 +241,10 @@ async function main() {
       kitsCost: row.kits_cost, kitsCumulative: row.kits_cumulative, goldCost: row.gold_cost, goldCumulative: row.gold_cumulative,
     };
   });
-  const collectionOrder = [...collectionNames.map(item => item.id), 'none'];
-  const emblems = assets.map(item => item.emblem).sort((a, b) => collectionOrder.indexOf(a.collectionId) - collectionOrder.indexOf(b.collectionId)
+  const collectionOrder = [...collections.map(item => item.id), 'none'];
+  const emblems = [...assets.map(item => item.emblem), ...extra].sort((a, b) => collectionOrder.indexOf(a.collectionId) - collectionOrder.indexOf(b.collectionId)
     || rarityOrder.indexOf(a.rarity) - rarityOrder.indexOf(b.rarity) || a.numericId - b.numericId);
-  const dataset: EmblemDataset = { emblems, collections, levelTable };
+  const dataset: EmblemDataset = { emblems, collections, levelTable, unaffiliatedLogoUrl: supplement.unaffiliatedLogo };
 
   // Replace only the reviewed emblem records, preserving all other manifest bytes.
   const newline = manifestText.includes('\r\n') ? '\r\n' : '\n';
@@ -210,7 +260,7 @@ async function main() {
   await Promise.all(assets.map(({ emblem, bytes }) => writeFile(path.join(root, 'apps/web/public', emblem.imageUrl), bytes)));
   await writeFile(path.join(root, manifestPath), nextManifest);
   await writeFile(path.join(root, 'packages/data/generated/emblems.json'), json(dataset));
-  console.log(`Verified and copied ${assets.length} emblem PNGs and generated ${collections.length} collections and ${levelTable.length} level rows.`);
+  console.log(`Verified and copied ${assets.length} emblem PNGs, added ${extra.length} supplement emblems, and generated ${collections.length} collections and ${levelTable.length} level rows.`);
 }
 
 main().catch((error: unknown) => { console.error(error); process.exitCode = 1; });

@@ -866,6 +866,16 @@
         }
       },
       {
+        "id": "emblem-icon",
+        "category": "items",
+        "nameKo": "엠블럼 아이콘",
+        "nameEn": "Emblem icon",
+        "preferred": {
+          "publicUrl": "/mff-assets/items/emblem-icon.png",
+          "sha256": "bdd43125b307b15b73e4b755c456bce280e695ade5bda28012b6156f8275204c"
+        }
+      },
+      {
         "id": "selector-plus6-sword-of-the-unknown",
         "category": "items",
         "nameKo": "+6 미지의 소드 선택권",
@@ -3241,6 +3251,296 @@
         "preferred": {
           "publicUrl": "/mff-assets/emblems/emblem-taskmaster.png",
           "sha256": "37cd8b93d815d88b7be32ceded891d08d0d4faf3efca4e26fb96a0c8b74d3b7d"
+        }
+      },
+      {
+        "id": "emblem-green-scar-bruce-banner",
+        "category": "emblems",
+        "nameKo": "그린 스카 (브루스 배너)",
+        "nameEn": "Green Scar (Bruce Banner)",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-green-scar-bruce-banner.png",
+          "sha256": "52b8ab68eca2d871a6e27510c1b09a5cb2a2a6eb77c38efddf3461ce306812ae"
+        }
+      },
+      {
+        "id": "emblem-abomination-emil-blonsky",
+        "category": "emblems",
+        "nameKo": "어보미네이션 (에밀 블론스키)",
+        "nameEn": "Abomination (Emil Blonsky)",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-abomination-emil-blonsky.png",
+          "sha256": "4333b193a7363267aa0b1145be5e5a8e7addd5618f091e10d31f169192a8f682"
+        }
+      },
+      {
+        "id": "emblem-she-hulk-jennifer-walters",
+        "category": "emblems",
+        "nameKo": "쉬헐크 (제니퍼 월터스)",
+        "nameEn": "She-Hulk (Jennifer Walters)",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-she-hulk-jennifer-walters.png",
+          "sha256": "43989ccaa50585aadb0fb932f60103dc56cee95c05b754aa706b243c88561847"
+        }
+      },
+      {
+        "id": "emblem-hulk-amadeus-cho",
+        "category": "emblems",
+        "nameKo": "헐크 (아마데우스 조)",
+        "nameEn": "Hulk (Amadeus Cho)",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-hulk-amadeus-cho.png",
+          "sha256": "dcfb94d2f59cfd1a9181ad6cd81d178c0faf096396c0d0dafc99049175e082f7"
+        }
+      },
+      {
+        "id": "emblem-devil-hulk-brian-banner",
+        "category": "emblems",
+        "nameKo": "데빌 헐크 (브라이언 배너)",
+        "nameEn": "Devil Hulk (Brian Banner)",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-devil-hulk-brian-banner.png",
+          "sha256": "f7b45c7b5d29bef6d5a4679e2f84b1c3a273b29a25308ae952460bbf47ad6406"
+        }
+      },
+      {
+        "id": "emblem-red-harpy-betty-ross",
+        "category": "emblems",
+        "nameKo": "레드 하피 (베티 로스)",
+        "nameEn": "Red Harpy (Betty Ross)",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-red-harpy-betty-ross.png",
+          "sha256": "ddeb9461adc38c02dd83a5bfcc77ab375a2d3fc909d904b56b30b1450b871c29"
+        }
+      },
+      {
+        "id": "emblem-maestro-bruce-banner",
+        "category": "emblems",
+        "nameKo": "마에스트로 (브루스 배너)",
+        "nameEn": "Maestro (Bruce Banner)",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-maestro-bruce-banner.png",
+          "sha256": "546900a0362e08fb4e0349df274355623058d92add764efede5370b030866712"
+        }
+      },
+      {
+        "id": "emblem-leader",
+        "category": "emblems",
+        "nameKo": "리더",
+        "nameEn": "Leader",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-leader.png",
+          "sha256": "f67e6db77fcc922f889010e25e1b77b02aab1665d814c82e5dae2155d7ccb2b9"
+        }
+      },
+      {
+        "id": "emblem-red-hulk-thaddeus-ross",
+        "category": "emblems",
+        "nameKo": "레드 헐크 (새디어스 로스)",
+        "nameEn": "Red Hulk (Thaddeus Ross)",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-red-hulk-thaddeus-ross.png",
+          "sha256": "7da2abadc9b22b4cc3ec37ed4ab891eccc2fbbe6f8e1d7d943b8a3adf984209f"
+        }
+      },
+      {
+        "id": "emblem-red-she-hulk-betty-ross",
+        "category": "emblems",
+        "nameKo": "레드 쉬헐크 (베티 로스)",
+        "nameEn": "Red She-Hulk (Betty Ross)",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-red-she-hulk-betty-ross.png",
+          "sha256": "d3b1ecadbd9d72790f453d06e81d7fdd1052cda0670d4509d1aa37fae1815f1f"
+        }
+      },
+      {
+        "id": "emblem-she-hulk-lyra",
+        "category": "emblems",
+        "nameKo": "쉬헐크 (라이라)",
+        "nameEn": "She-Hulk (Lyra)",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-she-hulk-lyra.png",
+          "sha256": "47fab338eb46b14083f3b72479c79da20faed858984d98bbf04067fddc7e249d"
+        }
+      },
+      {
+        "id": "emblem-brian-banner",
+        "category": "emblems",
+        "nameKo": "브라이언 배너",
+        "nameEn": "Brian Banner",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-brian-banner.png",
+          "sha256": "d4c3104aceffcac5386b8add4ed9689227fd86624ba3ebcab58cffc6c0dc0f6c"
+        }
+      },
+      {
+        "id": "emblem-caiera",
+        "category": "emblems",
+        "nameKo": "케이에라",
+        "nameEn": "Caiera",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-caiera.png",
+          "sha256": "c0cc223be06774600454e8539cef162b95f91679d20cd13835dbdd97ad6f9e42"
+        }
+      },
+      {
+        "id": "emblem-jennifer-walters",
+        "category": "emblems",
+        "nameKo": "제니퍼 월터스",
+        "nameEn": "Jennifer Walters",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-jennifer-walters.png",
+          "sha256": "dee3a035ad60baea190d4fb098c771c8f51862c1d1b5db6b1d0091864e527002"
+        }
+      },
+      {
+        "id": "emblem-amadeus-cho",
+        "category": "emblems",
+        "nameKo": "아마데우스 조",
+        "nameEn": "Amadeus Cho",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-amadeus-cho.png",
+          "sha256": "3d6df36e048b6747151cf5c2b94e45e043d33d48b54889e95b85347b446c85a1"
+        }
+      },
+      {
+        "id": "emblem-skaar",
+        "category": "emblems",
+        "nameKo": "스카",
+        "nameEn": "Skaar",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-skaar.png",
+          "sha256": "1d6517f44b86a18c96999869fc039853bdf0d9557e53044ba618a2e67daac8bf"
+        }
+      },
+      {
+        "id": "emblem-bruce-banner",
+        "category": "emblems",
+        "nameKo": "브루스 배너",
+        "nameEn": "Bruce Banner",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-bruce-banner.png",
+          "sha256": "03079c9fa923be8cd2e6e86b13e8e6151352ff66e34fa7bb4b56f0c3a85a35cd"
+        }
+      },
+      {
+        "id": "emblem-rebecca-banner",
+        "category": "emblems",
+        "nameKo": "레베카 배너",
+        "nameEn": "Rebecca Banner",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-rebecca-banner.png",
+          "sha256": "ecbff8b650223737d78c5abea589dd1e79dd2a4a488e93f138cc90178ddd88d8"
+        }
+      },
+      {
+        "id": "emblem-thundra",
+        "category": "emblems",
+        "nameKo": "썬드라",
+        "nameEn": "Thundra",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-thundra.png",
+          "sha256": "df3d0eba7e03de1f6fbf61c01dc92b65d584400f1d26fa3045cc963c0eeee894"
+        }
+      },
+      {
+        "id": "emblem-hiro-kala",
+        "category": "emblems",
+        "nameKo": "히로-칼라",
+        "nameEn": "Hiro-Kala",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-hiro-kala.png",
+          "sha256": "22af4e7b2b157adc71081a77cde9660587e411908437e95e85e963a3c1c2d1df"
+        }
+      },
+      {
+        "id": "emblem-emil-blonsky",
+        "category": "emblems",
+        "nameKo": "에밀 블론스키",
+        "nameEn": "Emil Blonsky",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-emil-blonsky.png",
+          "sha256": "68e5745baa56a4d570fc50647353528ca8fc195d5645cb5245e05918e4f43423"
+        }
+      },
+      {
+        "id": "emblem-thaddeus-ross",
+        "category": "emblems",
+        "nameKo": "새디어스 로즈",
+        "nameEn": "Thaddeus Ross",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-thaddeus-ross.png",
+          "sha256": "0d924a7e74fa7524658d2ab8ee32aa8dc907d388965575d9bbb1b9422a5f29db"
+        }
+      },
+      {
+        "id": "emblem-betty-ross",
+        "category": "emblems",
+        "nameKo": "베티 로스",
+        "nameEn": "Betty Ross",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-betty-ross.png",
+          "sha256": "e06480c6d774f1c79a861994cf35e4e339ac6fddc2c24a377b6de916f8ff05ab"
+        }
+      },
+      {
+        "id": "emblem-mr-fixit-bruce-banner",
+        "category": "emblems",
+        "nameKo": "미스터 픽싯 (브루스 배너)",
+        "nameEn": "Mr. Fixit (Bruce Banner)",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/emblem-mr-fixit-bruce-banner.png",
+          "sha256": "6cb67952520037f22499d51717f1ca7ddee3bb31d1234f65b0413b87ad153409"
+        }
+      },
+      {
+        "id": "emblem-collection-amazing-spider-man",
+        "category": "emblems",
+        "nameKo": "어메이징 스파이더맨 로고",
+        "nameEn": "The Amazing Spider-Man logo",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/collections/amazing-spider-man.webp",
+          "sha256": "959a1aeb68210879b484862aeddde3ad908938ca67087595b3caaf818a5a6877"
+        }
+      },
+      {
+        "id": "emblem-collection-iron-man",
+        "category": "emblems",
+        "nameKo": "아이언맨 로고",
+        "nameEn": "Iron Man logo",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/collections/iron-man.webp",
+          "sha256": "400b3eede204fd00929d778d4bb379868ff958beef4bc03d53e2d5acb043da2e"
+        }
+      },
+      {
+        "id": "emblem-collection-shield",
+        "category": "emblems",
+        "nameKo": "S.H.I.E.L.D. 로고",
+        "nameEn": "S.H.I.E.L.D. logo",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/collections/shield.webp",
+          "sha256": "157308b9776f94c544f847df87055ae6fab51500fb33e896e2f67e0206f6a1e3"
+        }
+      },
+      {
+        "id": "emblem-collection-incredible-hulks",
+        "category": "emblems",
+        "nameKo": "인크레더블 헐크스 로고",
+        "nameEn": "The Incredible Hulks logo",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/collections/incredible-hulks.webp",
+          "sha256": "07c4e72368dfba94782b86e617b37944f5bf64c26354582dcd15caf85be431d8"
+        }
+      },
+      {
+        "id": "emblem-collection-wbl-plus",
+        "category": "emblems",
+        "nameKo": "타노스와 아웃라이더 로고 (WBL+)",
+        "nameEn": "Thanos and His Outriders logo (WBL+)",
+        "preferred": {
+          "publicUrl": "/mff-assets/emblems/collections/wbl-plus.webp",
+          "sha256": "b41fe8e583378fd96ae6fc51a2f471c6cba63baccfcb65cb168498f2e1904377"
         }
       },
       {

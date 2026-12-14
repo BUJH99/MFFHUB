@@ -134,7 +134,7 @@ describe('AccountSectionHeader summary card', () => {
     ['team', '/mff-assets/items/team-up-token-selector.webp'],
     ['ctp', '/mff-assets/sheets/ctp/ctp-selector-brilliant.png'],
     ['artifact', '/mff-assets/items/artifact-selector.png'],
-    ['emblem', '/mff-assets/emblems/emblem-spider-man-peter-parker.png'],
+    ['emblem', '/mff-assets/items/emblem-icon.png'],
   ] as const)('renders the in-game selector image for %s as decoration', (icon, src) => {
     const html = render({ ...cardProps, icon });
     expect(html).toContain(`data-icon="${icon}" aria-hidden="true"><img src="${src}" alt=""`);

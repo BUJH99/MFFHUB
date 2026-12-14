@@ -10,15 +10,17 @@ export const emblemInventoryStorageKey = 'mff-data-hub:emblem-inventory:v1';
 export const emblemRarityLabels = {
   Mythic: '신화', Legendary: '전설', Heroic: '영웅', Rare: '희귀', Advanced: '고급', Normal: '일반',
 } satisfies Record<EmblemRarity, string>;
-export const emblemCollectionIds = ['amazing-spider-man', 'iron-man', 'shield', 'none'] as const;
+export const emblemCollectionIds = ['amazing-spider-man', 'iron-man', 'shield', 'incredible-hulks', 'none'] as const satisfies readonly EmblemCollectionId[];
+const collectionName = (id: Exclude<EmblemCollectionId, 'none'>) => emblemCollections.find(collection => collection.id === id)?.nameKo ?? id;
 export const emblemCollectionLabels = {
-  'amazing-spider-man': emblemCollections[0].nameKo,
-  'iron-man': emblemCollections[1].nameKo,
-  shield: emblemCollections[2].nameKo,
+  'amazing-spider-man': collectionName('amazing-spider-man'),
+  'iron-man': collectionName('iron-man'),
+  shield: collectionName('shield'),
+  'incredible-hulks': collectionName('incredible-hulks'),
   none: 'WBL+ (무소속)',
 } satisfies Record<EmblemCollectionId, string>;
 export const emblemModeLabels = {
-  all: '모든 모드', 'world-boss': '월드 보스', timeline: '타임라인 배틀', 'dimension-rift': '차원의 틈',
+  all: '모든 콘텐츠', 'world-boss': '월드 보스', timeline: '타임라인 배틀', 'dimension-rift': '차원의 틈', alliance: '얼라이언스 배틀',
 } satisfies Record<EmblemModeScope, string>;
 export const emblemBuffCategoryLabels = { offensive: '공격형', defensive: '방어형' } satisfies Record<EmblemBuffCategory, string>;
 export const emblemStarMilestones = [0, 1, 20, 30, 40, 50, 60] as const;
@@ -119,10 +121,11 @@ export function summarizeEmblemInventory(levels: EmblemLevels) {
     nextUnlockReward: undefined, starsRemaining: 0, unlockedCount: 0, totalUnlockCount: 0,
   });
   const collections: Record<EmblemCollectionId, CollectionProgress> = {
-    'amazing-spider-man': initialCollection(), 'iron-man': initialCollection(), shield: initialCollection(), none: initialCollection(),
+    'amazing-spider-man': initialCollection(), 'iron-man': initialCollection(), shield: initialCollection(),
+    'incredible-hulks': initialCollection(), none: initialCollection(),
   };
   const statMaps: Record<EmblemModeScope, Map<string, EmblemStat>> = {
-    all: new Map(), 'world-boss': new Map(), timeline: new Map(), 'dimension-rift': new Map(),
+    all: new Map(), 'world-boss': new Map(), timeline: new Map(), 'dimension-rift': new Map(), alliance: new Map(),
   };
   const investedMaterials: EmblemMaterials = { data: 0, kits: 0, gold: 0 };
   const maxStars = getEmblemStars(emblemMaxLevel);
@@ -174,6 +177,7 @@ export function summarizeEmblemInventory(levels: EmblemLevels) {
   const statsByMode = {
     all: sortedStats(statMaps.all), 'world-boss': sortedStats(statMaps['world-boss']),
     timeline: sortedStats(statMaps.timeline), 'dimension-rift': sortedStats(statMaps['dimension-rift']),
+    alliance: sortedStats(statMaps.alliance),
   };
   return {
     ownedCount, totalCount: emblemCatalog.length, totalStars, maxTotalStars: emblemCatalog.length * maxStars,

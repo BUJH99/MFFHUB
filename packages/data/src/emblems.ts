@@ -1,14 +1,15 @@
 import dataset from '../generated/emblems.json';
 
 export type EmblemRarity = 'Normal' | 'Advanced' | 'Rare' | 'Heroic' | 'Legendary' | 'Mythic';
-export type EmblemCollectionId = 'amazing-spider-man' | 'iron-man' | 'shield' | 'none';
-export type EmblemModeScope = 'all' | 'timeline' | 'world-boss' | 'dimension-rift';
+export type EmblemCollectionId = 'amazing-spider-man' | 'iron-man' | 'shield' | 'incredible-hulks' | 'none';
+export type EmblemModeScope = 'all' | 'timeline' | 'world-boss' | 'dimension-rift' | 'alliance';
 export type EmblemBuffCategory = 'offensive' | 'defensive';
 
 export type Emblem = {
   id: string;
   numericId: number;
-  emblemId: number;
+  /** Game emblem ID from THANO$VIB$; absent for emblems added from in-game screenshots (emblem-supplement.json). */
+  emblemId?: number;
   nameKo: string;
   nameEn: string;
   imageUrl: string;
@@ -20,6 +21,8 @@ export type Emblem = {
   buffCategory: EmblemBuffCategory;
   farmingSources: readonly string[];
   levels: readonly number[];
+  /** True when only one level was read in game and the rest follow a same-rarity curve. */
+  levelsEstimated?: boolean;
 };
 
 export type EmblemReward = { rewardEn: string; rewardKo: string; qty: number };
@@ -36,6 +39,7 @@ export type EmblemCollection = {
   modeScope: Exclude<EmblemModeScope, 'all'>;
   emblemCount: number;
   maxStars: number;
+  logoUrl?: string;
   passiveRewards: readonly EmblemPassiveReward[];
   unlockRewards: readonly EmblemUnlockReward[];
 };
@@ -55,10 +59,12 @@ export type EmblemDataset = {
   emblems: readonly Emblem[];
   collections: readonly EmblemCollection[];
   levelTable: readonly EmblemLevel[];
+  /** Logo for the WBL+ emblems that belong to no collection (Thanos and His Outriders). */
+  unaffiliatedLogoUrl?: string;
 };
 
 // The offline generator validates the JSON against the reviewed source records.
-const { emblems: emblemCatalog, collections: emblemCollections, levelTable: emblemLevelTable } = dataset as EmblemDataset;
+const { emblems: emblemCatalog, collections: emblemCollections, levelTable: emblemLevelTable, unaffiliatedLogoUrl: emblemUnaffiliatedLogoUrl } = dataset as EmblemDataset;
 const emblemById: ReadonlyMap<string, Emblem> = new Map(emblemCatalog.map(emblem => [emblem.id, emblem]));
 
-export { emblemCatalog, emblemCollections, emblemLevelTable, emblemById };
+export { emblemCatalog, emblemCollections, emblemLevelTable, emblemById, emblemUnaffiliatedLogoUrl };

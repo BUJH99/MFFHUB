@@ -1,4 +1,4 @@
-import { emblemById, emblemCatalog, emblemCollections, emblemLevelTable } from '@mff-data-hub/data';
+import { emblemById, emblemCatalog, emblemCollections, emblemLevelTable, emblemUnaffiliatedLogoUrl } from '@mff-data-hub/data';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryStorage } from '../test/memoryStorage';
 import { accountStorage, getAccountScope, getAccountStorageKey, isCurrentAccountScope, setAccountScope, subscribeScopedAccountData } from './accountStorage';
@@ -93,8 +93,9 @@ describe('emblem levels and collections', () => {
     expect(after.investedMaterials).toEqual({ data: 4180, kits: 2100, gold: 28_500_000 });
 
     const full = summarizeEmblemInventory(Object.fromEntries(emblemCatalog.map(emblem => [emblem.id, 60])));
-    expect(full).toMatchObject({ ownedCount: 63, totalCount: 63, totalStars: 378, maxTotalStars: 378, collectionStars: 348,
-      maxCollectionStars: 348, allModeOwnedCount: 7, allModeTotalCount: 7, totalPassiveLevel: 18, maxPassiveLevel: 18 });
+    expect(full).toMatchObject({ ownedCount: 87, totalCount: 87, totalStars: 522, maxTotalStars: 522, collectionStars: 492,
+      maxCollectionStars: 492, allModeOwnedCount: 9, allModeTotalCount: 9, totalPassiveLevel: 18, maxPassiveLevel: 18 });
+    expect(full.collections['incredible-hulks']).toMatchObject({ ownedCount: 24, stars: 144, maxStars: 144, totalUnlockCount: 0 });
     expect(full.collections.shield).toMatchObject({ activePassiveLevel: 6, nextUnlockReward: undefined, starsRemaining: 0, unlockedCount: 17 });
   });
 
@@ -114,7 +115,7 @@ describe('emblem levels and collections', () => {
     expect(emblemCatalog.filter(emblem => emblem.collectionId === 'none').map(({ id, modeScope }) => [id, modeScope])).toEqual([
       ['emblem-corvus-glaive', 'all'], [ebony, 'all'], [thanos, 'all'], [proxima, 'world-boss'], [dwarf, 'world-boss'],
     ]);
-    expect(emblemCatalog.filter(emblem => emblem.modeScope === 'all')).toHaveLength(7);
+    expect(emblemCatalog.filter(emblem => emblem.modeScope === 'all')).toHaveLength(9);
     for (const emblem of emblemCatalog) {
       const mode = emblemCollections.find(collection => collection.id === emblem.collectionId)?.modeScope ?? 'world-boss';
       expect(emblem.modeScope).toBe(emblem.rarity === 'Mythic' ? 'all' : mode);
@@ -122,13 +123,21 @@ describe('emblem levels and collections', () => {
   });
 
   it('contains every reviewed emblem, buff, reward and level without mojibake', () => {
-    expect(emblemById.size).toBe(63);
-    expect([...emblemCatalog].sort((a, b) => a.numericId - b.numericId).map(emblem => emblem.emblemId)).toEqual(Array.from({ length: 63 }, (_, index) => 32_000_001 + index));
-    expect(new Set(emblemCatalog.map(emblem => emblem.buffEn)).size).toBe(34);
-    expect(emblemCatalog.every(emblem => emblem.levels.length === 60 && emblem.farmingSources.length > 0)).toBe(true);
+    expect(emblemById.size).toBe(87);
+    const sourced = emblemCatalog.filter(emblem => emblem.emblemId !== undefined);
+    expect(sourced.sort((a, b) => a.numericId - b.numericId).map(emblem => emblem.emblemId)).toEqual(Array.from({ length: 63 }, (_, index) => 32_000_001 + index));
+    expect(new Set(emblemCatalog.map(emblem => emblem.buffEn)).size).toBe(37);
+    expect(emblemCatalog.every(emblem => emblem.levels.length === 60)).toBe(true);
+    expect(sourced.every(emblem => emblem.farmingSources.length > 0)).toBe(true);
     expect(emblemCollections.map(collection => [collection.nameEn, collection.emblemCount, collection.maxStars, collection.passiveRewards.length, collection.unlockRewards.length])).toEqual([
-      ['AMAZING SPIDER-MAN', 23, 138, 6, 23], ['IRON MAN', 18, 108, 6, 18], ['S.H.I.E.L.D.', 17, 102, 6, 17],
+      ['AMAZING SPIDER-MAN', 23, 138, 6, 23], ['IRON MAN', 18, 108, 6, 18], ['S.H.I.E.L.D.', 17, 102, 6, 17], ['THE INCREDIBLE HULKS', 24, 144, 0, 0],
     ]);
+    expect(emblemCollections.every(collection => collection.logoUrl?.startsWith('/mff-assets/emblems/collections/'))).toBe(true);
+    expect(emblemUnaffiliatedLogoUrl).toBe('/mff-assets/emblems/collections/wbl-plus.webp');
+    const hulks = emblemCatalog.filter(emblem => emblem.collectionId === 'incredible-hulks');
+    expect(hulks).toHaveLength(24);
+    expect(hulks.every(emblem => emblem.emblemId === undefined && emblem.modeScope === (emblem.rarity === 'Mythic' ? 'all' : 'alliance'))).toBe(true);
+    expect(emblemById.get('emblem-skaar')).toMatchObject({ rarity: 'Advanced', buffKo: '냉기 피해량', levels: expect.arrayContaining([1.8]) });
     expect(emblemCollections[0].unlockRewards[0]).toMatchObject({ rewardEn: '6★ Rank Up Ticket', rewardKo: '6★ 진급권' });
     expect(emblemCollections.every(collection => collection.passiveRewards.every(tier => tier.rewards.reduce((sum, reward) => sum + reward.probability, 0) === 100))).toBe(true);
     expect(emblemLevelTable).toHaveLength(60);

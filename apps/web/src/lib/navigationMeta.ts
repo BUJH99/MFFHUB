@@ -55,7 +55,7 @@ export const searchAliases: Partial<Record<Section, string>> = {
   accountTeamUps: '팀업 컬렉션',
   ctpInventory: 'CTP 인벤토리 씨티피 인벤토리',
   artifactInventory: '아티팩트 아티팩트 인벤토리',
-  emblemInventory: '엠블럼 엠블렘 컬렉션 어메이징 스파이더맨 아이언맨 쉴드 WBL+',
+  emblemInventory: '엠블럼 엠블렘 컬렉션 어메이징 스파이더맨 아이언맨 쉴드 인크레더블 헐크스 헐크 WBL+',
   teamBattleArena: '팀배틀 아레나',
   allianceBattle: '얼라이언스 배틀 극한 레전드 얼극 얼레',
   tierList: 'PVE 티어리스트 PVP 티어리스트 Tier List',

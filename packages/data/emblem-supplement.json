@@ -1,0 +1,381 @@
+{
+  "note": "인게임 엠블럼 정보 화면 캡처(2026-12-14)로 확인한 엠블럼. THANO$VIB$ 원본에 없는 컬렉션을 보충. verified = 화면에서 읽은 레벨·수치. levelsEstimated가 false면 같은 등급·효과의 원본 곡선이 화면 수치와 일치, true면 같은 등급 곡선을 화면 수치에 맞춰 비례 추정.",
+  "collections": [
+    {
+      "id": "incredible-hulks",
+      "nameKo": "인크레더블 헐크스",
+      "nameEn": "THE INCREDIBLE HULKS",
+      "modeScope": "alliance",
+      "emblemCount": 24
+    }
+  ],
+  "collectionLogos": {
+    "amazing-spider-man": "/mff-assets/emblems/collections/amazing-spider-man.webp",
+    "iron-man": "/mff-assets/emblems/collections/iron-man.webp",
+    "shield": "/mff-assets/emblems/collections/shield.webp",
+    "incredible-hulks": "/mff-assets/emblems/collections/incredible-hulks.webp"
+  },
+  "unaffiliatedLogo": "/mff-assets/emblems/collections/wbl-plus.webp",
+  "emblems": [
+    {
+      "id": "emblem-green-scar-bruce-banner",
+      "nameKo": "그린 스카 (브루스 배너)",
+      "nameEn": "Green Scar (Bruce Banner)",
+      "rarity": "Mythic",
+      "modeScope": "all",
+      "buffEn": "Instinct Attack",
+      "buffCategory": "offensive",
+      "verified": {
+        "level": 1,
+        "value": 4
+      },
+      "levelsEstimated": false,
+      "levels": [4, 4.2, 4.3, 4.5, 4.7, 4.9, 5, 5.2, 5.4, 6.7, 6.9, 7, 7.2, 7.4, 7.5, 7.7, 7.9, 8, 8.2, 9.5, 9.7, 9.9, 10.1, 10.2, 10.4, 10.6, 10.7, 10.9, 11.1, 12.4, 12.6, 12.7, 12.9, 13.1, 13.3, 13.4, 13.6, 13.8, 13.9, 15.3, 15.4, 15.6, 15.8, 16, 16.1, 16.3, 16.5, 16.6, 16.8, 18.1, 18.3, 18.5, 18.6, 18.8, 19, 19.1, 19.3, 19.5, 19.7, 21]
+    },
+    {
+      "id": "emblem-abomination-emil-blonsky",
+      "nameKo": "어보미네이션 (에밀 블론스키)",
+      "nameEn": "Abomination (Emil Blonsky)",
+      "rarity": "Mythic",
+      "modeScope": "all",
+      "buffEn": "All Basic Attacks",
+      "buffCategory": "offensive",
+      "verified": {
+        "level": 1,
+        "value": 4
+      },
+      "levelsEstimated": false,
+      "levels": [4, 4.2, 4.3, 4.5, 4.7, 4.9, 5, 5.2, 5.4, 6.7, 6.9, 7, 7.2, 7.4, 7.5, 7.7, 7.9, 8, 8.2, 9.5, 9.7, 9.9, 10.1, 10.2, 10.4, 10.6, 10.7, 10.9, 11.1, 12.4, 12.6, 12.7, 12.9, 13.1, 13.3, 13.4, 13.6, 13.8, 13.9, 15.3, 15.4, 15.6, 15.8, 16, 16.1, 16.3, 16.5, 16.6, 16.8, 18.1, 18.3, 18.5, 18.6, 18.8, 19, 19.1, 19.3, 19.5, 19.7, 21]
+    },
+    {
+      "id": "emblem-she-hulk-jennifer-walters",
+      "nameKo": "쉬헐크 (제니퍼 월터스)",
+      "nameEn": "She-Hulk (Jennifer Walters)",
+      "rarity": "Legendary",
+      "modeScope": "alliance",
+      "buffEn": "Physical Attack",
+      "buffCategory": "offensive",
+      "verified": {
+        "level": 1,
+        "value": 5.5
+      },
+      "levelsEstimated": true,
+      "levels": [5.5, 5.7, 6.0, 6.2, 6.4, 6.7, 6.9, 7.1, 7.4, 9.1, 9.3, 9.6, 9.8, 10.1, 10.3, 10.5, 10.8, 11.0, 11.2, 13.0, 13.2, 13.4, 13.7, 13.9, 14.1, 14.4, 14.6, 14.8, 15.1, 16.7, 17.0, 17.2, 17.4, 17.7, 17.9, 18.2, 18.4, 18.6, 18.9, 20.6, 20.8, 21.1, 21.3, 21.5, 21.8, 22.0, 22.2, 22.5, 22.7, 24.4, 24.7, 24.9, 25.1, 25.4, 25.6, 25.8, 26.1, 26.3, 26.6, 28.3]
+    },
+    {
+      "id": "emblem-hulk-amadeus-cho",
+      "nameKo": "헐크 (아마데우스 조)",
+      "nameEn": "Hulk (Amadeus Cho)",
+      "rarity": "Legendary",
+      "modeScope": "alliance",
+      "buffEn": "All Element Damage",
+      "buffCategory": "offensive",
+      "verified": {
+        "level": 1,
+        "value": 5.5
+      },
+      "levelsEstimated": true,
+      "levels": [5.5, 5.7, 6.0, 6.2, 6.4, 6.7, 6.9, 7.1, 7.4, 9.1, 9.3, 9.6, 9.8, 10.1, 10.3, 10.5, 10.8, 11.0, 11.2, 13.0, 13.2, 13.4, 13.7, 13.9, 14.1, 14.4, 14.6, 14.8, 15.1, 16.7, 17.0, 17.2, 17.4, 17.7, 17.9, 18.2, 18.4, 18.6, 18.9, 20.6, 20.8, 21.1, 21.3, 21.5, 21.8, 22.0, 22.2, 22.5, 22.7, 24.4, 24.7, 24.9, 25.1, 25.4, 25.6, 25.8, 26.1, 26.3, 26.6, 28.3]
+    },
+    {
+      "id": "emblem-devil-hulk-brian-banner",
+      "nameKo": "데빌 헐크 (브라이언 배너)",
+      "nameEn": "Devil Hulk (Brian Banner)",
+      "rarity": "Heroic",
+      "modeScope": "alliance",
+      "buffEn": "Poison Damage",
+      "buffCategory": "offensive",
+      "verified": {
+        "level": 1,
+        "value": 4
+      },
+      "levelsEstimated": true,
+      "levels": [4.0, 4.2, 4.4, 4.6, 4.7, 5.0, 5.1, 5.3, 5.4, 6.9, 7.1, 7.3, 7.4, 7.7, 7.8, 8.0, 8.2, 8.4, 8.6, 10.0, 10.2, 10.4, 10.6, 10.7, 11.0, 11.1, 11.3, 11.5, 11.7, 13.1, 13.3, 13.4, 13.7, 13.8, 14.0, 14.2, 14.4, 14.6, 14.7, 16.2, 16.4, 16.6, 16.7, 17.0, 17.1, 17.3, 17.5, 17.7, 17.8, 19.3, 19.4, 19.7, 19.8, 20.0, 20.2, 20.4, 20.6, 20.8, 21.0, 22.4]
+    },
+    {
+      "id": "emblem-red-harpy-betty-ross",
+      "nameKo": "레드 하피 (베티 로스)",
+      "nameEn": "Red Harpy (Betty Ross)",
+      "rarity": "Heroic",
+      "modeScope": "alliance",
+      "buffEn": "Decreases Basic Damage Received from Boss Types",
+      "buffCategory": "defensive",
+      "verified": {
+        "level": 1,
+        "value": 5
+      },
+      "levelsEstimated": false,
+      "levels": [5, 5.2, 5.5, 5.7, 5.9, 6.2, 6.4, 6.6, 6.8, 8.6, 8.9, 9.1, 9.3, 9.6, 9.8, 10, 10.2, 10.5, 10.7, 12.5, 12.7, 13, 13.2, 13.4, 13.7, 13.9, 14.1, 14.4, 14.6, 16.4, 16.6, 16.8, 17.1, 17.3, 17.5, 17.8, 18, 18.2, 18.4, 20.3, 20.5, 20.7, 20.9, 21.2, 21.4, 21.6, 21.9, 22.1, 22.3, 24.1, 24.3, 24.6, 24.8, 25, 25.3, 25.5, 25.7, 26, 26.2, 28]
+    },
+    {
+      "id": "emblem-maestro-bruce-banner",
+      "nameKo": "마에스트로 (브루스 배너)",
+      "nameEn": "Maestro (Bruce Banner)",
+      "rarity": "Heroic",
+      "modeScope": "alliance",
+      "buffEn": "Basic Damage Dealt to Boss Types",
+      "buffCategory": "offensive",
+      "verified": {
+        "level": 1,
+        "value": 4
+      },
+      "levelsEstimated": true,
+      "levels": [4.0, 4.2, 4.4, 4.6, 4.7, 5.0, 5.1, 5.3, 5.4, 6.9, 7.1, 7.3, 7.4, 7.7, 7.8, 8.0, 8.2, 8.4, 8.6, 10.0, 10.2, 10.4, 10.6, 10.7, 11.0, 11.1, 11.3, 11.5, 11.7, 13.1, 13.3, 13.4, 13.7, 13.8, 14.0, 14.2, 14.4, 14.6, 14.7, 16.2, 16.4, 16.6, 16.7, 17.0, 17.1, 17.3, 17.5, 17.7, 17.8, 19.3, 19.4, 19.7, 19.8, 20.0, 20.2, 20.4, 20.6, 20.8, 21.0, 22.4]
+    },
+    {
+      "id": "emblem-leader",
+      "nameKo": "리더",
+      "nameEn": "Leader",
+      "rarity": "Rare",
+      "modeScope": "alliance",
+      "buffEn": "Mind Damage",
+      "buffCategory": "offensive",
+      "verified": {
+        "level": 60,
+        "value": 9
+      },
+      "levelsEstimated": true,
+      "levels": [1.7, 1.8, 1.8, 1.9, 2.0, 2.1, 2.1, 2.2, 2.3, 2.9, 3.0, 3.0, 3.1, 3.2, 3.2, 3.3, 3.4, 3.4, 3.5, 4.1, 4.2, 4.2, 4.3, 4.4, 4.5, 4.5, 4.6, 4.7, 4.8, 5.3, 5.4, 5.4, 5.5, 5.6, 5.7, 5.7, 5.8, 5.9, 6.0, 6.6, 6.6, 6.7, 6.8, 6.9, 6.9, 7.0, 7.1, 7.1, 7.2, 7.8, 7.8, 7.9, 8.0, 8.1, 8.1, 8.2, 8.3, 8.4, 8.4, 9.0]
+    },
+    {
+      "id": "emblem-red-hulk-thaddeus-ross",
+      "nameKo": "레드 헐크 (새디어스 로스)",
+      "nameEn": "Red Hulk (Thaddeus Ross)",
+      "rarity": "Rare",
+      "modeScope": "alliance",
+      "buffEn": "Ignore Dodge",
+      "buffCategory": "offensive",
+      "verified": {
+        "level": 60,
+        "value": 25
+      },
+      "levelsEstimated": true,
+      "levels": [4.8, 5.0, 5.1, 5.4, 5.6, 5.8, 6.0, 6.2, 6.4, 8.0, 8.2, 8.3, 8.6, 8.8, 8.9, 9.2, 9.4, 9.5, 9.8, 11.3, 11.5, 11.8, 12.0, 12.1, 12.4, 12.6, 12.7, 13.0, 13.2, 14.8, 15.0, 15.1, 15.4, 15.6, 15.8, 16.0, 16.2, 16.4, 16.5, 18.2, 18.3, 18.6, 18.8, 19.0, 19.2, 19.4, 19.6, 19.8, 20.0, 21.5, 21.8, 22.0, 22.1, 22.4, 22.6, 22.7, 23.0, 23.2, 23.5, 25.0]
+    },
+    {
+      "id": "emblem-red-she-hulk-betty-ross",
+      "nameKo": "레드 쉬헐크 (베티 로스)",
+      "nameEn": "Red She-Hulk (Betty Ross)",
+      "rarity": "Rare",
+      "modeScope": "alliance",
+      "buffEn": "Lightning Damage",
+      "buffCategory": "offensive",
+      "verified": {
+        "level": 60,
+        "value": 9
+      },
+      "levelsEstimated": true,
+      "levels": [1.7, 1.8, 1.8, 1.9, 2.0, 2.1, 2.1, 2.2, 2.3, 2.9, 3.0, 3.0, 3.1, 3.2, 3.2, 3.3, 3.4, 3.4, 3.5, 4.1, 4.2, 4.2, 4.3, 4.4, 4.5, 4.5, 4.6, 4.7, 4.8, 5.3, 5.4, 5.4, 5.5, 5.6, 5.7, 5.7, 5.8, 5.9, 6.0, 6.6, 6.6, 6.7, 6.8, 6.9, 6.9, 7.0, 7.1, 7.1, 7.2, 7.8, 7.8, 7.9, 8.0, 8.1, 8.1, 8.2, 8.3, 8.4, 8.4, 9.0]
+    },
+    {
+      "id": "emblem-she-hulk-lyra",
+      "nameKo": "쉬헐크 (라이라)",
+      "nameEn": "She-Hulk (Lyra)",
+      "rarity": "Advanced",
+      "modeScope": "alliance",
+      "buffEn": "Physical Defense",
+      "buffCategory": "defensive",
+      "verified": {
+        "level": 60,
+        "value": 18
+      },
+      "levelsEstimated": true,
+      "levels": [5, 5.1, 5.3, 5.4, 5.6, 5.7, 5.8, 6, 6.1, 7.1, 7.2, 7.3, 7.5, 7.6, 7.8, 7.9, 8, 8.2, 8.3, 9.2, 9.4, 9.5, 9.7, 9.8, 9.9, 10.1, 10.2, 10.4, 10.5, 11.4, 11.6, 11.7, 11.9, 12, 12.1, 12.3, 12.4, 12.5, 12.7, 13.6, 13.8, 13.9, 14, 14.2, 14.3, 14.5, 14.6, 14.7, 14.9, 15.8, 16, 16.1, 16.2, 16.4, 16.5, 16.7, 16.8, 16.9, 17.1, 18]
+    },
+    {
+      "id": "emblem-brian-banner",
+      "nameKo": "브라이언 배너",
+      "nameEn": "Brian Banner",
+      "rarity": "Advanced",
+      "modeScope": "alliance",
+      "buffEn": "HP",
+      "buffCategory": "defensive",
+      "verified": {
+        "level": 60,
+        "value": 18
+      },
+      "levelsEstimated": false,
+      "levels": [5, 5.1, 5.3, 5.4, 5.6, 5.7, 5.8, 6, 6.1, 7.1, 7.2, 7.3, 7.5, 7.6, 7.8, 7.9, 8, 8.2, 8.3, 9.2, 9.4, 9.5, 9.7, 9.8, 9.9, 10.1, 10.2, 10.4, 10.5, 11.4, 11.6, 11.7, 11.9, 12, 12.1, 12.3, 12.4, 12.5, 12.7, 13.6, 13.8, 13.9, 14, 14.2, 14.3, 14.5, 14.6, 14.7, 14.9, 15.8, 16, 16.1, 16.2, 16.4, 16.5, 16.7, 16.8, 16.9, 17.1, 18]
+    },
+    {
+      "id": "emblem-caiera",
+      "nameKo": "케이에라",
+      "nameEn": "Caiera",
+      "rarity": "Advanced",
+      "modeScope": "alliance",
+      "buffEn": "Energy Attack",
+      "buffCategory": "offensive",
+      "verified": {
+        "level": 60,
+        "value": 6.5
+      },
+      "levelsEstimated": true,
+      "levels": [1.3, 1.3, 1.4, 1.5, 1.5, 1.6, 1.6, 1.7, 1.7, 2.1, 2.2, 2.3, 2.3, 2.3, 2.4, 2.5, 2.5, 2.6, 2.6, 3.0, 3.0, 3.1, 3.2, 3.2, 3.3, 3.3, 3.4, 3.4, 3.5, 3.9, 3.9, 4.0, 4.0, 4.1, 4.2, 4.2, 4.2, 4.3, 4.4, 4.7, 4.8, 4.9, 4.9, 5.0, 5.0, 5.1, 5.2, 5.2, 5.2, 5.6, 5.7, 5.7, 5.8, 5.8, 5.9, 6.0, 6.0, 6.1, 6.1, 6.5]
+    },
+    {
+      "id": "emblem-jennifer-walters",
+      "nameKo": "제니퍼 월터스",
+      "nameEn": "Jennifer Walters",
+      "rarity": "Advanced",
+      "modeScope": "alliance",
+      "buffEn": "All Basic Defenses",
+      "buffCategory": "defensive",
+      "verified": {
+        "level": 60,
+        "value": 18
+      },
+      "levelsEstimated": true,
+      "levels": [5, 5.1, 5.3, 5.4, 5.6, 5.7, 5.8, 6, 6.1, 7.1, 7.2, 7.3, 7.5, 7.6, 7.8, 7.9, 8, 8.2, 8.3, 9.2, 9.4, 9.5, 9.7, 9.8, 9.9, 10.1, 10.2, 10.4, 10.5, 11.4, 11.6, 11.7, 11.9, 12, 12.1, 12.3, 12.4, 12.5, 12.7, 13.6, 13.8, 13.9, 14, 14.2, 14.3, 14.5, 14.6, 14.7, 14.9, 15.8, 16, 16.1, 16.2, 16.4, 16.5, 16.7, 16.8, 16.9, 17.1, 18]
+    },
+    {
+      "id": "emblem-amadeus-cho",
+      "nameKo": "아마데우스 조",
+      "nameEn": "Amadeus Cho",
+      "rarity": "Advanced",
+      "modeScope": "alliance",
+      "buffEn": "Ignore Dodge",
+      "buffCategory": "offensive",
+      "verified": {
+        "level": 60,
+        "value": 18
+      },
+      "levelsEstimated": true,
+      "levels": [5, 5.1, 5.3, 5.4, 5.6, 5.7, 5.8, 6, 6.1, 7.1, 7.2, 7.3, 7.5, 7.6, 7.8, 7.9, 8, 8.2, 8.3, 9.2, 9.4, 9.5, 9.7, 9.8, 9.9, 10.1, 10.2, 10.4, 10.5, 11.4, 11.6, 11.7, 11.9, 12, 12.1, 12.3, 12.4, 12.5, 12.7, 13.6, 13.8, 13.9, 14, 14.2, 14.3, 14.5, 14.6, 14.7, 14.9, 15.8, 16, 16.1, 16.2, 16.4, 16.5, 16.7, 16.8, 16.9, 17.1, 18]
+    },
+    {
+      "id": "emblem-skaar",
+      "nameKo": "스카",
+      "nameEn": "Skaar",
+      "rarity": "Advanced",
+      "modeScope": "alliance",
+      "buffEn": "Cold Damage",
+      "buffCategory": "offensive",
+      "verified": {
+        "level": 1,
+        "value": 1.8
+      },
+      "levelsEstimated": true,
+      "levels": [1.8, 1.9, 2.0, 2.0, 2.1, 2.2, 2.3, 2.3, 2.4, 2.9, 3.0, 3.1, 3.2, 3.2, 3.3, 3.4, 3.5, 3.5, 3.7, 4.1, 4.2, 4.3, 4.4, 4.4, 4.6, 4.6, 4.7, 4.7, 4.9, 5.3, 5.5, 5.5, 5.6, 5.6, 5.8, 5.8, 5.9, 6.0, 6.1, 6.5, 6.7, 6.7, 6.8, 6.9, 7.0, 7.0, 7.1, 7.2, 7.3, 7.8, 7.9, 7.9, 8.0, 8.1, 8.2, 8.3, 8.3, 8.4, 8.5, 9.0]
+    },
+    {
+      "id": "emblem-bruce-banner",
+      "nameKo": "브루스 배너",
+      "nameEn": "Bruce Banner",
+      "rarity": "Normal",
+      "modeScope": "alliance",
+      "buffEn": "All Resistances",
+      "buffCategory": "defensive",
+      "verified": {
+        "level": 1,
+        "value": 2
+      },
+      "levelsEstimated": false,
+      "levels": [2, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 3.2, 3.4, 3.4, 3.6, 3.6, 3.8, 3.8, 4, 4.1, 4.1, 4.6, 4.7, 4.8, 4.9, 5, 5.1, 5.2, 5.3, 5.4, 5.5, 6, 6, 6.2, 6.2, 6.4, 6.4, 6.5, 6.7, 6.8, 6.8, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 8, 8.1, 8.2, 8.6, 8.7, 8.9, 9, 9, 9.1, 9.3, 9.4, 9.4, 9.5, 10]
+    },
+    {
+      "id": "emblem-rebecca-banner",
+      "nameKo": "레베카 배너",
+      "nameEn": "Rebecca Banner",
+      "rarity": "Normal",
+      "modeScope": "alliance",
+      "buffEn": "Ignore Dodge",
+      "buffCategory": "offensive",
+      "verified": {
+        "level": 60,
+        "value": 12
+      },
+      "levelsEstimated": false,
+      "levels": [4, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 5.2, 5.4, 5.4, 5.6, 5.6, 5.8, 5.8, 6, 6, 6.2, 6.6, 6.7, 6.8, 6.9, 7, 7.1, 7.2, 7.3, 7.4, 7.5, 7.9, 8, 8.2, 8.3, 8.3, 8.4, 8.6, 8.6, 8.7, 8.9, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 10, 10.1, 10.2, 10.6, 10.8, 10.8, 10.9, 11.1, 11.2, 11.2, 11.3, 11.5, 11.6, 12]
+    },
+    {
+      "id": "emblem-thundra",
+      "nameKo": "썬드라",
+      "nameEn": "Thundra",
+      "rarity": "Normal",
+      "modeScope": "alliance",
+      "buffEn": "Recovery Rate",
+      "buffCategory": "defensive",
+      "verified": {
+        "level": 60,
+        "value": 12
+      },
+      "levelsEstimated": false,
+      "levels": [4, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 5.2, 5.4, 5.4, 5.6, 5.6, 5.8, 5.8, 6, 6, 6.2, 6.6, 6.7, 6.8, 6.9, 7, 7.1, 7.2, 7.3, 7.4, 7.5, 7.9, 8, 8.2, 8.3, 8.3, 8.4, 8.6, 8.6, 8.7, 8.9, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 10, 10.1, 10.2, 10.6, 10.8, 10.8, 10.9, 11.1, 11.2, 11.2, 11.3, 11.5, 11.6, 12]
+    },
+    {
+      "id": "emblem-hiro-kala",
+      "nameKo": "히로-칼라",
+      "nameEn": "Hiro-Kala",
+      "rarity": "Normal",
+      "modeScope": "alliance",
+      "buffEn": "Movement Speed",
+      "buffCategory": "defensive",
+      "verified": {
+        "level": 60,
+        "value": 12
+      },
+      "levelsEstimated": false,
+      "levels": [4, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 5.2, 5.4, 5.4, 5.6, 5.6, 5.8, 5.8, 6, 6, 6.2, 6.6, 6.7, 6.8, 6.9, 7, 7.1, 7.2, 7.3, 7.4, 7.5, 7.9, 8, 8.2, 8.3, 8.3, 8.4, 8.6, 8.6, 8.7, 8.9, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 10, 10.1, 10.2, 10.6, 10.8, 10.8, 10.9, 11.1, 11.2, 11.2, 11.3, 11.5, 11.6, 12]
+    },
+    {
+      "id": "emblem-emil-blonsky",
+      "nameKo": "에밀 블론스키",
+      "nameEn": "Emil Blonsky",
+      "rarity": "Normal",
+      "modeScope": "alliance",
+      "buffEn": "Fire Damage",
+      "buffCategory": "offensive",
+      "verified": {
+        "level": 1,
+        "value": 1
+      },
+      "levelsEstimated": true,
+      "levels": [1.0, 1.1, 1.1, 1.1, 1.2, 1.2, 1.3, 1.4, 1.4, 1.6, 1.7, 1.7, 1.8, 1.8, 1.9, 1.9, 2.0, 2.0, 2.0, 2.3, 2.4, 2.4, 2.5, 2.5, 2.5, 2.6, 2.6, 2.7, 2.8, 3.0, 3.0, 3.1, 3.1, 3.2, 3.2, 3.2, 3.4, 3.4, 3.4, 3.6, 3.7, 3.8, 3.8, 3.9, 3.9, 4.0, 4.0, 4.0, 4.1, 4.3, 4.3, 4.5, 4.5, 4.5, 4.5, 4.7, 4.7, 4.7, 4.8, 5.0]
+    },
+    {
+      "id": "emblem-thaddeus-ross",
+      "nameKo": "새디어스 로즈",
+      "nameEn": "Thaddeus Ross",
+      "rarity": "Normal",
+      "modeScope": "alliance",
+      "buffEn": "Energy Defense",
+      "buffCategory": "defensive",
+      "verified": {
+        "level": 60,
+        "value": 12
+      },
+      "levelsEstimated": true,
+      "levels": [4, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 5.2, 5.4, 5.4, 5.6, 5.6, 5.8, 5.8, 6, 6, 6.2, 6.6, 6.7, 6.8, 6.9, 7, 7.1, 7.2, 7.3, 7.4, 7.5, 7.9, 8, 8.2, 8.3, 8.3, 8.4, 8.6, 8.6, 8.7, 8.9, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 10, 10.1, 10.2, 10.6, 10.8, 10.8, 10.9, 11.1, 11.2, 11.2, 11.3, 11.5, 11.6, 12]
+    },
+    {
+      "id": "emblem-betty-ross",
+      "nameKo": "베티 로스",
+      "nameEn": "Betty Ross",
+      "rarity": "Normal",
+      "modeScope": "alliance",
+      "buffEn": "Dodge",
+      "buffCategory": "defensive",
+      "verified": {
+        "level": 60,
+        "value": 10
+      },
+      "levelsEstimated": false,
+      "levels": [2, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 3.2, 3.4, 3.4, 3.6, 3.6, 3.8, 3.8, 4, 4.1, 4.1, 4.6, 4.7, 4.8, 4.9, 5, 5.1, 5.2, 5.3, 5.4, 5.5, 6, 6, 6.2, 6.2, 6.4, 6.4, 6.5, 6.7, 6.8, 6.8, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 8, 8.1, 8.2, 8.6, 8.7, 8.9, 9, 9, 9.1, 9.3, 9.4, 9.4, 9.5, 10]
+    },
+    {
+      "id": "emblem-mr-fixit-bruce-banner",
+      "nameKo": "미스터 픽싯 (브루스 배너)",
+      "nameEn": "Mr. Fixit (Bruce Banner)",
+      "rarity": "Normal",
+      "modeScope": "alliance",
+      "buffEn": "Recovery Rate",
+      "buffCategory": "defensive",
+      "verified": {
+        "level": 60,
+        "value": 12
+      },
+      "levelsEstimated": false,
+      "levels": [4, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 5.2, 5.4, 5.4, 5.6, 5.6, 5.8, 5.8, 6, 6, 6.2, 6.6, 6.7, 6.8, 6.9, 7, 7.1, 7.2, 7.3, 7.4, 7.5, 7.9, 8, 8.2, 8.3, 8.3, 8.4, 8.6, 8.6, 8.7, 8.9, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 10, 10.1, 10.2, 10.6, 10.8, 10.8, 10.9, 11.1, 11.2, 11.2, 11.3, 11.5, 11.6, 12]
+    }
+  ]
+}

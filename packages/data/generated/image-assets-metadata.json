@@ -7368,6 +7368,66 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/emblems/collections/amazing-spider-man.webp",
+    "url": "/mff-assets/cache/959a1aeb68210879b484862a.webp",
+    "width": 960,
+    "height": 314,
+    "sourceBytes": 118378,
+    "bytes": 118378,
+    "sourceSha256": "959a1aeb68210879b484862aeddde3ad908938ca67087595b3caaf818a5a6877",
+    "sha256": "959a1aeb68210879b484862aeddde3ad908938ca67087595b3caaf818a5a6877",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/collections/incredible-hulks.webp",
+    "url": "/mff-assets/cache/07c4e72368dfba94782b86e6.webp",
+    "width": 960,
+    "height": 334,
+    "sourceBytes": 132166,
+    "bytes": 132166,
+    "sourceSha256": "07c4e72368dfba94782b86e617b37944f5bf64c26354582dcd15caf85be431d8",
+    "sha256": "07c4e72368dfba94782b86e617b37944f5bf64c26354582dcd15caf85be431d8",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/collections/iron-man.webp",
+    "url": "/mff-assets/cache/400b3eede204fd00929d778d.webp",
+    "width": 960,
+    "height": 294,
+    "sourceBytes": 72258,
+    "bytes": 72258,
+    "sourceSha256": "400b3eede204fd00929d778d4bb379868ff958beef4bc03d53e2d5acb043da2e",
+    "sha256": "400b3eede204fd00929d778d4bb379868ff958beef4bc03d53e2d5acb043da2e",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/collections/shield.webp",
+    "url": "/mff-assets/cache/157308b9776f94c544f847df.webp",
+    "width": 960,
+    "height": 325,
+    "sourceBytes": 52176,
+    "bytes": 52176,
+    "sourceSha256": "157308b9776f94c544f847df87055ae6fab51500fb33e896e2f67e0206f6a1e3",
+    "sha256": "157308b9776f94c544f847df87055ae6fab51500fb33e896e2f67e0206f6a1e3",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/collections/wbl-plus.webp",
+    "url": "/mff-assets/cache/b41fe8e583378fd96ae6fc51.webp",
+    "width": 960,
+    "height": 330,
+    "sourceBytes": 68916,
+    "bytes": 68916,
+    "sourceSha256": "b41fe8e583378fd96ae6fc51a2f471c6cba63baccfcb65cb168498f2e1904377",
+    "sha256": "b41fe8e583378fd96ae6fc51a2f471c6cba63baccfcb65cb168498f2e1904377",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/emblems/emblem-abigail-brand.png",
     "url": "/mff-assets/cache/09d8d47cbeac51e335c4c827.png",
     "width": 256,
@@ -7376,6 +7436,30 @@
     "bytes": 101729,
     "sourceSha256": "09d8d47cbeac51e335c4c827e203416240d3cc513da09a2ebcbd6e6aff345fc4",
     "sha256": "09d8d47cbeac51e335c4c827e203416240d3cc513da09a2ebcbd6e6aff345fc4",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/emblem-abomination-emil-blonsky.png",
+    "url": "/mff-assets/cache/4333b193a7363267aa0b1145.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 102380,
+    "bytes": 102380,
+    "sourceSha256": "4333b193a7363267aa0b1145be5e5a8e7addd5618f091e10d31f169192a8f682",
+    "sha256": "4333b193a7363267aa0b1145be5e5a8e7addd5618f091e10d31f169192a8f682",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/emblem-amadeus-cho.png",
+    "url": "/mff-assets/cache/3d6df36e048b6747151cf5c2.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 100259,
+    "bytes": 100259,
+    "sourceSha256": "3d6df36e048b6747151cf5c2b94e45e043d33d48b54889e95b85347b446c85a1",
+    "sha256": "3d6df36e048b6747151cf5c2b94e45e043d33d48b54889e95b85347b446c85a1",
     "encoding": "original",
     "pixelsEqual": true
   },
@@ -7416,6 +7500,18 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/emblems/emblem-betty-ross.png",
+    "url": "/mff-assets/cache/e06480c6d774f1c79a861994.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 103992,
+    "bytes": 103992,
+    "sourceSha256": "e06480c6d774f1c79a861994cf35e4e339ac6fddc2c24a377b6de916f8ff05ab",
+    "sha256": "e06480c6d774f1c79a861994cf35e4e339ac6fddc2c24a377b6de916f8ff05ab",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/emblems/emblem-black-cat-felicia-hardy.png",
     "url": "/mff-assets/cache/7f5be12fac8aa63307e9135d.png",
     "width": 256,
@@ -7448,6 +7544,42 @@
     "bytes": 81786,
     "sourceSha256": "7ad414e03d099c0d866aa4472b0ba1d08b70597267d4e4c3588f5d78fd98c24a",
     "sha256": "7ad414e03d099c0d866aa4472b0ba1d08b70597267d4e4c3588f5d78fd98c24a",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/emblem-brian-banner.png",
+    "url": "/mff-assets/cache/d4c3104aceffcac5386b8add.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 104870,
+    "bytes": 104870,
+    "sourceSha256": "d4c3104aceffcac5386b8add4ed9689227fd86624ba3ebcab58cffc6c0dc0f6c",
+    "sha256": "d4c3104aceffcac5386b8add4ed9689227fd86624ba3ebcab58cffc6c0dc0f6c",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/emblem-bruce-banner.png",
+    "url": "/mff-assets/cache/03079c9fa923be8cd2e6e86b.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 94780,
+    "bytes": 94780,
+    "sourceSha256": "03079c9fa923be8cd2e6e86b13e8e6151352ff66e34fa7bb4b56f0c3a85a35cd",
+    "sha256": "03079c9fa923be8cd2e6e86b13e8e6151352ff66e34fa7bb4b56f0c3a85a35cd",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/emblem-caiera.png",
+    "url": "/mff-assets/cache/c0cc223be06774600454e853.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 106876,
+    "bytes": 106876,
+    "sourceSha256": "c0cc223be06774600454e8539cef162b95f91679d20cd13835dbdd97ad6f9e42",
+    "sha256": "c0cc223be06774600454e8539cef162b95f91679d20cd13835dbdd97ad6f9e42",
     "encoding": "original",
     "pixelsEqual": true
   },
@@ -7524,6 +7656,18 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/emblems/emblem-devil-hulk-brian-banner.png",
+    "url": "/mff-assets/cache/f7b45c7b5d29bef6d5a4679e.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 105461,
+    "bytes": 105461,
+    "sourceSha256": "f7b45c7b5d29bef6d5a4679e2f84b1c3a273b29a25308ae952460bbf47ad6406",
+    "sha256": "f7b45c7b5d29bef6d5a4679e2f84b1c3a273b29a25308ae952460bbf47ad6406",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/emblems/emblem-doctor-octopus-otto-octavius.png",
     "url": "/mff-assets/cache/7ea30e00b154351f55b39b29.png",
     "width": 256,
@@ -7560,6 +7704,18 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/emblems/emblem-emil-blonsky.png",
+    "url": "/mff-assets/cache/68e5745baa56a4d570fc5064.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 90475,
+    "bytes": 90475,
+    "sourceSha256": "68e5745baa56a4d570fc50647353528ca8fc195d5645cb5245e05918e4f43423",
+    "sha256": "68e5745baa56a4d570fc50647353528ca8fc195d5645cb5245e05918e4f43423",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/emblems/emblem-felicia-hardy.png",
     "url": "/mff-assets/cache/42267a8f962640d63bb22925.png",
     "width": 256,
@@ -7580,6 +7736,18 @@
     "bytes": 98629,
     "sourceSha256": "ef05863851aa16daeb25f796782be0ba935898e3ced44c19dc76878fb131d717",
     "sha256": "ef05863851aa16daeb25f796782be0ba935898e3ced44c19dc76878fb131d717",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/emblem-green-scar-bruce-banner.png",
+    "url": "/mff-assets/cache/52b8ab68eca2d871a6e27510.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 100172,
+    "bytes": 100172,
+    "sourceSha256": "52b8ab68eca2d871a6e27510c1b09a5cb2a2a6eb77c38efddf3461ce306812ae",
+    "sha256": "52b8ab68eca2d871a6e27510c1b09a5cb2a2a6eb77c38efddf3461ce306812ae",
     "encoding": "original",
     "pixelsEqual": true
   },
@@ -7632,6 +7800,18 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/emblems/emblem-hiro-kala.png",
+    "url": "/mff-assets/cache/22af4e7b2b157adc71081a77.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 91935,
+    "bytes": 91935,
+    "sourceSha256": "22af4e7b2b157adc71081a77cde9660587e411908437e95e85e963a3c1c2d1df",
+    "sha256": "22af4e7b2b157adc71081a77cde9660587e411908437e95e85e963a3c1c2d1df",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/emblems/emblem-ho-yinsen.png",
     "url": "/mff-assets/cache/6341eab08dc72aac8592e3d6.png",
     "width": 256,
@@ -7652,6 +7832,18 @@
     "bytes": 86495,
     "sourceSha256": "75434134e7e938b57cb97aeb439f890a8df29a9e297e2aa42116077631b2a6c3",
     "sha256": "75434134e7e938b57cb97aeb439f890a8df29a9e297e2aa42116077631b2a6c3",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/emblem-hulk-amadeus-cho.png",
+    "url": "/mff-assets/cache/dcfb94d2f59cfd1a9181ad6c.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 99841,
+    "bytes": 99841,
+    "sourceSha256": "dcfb94d2f59cfd1a9181ad6cd81d178c0faf096396c0d0dafc99049175e082f7",
+    "sha256": "dcfb94d2f59cfd1a9181ad6cd81d178c0faf096396c0d0dafc99049175e082f7",
     "encoding": "original",
     "pixelsEqual": true
   },
@@ -7740,6 +7932,18 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/emblems/emblem-jennifer-walters.png",
+    "url": "/mff-assets/cache/dee3a035ad60baea190d4fb0.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 93182,
+    "bytes": 93182,
+    "sourceSha256": "dee3a035ad60baea190d4fb098c771c8f51862c1d1b5db6b1d0091864e527002",
+    "sha256": "dee3a035ad60baea190d4fb098c771c8f51862c1d1b5db6b1d0091864e527002",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/emblems/emblem-jessica-drew.png",
     "url": "/mff-assets/cache/14353031c4379c25b2690ee2.png",
     "width": 256,
@@ -7764,6 +7968,18 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/emblems/emblem-leader.png",
+    "url": "/mff-assets/cache/f67e6db77fcc922f889010e2.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 94327,
+    "bytes": 94327,
+    "sourceSha256": "f67e6db77fcc922f889010e25e1b77b02aab1665d814c82e5dae2155d7ccb2b9",
+    "sha256": "f67e6db77fcc922f889010e25e1b77b02aab1665d814c82e5dae2155d7ccb2b9",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/emblems/emblem-lizard-curtis-connors.png",
     "url": "/mff-assets/cache/a3d26f89ade8f55b0f3e014a.png",
     "width": 256,
@@ -7772,6 +7988,18 @@
     "bytes": 81490,
     "sourceSha256": "a3d26f89ade8f55b0f3e014abca0e24d4c81155de6130fb8008e2efdb52005b0",
     "sha256": "a3d26f89ade8f55b0f3e014abca0e24d4c81155de6130fb8008e2efdb52005b0",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/emblem-maestro-bruce-banner.png",
+    "url": "/mff-assets/cache/546900a0362e08fb4e0349df.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 114857,
+    "bytes": 114857,
+    "sourceSha256": "546900a0362e08fb4e0349df274355623058d92add764efede5370b030866712",
+    "sha256": "546900a0362e08fb4e0349df274355623058d92add764efede5370b030866712",
     "encoding": "original",
     "pixelsEqual": true
   },
@@ -7808,6 +8036,18 @@
     "bytes": 87998,
     "sourceSha256": "53dac7b0baeedb115da8987c318a43499898a79c2e44597628e8aee54135bab6",
     "sha256": "53dac7b0baeedb115da8987c318a43499898a79c2e44597628e8aee54135bab6",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/emblem-mr-fixit-bruce-banner.png",
+    "url": "/mff-assets/cache/6cb67952520037f22499d517.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 100605,
+    "bytes": 100605,
+    "sourceSha256": "6cb67952520037f22499d51717f1ca7ddee3bb31d1234f65b0413b87ad153409",
+    "sha256": "6cb67952520037f22499d51717f1ca7ddee3bb31d1234f65b0413b87ad153409",
     "encoding": "original",
     "pixelsEqual": true
   },
@@ -7896,6 +8136,54 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/emblems/emblem-rebecca-banner.png",
+    "url": "/mff-assets/cache/ecbff8b650223737d78c5abe.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 110989,
+    "bytes": 110989,
+    "sourceSha256": "ecbff8b650223737d78c5abea589dd1e79dd2a4a488e93f138cc90178ddd88d8",
+    "sha256": "ecbff8b650223737d78c5abea589dd1e79dd2a4a488e93f138cc90178ddd88d8",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/emblem-red-harpy-betty-ross.png",
+    "url": "/mff-assets/cache/ddeb9461adc38c02dd83a5bf.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 109350,
+    "bytes": 109350,
+    "sourceSha256": "ddeb9461adc38c02dd83a5bfcc77ab375a2d3fc909d904b56b30b1450b871c29",
+    "sha256": "ddeb9461adc38c02dd83a5bfcc77ab375a2d3fc909d904b56b30b1450b871c29",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/emblem-red-hulk-thaddeus-ross.png",
+    "url": "/mff-assets/cache/7da2abadc9b22b4cc3ec37ed.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 105438,
+    "bytes": 105438,
+    "sourceSha256": "7da2abadc9b22b4cc3ec37ed4ab891eccc2fbbe6f8e1d7d943b8a3adf984209f",
+    "sha256": "7da2abadc9b22b4cc3ec37ed4ab891eccc2fbbe6f8e1d7d943b8a3adf984209f",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/emblem-red-she-hulk-betty-ross.png",
+    "url": "/mff-assets/cache/d3b1ecadbd9d72790f453d06.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 98760,
+    "bytes": 98760,
+    "sourceSha256": "d3b1ecadbd9d72790f453d06e81d7fdd1052cda0670d4509d1aa37fae1815f1f",
+    "sha256": "d3b1ecadbd9d72790f453d06e81d7fdd1052cda0670d4509d1aa37fae1815f1f",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/emblems/emblem-rescue-pepper-potts.png",
     "url": "/mff-assets/cache/d00c97d845da5ad6d8f94220.png",
     "width": 256,
@@ -7940,6 +8228,30 @@
     "bytes": 95034,
     "sourceSha256": "2b3d645368a552469fad6f80dd9ccde5d639a4b0cefcb95c4a405fa3d0807c7e",
     "sha256": "2b3d645368a552469fad6f80dd9ccde5d639a4b0cefcb95c4a405fa3d0807c7e",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/emblem-she-hulk-jennifer-walters.png",
+    "url": "/mff-assets/cache/43989ccaa50585aadb0fb932.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 86412,
+    "bytes": 86412,
+    "sourceSha256": "43989ccaa50585aadb0fb932f60103dc56cee95c05b754aa706b243c88561847",
+    "sha256": "43989ccaa50585aadb0fb932f60103dc56cee95c05b754aa706b243c88561847",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/emblem-she-hulk-lyra.png",
+    "url": "/mff-assets/cache/47fab338eb46b14083f3b724.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 108153,
+    "bytes": 108153,
+    "sourceSha256": "47fab338eb46b14083f3b72479c79da20faed858984d98bbf04067fddc7e249d",
+    "sha256": "47fab338eb46b14083f3b72479c79da20faed858984d98bbf04067fddc7e249d",
     "encoding": "original",
     "pixelsEqual": true
   },
@@ -8016,6 +8328,18 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/emblems/emblem-skaar.png",
+    "url": "/mff-assets/cache/1d6517f44b86a18c96999869.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 101350,
+    "bytes": 101350,
+    "sourceSha256": "1d6517f44b86a18c96999869fc039853bdf0d9557e53044ba618a2e67daac8bf",
+    "sha256": "1d6517f44b86a18c96999869fc039853bdf0d9557e53044ba618a2e67daac8bf",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/emblems/emblem-songbird.png",
     "url": "/mff-assets/cache/08005b03c8d3a3bad8ff8bba.png",
     "width": 256,
@@ -8064,6 +8388,18 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/emblems/emblem-thaddeus-ross.png",
+    "url": "/mff-assets/cache/0d924a7e74fa7524658d2ab8.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 104144,
+    "bytes": 104144,
+    "sourceSha256": "0d924a7e74fa7524658d2ab8ee32aa8dc907d388965575d9bbb1b9422a5f29db",
+    "sha256": "0d924a7e74fa7524658d2ab8ee32aa8dc907d388965575d9bbb1b9422a5f29db",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/emblems/emblem-thanos.png",
     "url": "/mff-assets/cache/b27f56d354b211b58cd5bf1f.png",
     "width": 256,
@@ -8072,6 +8408,18 @@
     "bytes": 96854,
     "sourceSha256": "b27f56d354b211b58cd5bf1febe0aaa04b1272bc64a0a90898231d28519a57e0",
     "sha256": "b27f56d354b211b58cd5bf1febe0aaa04b1272bc64a0a90898231d28519a57e0",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/emblems/emblem-thundra.png",
+    "url": "/mff-assets/cache/df3d0eba7e03de1f6fbf61c0.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 113864,
+    "bytes": 113864,
+    "sourceSha256": "df3d0eba7e03de1f6fbf61c01dc92b65d584400f1d26fa3045cc963c0eeee894",
+    "sha256": "df3d0eba7e03de1f6fbf61c01dc92b65d584400f1d26fa3045cc963c0eeee894",
     "encoding": "original",
     "pixelsEqual": true
   },
@@ -8132,6 +8480,18 @@
     "bytes": 992916,
     "sourceSha256": "a04b02bdb1285ae0afd71d73dfd309954ddb47f515c9d6069093c20c4f4fd0ee",
     "sha256": "a04b02bdb1285ae0afd71d73dfd309954ddb47f515c9d6069093c20c4f4fd0ee",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/items/emblem-icon.png",
+    "url": "/mff-assets/cache/bdd43125b307b15b73e4b755.png",
+    "width": 256,
+    "height": 256,
+    "sourceBytes": 76306,
+    "bytes": 76306,
+    "sourceSha256": "bdd43125b307b15b73e4b755c456bce280e695ade5bda28012b6156f8275204c",
+    "sha256": "bdd43125b307b15b73e4b755c456bce280e695ade5bda28012b6156f8275204c",
     "encoding": "original",
     "pixelsEqual": true
   },

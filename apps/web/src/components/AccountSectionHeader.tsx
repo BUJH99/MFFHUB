@@ -35,7 +35,7 @@ const selectorImages = {
   team: '/mff-assets/items/team-up-token-selector.webp',
   ctp: getCtpSelectorIconSrc('brilliant'),
   artifact: '/mff-assets/items/artifact-selector.png',
-  emblem: '/mff-assets/emblems/emblem-spider-man-peter-parker.png',
+  emblem: '/mff-assets/items/emblem-icon.png',
 };
 
 /** Presentational summary card shared by account pages; callers own calculations and saved state. */
