@@ -62,6 +62,7 @@ import {
   createEmptyMyRosterFilters,
   countMyRosterFilters,
   hasMyArtifact,
+  maxEliteGearLevel,
   myBuildMatchesRosterFilters,
   typeEnhancementTone,
 } from '@/lib/myCharacterBuild';
@@ -147,10 +148,14 @@ function CtpField({ character, ctp, onCtpChange }: { character: CatalogCharacter
 function Stepper({ label, value, min, max, onChange, disabled = false, suffix, testId }: { label: string; value: number; min: number; max: number; onChange: (value: number) => void; disabled?: boolean; suffix?: string; testId?: string }) {
   return <div className={ledgerStyles.stepper} role="group" aria-label={label} data-disabled={disabled || undefined}>
     <button type="button" aria-label={`${label} 감소`} disabled={disabled || value <= min} onClick={() => onChange(value - 1)}><Minus size={14} aria-hidden="true" /></button>
-    <input key={`${label}:${value}`} type="number" inputMode="numeric" min={min} max={max} defaultValue={value} disabled={disabled} aria-label={label} data-testid={testId}
-      onBlur={(event) => { const next = clampInteger(event.currentTarget.valueAsNumber, value, min, max); event.currentTarget.value = String(next); if (next !== value) onChange(next); }}
-      onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} />
-    {suffix ? <span>{suffix}</span> : null}
+    <label className={ledgerStyles.stepperValue}>
+      <input key={`${label}:${value}`} type="number" inputMode="numeric" min={min} max={max} defaultValue={value} disabled={disabled} aria-label={label} data-testid={testId}
+        style={{ width: `${String(max).length + 0.6}ch` }}
+        onBlur={(event) => { const next = clampInteger(event.currentTarget.valueAsNumber, value, min, max); event.currentTarget.value = String(next); if (next !== value) onChange(next); }}
+        onFocus={(event) => event.currentTarget.select()}
+        onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} />
+      {suffix ? <span>{suffix}</span> : null}
+    </label>
     <button type="button" aria-label={`${label} 증가`} disabled={disabled || value >= max} onClick={() => onChange(value + 1)}><Plus size={14} aria-hidden="true" /></button>
   </div>;
 }
@@ -303,7 +308,7 @@ function MyCharacterLedgerEditor({ character, build, selectedUniformIndex, onBui
         </div>
         <div className={ledgerStyles.fieldRow}>
           <span>레벨</span>
-          <Stepper label={`${character.name} 레벨`} value={build.level} min={minLedgerLevel} max={cap} suffix={`/ ${cap}`} onChange={(level) => onBuildChange({ level })} />
+          <Stepper label={`${character.name} 레벨`} value={build.level} min={minLedgerLevel} max={cap} suffix={`/${cap}`} onChange={(level) => onBuildChange({ level })} />
           <button type="button" className={ledgerStyles.ghostButton} disabled={build.level >= cap} onClick={() => onBuildChange({ level: cap })}>최대</button>
         </div>
         <div className={ledgerStyles.fieldRow}>
@@ -320,10 +325,11 @@ function MyCharacterLedgerEditor({ character, build, selectedUniformIndex, onBui
       </section>
       <section className={ledgerStyles.editorSection} aria-label="장비">
         <h4 className={ledgerStyles.sectionTitle}>장비</h4>
-        <div className={ledgerStyles.eliteRow}>
+        <div className={ledgerStyles.eliteRow} data-on={build.eliteGearUnlocked || undefined}>
           <button type="button" role="switch" className={ledgerStyles.switch} aria-checked={build.eliteGearUnlocked} aria-label={`${character.name} 엘리트 장비`} onClick={() => onBuildChange(build.eliteGearUnlocked ? { eliteGearUnlocked: false, eliteGearLevel: 0 } : { eliteGearUnlocked: true, eliteGearLevel: Math.max(1, build.eliteGearLevel) })}><span /></button>
           <span>엘리트 장비</span>
-          <Stepper label={`${character.name} 엘리트장비 레벨`} testId={`my-character-elite-gear-level-input-${character.id}`} value={build.eliteGearUnlocked ? build.eliteGearLevel : 0} min={build.eliteGearUnlocked ? 1 : 0} max={20} disabled={!build.eliteGearUnlocked} suffix="/20" onChange={(eliteGearLevel) => onBuildChange({ eliteGearLevel })} />
+          <Stepper label={`${character.name} 엘리트장비 레벨`} testId={`my-character-elite-gear-level-input-${character.id}`} value={build.eliteGearUnlocked ? build.eliteGearLevel : 0} min={build.eliteGearUnlocked ? 1 : 0} max={maxEliteGearLevel} disabled={!build.eliteGearUnlocked} suffix={`/${maxEliteGearLevel}`} onChange={(eliteGearLevel) => onBuildChange({ eliteGearLevel })} />
+          <button type="button" className={ledgerStyles.ghostButton} disabled={!build.eliteGearUnlocked || build.eliteGearLevel >= maxEliteGearLevel} onClick={() => onBuildChange({ eliteGearLevel: maxEliteGearLevel })}>최대</button>
         </div>
         <div className={ledgerStyles.artifactRow} data-owned={!artifactNone}>
           {character.artifact?.imageUrl ? <Image src={character.artifact.imageUrl} alt="" width={36} height={36} unoptimized /> : <span className={ledgerStyles.portraitEmpty} />}
@@ -514,6 +520,7 @@ function MyCharactersDatabase({ selectedId, onSelect, openEditorToken = 0, onEdi
     const ctp = ctpOptionForValue(ctpBase);
     const type = uniform?.type ?? character.type;
     const typeIcon = getMffAttributeIcon(type, 'type');
+    const traitGroups = getCharacterTraitGroups(character, uniform);
     const rank = uniform && !uniform.baseCharacter && build.ownedUniforms[uniformOwnershipKey(uniform, uniformIndex)] ? highestUniformRank(build.uniformRanks[uniformOwnershipKey(uniform, uniformIndex)]) : undefined;
     return {
       character, uniform, type: { key: type, label: typeIcon?.label ?? type, iconSrc: typeIcon?.src },
@@ -530,7 +537,8 @@ function MyCharactersDatabase({ selectedId, onSelect, openEditorToken = 0, onEdi
         return { key, name: item.name, imageUrl: item.imageUrl, base: Boolean(item.baseCharacter), owned, rank: itemRank ? { label: itemRank.label, color: itemRank.color } : undefined };
       }),
       selectedUniformIndex: uniformIndex,
-      traits: getCharacterTraitGroups(character, uniform).filter((group) => group.key !== 'type').flatMap((group) => group.icons),
+      traits: traitGroups.filter((group) => group.key !== 'type' && group.key !== 'instinct').flatMap((group) => group.icons),
+      instinct: traitGroups.find((group) => group.key === 'instinct')?.icons[0],
     };
   });
   const editorCharacter = filtered.find((character) => character.id === ledgerSelectedId) ?? currentPageCharacters[0];

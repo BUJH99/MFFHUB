@@ -37,7 +37,7 @@ describe('saved-only character analysis', () => {
   });
 
   it('rejects invalid ranges without clamping or mutating saved values', () => {
-    const saved = Object.freeze({ tier: 'Awakened', level: 999, artifactStars: 2, typeEnhancement: -1, eliteGearLevel: 21 });
+    const saved = Object.freeze({ tier: 'Awakened', level: 999, artifactStars: 2, typeEnhancement: -1, eliteGearLevel: 201 });
     expect(row(saved).build).toMatchObject({ tier: '초월', level: null, artifactStars: null, typeEnhancement: null, eliteGearLevel: null });
     expect(saved.level).toBe(999);
     expect(savedInteger(false, 0, 6)).toBeNull();

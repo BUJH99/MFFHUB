@@ -27,6 +27,8 @@ describe('personal character build boundary', () => {
   it('normalizes all growth bounds and preserves the selected appearance', () => {
     const saved = { tier: 'Native T4', level: 900, typeEnhancement: 10, eliteGearLevel: -4, artifactStars: 9, selectedUniformKey: '1:Uniform' };
     expect(normalizeMyBuild(character, saved)).toMatchObject({ tier: 'T4', level: 90, typeEnhancement: 6, eliteGearLevel: 0, artifactStars: 6, selectedUniformKey: '1:Uniform' });
+    expect(normalizeMyBuild(character, { eliteGearUnlocked: true, eliteGearLevel: 150 }).eliteGearLevel).toBe(150);
+    expect(normalizeMyBuild(character, { eliteGearUnlocked: true, eliteGearLevel: 999 }).eliteGearLevel).toBe(200);
     expect(myTierPatch('T3')).toEqual({ tier: 'T3', level: 70 });
     expect(myTierPatch('T4')).toEqual({ tier: 'T4', level: 80 });
     expect(myTierPatch('T4', 90)).toEqual({ tier: 'T4', level: 90 });

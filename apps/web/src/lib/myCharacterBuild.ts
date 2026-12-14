@@ -16,6 +16,7 @@ export const myArtifactStarOptions = [0, 3, 4, 5, 6] as const;
 
 export const myCharacterStorageKey = 'mff-data-hub:my-character-builds:v1';
 export const maxMyCharacterLevel = 90;
+export const maxEliteGearLevel = 200;
 
 export const uniformOwnershipPageSize = 6;
 
@@ -422,7 +423,7 @@ export function normalizeMyBuild(character: CatalogCharacter, stored?: StoredMyC
     level: clampInteger(stored?.level, Math.min(fallback.level, levelCap), 60, levelCap),
     typeEnhancement: clampInteger(stored?.typeEnhancement, fallback.typeEnhancement, 0, 6),
     eliteGearUnlocked: Boolean(stored?.eliteGearUnlocked ?? fallback.eliteGearUnlocked),
-    eliteGearLevel: clampInteger(stored?.eliteGearLevel, fallback.eliteGearLevel, 0, 20),
+    eliteGearLevel: clampInteger(stored?.eliteGearLevel, fallback.eliteGearLevel, 0, maxEliteGearLevel),
     artifactStars: clampInteger(stored?.artifactStars, fallback.artifactStars, 0, 6),
     ...(stored?.artifactOwned === true ? { artifactOwned: true as const } : {}),
     ...(typeof stored?.artifactEquipped === 'boolean' ? { artifactEquipped: stored.artifactEquipped } : {}),

@@ -141,7 +141,7 @@ export function CharacterUruEditor({ character, slots, onApply }: { character: C
           aria-label={`${character.name} 우루 ${index + 1}번: ${uruOptionFor(slots[index]).name}`} onClick={() => setSelected(index)}>{slots[index] !== 'none' ? <UruIcon value={slots[index]} size={28} /> : null}</button>
       ))}</div>
     ))}</div>
-    <UruTotals slots={slots} empty="장착 없음 → 편집에서 채우기" />
+    {countUruStats(slots).length ? <UruTotals slots={slots} /> : null}
     {selected !== null ? <UruDialog character={character} initialSlot={selected} slots={slots} onClose={() => setSelected(null)} onApply={onApply} /> : null}
   </div>;
 }
