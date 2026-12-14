@@ -116,3 +116,6 @@ begin
     end if;
   end loop;
 end $$;
+
+-- The signup trigger function is not an API endpoint (triggers fire without EXECUTE).
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
