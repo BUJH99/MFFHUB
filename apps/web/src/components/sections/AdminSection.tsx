@@ -23,7 +23,6 @@ import {
   ensureAppProfile,
   formatAuthError,
   listAppProfiles,
-  updateAppProfileRole,
   type AccountRole,
   type AppProfile,
 } from '@/lib/auth';
@@ -89,7 +88,6 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
   const [profiles, setProfiles] = useState<AppProfile[]>([]);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('관리자 권한 확인 중');
-  const [busyUserId, setBusyUserId] = useState<string | null>(null);
 
   const loadAdminData = useCallback(async () => {
     if (!localAdmin && (!hasSupabaseConfig || !supabase)) {
@@ -156,25 +154,6 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
       || item.role.includes(normalizedQuery)
     ));
   }, [profiles, query]);
-
-  const changeRole = async (target: AppProfile, role: AccountRole) => {
-    if (!profile || target.userId === profile.userId) {
-      setStatus('내 계정 권한은 이 화면에서 변경 불가');
-      return;
-    }
-
-    setBusyUserId(target.userId);
-    setStatus(`${target.loginId} 권한 변경 중`);
-    try {
-      const updated = await updateAppProfileRole(target.userId, role);
-      setProfiles((current) => current.map((item) => (item.userId === updated.userId ? updated : item)));
-      setStatus(`${updated.loginId} 계정을 ${role === 'admin' ? '관리자' : '일반 사용자'}로 변경 완료`);
-    } catch (error) {
-      setStatus(formatAuthError(error));
-    } finally {
-      setBusyUserId(null);
-    }
-  };
 
   if (state === 'loading') {
     return (
@@ -309,15 +288,10 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
                 <th className="px-4 py-3">권한</th>
                 <th className="px-4 py-3">가입일</th>
                 <th className="px-4 py-3">업데이트</th>
-                <th className="px-4 py-3 text-right">관리</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredProfiles.map((item) => {
-                const isCurrentUser = item.userId === profile?.userId;
-                const nextRole: AccountRole = item.role === 'admin' ? 'user' : 'admin';
-                const busy = busyUserId === item.userId;
-
                 return (
                   <tr key={item.userId} className="align-top">
                     <td className="px-4 py-4">
@@ -339,18 +313,6 @@ export function AdminSection({ standalone = false }: { standalone?: boolean }) {
                     </td>
                     <td className="whitespace-nowrap px-4 py-4 font-bold text-slate-600">{formatDate(item.createdAt)}</td>
                     <td className="whitespace-nowrap px-4 py-4 font-bold text-slate-600">{formatDate(item.updatedAt)}</td>
-                    <td className="px-4 py-4 text-right">
-                      <button
-                        type="button"
-                        disabled={busy || isCurrentUser}
-                        onClick={() => void changeRole(item, nextRole)}
-                        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-black text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-300"
-                        title={isCurrentUser ? '내 계정 권한은 직접 변경 불가' : undefined}
-                      >
-                        {busy ? <Loader2 size={15} className="animate-spin" /> : item.role === 'admin' ? <ShieldOff size={15} /> : <ShieldCheck size={15} />}
-                        {item.role === 'admin' ? '일반 전환' : '관리자 승격'}
-                      </button>
-                    </td>
                   </tr>
                 );
               })}

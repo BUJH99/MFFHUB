@@ -49,6 +49,7 @@ export const TEST_ALIASES: Record<string, string[]> = {
     "packages/data/src/tierList.test.ts",
     "apps/web/src/lib/tierListResolver.test.ts",
     "apps/web/src/lib/tierListEditor.test.ts",
+    "apps/web/src/lib/tierRequests.test.ts",
     "apps/web/src/components/sections/TierListSection.test.ts",
   ],
   web: ["apps/web/src"],
@@ -206,7 +207,9 @@ export const MAP_TOPICS: Record<string, { title: string; files: string[]; note?:
       "packages/data/src/tierList.ts",
       "apps/web/src/lib/tierListResolver.ts",
       "apps/web/src/lib/tierListEditor.ts",
+      "apps/web/src/lib/tierRequests.ts",
       "apps/web/src/components/sections/TierListSection.tsx",
+      "apps/web/src/components/sections/TierRequests.tsx",
     ],
   },
   mobile: {

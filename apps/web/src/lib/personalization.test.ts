@@ -92,6 +92,30 @@ describe('account settings compare-and-swap synchronization', () => {
     expect(test.save).toHaveBeenCalledOnce();
   });
 
+  it('retries a failed save on its own with a growing delay and stops once it succeeds', async () => {
+    vi.useFakeTimers();
+    try {
+      const test = setup([row('[1]', 5)]);
+      await test.controller.synchronize();
+      test.save.mockRejectedValueOnce(new Error('connection lost')).mockRejectedValueOnce(new Error('connection lost'));
+      accountStorage.setItem(cardsKey, '[2]');
+      await vi.advanceTimersByTimeAsync(650);
+      expect(test.save).toHaveBeenCalledTimes(1);
+      expect(test.states.at(-1)?.phase).toBe('error');
+      await vi.advanceTimersByTimeAsync(4_999);
+      expect(test.save).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(test.save).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(9_999);
+      expect(test.save).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(test.save).toHaveBeenCalledTimes(3);
+      expect(test.states.at(-1)?.phase).toBe('ready');
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(test.save).toHaveBeenCalledTimes(3);
+    } finally { vi.useRealTimers(); }
+  });
+
   it('preserves a refresh requested during an upload when the follow-up is scheduled as a save-only pass', async () => {
     vi.useFakeTimers();
     try {

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { formatAuthError, validatePassword } from '@/lib/auth';
+import { formatAuthError, validateNewPassword } from '@/lib/auth';
 import { createIsolatedSessionClient } from '@/lib/supabase';
 import styles from '@/components/AuthButton.module.css';
 
@@ -37,8 +37,8 @@ export default function AuthCompletionPage() {
     if (!action || busy || done) return;
     const recovering = action.type === 'recovery';
     if (recovering) {
-      const validation = validatePassword(password);
-      if (validation || password !== confirmation) { setError(validation ?? '새 비밀번호가 서로 달라요.'); return; }
+      const validation = validateNewPassword(password);
+      if (validation || password !== confirmation) { setError(validation ?? '새 비밀번호 불일치'); return; }
     }
     setBusy(true);
     setError('');

@@ -98,6 +98,8 @@ export function openOverlayFocus(container: HTMLElement, { onEscape, initialFocu
   firstTarget?.focus();
 
   const handleKeyDown = (event: KeyboardEvent) => {
+    // A confirm <dialog> opened from this overlay owns Escape and Tab until it closes.
+    if (container.querySelector('dialog[open]')) return;
     if (event.key === 'Escape') {
       if (event.defaultPrevented) return;
       event.preventDefault();

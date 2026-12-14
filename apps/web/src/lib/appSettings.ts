@@ -1,8 +1,10 @@
 import { accountStorage, accountStorageKeys, getAccountScope, isPersonalStorageKey } from '@/lib/accountStorage';
 import { isRecord } from '@/lib/valueGuards';
 import { readStoredJson } from './browserStorage';
+import type { Section } from './navigation';
+import { titles } from './navigationMeta';
 
-export type SettingsTab = 'appearance' | 'data' | 'diagnostics';
+export type SettingsTab = 'appearance' | 'data';
 
 export type StorageSnapshot = Record<string, string>;
 
@@ -12,11 +14,15 @@ export type StorageSummary = {
   updatedAt: string;
 };
 
+/** mine: your records (synced) · cache: a published snapshot fetched again on demand · pending: unsent shared edits. */
+export type StorageKind = 'mine' | 'cache' | 'pending';
+
 type StorageRow = {
   key: string;
   label: string;
   bytes: number;
   preview: string;
+  kind: StorageKind;
 };
 
 type UiAccent = 'purple' | 'blue' | 'emerald' | 'rose';
@@ -25,7 +31,11 @@ type UiDensity = 'comfortable' | 'compact' | 'spacious';
 
 type TextScale = 'normal' | 'large';
 
+/** default: the card screen · last: the screen open when the app was last closed · or a fixed screen. */
+export type StartSection = 'default' | 'last' | Exclude<Section, 'admin'>;
+
 export type UiPreferences = {
+  startSection: StartSection;
   accent: UiAccent;
   density: UiDensity;
   textScale: TextScale;
@@ -34,19 +44,13 @@ export type UiPreferences = {
   mobileNav: boolean;
 };
 
-type AppDiagnostics = {
-  viewport: string;
-  screen: string;
-  online: string;
-  language: string;
-  timezone: string;
-  storage: string;
-  userAgent: string;
-};
-
 const appStoragePrefix = 'mff-data-hub:';
 
 export const uiPreferenceStorageKey = 'mff-data-hub:ui-preferences:v1';
+
+export const lastSectionStorageKey = 'mff-data-hub:last-section:v1';
+
+const collabCachePrefix = 'mff-data-hub:collab-cache:';
 
 const legacyChecklistStoragePrefix = 'mff-data-hub:daily-tasks:';
 
@@ -59,6 +63,7 @@ export const defaultSummary: StorageSummary = {
 };
 
 export const defaultUiPreferences: UiPreferences = {
+  startSection: 'default',
   accent: 'emerald',
   density: 'comfortable',
   textScale: 'normal',
@@ -67,18 +72,31 @@ export const defaultUiPreferences: UiPreferences = {
   mobileNav: true,
 };
 
-export const accentOptions: Array<{ value: UiAccent; label: string; className: string; swatch: string }> = [
-  { value: 'purple', label: 'Purple', className: 'border-purple-300 bg-purple-50 text-purple-700', swatch: 'bg-purple-600' },
-  { value: 'blue', label: 'Blue', className: 'border-blue-300 bg-blue-50 text-blue-700', swatch: 'bg-blue-600' },
-  { value: 'emerald', label: 'Emerald', className: 'border-emerald-300 bg-emerald-50 text-emerald-700', swatch: 'bg-emerald-600' },
-  { value: 'rose', label: 'Rose', className: 'border-rose-300 bg-rose-50 text-rose-700', swatch: 'bg-rose-600' },
+/** Swatch colours match the --mff-accent values in globals.css. */
+export const accentOptions: Array<{ value: UiAccent; label: string; color: string }> = [
+  { value: 'purple', label: '보라', color: '#7c3aed' },
+  { value: 'blue', label: '파랑', color: '#2563eb' },
+  { value: 'emerald', label: '초록', color: '#08694c' },
+  { value: 'rose', label: '장미', color: '#be123c' },
 ];
 
 export const densityOptions: Array<{ value: UiDensity; label: string }> = [
-  { value: 'comfortable', label: '기본' },
   { value: 'compact', label: '촘촘' },
+  { value: 'comfortable', label: '기본' },
   { value: 'spacious', label: '넓게' },
 ];
+
+const startScreens: Array<Exclude<Section, 'admin'>> = ['myCharacters', 'tierList', 'record', 'worldBoss', 'allianceBattle', 'teamBattleArena', 'db', 'userScores'];
+
+export const startSectionOptions: Array<{ value: StartSection; label: string }> = [
+  { value: 'default', label: `기본 · ${titles.accountCards}` },
+  { value: 'last', label: '마지막으로 본 화면' },
+  ...startScreens.map((value) => ({ value, label: titles[value] })),
+];
+
+function isStartSection(value: unknown): value is StartSection {
+  return value === 'default' || value === 'last' || (typeof value === 'string' && value !== 'admin' && value in titles);
+}
 
 export const textScaleOptions: Array<{ value: TextScale; label: string }> = [
   { value: 'normal', label: '기본' },
@@ -107,8 +125,31 @@ const storageLabels: Record<string, string> = {
   'mff-data-hub:pvp-restrictions:v1': 'PVP 제한',
   'mff-data-hub:tier-list-editor:v1:pve': 'PVE 티어 편집',
   'mff-data-hub:tier-list-editor:v1:pvp': 'PVP 티어 편집',
+  'mff-data-hub:tier-list-editor:v1:support': 'Support 티어 편집',
+  'mff-data-hub:team-battle-workspace:v1': '팀 배틀 아레나',
+  'mff-data-hub:timeline-tier:v1': '타임라인 티어',
+  'mff-data-hub:otherworld-settings:v1': '아더월드 설정',
+  'mff-data-hub:character-rotation-drafts:v1': '로테이션 초안',
   'mff-data-hub:sidebar-account-profile:v1': '계정 프로필',
+  [lastSectionStorageKey]: '마지막 화면',
 };
+
+const documentLabels: Record<string, string> = {
+  'tier-pve': 'PVE 티어', 'tier-pvp': 'PVP 티어', 'tier-support': 'Support 티어', 'alliance-abx': 'ABX', 'alliance-abl': 'ABL',
+};
+
+/** Shared-document keys carry a document id after the version: `collab-cache:v1:tier-pve`, `collab-draft:v1:<user>:tier-pve:<release>`. */
+function collabDocumentLabel(key: string) {
+  const parts = key.split(':');
+  const id = parts.find((part) => part in documentLabels);
+  return id ? documentLabels[id] : parts.slice(3).join(' ');
+}
+
+export function storageKind(key: string): StorageKind {
+  if (key.startsWith(collabCachePrefix)) return 'cache';
+  if (key.startsWith('mff-data-hub:collab-draft:') || key.startsWith('mff-data-hub:collab-command:')) return 'pending';
+  return 'mine';
+}
 
 export function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -133,6 +174,7 @@ export function normalizeUiPreferences(value: unknown): UiPreferences {
     accent: accentOptions.some((option) => option.value === value.accent) ? value.accent as UiAccent : defaultUiPreferences.accent,
     density: densityOptions.some((option) => option.value === value.density) ? value.density as UiDensity : defaultUiPreferences.density,
     textScale: textScaleOptions.some((option) => option.value === value.textScale) ? value.textScale as TextScale : defaultUiPreferences.textScale,
+    startSection: isStartSection(value.startSection) ? value.startSection : defaultUiPreferences.startSection,
     reduceMotion: typeof value.reduceMotion === 'boolean' ? value.reduceMotion : defaultUiPreferences.reduceMotion,
     stickyHeader: typeof value.stickyHeader === 'boolean' ? value.stickyHeader : defaultUiPreferences.stickyHeader,
     mobileNav: typeof value.mobileNav === 'boolean' ? value.mobileNav : defaultUiPreferences.mobileNav,
@@ -159,8 +201,26 @@ export function applyUiPreferences(preferences: UiPreferences) {
   root.dataset.mffMobileNav = preferences.mobileNav ? 'on' : 'off';
 }
 
+/** The screen to open on launch, or null for the app's own default. */
+export function resolveStartSection(preferences: UiPreferences, lastSection: string | null): Exclude<Section, 'admin'> | null {
+  const target = preferences.startSection === 'last' ? lastSection : preferences.startSection;
+  return target && target !== 'default' && target !== 'last' && isStartSection(target) ? target as Exclude<Section, 'admin'> : null;
+}
+
+export function readLastSection() {
+  try { return accountStorage.getItem(lastSectionStorageKey); } catch { return null; }
+}
+
+export function writeLastSection(section: Section) {
+  if (section === 'admin') return;
+  try { if (accountStorage.getItem(lastSectionStorageKey) !== section) accountStorage.setItem(lastSectionStorageKey, section); } catch { /* Storage can be unavailable in private modes. */ }
+}
+
 export function storageDisplayName(key: string) {
   if (storageLabels[key]) return storageLabels[key];
+  if (key.startsWith(collabCachePrefix)) return `${collabDocumentLabel(key)} 공용본 캐시`;
+  if (key.startsWith('mff-data-hub:collab-draft:')) return `${collabDocumentLabel(key)} 편집 초안`;
+  if (key.startsWith('mff-data-hub:collab-command:')) return `${collabDocumentLabel(key)} 전송 대기`;
   if (key.startsWith(legacyChecklistStoragePrefix)) return `이전 체크리스트 ${key.slice(legacyChecklistStoragePrefix.length)}`;
   return key.replace(appStoragePrefix, '').replace(/:v\d+$/, '').replaceAll('-', ' ');
 }
@@ -174,6 +234,7 @@ export function createStorageRows(snapshot: StorageSnapshot, filter: string): St
       label: storageDisplayName(key),
       bytes: value.length,
       preview: value.slice(0, 96),
+      kind: storageKind(key),
     }))
     .filter((row) => {
       const haystack = `${row.key} ${row.label} ${row.preview}`.toLowerCase();
@@ -212,19 +273,13 @@ export function createBackupJson() {
   );
 }
 
-export function createDiagnostics(summary: StorageSummary): AppDiagnostics {
-  if (typeof window === 'undefined') {
-    return {
-      viewport: '-',
-      screen: '-',
-      online: '-',
-      language: '-',
-      timezone: '-',
-      storage: `${summary.count} items / ${formatBytes(summary.bytes)}`,
-      userAgent: '-',
-    };
-  }
+/** Shared-document snapshots that the app downloads again when needed. */
+export function clearableCacheKeys(snapshot: StorageSnapshot) {
+  return Object.keys(snapshot).filter((key) => storageKind(key) === 'cache');
+}
 
+function createDiagnostics(summary: StorageSummary) {
+  if (typeof window === 'undefined') return { storage: `${summary.count} items / ${formatBytes(summary.bytes)}` };
   return {
     viewport: `${window.innerWidth} x ${window.innerHeight}`,
     screen: `${window.screen.width} x ${window.screen.height}`,
@@ -236,6 +291,7 @@ export function createDiagnostics(summary: StorageSummary): AppDiagnostics {
   };
 }
 
+/** A bug-report snapshot: browser, viewport, storage size and display settings, no stored values. */
 export function createDiagnosticsText(summary: StorageSummary, preferences: UiPreferences) {
   const diagnostics = createDiagnostics(summary);
   return JSON.stringify(

@@ -9,8 +9,19 @@ import {
   buildReadOnlyFallbackAsset, buildReadOnlyFallbackAssets, buildReadOnlyFallbackOverview, formatBytes, makeApplyParams, resolveStudioMediaUrl,
 } from '@/lib/syncStudioClient';
 import SyncStudio from './SyncStudio';
+import SyncStudioGate from './SyncStudioGate';
+import { adminAccessMessages } from '@/lib/useAdminAccess';
 import AssetHubTab from './AssetHubTab';
 import AssetInspectorDrawer from './AssetInspectorDrawer';
+
+describe('Sync Studio access gate', () => {
+  it('renders only the permission check until admin access is confirmed', () => {
+    const html = renderToStaticMarkup(createElement(SyncStudioGate));
+    expect(html).toContain('관리자 권한 확인 중');
+    expect(html).not.toContain('오버뷰');
+    expect(Object.values(adminAccessMessages)).toContain('현재 계정은 관리자 권한 없음');
+  });
+});
 
 describe('Sync Studio client', () => {
   it('formats byte counts and handles unavailable metadata', () => {

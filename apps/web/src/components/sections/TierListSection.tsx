@@ -2,7 +2,7 @@
 
 import Image from '@/components/ui/MffImage';
 import { defaultRangeExtractor, useVirtualizer, type Range } from '@tanstack/react-virtual';
-import { BarChart3, ChevronDown, ChevronUp, Columns3, GripVertical, History, RotateCcw, Rows3, Search, Settings2, Trash2 } from 'lucide-react';
+import { BarChart3, ChevronDown, ChevronUp, Columns3, GripVertical, History, MessageSquareShare, RotateCcw, Rows3, Search, Settings2, Trash2 } from 'lucide-react';
 import {
   closestCenter,
   pointerWithin,
@@ -50,7 +50,9 @@ import type { ContentEntity, ContentMode } from '@/lib/collaborationTypes';
 import { getAccountScope, isCurrentAccountScope, subscribeScopedAccountData } from '@/lib/accountStorage';
 import { TierCharacterCard, TierDragOverlayCard, TierSortableGrid } from './TierListCards';
 import { detailWidth, TierEntryDetails, tierShort, tierTone, type TierCharacterChoice } from './TierEntryDetails';
-import { makeTierNote, TierChangeCounts, TierNextDetails, TierNextSummary, TierRequestDialog, TierUpdatesPanel, useTierHistory } from './TierVersionPanels';
+import { makeTierNote, TierChangeCounts, TierNextDetails, TierNextSummary, TierUpdatesPanel, useTierHistory } from './TierVersionPanels';
+import { TierRequestDialog, TierRequestInbox } from './TierRequests';
+import { groupTierRequests, summarizeTierRequests } from '@/lib/tierRequests';
 import { TierImageExport } from './TierImageExport';
 import styles from './TierListSection.module.css';
 import {
@@ -127,7 +129,8 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
   const [publishNote, setPublishNote] = useState<string | null>(null);
   const [notifyRequesters, setNotifyRequesters] = useState(true);
   const [otherRanks, setOtherRanks] = useState<Map<string, string>>();
-  const history = useTierHistory(workspace, screen === 'admin' ? adminTab : screen);
+  const [historyKey, setHistoryKey] = useState(0);
+  const history = useTierHistory(workspace, screen === 'admin' ? adminTab : screen, historyKey);
   const currentRelease = history?.releases.find((release) => release.id === workspace.document.publishedReleaseId) ?? history?.releases[0];
   const previousRelease = history?.releases.find((release) => release.version === (currentRelease?.version ?? 0) - 1);
   const published = useMemo(() => currentRelease ? releaseEntities(currentRelease.payload) : [], [currentRelease]);
@@ -137,6 +140,9 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
     ? appliedTierRequests(history?.proposals ?? [], releaseChanges, published, previousRelease?.createdAt, currentRelease.createdAt).length : 0;
   const pendingRequests = history?.management?.proposals.filter(({ status }) => status === 'pending').length ?? 0;
   const drafting = screen === 'admin' && workspace.canEdit && adminTab === 'next';
+  const reviewing = screen === 'admin' && workspace.canEdit && adminTab === 'proposals';
+  const requestSummary = useMemo(() => reviewing ? summarizeTierRequests(groupTierRequests(history?.management?.proposals ?? [], published).groups, currentRelease?.createdAt) : undefined,
+    [currentRelease, history, published, reviewing]);
   const view = drafting ? 'all' : userView;
   const showBoard = screen === 'board' || (screen === 'admin' && !workspace.canEdit) || drafting;
   const [query, setQuery] = useState('');
@@ -599,14 +605,21 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
       <nav className={styles.modeTabs} aria-label="티어리스트 모드">{tierModeOptions.map((option) => <button type="button" key={option.value} ref={option.value === mode ? activeModeButton : undefined}
         aria-current={option.value === mode ? 'page' : undefined} disabled={workspace.saving || Boolean(activeEntryKey)} onClick={() => onModeChange(option.value)}>{option.label}</button>)}</nav>
       <section className={styles.headerCard} aria-labelledby={`tier-title-${mode}`}>
-        <div className={styles.headerTitle}><span aria-hidden="true"><BarChart3 size={26} /></span><h2 id={`tier-title-${mode}`}>{modeLabel} 티어리스트</h2></div>
-        <dl className={styles.metrics}>
+        {requestSummary ? <div className={styles.headerTitle}><span aria-hidden="true" data-tone="request"><MessageSquareShare size={26} /></span>
+          <div><h2 id={`tier-title-${mode}`}>티어 변경 요청</h2><small>{modeLabel} · 공용 {currentRelease ? `v${currentRelease.version}` : '—'} 기준</small></div></div>
+          : <div className={styles.headerTitle}><span aria-hidden="true"><BarChart3 size={26} /></span><h2 id={`tier-title-${mode}`}>{modeLabel} 티어리스트</h2></div>}
+        {requestSummary ? <dl className={styles.metrics}>
+          <div><dt>대기</dt><dd><strong data-tone="request">{requestSummary.pending}</strong></dd></div>
+          <div><dt>상승 요청</dt><dd><strong data-tone="up">▲ {requestSummary.up}</strong></dd></div>
+          <div><dt>하락 요청</dt><dd><strong data-tone="down">▼ {requestSummary.down}</strong></dd></div>
+          <div><dt>v{nextVersion} 초안에 담김</dt><dd><strong>{requestSummary.accepted}</strong></dd></div>
+        </dl> : <dl className={styles.metrics}>
           <div><dt>캐릭터</dt><dd><strong>{rows.reduce((sum, row) => sum + row.entries.length, 0)}</strong></dd></div>
           {support ? null : <div><dt>Meta</dt><dd><strong data-tone="meta">{rows.find((row) => row.title?.toUpperCase() === 'META')?.entries.length ?? 0}</strong></dd></div>}
           <div><dt>최신 버전</dt><dd><strong>{workspace.release ? `v${workspace.release.version}` : '—'}</strong></dd></div>
           {drafting ? <div><dt>대기 요청</dt><dd><strong>{pendingRequests}</strong></dd></div>
             : <div><dt>{currentRelease ? `v${currentRelease.version} 변경` : '버전 변경'}</dt><dd><TierChangeCounts changes={releaseChanges} symbol /></dd></div>}
-        </dl>
+        </dl>}
       </section>
       <div className={styles.controls}>
         <div className={styles.screenTabs} role="group" aria-label="티어리스트 화면">
@@ -636,7 +649,9 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
           }}>{label}</button>
         ))}
       </div> : null}
-      {screen === 'admin' && workspace.canEdit && adminTab !== 'next'
+      {reviewing ? <TierRequestInbox workspace={workspace} mode={mode} management={history?.management} published={published} currentRelease={currentRelease}
+        nextVersion={nextVersion} onChanged={() => setHistoryKey((value) => value + 1)} /> : null}
+      {screen === 'admin' && workspace.canEdit && adminTab !== 'next' && adminTab !== 'proposals'
         ? <CollaborationManager key={adminTab} workspace={workspace} inline hideTabs initialTab={adminTab} onClose={() => showScreen('board')} /> : null}
       {drafting ? <>
         <TierNextSummary workspace={workspace} changes={draftChanges} nextVersion={nextVersion} note={draftNote} notifyRequesters={notifyRequesters && appliedRequests.length > 0}
@@ -777,7 +792,9 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
       {!inlineDetails ? detail : null}
       {resetOpen ? <ConfirmDialog titleId={`tier-reset-${mode}`} title={`${modeLabel} 개인 티어 초기화`} description="이 모드의 개인 편집 → 현재 공용 기준표로 교체 · 다른 모드 개인 편집 유지" confirmLabel="공용 기준으로 초기화" onClose={() => setResetOpen(false)} onConfirm={() => commitEntities(workspace.entities, true)} classNames={{ dialog: 'w-[min(420px,calc(100%-32px))] rounded-xl border border-slate-200 bg-white p-6 backdrop:bg-black/40', actions: 'mt-5 flex justify-end gap-2', cancel: 'rounded border px-4 py-2', confirm: 'rounded bg-emerald-800 px-4 py-2 text-white', error: 'mt-3 text-sm text-red-700' }} /> : null}
       </> : null}
-      {requestEntry ? <TierRequestDialog workspace={workspace} entry={requestEntry} rows={rows} entities={workspace.entities} onClose={() => setRequestEntry(null)} /> : null}
+      {requestEntry ? <TierRequestDialog workspace={workspace} mode={mode} entry={requestEntry} rows={rows} entities={workspace.entities}
+        proposals={history?.management?.proposals ?? history?.proposals ?? []} mine={history?.proposals ?? []} version={workspace.release?.version}
+        onSent={() => setHistoryKey((value) => value + 1)} onClose={() => setRequestEntry(null)} /> : null}
     </section>
   );
 }

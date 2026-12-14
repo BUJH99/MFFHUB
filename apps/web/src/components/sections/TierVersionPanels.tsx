@@ -1,19 +1,17 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRight, Check, FilePenLine, Send, Sparkles, Undo2, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Check, FilePenLine, Send, Sparkles, Undo2 } from 'lucide-react';
 import Image from '@/components/ui/MffImage';
 import { tierEntitiesToRows } from '@/lib/collabTier';
 import { contentError, historyContent, manageContent, releaseEntities } from '@/lib/collaboration';
 import type { ContentEntity, ContentManagement, ContentProposal, ContentRelease } from '@/lib/collaborationTypes';
 import { appliedTierRequests, tierChangeLabels, tierChangeMarks, tierReleaseChanges, type TierChangeKind } from '@/lib/tierReleaseChanges';
 import type { CollaborativeWorkspace } from '@/lib/useCollaborativeDocument';
-import { useModalDialog } from '@/lib/useModalDialog';
-import type { EditableTierEntry, EditableTierRow } from '@/lib/tierListEditor';
 import { tierShort, tierTone } from './TierEntryDetails';
 import styles from './TierListSection.module.css';
 
-export function useTierHistory(workspace: CollaborativeWorkspace, view: string) {
+export function useTierHistory(workspace: CollaborativeWorkspace, view: string, refresh = 0) {
   const { documentId, canEdit, document, status } = workspace;
   const [state, setState] = useState<{ releases: ContentRelease[]; proposals: ContentProposal[]; management?: ContentManagement; error?: string }>();
   useEffect(() => {
@@ -24,7 +22,7 @@ export function useTierHistory(workspace: CollaborativeWorkspace, view: string) 
     load();
     window.addEventListener('focus', load);
     return () => { live = false; window.removeEventListener('focus', load); };
-  }, [documentId, canEdit, document.publishedReleaseId, document.draftRevision, status, view]);
+  }, [documentId, canEdit, document.publishedReleaseId, document.draftRevision, status, view, refresh]);
   return state;
 }
 
@@ -150,35 +148,4 @@ export function TierNextDetails({ changes, before, after, management, accepted, 
 export function makeTierNote(changes: Changes, entities: ContentEntity[]) {
   const entries = lookupEntries(entities);
   return [...changes].map(([key, change]) => `· ${tierChangeLabels[change.kind]} ${entries.get(key)?.displayName ?? key} ${change.from ?? '신규'} → ${change.to ?? '제외'}`).join('\n').slice(0, 1000);
-}
-
-export function TierRequestDialog({ workspace, entry, rows, entities, onClose }: {
-  workspace: CollaborativeWorkspace; entry: EditableTierEntry; rows: EditableTierRow[]; entities: ContentEntity[]; onClose: () => void;
-}) {
-  const dialogRef = useModalDialog();
-  const [tier, setTier] = useState(entry.tier);
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const entity = entities.find((item) => !item.deleted && item.id === entry.key);
-  const baseId = workspace.document.publishedReleaseId;
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!entity || !baseId || tier === entity.payload.tierId || busy || !message.trim()) return;
-    const target = entities.filter((item) => !item.deleted && item.payload.type === 'tier-entry' && item.payload.tierId === tier);
-    const position = Math.max(0, ...target.map((item) => Number(item.payload.position) || 0)) + 1024;
-    const proposal = entities.map((item) => item === entity ? { ...item, payload: { ...item.payload, tierId: tier, position } } : item);
-    setBusy(true); setError('');
-    try { await workspace.submitProposal(`${entry.displayName} 티어 변경 · ${message.trim()}`, proposal, baseId); onClose(); }
-    catch (cause) { setError(contentError(cause)); }
-    finally { setBusy(false); }
-  };
-  return <dialog ref={dialogRef} className={styles.tierRequestDialog} aria-labelledby="tier-request-entry-title" onCancel={(event) => { event.preventDefault(); if (!busy) onClose(); }}>
-    <form onSubmit={submit}><div className={styles.versionTitle}><h3 id="tier-request-entry-title">{entry.displayName} 티어 변경 요청</h3><button type="button" aria-label="닫기" disabled={busy} onClick={onClose}><X size={18} /></button></div>
-      <label>변경할 티어<select value={tier} onChange={(event) => setTier(event.target.value)}>{rows.map((row) => <option key={row.tier} value={row.tier}>{row.title ?? row.tier}</option>)}</select></label>
-      <label>요청 이유<textarea value={message} maxLength={600} rows={3} onChange={(event) => setMessage(event.target.value)} /></label>
-      {error ? <p role="alert">{error}</p> : null}
-      <button type="submit" className={styles.versionPrimary} disabled={!entity || !baseId || tier === entity.payload.tierId || busy || !message.trim()}>요청 보내기</button>
-    </form>
-  </dialog>;
 }

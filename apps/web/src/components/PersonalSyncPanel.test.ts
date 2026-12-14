@@ -71,11 +71,11 @@ describe('personal data status and explicit recovery controls', () => {
     expect(view.text()).toContain(message);
   });
 
-  it('provides an actionable retry and keeps guest mode from importing itself', async () => {
+  it('reports failures as an automatic retry without a manual button and keeps guest mode from importing itself', () => {
     mock.state = { ...mock.state, phase: 'error', message: '서버 연결 실패' };
     const view = panel();
-    await view.invoke(view.button('다시 확인'), 'onClick');
-    expect(mock.retry).toHaveBeenCalledOnce();
+    expect(view.text()).toContain('서버 연결 실패 · 잠시 후 자동 재시도');
+    expect(() => view.button('다시 확인')).toThrow();
     mock.state = { ...mock.state, phase: 'guest', userId: null };
     view.render();
     expect(view.text()).toContain('자동으로 가져오지 않음');

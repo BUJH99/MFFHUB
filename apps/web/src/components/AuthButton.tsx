@@ -18,6 +18,7 @@ import {
   validateContactEmail,
   validateLoginId,
   validatePassword,
+  validateNewPassword,
   validateSignupCode,
   type AppProfile,
 } from '@/lib/auth';
@@ -362,7 +363,7 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
 
     const loginError = validateLoginId(draft.loginId);
     const emailError = validateContactEmail(draft.email);
-    const passwordError = validatePassword(draft.password);
+    const passwordError = validateNewPassword(draft.password);
     const signupCodeError = validateSignupCode(draft.signupCode);
     const nickname = draft.nickname.trim();
     const validation = emailError ?? loginError ?? passwordError ?? signupCodeError;
@@ -444,12 +445,12 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
 
     const nickname = draft.nickname.trim();
     const password = draft.newPassword.trim();
-    if (!nickname) {
-      setStatus('닉네임 입력 필요');
+    if (!nickname || nickname.length > 40) {
+      setStatus('닉네임은 1~40자로 입력 필요');
       return;
     }
     if (password) {
-      const passwordError = validatePassword(password);
+      const passwordError = validateNewPassword(password);
       if (passwordError) {
         setStatus(passwordError);
         return;
@@ -502,7 +503,7 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
   const title = signedIn ? '내 계정' : mode === 'signup' ? '회원가입' : mode === 'recover' ? '비밀번호 재설정' : '로그인';
   const subtitle = signedIn ? '계정 정보와 개인 데이터 관리'
     : mode === 'signup' ? '초대받은 이메일을 인증하면 가입 완료'
-    : mode === 'recover' ? '가입할 때 사용한 이메일로 링크를 보내 드려요.'
+    : mode === 'recover' ? '가입 이메일로 재설정 링크 전송'
     : '로그인하고 내 데이터를 이어서 관리';
 
   return (
@@ -584,7 +585,7 @@ export function AuthButton({ variant = 'default', onSignedIn }: AuthButtonProps 
             <form key="signup" onSubmit={submitSignup} className={`${styles.form} ${styles.signupForm}`} role="tabpanel" id={`${authTabsId}-signup-panel`} aria-labelledby={`${authTabsId}-signup-tab`} aria-busy={busy}>
               <Field icon={<Mail size={22} strokeWidth={1.7} />} label="이메일" type="email" value={draft.email} onChange={(value) => updateDraft({ email: value })} autoComplete="email" />
               <Field icon={<UserRound size={22} strokeWidth={1.7} />} label="프로필 아이디" value={draft.loginId} onChange={(value) => updateDraft({ loginId: value })} autoComplete="off" placeholder="영문/숫자 조합" />
-              <Field icon={<LockKeyhole size={22} strokeWidth={1.7} />} label="비밀번호" type="password" value={draft.password} onChange={(value) => updateDraft({ password: value })} autoComplete="new-password" placeholder="6자 이상" />
+              <Field icon={<LockKeyhole size={22} strokeWidth={1.7} />} label="비밀번호" type="password" value={draft.password} onChange={(value) => updateDraft({ password: value })} autoComplete="new-password" placeholder="8자 이상 · 영문+숫자" />
               <Field icon={<UserPlus size={22} strokeWidth={1.7} />} label="닉네임" value={draft.nickname} onChange={(value) => updateDraft({ nickname: value })} autoComplete="nickname" placeholder="게시판 표시 이름" />
               <Field icon={<ShieldCheck size={22} strokeWidth={1.7} />} label="회원가입 코드" type="password" value={draft.signupCode} onChange={(value) => updateDraft({ signupCode: value })} autoComplete="one-time-code" placeholder="초대코드 입력" allowReveal={false} />
               <AuthSubmitButton busy={busy} icon={<KeyRound size={22} strokeWidth={1.8} />}>가입</AuthSubmitButton>

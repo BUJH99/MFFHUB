@@ -95,6 +95,8 @@ export function notifyPersonalDataHydrated(keys: string[], owner = getAccountSco
 export class PersonalSyncController {
   private active = true;
   private timer: ReturnType<typeof setTimeout> | undefined;
+  private retryTimer: ReturnType<typeof setTimeout> | undefined;
+  private retryAttempt = 0;
   private running: Promise<void> | undefined;
   private requested = false;
   private refreshRequested = false;
@@ -136,7 +138,14 @@ export class PersonalSyncController {
     if (this.timer) clearTimeout(this.timer);
     this.timer = setTimeout(() => { void this.synchronize(false); }, 650);
   }
-  stop() { this.active = false; this.stopWrites(); if (this.timer) clearTimeout(this.timer); }
+  /** A failed save retries on its own (5s → 10s → … → 60s) so nobody has to press a button. */
+  private retryLater() {
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    const delay = Math.min(60_000, 5_000 * 2 ** this.retryAttempt);
+    this.retryAttempt += 1;
+    this.retryTimer = setTimeout(() => { this.retryTimer = undefined; void this.synchronize(true); }, delay);
+  }
+  stop() { this.active = false; this.stopWrites(); if (this.timer) clearTimeout(this.timer); if (this.retryTimer) clearTimeout(this.retryTimer); }
 
   async synchronize(refresh = true): Promise<void> {
     if (!this.valid()) return;
@@ -221,10 +230,14 @@ export class PersonalSyncController {
       // Reconcile before reporting ready; dirty edits made during the request stay protected.
       if (replayAcknowledged && this.valid()) await this.refreshFromServer();
       this.lastSyncedAt = new Date().toISOString();
+      this.retryAttempt = 0;
+      if (this.retryTimer) { clearTimeout(this.retryTimer); this.retryTimer = undefined; }
       this.emit('ready');
     } catch (error) {
       const message = messageForError(error);
-      this.emit(message.includes('세션이 만료') ? 'expired' : 'error', message);
+      const expired = message.includes('세션이 만료');
+      this.emit(expired ? 'expired' : 'error', message);
+      if (!expired && this.valid()) this.retryLater();
     }
   }
 

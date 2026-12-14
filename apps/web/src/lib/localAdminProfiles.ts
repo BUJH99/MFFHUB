@@ -1,4 +1,4 @@
-import type { AccountRole, AppProfile } from './auth';
+import type { AppProfile } from './auth';
 import { isLocalAdmin } from './localAdmin';
 
 const profilesKey = 'mff-data-hub:local-admin:v1:profiles';
@@ -11,15 +11,6 @@ export function listLocalProfiles(): AppProfile[] {
   if (!isLocalAdmin()) throw new Error('로컬 관리자 화면에서만 사용할 수 있습니다');
   const saved = window.localStorage.getItem(profilesKey);
   return saved ? JSON.parse(saved) as AppProfile[] : [localAdminProfile, localEditorProfile, localMember];
-}
-
-export function updateLocalProfileRole(userId: string, role: AccountRole) {
-  const profiles = listLocalProfiles();
-  const target = profiles.find((profile) => profile.userId === userId);
-  if (!target || userId === localAdminProfile.userId) throw new Error('권한을 변경할 수 없는 계정입니다');
-  const updated = { ...target, role, updatedAt: new Date().toISOString() };
-  window.localStorage.setItem(profilesKey, JSON.stringify(profiles.map((profile) => profile.userId === userId ? updated : profile)));
-  return updated;
 }
 
 export function createLocalSignupInvite(email: string) {

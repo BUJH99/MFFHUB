@@ -16,6 +16,7 @@ import {
 import { catalogCharacters, type CatalogCharacter } from '@mff-data-hub/data';
 import {
   countEquippedUru,
+  getCharacterTraitGroups,
   ledgerCharacterMatchesFilters,
   selectedBuildUniformIndex,
 } from '@/lib/myCharacterLedger';
@@ -522,6 +523,14 @@ function MyCharactersDatabase({ selectedId, onSelect, openEditorToken = 0, onEdi
       uniformOwned: character.uniforms.filter((item, index) => !item.baseCharacter && build.ownedUniforms[uniformOwnershipKey(item, index)]).length,
       uniformTotal: character.uniforms.filter((item) => !item.baseCharacter).length,
       uniformRank: rank ? { label: rank.label, color: rank.color } : undefined,
+      uniforms: character.uniforms.map((item, index) => {
+        const key = uniformOwnershipKey(item, index);
+        const owned = !item.baseCharacter && Boolean(build.ownedUniforms[key]);
+        const itemRank = owned ? highestUniformRank(build.uniformRanks[key]) : undefined;
+        return { key, name: item.name, imageUrl: item.imageUrl, base: Boolean(item.baseCharacter), owned, rank: itemRank ? { label: itemRank.label, color: itemRank.color } : undefined };
+      }),
+      selectedUniformIndex: uniformIndex,
+      traits: getCharacterTraitGroups(character, uniform).filter((group) => group.key !== 'type').flatMap((group) => group.icons),
     };
   });
   const editorCharacter = filtered.find((character) => character.id === ledgerSelectedId) ?? currentPageCharacters[0];

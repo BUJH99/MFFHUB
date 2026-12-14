@@ -15,9 +15,8 @@ import {
   SquareChartGantt, SquareUserRound, Star, Swords, Target, Trophy, UserRound,
   UsersRound, X, type LucideIcon,
 } from 'lucide-react';
-import { ensureAppProfile } from '@/lib/auth';
+import { isLoopbackHost, useAdminAccess } from '@/lib/useAdminAccess';
 import type { Section } from '@/lib/navigation';
-import { supabase } from '@/lib/supabase';
 import { openOverlayFocus } from '@/lib/useModalDialog';
 import styles from './Sidebar.module.css';
 
@@ -137,13 +136,13 @@ function SidebarPanel({ section, selectSection, showCloseButton, onMobileClose }
   const [charInfoExpanded, setCharInfoExpanded] = useState(true);
   const [pveExpanded, setPveExpanded] = useState(true);
   const [pvpExpanded, setPvpExpanded] = useState(true);
-  const [adminNavVisible, setAdminNavVisible] = useState(false);
+  const adminNavVisible = useAdminAccess() === 'admin';
   const [localStudioVisible, setLocalStudioVisible] = useState(false);
   const profileId = useId();
   const profileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setLocalStudioVisible(typeof window !== 'undefined' && ['127.0.0.1', 'localhost'].includes(window.location.hostname));
+    setLocalStudioVisible(isLoopbackHost());
   }, []);
 
   useEffect(() => {
@@ -169,46 +168,6 @@ function SidebarPanel({ section, selectSection, showCloseButton, onMobileClose }
       profileInput.current.focus({ preventScroll: true });
     }
   }, [profileExpanded]);
-
-  useEffect(() => {
-    if (isLocalAdmin()) {
-      setAdminNavVisible(true);
-      return undefined;
-    }
-    if (!supabase) {
-      setAdminNavVisible(false);
-      return undefined;
-    }
-
-    const authClient = supabase;
-    let active = true;
-
-    const refreshAdminAccess = async () => {
-      const { data } = await authClient.auth.getSession();
-      if (!active) return;
-      if (!data.session?.user) {
-        setAdminNavVisible(false);
-        return;
-      }
-
-      try {
-        const appProfile = await ensureAppProfile(data.session.user);
-        if (active) setAdminNavVisible(appProfile.role === 'admin');
-      } catch {
-        if (active) setAdminNavVisible(false);
-      }
-    };
-
-    void refreshAdminAccess();
-    const { data: listener } = authClient.auth.onAuthStateChange(() => {
-      setTimeout(() => { if (active) void refreshAdminAccess(); }, 0);
-    });
-
-    return () => {
-      active = false;
-      listener.subscription.unsubscribe();
-    };
-  }, []);
 
   const saveProfile = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

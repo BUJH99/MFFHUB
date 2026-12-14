@@ -22,5 +22,8 @@ describe('personal character ledger', () => {
     expect(css).toContain('.uruGroups { display: grid; grid-template-columns: repeat(2, max-content)');
     expect(css).toContain('@media (max-width: 1279px)');
     expect(css).toContain(':focus-visible');
+    // Roomy rosters lay uniforms out as icons; narrow ones keep the owned count and representative.
+    expect(css).toContain('@container ledger-roster (min-width: 900px)');
+    expect(css).toContain('.uniformStrip');
   });
 });

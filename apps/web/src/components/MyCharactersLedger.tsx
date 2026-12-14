@@ -5,6 +5,8 @@ import { Check, ChevronLeft, ChevronRight, CircleAlert, Gem, Search, SlidersHori
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { CatalogCharacter, CatalogUniform } from '@mff-data-hub/data';
 import type { UruSlotCounts } from '@/lib/myCharacterLedger';
+import type { MffAttributeIcon } from '@/lib/mffAttributeIcons';
+import { CardSelect, type CardSelectOption } from '@/components/ui/CardSelect';
 import { isDialogBackdropClick, openModalDialog, useModalDialog } from '@/lib/useModalDialog';
 import { artifactSixStarIconSrc, iso8SetColor, tierIconOptions, typeEnhancementTone, uruOptionFor } from '@/lib/myCharacterBuild';
 import styles from './MyCharactersLedger.module.css';
@@ -28,7 +30,14 @@ export type LedgerRow = {
   uniformOwned: number;
   uniformTotal: number;
   uniformRank?: { label: string; color: string };
+  /** Every appearance in catalog order, for the icon strip on roomy screens. */
+  uniforms: LedgerUniform[];
+  selectedUniformIndex: number;
+  /** Side, gender, species, instinct and ability icons (type is shown next to the name). */
+  traits: MffAttributeIcon[];
 };
+
+export type LedgerUniform = { key: string; name: string; imageUrl?: string; base: boolean; owned: boolean; rank?: { label: string; color: string } };
 
 type Props = {
   rows: LedgerRow[];
@@ -61,6 +70,17 @@ type Props = {
 };
 
 const gradeLabels = { normal: '일반', mighty: '강력', brilliant: '찬란' } as const;
+const sortOptions: CardSelectOption[] = [
+  { value: 'name', label: '이름순' },
+  { value: 'growth', label: '성장순' },
+  { value: 'uru', label: '우루 적은 순' },
+  { value: 'catalog', label: '도감순' },
+];
+const pageSizeOptions: CardSelectOption[] = [10, 20, 50].map((size) => ({ value: String(size), label: String(size) }));
+/** Uniform strip geometry: 30px icons on a 34px step after a 44px count. */
+const uniformStep = 34;
+const uniformCountWidth = 44;
+const minUniformStrip = 4;
 const tier4Icon = tierIconOptions.find((option) => option.value === 'T4')!.iconSrc;
 const uruSummaryIcon = uruOptionFor('normal:energy-attack').iconSrc!;
 
@@ -83,6 +103,24 @@ export function UruGroups({ slots, size, testId, label }: { slots: readonly stri
   </div>;
 }
 
+/** Every uniform as an icon: owned in colour with its rank ring, missing in grey, the representative underlined. */
+function UniformStrip({ row, fit }: { row: LedgerRow; fit: number }) {
+  const shown = row.uniforms.length > fit ? row.uniforms.slice(0, Math.max(1, fit - 1)) : row.uniforms;
+  const hidden = row.uniforms.length - shown.length;
+  return <span className={styles.uniformStrip}>
+    <span className={styles.uniformCount} data-empty={row.uniformTotal === 0 || undefined}>{row.uniformTotal ? <><strong>{row.uniformOwned}</strong>/{row.uniformTotal}</> : '기본'}</span>
+    <span className={styles.uniformIcons} role="list" aria-label={`유니폼 보유 ${row.uniformOwned}/${row.uniformTotal}`}>
+      {shown.map((uniform, index) => <span key={uniform.key} role="listitem" className={styles.uniformIcon}
+        data-state={uniform.base ? 'base' : uniform.owned ? 'owned' : 'missing'} data-selected={index === row.selectedUniformIndex || undefined}
+        style={uniform.rank ? { '--rank': uniform.rank.color } as CSSProperties : undefined}
+        title={`${uniform.name} · ${uniform.base ? '기본 외형' : uniform.owned ? uniform.rank?.label ?? '보유' : '미보유'}${index === row.selectedUniformIndex ? ' · 대표' : ''}`}>
+        {uniform.imageUrl ? <Image src={uniform.imageUrl} alt="" width={30} height={30} unoptimized /> : <i>{uniform.name.slice(0, 1)}</i>}
+      </span>)}
+      {hidden ? <span className={styles.uniformMore} title={row.uniforms.slice(shown.length).map((uniform) => uniform.name).join(' · ')}>+{hidden}</span> : null}
+    </span>
+  </span>;
+}
+
 /** Type enhancement as a six-step track tinted with the character type colour. */
 export function TypeEnhancementTrack({ value, type, compact = false }: { value: number; type: string; compact?: boolean }) {
   const tone = typeEnhancementTone(type);
@@ -96,7 +134,9 @@ export function MyCharactersLedger(props: Props) {
   const [filterOpen, setFilterOpen] = useState(false);
   const [mobileEditorOpen, setMobileEditorOpen] = useState(false);
   const [narrow, setNarrow] = useState(false);
+  const [uniformFit, setUniformFit] = useState(0);
   const filterRef = useRef<HTMLDivElement>(null);
+  const uniformHeadRef = useRef<HTMLTableCellElement>(null);
   const editorRef = useRef<HTMLDialogElement>(null);
   const desktopEditorRef = useRef<HTMLElement>(null);
   const selectedRow = props.rows.find((row) => row.character.id === props.selectedId);
@@ -107,6 +147,22 @@ export function MyCharactersLedger(props: Props) {
     update();
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    const head = uniformHeadRef.current;
+    if (!head) return undefined;
+    // The uniform column widens with the roster; fit as many icons as it holds.
+    const measure = () => {
+      const style = getComputedStyle(head);
+      const inner = head.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const fit = Math.floor((inner - uniformCountWidth + 4) / uniformStep);
+      setUniformFit(fit >= minUniformStrip ? fit : 0);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(head);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -189,12 +245,7 @@ export function MyCharactersLedger(props: Props) {
               {props.typeOptions.map((option) => <button key={option.value} type="button" data-testid={`my-character-filter-type-${option.value}`} aria-label={option.label} title={option.label} aria-pressed={props.typeFilter === option.value} onClick={() => props.onTypeFilterChange(option.value)}>{option.iconSrc ? <Image src={option.iconSrc} alt="" width={20} height={20} unoptimized /> : option.label}</button>)}
             </div>
             <button type="button" className={styles.chip} aria-pressed={props.todoOnly} title="우루 20칸 미만 · 아티팩트 6★ 미만 · CTP 미장착" onClick={() => props.onTodoOnlyChange(!props.todoOnly)}><CircleAlert size={15} aria-hidden="true" />미완성</button>
-            <select className={styles.sort} aria-label="정렬" value={props.sort} onChange={(event) => props.onSortChange(event.target.value as LedgerSort)}>
-              <option value="name">이름순</option>
-              <option value="growth">성장순</option>
-              <option value="uru">우루 적은 순</option>
-              <option value="catalog">도감순</option>
-            </select>
+            <span className={styles.menuSelect} data-kind="sort"><CardSelect label="정렬" value={props.sort} options={sortOptions} variant="quality" menuMinWidth={136} onChange={(value) => props.onSortChange(value as LedgerSort)} /></span>
             <button type="button" className={styles.moreFilters} aria-label="성장·장비 필터" title="특성 · CTP · 아티팩트 · ISO-8 필터" aria-expanded={filterOpen} aria-controls="my-ledger-more-filters" data-active={props.activeMoreFilters || undefined} onClick={() => setFilterOpen((open) => !open)}><SlidersHorizontal size={16} aria-hidden="true" /></button>
             {filterOpen ? <div id="my-ledger-more-filters" className={styles.filterPopover} data-testid="my-character-trait-filters">
               {props.moreFilters}
@@ -208,7 +259,7 @@ export function MyCharactersLedger(props: Props) {
             <table className={styles.table} data-testid="my-character-ledger-table">
               <colgroup><col className={styles.characterCol} /><col className={styles.growthCol} /><col className={styles.artifactCol} /><col className={styles.gearCol} /><col className={styles.isoCol} /><col className={styles.uruCol} /><col className={styles.uniformCol} /></colgroup>
               <thead><tr>
-                <th scope="col">캐릭터</th><th scope="col">성장</th><th scope="col">아티팩트</th><th scope="col">CTP</th><th scope="col">ISO-8</th><th scope="col">우루</th><th scope="col">유니폼</th>
+                <th scope="col">캐릭터</th><th scope="col">성장</th><th scope="col">아티팩트</th><th scope="col">CTP</th><th scope="col">ISO-8</th><th scope="col">우루</th><th scope="col" ref={uniformHeadRef}>유니폼</th>
               </tr></thead>
               <tbody>{props.rows.map((row) => {
                 const tierIcon = tierIconOptions.find((option) => option.value === row.tier)?.iconSrc;
@@ -221,6 +272,7 @@ export function MyCharactersLedger(props: Props) {
                       <span className={styles.characterName}><strong>{row.character.name}</strong>{row.type.iconSrc ? <Image src={row.type.iconSrc} alt={row.type.label} title={row.type.label} width={16} height={16} unoptimized /> : null}</span>
                       <small>{uniformName}</small>
                     </span>
+                    {row.traits.length ? <span className={styles.traits} aria-hidden="true">{row.traits.map((trait) => <Image key={`${trait.group}:${trait.key}`} src={trait.src} alt="" title={trait.label} width={20} height={20} unoptimized />)}</span> : null}
                   </button></th>
                   <td><span className={styles.growth}>
                     {tierIcon ? <Image src={tierIcon} alt={row.tier} title={row.tier} width={26} height={26} unoptimized /> : <b>{row.tier}</b>}
@@ -236,10 +288,10 @@ export function MyCharactersLedger(props: Props) {
                   </span></td>
                   <td><abbr className={styles.iso} title={row.iso8.label}><i style={{ background: iso8SetColor(row.iso8.value) }} />{row.iso8.shortLabel}</abbr></td>
                   <td><UruGroups slots={row.uruSlots} size="row" testId={`my-ledger-uru-${row.character.id}`} label={`우루 ${row.uru.equipped} / 20 · 오딘 ${row.uru.odin}개`} /></td>
-                  <td><span className={styles.uniform}>
+                  <td>{uniformFit ? <UniformStrip row={row} fit={uniformFit} /> : <span className={styles.uniform}>
                     {row.uniform?.imageUrl ? <Image src={row.uniform.imageUrl} alt="" width={30} height={30} unoptimized /> : null}
                     <span><strong>{row.uniformOwned}/{row.uniformTotal}</strong><small style={row.uniformRank ? { color: row.uniformRank.color } : undefined}>{row.uniformRank?.label ?? (row.uniform?.baseCharacter ? '기본' : '미보유')}</small></span>
-                  </span></td>
+                  </span>}</td>
                 </tr>;
               })}{props.rows.length === 0 ? <tr><td colSpan={7} className={styles.empty}>검색 결과 없음<button type="button" onClick={() => { props.onQueryChange(''); props.onResetFilters(); }}>검색·필터 초기화</button></td></tr> : null}</tbody>
             </table>
@@ -250,7 +302,7 @@ export function MyCharactersLedger(props: Props) {
               {pageNumbers.map((page) => <button key={page} type="button" aria-label={`${page + 1}페이지`} aria-current={page === props.page ? 'page' : undefined} onClick={() => props.onPageChange(page)}>{page + 1}</button>)}
               <button type="button" aria-label="다음 페이지" disabled={props.page >= props.pageCount - 1} onClick={() => props.onPageChange(props.page + 1)}><ChevronRight size={16} /></button>
             </nav>
-            <label>페이지당<select aria-label="페이지당 캐릭터 수" value={props.pageSize} onChange={(event) => props.onPageSizeChange(Number(event.target.value))}>{[10, 20, 50].map((size) => <option key={size} value={size}>{size}</option>)}</select></label>
+            <span className={styles.pageSize}>페이지당<span className={styles.menuSelect} data-kind="page-size"><CardSelect label="페이지당 캐릭터 수" value={String(props.pageSize)} options={pageSizeOptions} variant="quality" menuMinWidth={72} onChange={(value) => props.onPageSizeChange(Number(value))} /></span></span>
           </footer>
         </div>
         {!narrow ? <aside ref={desktopEditorRef} tabIndex={-1} className={styles.editor} aria-label="선택한 캐릭터 편집" data-testid="my-character-ledger-editor">{props.editor ?? <div className={styles.editorEmpty}><Gem size={28} /><p>목록에서 캐릭터 선택</p></div>}</aside> : null}

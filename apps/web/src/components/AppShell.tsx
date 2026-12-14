@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DashboardSection } from '@/components/sections/DashboardSection';
 import { Header } from '@/components/layout/Header';
 import { MobileNav } from '@/components/MobileNav';
@@ -9,6 +9,7 @@ import { PanelSkeleton } from '@/components/layout/PanelSkeleton';
 import { Sidebar } from '@/components/Sidebar';
 import { characters } from '@/lib/data';
 import { getKstDateKey } from '@/lib/allianceBattle';
+import { readLastSection, readUiPreferences, resolveStartSection, writeLastSection } from '@/lib/appSettings';
 import type { Section } from '@/lib/navigation';
 import type { AnalysisSessionState } from '@/components/sections/AnalysisSection';
 import styles from './AppShell.module.css';
@@ -59,8 +60,15 @@ const AdminSection = dynamic(() => import('@/components/sections/AdminSection').
   loading: () => <PanelSkeleton title="관리자 콘솔" />,
 });
 
-export function AppShell({ initialSection = 'accountCards' }: { initialSection?: Section } = {}) {
-  const [section, setSection] = useState<Section>(initialSection);
+/** The app mounts only on the client (after the account scope is ready), so the saved start screen can be read up front. */
+function startSection(): Section {
+  if (typeof window === 'undefined') return 'accountCards';
+  return resolveStartSection(readUiPreferences(), readLastSection()) ?? 'accountCards';
+}
+
+export function AppShell({ initialSection }: { initialSection?: Section } = {}) {
+  const [section, setSection] = useState<Section>(() => initialSection ?? startSection());
+  useEffect(() => { writeLastSection(section); }, [section]);
   const [scoreCompareDate, setScoreCompareDate] = useState<string | null>(null);
   const [recordDate, setRecordDate] = useState<string>();
   const [selectedId, setSelectedId] = useState(characters[0].id);

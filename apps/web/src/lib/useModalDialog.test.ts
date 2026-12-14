@@ -24,7 +24,7 @@ function modalFixture() {
     open: false,
     showModal: vi.fn(() => { native.open = true; }),
     close: vi.fn(() => { native.open = false; }),
-    querySelector: vi.fn(() => heading),
+    querySelector: vi.fn((selector: string) => selector === 'dialog[open]' ? null : heading),
     querySelectorAll: () => [first, hidden, disabled, heading, last],
     addEventListener: (name: string, handler: (event: KeyboardEvent) => void) => listeners.set(name, handler),
     removeEventListener: (name: string) => listeners.delete(name),
@@ -124,6 +124,18 @@ describe('shared overlay and backdrop helpers', () => {
     expect(f.doc.body.style.overflow).toBe('auto');
     expect(f.doc.activeElement).toBe(f.trigger);
     expect(f.documentListeners.size).toBe(0);
+  });
+
+  it('leaves Escape and Tab to a confirm dialog opened inside the overlay', () => {
+    const f = overlayFixture();
+    const onEscape = vi.fn();
+    const close = openOverlayFocus(f.container, { onEscape });
+    const nested = {};
+    (f.container as unknown as { querySelector: (selector: string) => unknown }).querySelector = (selector) => selector === 'dialog[open]' ? nested : null;
+    expect(f.key('Escape').preventDefault).not.toHaveBeenCalled();
+    expect(f.key('Tab').preventDefault).not.toHaveBeenCalled();
+    expect(onEscape).not.toHaveBeenCalled();
+    close();
   });
 
   it('pulls escaped focus back inside and falls back when the opener is gone', () => {

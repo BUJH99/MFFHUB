@@ -42,8 +42,8 @@ function Composer({ category, title, body, busy, status, onCategory, onTitle, on
     {!hasSupabaseConfig ? <p className={styles.localNote}>이 브라우저에만 저장</p> : null}
     <form onSubmit={(event) => { event.preventDefault(); onSubmit(); }}>
       <label>분류<select value={category} onChange={(event) => onCategory(normalizeCategory(event.currentTarget.value))} disabled={busy}>{categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
-      <label>제목<input id="board-post-title" value={title} onChange={(event) => onTitle(event.currentTarget.value)} disabled={busy} required /></label>
-      <label>내용<textarea value={body} onChange={(event) => onBody(event.currentTarget.value)} disabled={busy} required /></label>
+      <label>제목<input id="board-post-title" value={title} maxLength={120} onChange={(event) => onTitle(event.currentTarget.value)} disabled={busy} required /></label>
+      <label>내용<textarea value={body} maxLength={10000} onChange={(event) => onBody(event.currentTarget.value)} disabled={busy} required /></label>
       {status ? <p role="status" className={styles.formStatus}>{status}</p> : null}
       <div className={styles.dialogActions}><button type="button" className={styles.secondary} disabled={busy} onClick={onClose}>취소</button><button type="submit" className={styles.primary} disabled={busy}>{busy ? '등록 중…' : '게시글 등록'}</button></div>
     </form>

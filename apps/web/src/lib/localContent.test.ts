@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { allianceEntityChanges, changeAllianceSlot } from './collabAlliance';
 import { commandContent, historyContent, manageContent, readContent } from './collaboration';
-import { createSignupInvite, listAppProfiles, updateAppProfileRole } from './auth';
+import { createSignupInvite, listAppProfiles } from './auth';
 
 vi.mock('./supabase', () => ({ supabase: null }));
 
@@ -49,8 +49,6 @@ describe('local administrator', () => {
 
   it('manages test accounts, invitations, tier permissions, proposals, sources, and restoration', async () => {
     expect(await listAppProfiles()).toEqual(expect.arrayContaining([expect.objectContaining({ loginId: 'local-admin', role: 'admin' })]));
-    await expect(updateAppProfileRole('local-member', 'admin')).resolves.toMatchObject({ role: 'admin' });
-    await expect(updateAppProfileRole('local-member', 'user')).resolves.toMatchObject({ role: 'user' });
     await expect(createSignupInvite('Admin-Test@example.com')).resolves.toMatchObject({ email: 'admin-test@example.com', code: expect.stringMatching(/^[a-f\d]{32}$/) });
 
     const doc = 'tier-pvp';
@@ -76,6 +74,31 @@ describe('local administrator', () => {
     await commandContent(doc, 'source_review', { runId: sourceRuns[0].id });
     await commandContent(doc, 'source_review', { runId: sourceRuns[1].id });
     expect((await readContent(doc, 'draft')).document.needsReview).toBe(false);
+  });
+
+  it('reviews every tier request for one character at once', async () => {
+    const doc = 'tier-pve';
+    const { entities } = await readContent(doc, 'draft');
+    const groups = entities.filter(({ payload }) => payload.type === 'tier-group');
+    const target = entities.find(({ payload }) => payload.type === 'tier-entry')!;
+    const [first, second] = groups.filter(({ id }) => id !== target.payload.tierId);
+    const request = (tierId: string, id: string) => commandContent(doc, 'propose', {
+      message: `요청 · ${tierId}`, changes: [{ id: target.id, expectedVersion: target.version, payload: { ...target.payload, tierId, position: 1 } }],
+    }, id);
+    await request(first.id, 'request-a'); await request(first.id, 'request-b'); await request(second.id, 'request-c');
+    const pending = (await manageContent(doc)).proposals.filter(({ status, message, changes }) => status === 'pending' && message.startsWith('요청 · ') && changes[0]?.id === target.id);
+    expect(pending).toHaveLength(3);
+    const ids = pending.map(({ id }) => id);
+    await expect(commandContent(doc, 'review_tier_request', { entityId: target.id, proposalIds: ids, status: 'rejected', message: ' ' })).rejects.toThrow();
+
+    await commandContent(doc, 'review_tier_request', { entityId: target.id, proposalIds: ids, status: 'accepted', tierId: first.id, message: '다음 버전 반영', otherMessage: '다른 티어 반영' });
+    const moved = (await readContent(doc, 'draft')).entities.find(({ id }) => id === target.id)!;
+    expect(moved).toMatchObject({ version: target.version + 1, payload: { ...target.payload, tierId: first.id, position: expect.any(Number) } });
+    const reviewed = (await manageContent(doc)).proposals.filter(({ id }) => ids.includes(id));
+    expect(reviewed.map(({ status, reviewMessage, changes }) => [changes[0].payload?.tierId, status, reviewMessage]).sort()).toEqual([
+      [first.id, 'accepted', '다음 버전 반영'], [first.id, 'accepted', '다음 버전 반영'], [second.id, 'rejected', '다른 티어 반영'],
+    ]);
+    await expect(commandContent(doc, 'review_tier_request', { entityId: target.id, proposalIds: ids, status: 'rejected', message: '중복' })).rejects.toThrow();
   });
 
   it.each([

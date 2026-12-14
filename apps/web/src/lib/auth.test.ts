@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loginIdToAuthEmail, normalizeLoginId, signInEmail, validateContactEmail, validateLoginId, validatePassword, validateSignupCode } from './auth';
+import { loginIdToAuthEmail, normalizeLoginId, signInEmail, validateContactEmail, validateLoginId, validateNewPassword, validatePassword, validateSignupCode } from './auth';
 
 describe('auth helpers', () => {
   it('normalizes login IDs for username-style Supabase auth', () => {
@@ -13,6 +13,10 @@ describe('auth helpers', () => {
     expect(validateLoginId('_agent')).toContain('영문/숫자로 시작');
     expect(validatePassword('123456')).toBeNull();
     expect(validatePassword('12345')).toContain('6자 이상');
+    expect(validateNewPassword('abc12345')).toBeNull();
+    expect(validateNewPassword('abcdefgh')).toContain('영문+숫자');
+    expect(validateNewPassword('1234567')).toContain('8자 이상');
+    expect(validateNewPassword(`a1${'x'.repeat(71)}`)).not.toBeNull();
   });
 
   it('checks the one-time invitation format before server validation', () => {

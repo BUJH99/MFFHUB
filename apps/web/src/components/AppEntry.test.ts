@@ -189,13 +189,13 @@ describe('reused splash authentication', () => {
     await view.invoke(view.find((element) => element.props.mode === 'login'), 'onChange', 'signup');
     await view.field('이메일', 'Test@example.test');
     await view.field('프로필 아이디', 'test_agent');
-    await view.field('비밀번호', 'test-password');
+    await view.field('비밀번호', 'test-password1');
     await view.field('닉네임', '테스트 요원');
     const code = 'a'.repeat(32);
     await view.field('회원가입 코드', code);
     await view.submit();
     expect(auth.signUp).toHaveBeenCalledWith({
-      email: 'test@example.test', password: 'test-password',
+      email: 'test@example.test', password: 'test-password1',
       options: { emailRedirectTo: 'http://localhost:3700/auth/complete', data: { login_id: 'test_agent', nickname: '테스트 요원', signup_invite: code } },
     });
     expect(onSignedIn).not.toHaveBeenCalled();

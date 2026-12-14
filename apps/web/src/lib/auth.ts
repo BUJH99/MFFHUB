@@ -48,8 +48,15 @@ export function validateLoginId(loginId: string) {
   return null;
 }
 
+/** Sign-in keeps the old 6-character floor so existing accounts still work. */
 export function validatePassword(password: string) {
   if (password.length < 6) return '비밀번호 6자 이상 필요';
+  return null;
+}
+
+/** New and changed passwords: 8–72 characters (bcrypt limit) with a letter and a digit. */
+export function validateNewPassword(password: string) {
+  if (password.length < 8 || password.length > 72 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) return '비밀번호 8자 이상 · 영문+숫자 포함 필요';
   return null;
 }
 
@@ -174,21 +181,6 @@ export async function listAppProfiles() {
 
   if (error) throw error;
   return (data ?? []).map((row) => normalizeProfileRow(row as ProfileRow));
-}
-
-export async function updateAppProfileRole(userId: string, role: AccountRole) {
-  if (isLocalAdmin()) return (await import('./localAdminProfiles')).updateLocalProfileRole(userId, role);
-  if (!supabase) throw new Error('Supabase is not configured.');
-
-  const { data, error } = await supabase
-    .from('app_profiles')
-    .update({ role, updated_at: new Date().toISOString() })
-    .eq('user_id', userId)
-    .select(profileColumns)
-    .single();
-
-  if (error) throw error;
-  return normalizeProfileRow(data as ProfileRow);
 }
 
 export async function updateAppProfile(userId: string, nickname: string) {

@@ -2,7 +2,7 @@ import { allianceProposalItems, applyAllianceItems } from './allianceChanges';
 import { createAllianceSeed, validateAllianceEntities } from './collabAlliance';
 import { createTierSeed, validateTierEntities } from './collabTier';
 import { diffContentEntities, overlayContentChanges, releaseEntities } from './collaboration';
-import { contentDocuments, type ContentChange, type ContentCommandResult, type ContentDocument, type ContentDocumentId, type ContentEntity, type ContentManagement, type ContentSnapshot, type ContentSourceRun } from './collaborationTypes';
+import { contentDocuments, type ContentChange, type ContentCommandResult, type ContentDocument, type ContentDocumentId, type ContentEntity, type ContentManagement, type ContentProposal, type ContentSnapshot, type ContentSourceRun } from './collaborationTypes';
 import { isLocalAdmin } from './localAdmin';
 import { listLocalProfiles, localAdminProfile, localEditorProfile } from './localAdminProfiles';
 
@@ -143,6 +143,40 @@ export async function commandLocalContent(documentId: string, operation: string,
       }
       current.proposals = current.proposals.map((item) => item === proposal
         ? { ...item, status, reviewedAt: now, reviewMessage: String(payload.message ?? ''), reviewSelection: selection } : item);
+    } else if (operation === 'review_tier_request') {
+      // Mirrors collab_private.review_tier_request: one character, every pending request at once.
+      const ids = Array.isArray(payload.proposalIds) ? payload.proposalIds.map(String) : [];
+      const status = payload.status;
+      const entityId = String(payload.entityId ?? '');
+      const tierId = String(payload.tierId ?? '');
+      const message = String(payload.message ?? '');
+      const targets = current.proposals.filter((item) => ids.includes(item.id));
+      const requested = (item: ContentProposal) => item.changes[0]?.payload?.tierId;
+      if (contentDocuments[id].kind !== 'tier' || (status !== 'accepted' && status !== 'rejected') || !ids.length || new Set(ids).size !== ids.length
+        || targets.length !== ids.length || (status === 'rejected' && !message.trim())
+        || targets.some((item) => item.status !== 'pending' || item.changes.length !== 1 || item.changes[0].id !== entityId || item.changes[0].payload?.type !== 'tier-entry')) {
+        throw localCommandError('검토할 요청이 없습니다');
+      }
+      if (status === 'accepted') {
+        const source = targets.find((item) => requested(item) === tierId);
+        if (!source || !current.draft.some((entity) => entity.id === tierId && !entity.deleted && entity.payload.type === 'tier-group')) throw localCommandError('반영할 티어가 없습니다');
+        const entity = current.draft.find((item) => item.id === entityId);
+        const live = entity && !entity.deleted ? entity : undefined;
+        if (live && live.payload.type !== 'tier-entry') throw localCommandError('반영할 티어가 없습니다');
+        if (!live || live.payload.tierId !== tierId) {
+          const position = Math.max(0, ...current.draft.filter((item) => !item.deleted && item.payload.type === 'tier-entry' && item.payload.tierId === tierId)
+            .map((item) => Number(item.payload.position) || 0)) + 1024;
+          const failed = applyDraftChanges(current, [{ id: entityId, expectedVersion: entity?.version ?? 0, payload: { ...(live?.payload ?? source.changes[0].payload), tierId, position } }]);
+          if (failed) return failed;
+        }
+      }
+      const otherMessage = String(payload.otherMessage || message);
+      current.proposals = current.proposals.map((item) => {
+        if (!ids.includes(item.id)) return item;
+        const matched = status === 'accepted' && requested(item) === tierId;
+        return { ...item, status: status === 'accepted' && matched ? 'accepted' : 'rejected', reviewedAt: now,
+          reviewMessage: status === 'accepted' && !matched ? otherMessage : message, reviewSelection: null };
+      });
     } else if (operation === 'propose') {
       current.proposals = [{ id: crypto.randomUUID(), message: String(payload.message ?? ''), status: 'pending', changes: payload.changes as ContentChange[], createdBy: adminId, createdAt: now }, ...current.proposals];
     } else if (operation === 'member') {
