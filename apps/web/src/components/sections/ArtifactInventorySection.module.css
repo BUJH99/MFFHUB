@@ -376,7 +376,7 @@
 @container artifacts (max-width: 600px) {
   .search { flex-basis: 10rem; }
   .primaryButton { order: 1; }
-  .filters { display: grid; order: 2; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.375rem; }
+  .filters { display: grid; order: 2; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.375rem; }
   .filters > button { min-width: 0; padding: 0 0.5rem; font-size: 0.75rem; white-space: nowrap; }
   .table, .table tbody { display: block; }
   .table thead { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

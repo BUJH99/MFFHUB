@@ -424,32 +424,22 @@ function recommendedCtpMap(tierBundle: TierListAnalysisBundle, modes: TierListMo
   return map;
 }
 
-export function buildPvpBoard(mode: PvpBoardMode, rows: readonly AnalysisRow[], store: PvpDeckOverrideStore, tierBundle: TierListAnalysisBundle): PvpBoard {
-  const rowById = new Map(rows.map((row) => [row.id, row]));
-  const roster = new Map<string, BoardMember>();
-  const toGroup = (key: string, label: string, slots: readonly PvpDeckSlot[], extra: Partial<PvpGroup> = {}): PvpGroup => {
-    const members = slots.map((slot) => {
-      if (!slot.member) return null;
-      const id = pvpMemberId(slot.member);
-      const member = boardMember(id, rowById.get(id), { name: slot.member.name, imageUrl: slot.member.uniformImageUrl || slot.member.portraitUrl });
-      if (!roster.has(id)) roster.set(id, member);
-      return member;
-    });
-    return { key, label, ...extra, slots: members, okCount: members.filter((member) => member?.ready).length, filled: members.filter(Boolean).length };
-  };
+type PvpSlotGroup = { key: string; label: string; slots: readonly PvpDeckSlot[]; extra?: Partial<PvpGroup> };
 
-  const groups: PvpGroup[] = [];
+/** The saved deck slots of one PVP content, in board order (Timeline main + BEST, Otherworld tiers, Team Battle Lineup + BEST). */
+export function pvpSlotGroups(mode: PvpBoardMode, store: PvpDeckOverrideStore): PvpSlotGroup[] {
+  const groups: PvpSlotGroup[] = [];
   if (mode === 'tlb') {
     const deck = pvpDecks.find((item) => item.content === 'Timeline Battle');
     const overrides = store['Timeline Battle'] ?? {};
     const main = deck ? getPvpDeckRows(deck, overrides).flatMap((row) => row.members) : [];
-    groups.push(toGroup('main', '편성', main), toGroup('best', 'BEST', getTimelineBestSlots(overrides)));
+    groups.push({ key: 'main', label: '편성', slots: main }, { key: 'best', label: 'BEST', slots: getTimelineBestSlots(overrides) });
   } else if (mode === 'owb') {
     const deck = pvpDecks.find((item) => item.content === 'Otherworld');
     const deckRows = deck ? getPvpDeckRows(deck, store.Otherworld ?? {}) : [];
     [1, 0].forEach((index) => {
       const row = deckRows[index];
-      if (row) groups.push(toGroup(row.rowKey, otherworldDeckGroupLabels[index], row.members, { icon: pvpTierIconUrl(index === 0 ? 'bronze' : 'vibranium') }));
+      if (row) groups.push({ key: row.rowKey, label: otherworldDeckGroupLabels[index], slots: row.members, extra: { icon: pvpTierIconUrl(index === 0 ? 'bronze' : 'vibranium') } });
     });
   } else {
     const deck = pvpDecks.find((item) => item.content === 'Team Battle Arena');
@@ -458,10 +448,31 @@ export function buildPvpBoard(mode: PvpBoardMode, rows: readonly AnalysisRow[], 
     const lineup = getTeamBattleRows(base);
     const best = getTeamBattleBestRows(base, overrides);
     lineup.forEach((row, index) => {
-      groups.push(toGroup(`lineup-${index}`, `${index + 1}팀`, row.members, { scope: 'Lineup' }));
-      if (best[index]) groups.push(toGroup(`best-${index}`, `${index + 1}팀`, best[index].members, { scope: 'BEST' }));
+      groups.push({ key: `lineup-${index}`, label: `${index + 1}팀`, slots: row.members, extra: { scope: 'Lineup' } });
+      if (best[index]) groups.push({ key: `best-${index}`, label: `${index + 1}팀`, slots: best[index].members, extra: { scope: 'BEST' } });
     });
   }
+  return groups;
+}
+
+/** Character ids placed in any saved deck slot of one PVP content. */
+export function pvpRunnerIds(mode: PvpBoardMode, store: PvpDeckOverrideStore): Set<string> {
+  return new Set(pvpSlotGroups(mode, store).flatMap((group) => group.slots.flatMap((slot) => (slot.member ? [pvpMemberId(slot.member)] : []))));
+}
+
+export function buildPvpBoard(mode: PvpBoardMode, rows: readonly AnalysisRow[], store: PvpDeckOverrideStore, tierBundle: TierListAnalysisBundle): PvpBoard {
+  const rowById = new Map(rows.map((row) => [row.id, row]));
+  const roster = new Map<string, BoardMember>();
+  const groups: PvpGroup[] = pvpSlotGroups(mode, store).map(({ key, label, slots, extra }) => {
+    const members = slots.map((slot) => {
+      if (!slot.member) return null;
+      const id = pvpMemberId(slot.member);
+      const member = boardMember(id, rowById.get(id), { name: slot.member.name, imageUrl: slot.member.uniformImageUrl || slot.member.portraitUrl });
+      if (!roster.has(id)) roster.set(id, member);
+      return member;
+    });
+    return { key, label, ...extra, slots: members, okCount: members.filter((member) => member?.ready).length, filled: members.filter(Boolean).length };
+  });
 
   const members = [...roster.values()];
   const recommended = recommendedCtpMap(tierBundle, ['pvp']);

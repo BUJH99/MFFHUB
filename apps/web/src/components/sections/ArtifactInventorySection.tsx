@@ -9,6 +9,9 @@ import { artifactCatalog, artifactCategories, artifactMemoMaxLength, artifactSta
 import { catalogArtifactEffects, catalogArtifactSkillLine, catalogArtifactStars, type CatalogArtifactStar } from '@/lib/characterCatalog';
 import { SkillCondition, SkillEffects, parseSkillLine } from '@/components/ui/EffectIcons';
 import { myCharacterStorageKey, readStoredMyBuilds } from '@/lib/myCharacterBuild';
+import { artifactRunnerOptions, readArtifactRunners, type ArtifactRunnerFilter, type ArtifactRunners } from '@/lib/artifactRunners';
+import { sheetCustomizationStorageKey } from '@/lib/allianceBattleSheet';
+import { pvpDeckStorageKey } from '@/lib/pvpDeckState';
 import { useModalDialog } from '@/lib/useModalDialog';
 import { AccountSectionHeader } from '@/components/AccountSectionHeader';
 import accountPage from '@/components/AccountPage.module.css';
@@ -20,6 +23,7 @@ const gradeFilterOptions = [{ value: 'all', label: '전체 등급' }, ...gradeOp
 const unrecordedGrade = { value: '0', label: '등급 미입력' };
 const categoryOptions = [{ value: 'all', label: '전체 분류' }, ...artifactCategories];
 const statusOptions = [{ value: 'all', label: '전체 보유' }, ...artifactStatuses];
+const runnerOptions = [{ value: 'all', label: '전체 컨텐츠' }, ...artifactRunnerOptions];
 const categoryLabels = new Map(artifactCategories.map(({ value, label }) => [value, label]));
 const statusLabels = new Map(artifactStatuses.map(({ value, label }) => [value, label]));
 const characterOptions: CardSelectOption[] = artifactCatalog.map(({ character }) => ({ value: character.id, label: character.name, iconSrc: character.imageUrl }));
@@ -125,6 +129,8 @@ export function ArtifactInventorySection() {
   const [grade, setGrade] = useState('all');
   const [category, setCategory] = useState('all');
   const [status, setStatus] = useState('all');
+  const [runner, setRunner] = useState('all');
+  const [runners, setRunners] = useState<ArtifactRunners | null>(null);
   const [page, setPage] = useState(0);
   const [selectedId, setSelectedId] = useState('');
   const [starPick, setStarPick] = useState<{ id: string; star: CatalogArtifactStar } | null>(null);
@@ -133,8 +139,8 @@ export function ArtifactInventorySection() {
   const [memoDraft, setMemoDraft] = useState<{ id: string; value: string } | null>(null);
 
   useEffect(() => {
-    const refresh = () => { setBuilds(readStoredMyBuilds()); setReady(true); };
-    return subscribeScopedAccountData([myCharacterStorageKey], () => {
+    const refresh = () => { setBuilds(readStoredMyBuilds()); setRunners(readArtifactRunners()); setReady(true); };
+    return subscribeScopedAccountData([myCharacterStorageKey, pvpDeckStorageKey, sheetCustomizationStorageKey], () => {
       accountScopeRef.current = getAccountScope();
       setRegistering(false);
       setInlineSaveError(false);
@@ -153,7 +159,8 @@ export function ArtifactInventorySection() {
   const matchesFilters = (entry: ArtifactCatalogEntry, record: ArtifactRecord) => (!search || entry.searchText.includes(search))
     && (grade === 'all' || Number(grade) === record.grade)
     && (category === 'all' || category === entry.category)
-    && (status === 'all' || status === record.status);
+    && (status === 'all' || status === record.status)
+    && (runner === 'all' || Boolean(runners?.[runner as ArtifactRunnerFilter]?.has(entry.character.id)));
   const filtered = entries.filter((entry) => matchesFilters(entry, entry));
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, pageCount - 1);
@@ -262,6 +269,7 @@ export function ArtifactInventorySection() {
         <CardSelect label="아티팩트 등급 필터" value={grade} options={gradeFilterOptions} variant="quality" renderOptionLabel={renderGradeLabel} onChange={(value) => { setGrade(value); setPage(0); }} />
         <CardSelect label="아티팩트 분류 필터" value={category} options={categoryOptions} variant="quality" onChange={(value) => { setCategory(value); setPage(0); }} />
         <CardSelect label="아티팩트 보유 필터" value={status} options={statusOptions} variant="quality" onChange={(value) => { setStatus(value); setPage(0); }} />
+        <CardSelect label="컨텐츠 주자 필터" value={runner} options={runnerOptions} variant="quality" onChange={(value) => { setRunner(value); setPage(0); }} />
       </div>
       <button type="button" className={styles.primaryButton} disabled={!ready} onClick={() => setRegistering(true)}><Plus size={16} aria-hidden="true" />등록</button>
     </div>

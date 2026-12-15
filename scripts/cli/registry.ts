@@ -19,6 +19,7 @@ export const TEST_ALIASES: Record<string, string[]> = {
   "character-names": ["packages/data/src/characterNames.test.ts"],
   "comic-card": ["apps/web/src/lib/comicCardEditor.test.ts"],
   effects: ["apps/web/src/lib/effectIcons.test.ts"],
+  artifact: ["apps/web/src/lib/artifactInventory.test.ts", "apps/web/src/lib/artifactRunners.test.ts"],
   ctp: [
     "apps/web/src/lib/ctpInventory.test.ts",
     "apps/web/src/lib/ctpInventoryView.test.ts",
