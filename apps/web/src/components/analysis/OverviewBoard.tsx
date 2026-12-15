@@ -50,7 +50,8 @@ export function OverviewBoard({ tier, tierMode, onTierMode, onOpenTier, cards, g
 }) {
   const done = tier.meta.done + tier.s.done;
   const total = tier.meta.total + tier.s.total;
-  const grades = [...uniforms.gradeItems, ...uniforms.allItems.filter((item) => item.key === 'unranked' && item.count > 0)];
+  // gradeItems already ends with 등급 미지정 when owned uniforms have no rank.
+  const grades = uniforms.gradeItems;
   const gradeMax = Math.max(1, ...grades.map((grade) => grade.count));
   const legend = <ul className={b.legend}>{growthRamp.map((step) => <li key={step.key}><span className={b.swatch} style={vars({ '--swatch': step.fill })} />{step.label}</li>)}</ul>;
 

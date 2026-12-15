@@ -6,6 +6,8 @@ import Image from '@/components/ui/MffImage';
 import { ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, RotateCcw } from 'lucide-react';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { initialsAvatarFallback } from '@/lib/imageFallback';
+import { subscribePersonalDataScope } from '@/lib/personalDataScope';
+import { migrateLegacySeasonOwnership, seasonLabelForUniform, seasonUniformOwnershipStorageKey } from '@/lib/seasonUniforms';
 import {
   filterIconGroups,
   getMffAttributeIcon,
@@ -176,6 +178,7 @@ function UniformPanel({ character, build, selectedUniformIndex, onSelectUniform,
   const isBase = !selected || selected.baseCharacter;
   const owned = !isBase && Boolean(build.ownedUniforms[selectedKey]);
   const rank = highestUniformRank(build.uniformRanks[selectedKey]);
+  const seasonLabel = seasonLabelForUniform(selected);
   const setOwned = (next: boolean) => onBuildChange({ ownedUniforms: { ...build.ownedUniforms, [selectedKey]: next }, ...(next ? {} : { uniformRanks: { ...build.uniformRanks, [selectedKey]: [] } }) });
 
   return <section className={ledgerStyles.editorSection} aria-labelledby={`uniform-head-${character.id}`}>
@@ -190,13 +193,14 @@ function UniformPanel({ character, build, selectedUniformIndex, onSelectUniform,
     <div className={ledgerStyles.uniformGrid} role="group" aria-label="유니폼 선택" data-testid={`my-character-uniform-page-grid-${character.id}`}>
       {entries.map(({ uniform, index }) => {
         const isOwned = uniform.baseCharacter || Boolean(build.ownedUniforms[uniformOwnershipKey(uniform, index)]);
-        return <button key={`${uniform.name}-${index}`} type="button" aria-pressed={index === selectedUniformIndex} data-owned={isOwned} aria-label={`${uniform.name}${uniform.baseCharacter ? ' · 기본 외형' : isOwned ? ' · 보유' : ' · 미보유'}`} title={uniform.name} onClick={() => onSelectUniform(index)}>
+        return <button key={`${uniform.name}-${index}`} type="button" aria-pressed={index === selectedUniformIndex} data-owned={isOwned} aria-label={`${uniform.name}${uniform.baseCharacter ? ' · 기본 외형' : isOwned ? ' · 보유' : ' · 미보유'}`} title={[uniform.name, seasonLabelForUniform(uniform)].filter(Boolean).join(' · ')} onClick={() => onSelectUniform(index)}>
           {uniform.imageUrl ? <Image src={uniform.imageUrl} alt="" width={56} height={56} unoptimized onError={(event) => initialsAvatarFallback(event, uniform.name)} /> : <span>{uniform.name.slice(0, 2)}</span>}
         </button>;
       })}
     </div>
     <div className={ledgerStyles.uniformLine}>
       <strong>{selected?.name ?? '기본 외형'}</strong>
+      {seasonLabel ? <span className={ledgerStyles.seasonTag} title={`시즌 유니폼 · ${seasonLabel}`}>{seasonLabel}</span> : null}
       {isBase ? <small>기본 외형 · 보유·등급 제외</small> : <>
         <button type="button" role="switch" className={ledgerStyles.switch} aria-checked={owned} aria-label={`${character.name} ${selected.name} 보유`} data-testid={`my-character-uniform-owned-${character.id}-${selectedUniformIndex}`} onClick={() => setOwned(!owned)}><span /></button>
         <span className={ledgerStyles.switchLabel}>보유</span>
@@ -467,6 +471,7 @@ function MyCharactersDatabase({ selectedId, onSelect, openEditorToken = 0, onEdi
 
   useEffect(() => {
     const hydrate = () => {
+      migrateLegacySeasonOwnership();
       const restored = readStoredMyBuilds();
       lastPersistedBuilds.current = JSON.stringify(restored);
       setMyCharacterBuilds(restored);
@@ -474,7 +479,10 @@ function MyCharactersDatabase({ selectedId, onSelect, openEditorToken = 0, onEdi
       setSaveState('saved');
     };
     hydrate();
-    return subscribeAccountData([myCharacterStorageKey], hydrate);
+    const unsubscribeData = subscribeAccountData([myCharacterStorageKey, seasonUniformOwnershipStorageKey], hydrate);
+    // Season page ownership saved before the merge joins the builds once this account's cloud data is in.
+    const unsubscribeScope = subscribePersonalDataScope(() => { if (migrateLegacySeasonOwnership()) hydrate(); });
+    return () => { unsubscribeData(); unsubscribeScope(); };
   }, []);
 
   const persist = useCallback(() => {

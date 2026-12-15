@@ -296,7 +296,7 @@ export function MyCharactersLedger(props: Props) {
                   <td><UruGroups slots={row.uruSlots} size="row" testId={`my-ledger-uru-${row.character.id}`} label={`우루 ${row.uru.equipped} / 20 · 오딘 ${row.uru.odin}개`} /></td>
                   <td>{uniformFit ? <UniformStrip row={row} fit={uniformFit} /> : <span className={styles.uniform}>
                     {row.uniform?.imageUrl ? <Image src={row.uniform.imageUrl} alt="" width={30} height={30} unoptimized /> : null}
-                    <span><strong>{row.uniformOwned}/{row.uniformTotal}</strong><small style={row.uniformRank ? { color: row.uniformRank.color } : undefined}>{row.uniformRank?.label ?? (row.uniform?.baseCharacter ? '기본' : '미보유')}</small></span>
+                    <span><strong>{row.uniformOwned}/{row.uniformTotal}</strong><small style={row.uniformRank ? { color: row.uniformRank.color } : undefined}>{row.uniformRank?.label ?? (row.uniform?.baseCharacter ? '기본' : row.uniforms[row.selectedUniformIndex]?.owned ? '보유' : '미보유')}</small></span>
                   </span>}</td>
                 </tr>;
               })}{props.rows.length === 0 ? <tr><td colSpan={9} className={styles.empty}>검색 결과 없음<button type="button" onClick={() => { props.onQueryChange(''); props.onResetFilters(); }}>검색·필터 초기화</button></td></tr> : null}</tbody>

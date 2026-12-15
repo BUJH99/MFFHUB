@@ -116,9 +116,9 @@ export function MemberPortrait({ member, size = 48, leader, tierBadge, check }: 
   </span>;
 }
 
-export function MemberTile({ member, leader, size = 48 }: { member: BoardMember | null; leader?: boolean; size?: number }) {
-  if (!member) return <li className={s.member}><span className={s.emptySlot} style={vars({ '--size': `${size}px` })} aria-label="빈 슬롯">+</span></li>;
-  return <li className={s.member}>
+export function MemberTile({ member, leader, size = 48, dim }: { member: BoardMember | null; leader?: boolean; size?: number; dim?: boolean }) {
+  if (!member) return <li className={s.member} data-dim={dim || undefined}><span className={s.emptySlot} style={vars({ '--size': `${size}px` })} aria-label="빈 슬롯">+</span></li>;
+  return <li className={s.member} data-dim={dim || undefined}>
     <MemberPortrait member={member} size={size} leader={leader} />
     {member.ready ? <span className={s.memberName}>{member.name}</span> : <span className={s.warnChip} title={member.title}>{member.warn}</span>}
   </li>;

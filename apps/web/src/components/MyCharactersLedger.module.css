@@ -235,6 +235,7 @@
 .uniformLine { display: flex; align-items: center; gap: 8px; min-height: 22px; }
 .uniformLine strong { flex: 1 1 auto; min-width: 0; overflow: hidden; font-size: 13px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .uniformLine small { color: #5f6b78; font-size: 11px; font-weight: 700; }
+.seasonTag { flex: 0 0 auto; height: 20px; padding: 0 7px; border-radius: 5px; background: #eef4ff; color: #1b4f9c; font-size: 11px; font-weight: 800; line-height: 20px; white-space: nowrap; }
 .rankRow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
 .rankRow button { height: 32px; padding: 0; border: 1px solid color-mix(in srgb, var(--rank) 35%, #fff); border-radius: 8px; background: #fff; color: var(--rank); font-size: 12px; font-weight: 800; }
 .rankRow button[aria-pressed='true'] { border-color: var(--rank); background: var(--rank); color: #fff; }

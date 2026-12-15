@@ -1,8 +1,8 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { TeamKind } from '@/lib/allianceBattleSheet';
-import { pct, type AllianceBoard as AllianceBoardData, type AllianceRound } from '@/lib/analysisBoards';
+import { analysisIcons, gapKeys, gapLabels, pct, type AllianceBoard as AllianceBoardData, type AllianceRound, type GapKey } from '@/lib/analysisBoards';
 import { CtpStatusPanel, GapLegend, GapRows, Img, MemberPortrait, MemberTile, Panel, readyRamp, Segmented, StackBar, StatePill, vars, width, boardStyles as b } from './BoardParts';
 import s from './AllianceBoard.module.css';
 
@@ -11,7 +11,11 @@ export const contentTone = {
   ABL: { dot: '#6a4ce2', bg: '#f4ebfc', ink: '#7a33ad' },
 } as const;
 
-function RoundRow({ round }: { round: AllianceRound }) {
+type GapFilter = 'all' | GapKey;
+const gapFilterLabels: Record<GapKey, string> = { t4: 'T4 미달', ctp: 'CTP 미달', art: '아티팩트 미달' };
+const hasGap = (round: AllianceRound, key: GapKey) => round.battle && round.members.some((member) => member?.gaps.includes(key));
+
+function RoundRow({ round, focus }: { round: AllianceRound; focus: GapFilter }) {
   if (!round.battle) return <li className={s.rest}>
     <span className={s.roundNo}><strong>{round.round}</strong><span>{round.dayName}</span></span>
     <span>전투 없음</span>
@@ -27,7 +31,7 @@ function RoundRow({ round }: { round: AllianceRound }) {
         {round.cancels.map((icon) => <Img key={icon.key} src={icon.src} size={14} alt={icon.label} />)}
       </span> : null}
     </span>
-    <ol className={s.team}>{round.members.map((member, index) => <MemberTile key={index} member={member} />)}</ol>
+    <ol className={s.team}>{round.members.map((member, index) => <MemberTile key={index} member={member} dim={focus !== 'all' && !member?.gaps.includes(focus)} />)}</ol>
     <StatePill ok={round.okCount} label={`${round.round}회차 준비 ${round.okCount}/3`} />
   </li>;
 }
@@ -36,7 +40,10 @@ export function AllianceBoard({ board, nav, teamKind, onTeamKind }: {
   board: AllianceBoardData; nav: ReactNode; teamKind: TeamKind; onTeamKind: (kind: TeamKind) => void;
 }) {
   const tone = contentTone[board.content];
-  const chunks = [{ label: '1–14회', rows: board.rounds.slice(0, 14) }, { label: '15–28회', rows: board.rounds.slice(14) }];
+  const [gapFilter, setGapFilter] = useState<GapFilter>('all');
+  const shown = (round: AllianceRound) => gapFilter === 'all' || hasGap(round, gapFilter);
+  const chunks = [{ label: '1–14회', rows: board.rounds.slice(0, 14).filter(shown) }, { label: '15–28회', rows: board.rounds.slice(14).filter(shown) }];
+  const shownRounds = chunks.reduce((sum, chunk) => sum + chunk.rows.length, 0);
   const rosterN = board.roster.length;
 
   return <div className={b.board}>
@@ -90,16 +97,22 @@ export function AllianceBoard({ board, nav, teamKind, onTeamKind }: {
       </section>
     </div>
 
-    <Panel id="al-cal" title={`${board.content} 점검`} end={<GapLegend />}>
-      <div className={s.chunks}>
-        {chunks.map((chunk) => <div key={chunk.label} className={s.chunk}>
+    <Panel id="al-cal" title={`${board.content} 점검`} end={<>
+      <Segmented label="점검 필터" small value={gapFilter} onChange={setGapFilter} items={[
+        { key: 'all', label: '전체', count: board.battleRounds },
+        ...gapKeys.map((key) => ({ key, label: gapFilterLabels[key], icon: <Img src={analysisIcons[key]} size={18} />, count: board.rounds.filter((round) => hasGap(round, key)).length, title: `${gapLabels[key]} 주자가 있는 회차만` })),
+      ]} />
+      <GapLegend />
+    </>}>
+      {gapFilter !== 'all' && shownRounds === 0 ? <p className={b.empty}>{gapFilterLabels[gapFilter]} 회차 없음</p> : <div className={s.chunks}>
+        {chunks.filter((chunk) => gapFilter === 'all' || chunk.rows.length).map((chunk) => <div key={chunk.label} className={s.chunk}>
           <div className={s.chunkHead}>
             <h3>{chunk.label}</h3>
             <span>회차</span><span>조건 · 해제</span><span>팀</span><span>준비</span>
           </div>
-          <ol className={s.rounds}>{chunk.rows.map((round) => <RoundRow key={round.round} round={round} />)}</ol>
+          <ol className={s.rounds}>{chunk.rows.map((round) => <RoundRow key={round.round} round={round} focus={gapFilter} />)}</ol>
         </div>)}
-      </div>
+      </div>}
     </Panel>
 
     <CtpStatusPanel id="al-ctp" rows={board.ctp} />

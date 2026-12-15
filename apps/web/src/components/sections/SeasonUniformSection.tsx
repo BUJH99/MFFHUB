@@ -1,156 +1,24 @@
 'use client';
 
-import { accountStorage, subscribeAccountData } from '@/lib/accountStorage';
+import { accountStorage, getAccountScope, isCurrentAccountScope, subscribeScopedAccountData } from '@/lib/accountStorage';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Image from '@/components/ui/MffImage';
 import { Check, Search, Shirt } from 'lucide-react';
 import { PageHero } from '@/components/ui/PageHero';
 import { thanosvibsAttributeIconUrl } from '@mff-data-hub/data';
+import { myCharacterStorageKey, readStoredMyBuilds } from '@/lib/myCharacterBuild';
+import { subscribePersonalDataScope } from '@/lib/personalDataScope';
+import { isSeasonUniformOwned, migrateLegacySeasonOwnership, withSeasonUniformOwned, seasonHero as hero, seasonUniformOwnershipStorageKey, seasonUniformSlots, seasonUniforms, seasonYears as years, type SeasonGender as Gender, type SeasonHero, type SeasonName, type SeasonUniformSlot } from '@/lib/seasonUniforms';
 import styles from './SeasonUniformSection.module.css';
 
-const years = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030] as const;
 const matrixMinWidth = 720;
-
-type Year = (typeof years)[number];
-type Gender = '여성' | '남성';
-type SeasonName = '봄' | '여름' | '할로윈' | '홀리데이';
-
-type SeasonHero = {
-  name: string;
-  portraitId: string;
-  imageUrl: string;
-};
-
-type SeasonRow = {
-  gender: Gender;
-  heroes: Partial<Record<Year, SeasonHero>>;
-};
-
-type SeasonBlock = {
-  name: SeasonName;
-  rows: SeasonRow[];
-};
 
 type RecommendationRow = {
   season: SeasonName;
   gender: Gender;
   heroes: SeasonHero[];
 };
-
-/** `portraitId` is the catalog uniform id; its image lives under mff-assets/uniforms. */
-const hero = (name: string, portraitId: string): SeasonHero => ({ name, portraitId, imageUrl: `/mff-assets/uniforms/${portraitId}.webp` });
-
-export const seasonUniforms: SeasonBlock[] = [
-  {
-    name: '봄',
-    rows: [
-      {
-        gender: '여성',
-        heroes: {
-          2022: hero('그웬풀', 'gwenpool3'),
-          2023: hero('스쿼럴 걸', 'squirrelgirl2'),
-          2024: hero('사타나', 'satana2'),
-          2025: hero('크레센트', 'crescent3'),
-          2026: hero('크리스탈', 'crystal3'),
-        },
-      },
-      {
-        gender: '남성',
-        heroes: {
-          2022: hero('데드풀', 'deadpool6'),
-          2023: hero('타노스', 'thanos5'),
-          2024: hero('엔젤', 'angel3'),
-          2025: hero('에인션트 원', 'ancientone3'),
-          2026: hero('스트라이프', 'stryfe2'),
-        },
-      },
-    ],
-  },
-  {
-    name: '여름',
-    rows: [
-      {
-        gender: '여성',
-        heroes: {
-          2020: hero('인챈트리스', 'enchantress1'),
-          2021: hero('실크', 'silk2'),
-          2022: hero('스톰', 'storm4'),
-          2023: hero('루나 스노우', 'lunasnow4'),
-          2024: hero('사일록', 'psylocke4'),
-          2025: hero('엠마 프로스트', 'emmafrost4'),
-          2026: hero('진 그레이', 'jeangrey4'),
-        },
-      },
-      {
-        gender: '남성',
-        heroes: {
-          2020: hero('케이블', 'cable3'),
-          2021: hero('퀵실버', 'quicksilver3'),
-          2022: hero('아이스맨', 'iceman2'),
-          2023: hero('미스테리오', 'mysterio2'),
-          2024: hero('욘두', 'yondu3'),
-          2025: hero('그루트', 'groot6'),
-          2026: hero('샌드맨', 'sandman1'),
-        },
-      },
-    ],
-  },
-  {
-    name: '할로윈',
-    rows: [
-      {
-        gender: '여성',
-        heroes: {
-          2022: hero('모건 르 페이', 'morganlefay1'),
-          2023: hero('신', 'sin1'),
-          2024: hero('웨폰 헥스', 'weaponhex1'),
-          2025: hero('메두사', 'medusa3'),
-          2026: hero('시스터 그림', 'sistergrimm3'),
-        },
-      },
-      {
-        gender: '남성',
-        heroes: {
-          2022: hero('블랙 볼트', 'blackbolt4'),
-          2023: hero('고스트 라이더', 'ghostrider4'),
-          2024: hero('어보미네이션', 'abomination1'),
-          2025: hero('마일즈 모랄레스', 'milesmorales5'),
-          2026: hero('레드 스컬', 'redskull3'),
-        },
-      },
-    ],
-  },
-  {
-    name: '홀리데이',
-    rows: [
-      {
-        gender: '여성',
-        heroes: {
-          2019: hero('그웬풀', 'gwenpool2'),
-          2020: hero('화이트 폭스', 'whitefox2'),
-          2021: hero('블랙 캣', 'blackcat3'),
-          2022: hero('매직', 'magik2'),
-          2023: hero('로그', 'rogue4'),
-          2024: hero('샤론 로저스', 'sharonrogers6'),
-          2025: hero('매들린 프라이어', 'madelynepryor1'),
-        },
-      },
-      {
-        gender: '남성',
-        heroes: {
-          2019: hero('데드풀', 'deadpool3'),
-          2020: hero('그루트', 'groot4'),
-          2021: hero('킹핀', 'kingpin2'),
-          2022: hero('매그니토', 'magneto3'),
-          2023: hero('필 콜슨', 'philcoulson2'),
-          2024: hero('갬빗', 'gambit2'),
-          2025: hero('스칼렛 스파이더', 'scarletspider2'),
-        },
-      },
-    ],
-  },
-];
 
 const pvpRecommendations: RecommendationRow[] = [
   { season: '봄', gender: '남성', heroes: [hero('스트라이프', 'stryfe2'), hero('엔젤', 'angel3')] },
@@ -174,25 +42,6 @@ const totalUniforms = seasonUniforms.reduce(
   0,
 );
 
-const seasonUniformOwnershipStorageKey = 'mff-data-hub:season-uniform-ownership:v1';
-/** Keys saved before a name fix, mapped to the current key so ownership survives. */
-const legacyOwnershipKeys: Record<string, string> = { '여름:남성:2024:온두': '여름:남성:2024:욘두' };
-
-const getSeasonUniformKey = (season: SeasonName, gender: Gender, year: Year, character: SeasonHero) =>
-  `${season}:${gender}:${year}:${character.name}`;
-
-const seasonUniformKeySet = new Set(
-  seasonUniforms.flatMap((season) =>
-    season.rows.flatMap((row) =>
-      years.flatMap((year) => {
-        const character = row.heroes[year];
-
-        return character ? [getSeasonUniformKey(season.name, row.gender, year, character)] : [];
-      }),
-    ),
-  ),
-);
-
 type OwnershipControls = {
   ownedUniformKeys: ReadonlySet<string>;
   onToggleOwned: (key: string) => void;
@@ -205,11 +54,9 @@ const lastPopulatedYear = [...years].reverse().find((year) =>
 const shownYears = years.filter((year) => !lastPopulatedYear || year <= lastPopulatedYear);
 const seasonMonths: Record<SeasonName, number> = { 봄: 3, 여름: 7, 할로윈: 10, 홀리데이: 12 };
 
-type Cell = { key: string; season: SeasonName; gender: Gender; year: Year; hero: SeasonHero };
-const cells: Cell[] = seasonUniforms.flatMap((season) => season.rows.flatMap((row) => shownYears.flatMap((year) => {
-  const character = row.heroes[year];
-  return character ? [{ key: getSeasonUniformKey(season.name, row.gender, year, character), season: season.name, gender: row.gender, year, hero: character }] : [];
-})));
+type Cell = SeasonUniformSlot;
+const cells: Cell[] = seasonUniformSlots.filter((cell) => shownYears.includes(cell.year));
+const cellByKey = new Map(cells.map((cell) => [cell.key, cell]));
 const recommendedCells = (rows: RecommendationRow[]) => rows.flatMap((row) => row.heroes.flatMap((character) => {
   const found = [...cells].reverse().find((cell) => cell.season === row.season && cell.gender === row.gender && cell.hero.name === character.name);
   return found ? [found] : [];
@@ -326,9 +173,11 @@ export function SeasonUniformSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const [compact, setCompact] = useState(false);
   const [season, setSeason] = useState<SeasonName>(() => seasonUniforms.find(({ name }) => seasonMonths[name] >= new Date().getMonth() + 1)?.name ?? '봄');
-  const [ownedUniformKeys, setOwnedUniformKeys] = useState<Set<string>>(() => new Set());
+  const [builds, setBuilds] = useState<ReturnType<typeof readStoredMyBuilds>>({});
   const [ownershipReady, setOwnershipReady] = useState(false);
-  const lastPersistedOwnership = useRef<string | null>(null);
+  const accountScopeRef = useRef(getAccountScope());
+  // Ownership lives in each character's build, so this page and My Characters always agree.
+  const ownedUniformKeys = useMemo(() => new Set(cells.filter((cell) => isSeasonUniformOwned(builds, cell.hero.portraitId)).map((cell) => cell.key)), [builds]);
   const ownedUniformCount = ownedUniformKeys.size;
   const [filter, setFilter] = useState<Filter>({ owned: 'all', pvp: false, pve: false, query: '' });
   const recommendedMissing = new Set([...pvpCells, ...pveCells].filter((cell) => !ownedUniformKeys.has(cell.key)).map((cell) => cell.key)).size;
@@ -344,47 +193,29 @@ export function SeasonUniformSection() {
   }, []);
 
   useEffect(() => {
-    const hydrate = () => {
-      let keys: string[] = [];
-      try {
-        const storedKeys = accountStorage.getItem(seasonUniformOwnershipStorageKey);
-        const parsedKeys: unknown = storedKeys ? JSON.parse(storedKeys) : [];
-        if (Array.isArray(parsedKeys)) keys = parsedKeys.map((key) => typeof key === 'string' ? legacyOwnershipKeys[key] ?? key : key)
-          .filter((key): key is string => typeof key === 'string' && seasonUniformKeySet.has(key));
-      } catch {
-        keys = [];
-      }
-      lastPersistedOwnership.current = JSON.stringify([...new Set(keys)]);
-      setOwnedUniformKeys(new Set(keys));
+    const refresh = () => {
+      migrateLegacySeasonOwnership();
+      setBuilds(readStoredMyBuilds());
       setOwnershipReady(true);
     };
-    hydrate();
-    return subscribeAccountData([seasonUniformOwnershipStorageKey], hydrate);
+    const unsubscribeData = subscribeScopedAccountData([myCharacterStorageKey, seasonUniformOwnershipStorageKey], () => {
+      accountScopeRef.current = getAccountScope();
+      refresh();
+    }, refresh);
+    // The old season list moves into the builds only once this account's cloud data is in.
+    const unsubscribeScope = subscribePersonalDataScope(() => { if (migrateLegacySeasonOwnership()) setBuilds(readStoredMyBuilds()); });
+    return () => { unsubscribeData(); unsubscribeScope(); };
   }, []);
 
-  useEffect(() => {
-    if (!ownershipReady) {
-      return;
-    }
-
-    const raw = JSON.stringify([...ownedUniformKeys]);
-    if (raw === lastPersistedOwnership.current) return;
-    accountStorage.setItem(seasonUniformOwnershipStorageKey, raw);
-    lastPersistedOwnership.current = raw;
-  }, [ownedUniformKeys, ownershipReady]);
-
   const toggleOwnedUniform = (key: string) => {
-    setOwnedUniformKeys((currentKeys) => {
-      const nextKeys = new Set(currentKeys);
-
-      if (nextKeys.has(key)) {
-        nextKeys.delete(key);
-      } else {
-        nextKeys.add(key);
-      }
-
-      return nextKeys;
-    });
+    const cell = cellByKey.get(key);
+    if (!cell || !ownershipReady || !isCurrentAccountScope(accountScopeRef.current)) return;
+    try {
+      const current = readStoredMyBuilds();
+      const next = withSeasonUniformOwned(current, cell.hero.portraitId, !isSeasonUniformOwned(current, cell.hero.portraitId));
+      accountStorage.setItem(myCharacterStorageKey, JSON.stringify(next));
+      setBuilds(next);
+    } catch { /* Storage is full or blocked; the tile keeps its last saved state. */ }
   };
 
   return (

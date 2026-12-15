@@ -2,7 +2,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { catalogCharacters } from '@mff-data-hub/data';
-import { SeasonUniformSection, seasonUniforms } from './SeasonUniformSection';
+import { SeasonUniformSection } from './SeasonUniformSection';
+import { seasonUniforms } from '@/lib/seasonUniforms';
 
 describe('season uniform tables', () => {
   const html = renderToStaticMarkup(createElement(SeasonUniformSection));

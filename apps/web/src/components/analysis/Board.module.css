@@ -189,6 +189,9 @@
   min-width: 0;
 }
 
+/* Members that do not match the active check filter step back. */
+.member[data-dim] { opacity: 0.35; }
+
 .portrait {
   --size: 48px;
   position: relative;
