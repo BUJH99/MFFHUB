@@ -212,15 +212,19 @@ export class PersonalSyncController {
         if (!this.valid()) return;
         const version = checkedVersion(result.version);
         const latest = readAccountMetadata(key, this.owner);
-        replayAcknowledged ||= replaying && result.status === 'ok';
-        if ((result.status === 'ok' && latest.baseVersion > version) || (latest.pending && latest.pending.requestId !== operation.requestId)) {
+        const serverRaw = result.status === 'conflict' ? (result.settings === null ? null : rawFromSettings(result.settings)) : undefined;
+        // The server keeps request IDs only briefly. A late replay of a save that already landed
+        // comes back as a conflict holding this exact value; that is an acknowledgement, not a conflict.
+        const saved = result.status === 'ok' || (result.status === 'conflict' && serverRaw === operation.raw);
+        replayAcknowledged ||= replaying && saved;
+        if ((saved && latest.baseVersion > version) || (latest.pending && latest.pending.requestId !== operation.requestId)) {
           // Another tab may already have acknowledged this request and started a newer one.
           this.requested = true;
           continue;
         }
-        if (result.status === 'conflict') {
-          writeAccountMetadata(key, { ...latest, pending: undefined, conflict: { version, raw: result.settings === null ? null : rawFromSettings(result.settings) } }, this.owner);
-        } else if (result.status === 'ok') {
+        if (result.status === 'conflict' && !saved) {
+          writeAccountMetadata(key, { ...latest, pending: undefined, conflict: { version, raw: serverRaw ?? null } }, this.owner);
+        } else if (saved) {
           const dirty = accountStorage.getItem(key) !== operation.raw;
           writeAccountMetadata(key, { baseVersion: version, dirty }, this.owner);
           if (dirty) this.requested = true;

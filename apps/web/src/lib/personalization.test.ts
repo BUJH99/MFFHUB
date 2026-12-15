@@ -202,6 +202,24 @@ describe('account settings compare-and-swap synchronization', () => {
     expect(test.states.at(-1)).toMatchObject({ phase: 'ready', pendingCount: 0 });
   });
 
+  it('treats a late replay the server no longer remembers as saved when the server already holds that value', async () => {
+    accountStorage.setItem(cardsKey, '[1]');
+    writeAccountMetadata(cardsKey, { baseVersion: 0, dirty: true, pending: { requestId: 'pruned-request', raw: '[1]', expectedVersion: 0 } });
+    const test = setup([row('[1]', 1)]);
+    test.save.mockResolvedValueOnce({ status: 'conflict', version: 1, settings: { storageKey: cardsKey, raw: '[1]', version: 2 } });
+
+    await test.controller.synchronize(true);
+
+    expect(readAccountMetadata(cardsKey)).toEqual({ baseVersion: 1, dirty: false });
+    expect(test.states.at(-1)).toMatchObject({ phase: 'ready', pendingCount: 0, conflicts: [] });
+
+    // A different server value is still a real conflict.
+    accountStorage.setItem(cardsKey, '[2]');
+    test.save.mockResolvedValueOnce({ status: 'conflict', version: 2, settings: { storageKey: cardsKey, raw: '[3]', version: 2 } });
+    await test.controller.synchronize(false);
+    expect(readAccountMetadata(cardsKey).conflict).toEqual({ version: 2, raw: '[3]' });
+  });
+
   it('preserves new typing while the post-replay server read is in flight and exposes a conflict', async () => {
     accountStorage.setItem(cardsKey, '[1]');
     writeAccountMetadata(cardsKey, { baseVersion: 0, dirty: true, pending: { requestId: 'saved-before-disconnect', raw: '[1]', expectedVersion: 0 } });
