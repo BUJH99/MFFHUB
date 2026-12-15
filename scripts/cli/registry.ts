@@ -11,7 +11,7 @@ export const TEST_ALIASES: Record<string, string[]> = {
     "apps/web/src/lib/allianceWorkshop.test.ts",
     "apps/web/src/components/AllianceBattleSchedule.test.ts",
   ],
-  analysis: ["apps/web/src/lib/characterAnalysis", "apps/web/src/components/analysis", "apps/web/src/components/sections/AnalysisSection.test.ts"],
+  analysis: ["apps/web/src/lib/characterAnalysis", "apps/web/src/lib/analysisBoards", "apps/web/src/components/analysis", "apps/web/src/components/sections/AnalysisSection.test.ts"],
   catalog: ["packages/data/src/catalog.test.ts"],
   "character-db": ["apps/web/src/components/EnhancedCharacterDB.test.ts", "apps/web/src/components/MyCharactersSection.test.ts", "apps/web/src/lib/characterCatalog.test.ts", "apps/web/src/lib/myCharacterBuild.test.ts", "apps/web/src/lib/myCharacterLedger.test.ts"],
   cli: ["scripts/cli"],

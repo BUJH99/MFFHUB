@@ -8,7 +8,7 @@ import { initialsAvatarFallback } from '@/lib/imageFallback';
 import { readStoredJson } from '@/lib/browserStorage';
 import { isRecord } from '@/lib/valueGuards';
 import { ChevronLeft, ChevronRight, Minus, MoreVertical, Plus, Trash2, Users } from 'lucide-react';
-import { catalogCharacters, thanosvibsAttributeIconUrl, type CatalogCharacter, type CatalogUniform, worldBosses, type WorldBoss, type WorldBossStageRule } from '@mff-data-hub/data';
+import { catalogCharacters, thanosvibsAttributeIconUrl, worldBosses, type WorldBoss, type WorldBossStageRule } from '@mff-data-hub/data';
 import {
   createWorldBossStageTeam,
   hasWorldBossStageTeams,
@@ -20,7 +20,7 @@ import {
   type WorldBossStageTeam,
   type WorldBossStageTeamStore,
 } from '@/lib/worldBossTeams';
-import { findWorldBossStage, getWorldBossRestrictionLabel, getWorldBossStageUnlocks, getWorldBossUnlockPortrait } from '@/lib/worldBossView';
+import { findWorldBossStage, getWorldBossRestrictionLabel, getWorldBossStageUnlocks, getWorldBossUnlockPortrait, uniformMatchesWorldBossStage } from '@/lib/worldBossView';
 import { getWorldBossConquestSummary } from '@/lib/worldBossAccountStats';
 import { WorldBossAccountHeader } from '../WorldBossAccountHeader';
 import { WorldBossTeamPicker, type WorldBossPickerCharacter } from '../WorldBossTeamPicker';
@@ -57,58 +57,16 @@ function makeStageKey(bossId: string, stageRange: string) {
   return `${bossId}:${stageRange}`;
 }
 
-function normalizeText(value: string) {
-  return value.toLowerCase().replace(/[^a-z0-9가-힣]+/g, '');
-}
-
 function displayRestrictionLabel(label: string) {
   return getWorldBossRestrictionLabel(label);
 }
-
-function characterMatchesRestriction(character: CatalogCharacter, label: string) {
-  const normalizedLabel = normalizeText(label);
-  if (!normalizedLabel) return true;
-  const acceptedLabels = normalizedLabel === 'weaponsmaster' ? [normalizedLabel, 'weaponmaster'] : [normalizedLabel];
-
-  if (acceptedLabels.includes(normalizeText(character.type))) return true;
-  if (acceptedLabels.includes(normalizeText(character.side))) return true;
-  return character.tags.some((tag) => acceptedLabels.includes(normalizeText(tag.replace(/^Gender:/, '').replace(/^Species:/, ''))));
-}
-
-function uniformMatchesRestriction(character: CatalogCharacter, uniform: CatalogUniform, label: string) {
-  if (characterMatchesRestriction(character, label)) return true;
-
-  const normalizedLabel = normalizeText(label);
-  const acceptedLabels = normalizedLabel === 'weaponsmaster' ? [normalizedLabel, 'weaponmaster'] : [normalizedLabel];
-  const uniformWithTags = uniform as CatalogUniform & {
-    gender?: string;
-    side?: string;
-    species?: string;
-    tags?: string[];
-    type?: string;
-  };
-  const uniformLabels = [
-    uniformWithTags.type,
-    uniformWithTags.side,
-    uniformWithTags.gender,
-    uniformWithTags.species,
-    ...(uniformWithTags.tags ?? []),
-  ];
-
-  return uniformLabels.some((value) => value ? acceptedLabels.includes(normalizeText(value.replace(/^Gender:/, '').replace(/^Species:/, ''))) : false);
-}
-
-function uniformMatchesStage(character: CatalogCharacter, uniform: CatalogUniform, stage: WorldBossStageRule) {
-  return stage.restrictions.every((restriction) => uniformMatchesRestriction(character, uniform, restriction.label));
-}
-
 
 function getCharacterOptions(stage: WorldBossStageRule): WorldBossPickerCharacter[] {
   return catalogCharacters
     .map((character) => ({
       key: character.id,
       character,
-      uniforms: character.uniforms.filter((uniform) => uniformMatchesStage(character, uniform, stage)),
+      uniforms: character.uniforms.filter((uniform) => uniformMatchesWorldBossStage(character, uniform, stage)),
     }))
     .filter((option) => option.uniforms.length > 0);
 }

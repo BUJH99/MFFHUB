@@ -1,0 +1,95 @@
+.root {
+  --accent: var(--mff-accent, #08694c);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  color: #14191f;
+  font-family: var(--mff-font-sans);
+}
+
+.root[aria-busy='true'] .view { opacity: 0.6; }
+
+.heroButton {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #e0e5e9;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #3f4b59;
+  cursor: pointer;
+}
+.heroButton:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.heroButton:disabled { opacity: 0.45; cursor: default; }
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 11px;
+  background: #e7ebef;
+}
+
+.tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #5f6b78;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tabs button:hover { color: #14191f; }
+.tabs button[aria-selected='true'] { background: #ffffff; box-shadow: 0 1px 2px rgba(20, 25, 31, 0.12); color: #14191f; font-weight: 800; }
+.tabs button[aria-selected='true'] svg { color: var(--accent); }
+.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid #e0e5e9;
+  border-radius: 12px;
+  background: #ffffff;
+  font-size: 13px;
+  font-weight: 750;
+  color: #3f4b59;
+}
+.notice[role='alert'] { border-color: #f5c2bd; background: #fde7e4; color: #b42318; }
+.notice button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: #ffffff;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.view { min-width: 0; outline: none; }
+
+@media (max-width: 767px) {
+  .root { gap: 12px; }
+  .tabs { flex-wrap: nowrap; align-self: stretch; overflow-x: auto; scrollbar-width: none; }
+  .tabs button { height: 34px; padding: 0 10px; font-size: 13px; }
+}

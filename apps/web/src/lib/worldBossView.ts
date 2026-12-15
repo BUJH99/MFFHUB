@@ -1,4 +1,4 @@
-import type { WorldBossStageRule, WorldBossUnlock } from '@mff-data-hub/data';
+import type { CatalogCharacter, CatalogUniform, WorldBossStageRule, WorldBossUnlock } from '@mff-data-hub/data';
 import { getMffAttributeIcon } from './mffAttributeIcons';
 
 function stageBounds(range: string) {
@@ -86,4 +86,45 @@ export function getWorldBossUnlockPortrait(portraitUrl: string): string {
 export function getWorldBossRestrictionLabel(label: string): string {
   if (label.toLowerCase().replace(/[^a-z]/g, '') === 'norestrictions') return '제한 없음';
   return getMffAttributeIcon(label)?.label ?? label.replace(/_/g, ' ');
+}
+
+function normalizeText(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9가-힣]+/g, '');
+}
+
+function characterMatchesRestriction(character: CatalogCharacter, label: string) {
+  const normalizedLabel = normalizeText(label);
+  if (!normalizedLabel) return true;
+  const acceptedLabels = normalizedLabel === 'weaponsmaster' ? [normalizedLabel, 'weaponmaster'] : [normalizedLabel];
+
+  if (acceptedLabels.includes(normalizeText(character.type))) return true;
+  if (acceptedLabels.includes(normalizeText(character.side))) return true;
+  return character.tags.some((tag) => acceptedLabels.includes(normalizeText(tag.replace(/^Gender:/, '').replace(/^Species:/, ''))));
+}
+
+function uniformMatchesRestriction(character: CatalogCharacter, uniform: CatalogUniform, label: string) {
+  if (characterMatchesRestriction(character, label)) return true;
+
+  const normalizedLabel = normalizeText(label);
+  const acceptedLabels = normalizedLabel === 'weaponsmaster' ? [normalizedLabel, 'weaponmaster'] : [normalizedLabel];
+  const uniformWithTags = uniform as CatalogUniform & {
+    gender?: string;
+    side?: string;
+    species?: string;
+    tags?: string[];
+    type?: string;
+  };
+  const uniformLabels = [
+    uniformWithTags.type,
+    uniformWithTags.side,
+    uniformWithTags.gender,
+    uniformWithTags.species,
+    ...(uniformWithTags.tags ?? []),
+  ];
+
+  return uniformLabels.some((value) => value ? acceptedLabels.includes(normalizeText(value.replace(/^Gender:/, '').replace(/^Species:/, ''))) : false);
+}
+
+export function uniformMatchesWorldBossStage(character: CatalogCharacter, uniform: CatalogUniform, stage: WorldBossStageRule) {
+  return stage.restrictions.every((restriction) => uniformMatchesRestriction(character, uniform, restriction.label));
 }

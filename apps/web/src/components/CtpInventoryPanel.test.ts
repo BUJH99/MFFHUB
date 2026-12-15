@@ -16,6 +16,9 @@ const output = ts.transpileModule(`${source}\nexport { CountStepper as TestCount
 const confirmOutput = ts.transpileModule(readFileSync(new URL('./ui/ConfirmDialog.tsx', import.meta.url), 'utf8'), {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
 }).outputText;
+const storeOutput = ts.transpileModule(readFileSync(new URL('../lib/ctpInventoryStore.ts', import.meta.url), 'utf8'), {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
+}).outputText;
 const nodeRequire = createRequire(import.meta.url);
 const styles = Object.fromEntries([...source.matchAll(/styles\.(\w+)/g)].map((match) => [match[1], match[1]]));
 const accountPageStyles = Object.fromEntries([...source.matchAll(/accountPage\.(\w+)/g)].map((match) => [match[1], match[1]]));
@@ -141,7 +144,7 @@ function interactiveInventory(options: MemoryOptions = {}) {
   });
   const TestConfirmDialog = confirmExports.ConfirmDialog as (props: Record<string, unknown>) => React.ReactElement;
   const exports: Record<string, unknown> = {};
-  runInNewContext(output, {
+  const panelContext: Record<string, unknown> = {
     exports,
     window: {
       localStorage: {
@@ -166,6 +169,15 @@ function interactiveInventory(options: MemoryOptions = {}) {
     },
     require: (request: string) => {
       if (request === 'react') return memoryReact;
+      if (request === '@/lib/ctpInventoryStore') {
+        const storeExports: Record<string, unknown> = {};
+        const panelRequire = panelContext.require as (inner: string) => unknown;
+        runInNewContext(storeOutput, {
+          exports: storeExports, window: panelContext.window, document: panelContext.document,
+          require: (inner: string) => (inner === './accountStorage' ? panelRequire('@/lib/accountStorage') : inner === './ctpInventory' ? inventoryHelpers : nodeRequire(inner)),
+        });
+        return storeExports;
+      }
       if (request === '@/lib/accountStorage') return {
         accountStorage: {
           getItem: (key: string) => { if (fallback.has(key)) return fallback.get(key); if (options.localReadFailure) throw new Error('local read blocked'); return local.get(key) ?? null; },
@@ -188,7 +200,8 @@ function interactiveInventory(options: MemoryOptions = {}) {
       if (request.endsWith('.module.css')) return styles;
       return nodeRequire(request);
     },
-  });
+  };
+  runInNewContext(output, panelContext);
   const Panel = exports.CtpInventoryPanel as () => React.ReactElement;
   const Stepper = exports.TestCountStepper as (props: Record<string, unknown>) => React.ReactElement;
   const expand = (node: unknown): React.ReactNode => {

@@ -2,8 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { CatalogCharacter } from '@mff-data-hub/data';
-import { AnalysisDashboard, AnalysisSection, defaultAnalysisSessionState } from './AnalysisSection';
-import { DistributionBars, MetricRing } from '../analysis/AnalysisCharts';
+import { AnalysisDashboard, AnalysisSection, defaultAnalysisSessionState, type AnalysisSessionState } from './AnalysisSection';
 import { buildAnalysisDataset } from '@/lib/characterAnalysis';
 
 const character: CatalogCharacter = {
@@ -27,114 +26,55 @@ const dataset = buildAnalysisDataset([character], {
   },
 });
 
-describe('redesigned gameplay-connected analysis screen', () => {
-  it('renders the clean 6-tab navigation without removed Compare or Quality tabs', () => {
-    const html = renderToStaticMarkup(createElement(AnalysisDashboard, { dataset }));
-    for (const label of [
-      'owned-character-analysis',
-      '개요',
-      '티어 연동',
-      'PVE',
-      'PVP',
-      '장비·세팅',
-      '점수 기록',
-      '캐릭터 보유 현황',
-      '유니폼 보유 현황',
-      '티어 4',
-      '티어 3',
-      '초월',
-      '티어 2',
-      '티어 1',
-      '미보유',
-      '신화',
-      '일반',
-    ]) {
+const render = (patch: Partial<AnalysisSessionState> = {}, props: Record<string, unknown> = {}) => renderToStaticMarkup(createElement(AnalysisDashboard, {
+  dataset, sessionState: { ...defaultAnalysisSessionState, ...patch }, ...props,
+}));
+
+describe('통계 / 분석 boards', () => {
+  it('shows the header, six tabs and the overview board', () => {
+    const html = render();
+    for (const label of ['owned-character-analysis', '통계 / 분석', '보유', '핵심 티어 완성', '유니폼', '개요', '티어 분석', 'PVE', 'PVP', '장비·세팅', '점수 기록',
+      '콘텐츠 준비도', '캐릭터 완성도', 'META·S', '육성 분포', '유니폼 분포', '타입별 T4', 'ABX', 'ABL', 'World Boss', 'Timeline', 'Otherworld', 'Team Battle Arena', '진영', '성별', '종족']) {
       expect(html).toContain(label);
     }
-
-    // Explicitly removed by user requirement
-    expect(html).not.toContain('입력 점검');
-    expect(html).not.toContain('analysis-tab-compare');
-    expect(html).not.toContain('analysis-tab-quality');
-    expect(html).not.toContain('집계 기준·입력 상태 보기');
+    expect(html).not.toContain('티어 연동');
     expect(html).not.toContain('NaN');
   });
 
-  it('renders Tier List, PVE (ABX/ABL + World Boss), and PVP (TLB/OWB/TBA) views cleanly', () => {
-    const tierHtml = renderToStaticMarkup(
-      createElement(AnalysisDashboard, {
-        dataset,
-        sessionState: { ...defaultAnalysisSessionState, view: 'tier' },
-      }),
-    );
-    expect(tierHtml).toContain('analysis-tier-panel');
-    expect(tierHtml).toContain('PVE 티어리스트 랭크별 육성 현황');
-    expect(tierHtml).toContain('실전 세팅 진단 · 우선 육성 추천');
+  it('renders the tier, PVE and PVP boards from the mockup', () => {
+    const tier = render({ view: 'tier' });
+    for (const label of ['티어별 육성 분포', '캐릭터 완성도', '보완 대상', '보완 필요', '권장 CTP', '우루 20개']) expect(tier).toContain(label);
 
-    const pveHtml = renderToStaticMarkup(
-      createElement(AnalysisDashboard, {
-        dataset,
-        sessionState: { ...defaultAnalysisSessionState, view: 'pve' },
-      }),
-    );
-    expect(pveHtml).toContain('analysis-pve-panel');
-    expect(pveHtml).toContain('ABX &amp; ABL 필요 CTP · 내 장착 현황');
-    expect(pveHtml).toContain('딜러 순위');
-    expect(pveHtml).toContain('버퍼 순위');
-    expect(pveHtml).toContain('World Boss 편성 · 일일 5판 준비도');
+    const abx = render({ view: 'pve', pveMode: 'ABX' });
+    for (const label of ['ABX 점검', '주자 완성도 3/3', '주자 T4', '부족 요소 · 인원', '1–14회', '15–28회', 'CTP 현황', '태그', '솔로']) expect(abx).toContain(label);
+    expect(render({ view: 'pve', pveMode: 'ABL' })).toContain('ABL 점검');
 
-    const pvpHtml = renderToStaticMarkup(
-      createElement(AnalysisDashboard, {
-        dataset,
-        sessionState: { ...defaultAnalysisSessionState, view: 'pvp' },
-      }),
-    );
-    expect(pvpHtml).toContain('analysis-pvp-panel');
-    expect(pvpHtml).toContain('타임라인 배틀');
-    expect(pvpHtml).toContain('아더월드 배틀');
-    expect(pvpHtml).toContain('팀 배틀 아레나');
+    const boss = render({ view: 'pve', pveMode: 'boss' });
+    for (const label of ['보스별 진행', 'T4 by Stage', '현재 층 편성', '해금 캐릭터', 'Legend', 'Mythic']) expect(boss).toContain(label);
+
+    expect(render({ view: 'pvp', pvpMode: 'tlb' })).toContain('Timeline Battle');
+    const tba = render({ view: 'pvp', pvpMode: 'tba' });
+    for (const label of ['Team Battle Arena', 'Lineup', 'BEST', '교체 후보', '준비 완료', '보완 필요']) expect(tba).toContain(label);
+    expect(render({ view: 'pvp', pvpMode: 'owb' })).toContain('Otherworld');
   });
 
-  it('falls back gracefully to overview when a legacy compare or quality view is passed', () => {
-    const legacyHtml = renderToStaticMarkup(
-      createElement(AnalysisDashboard, {
-        dataset,
-        sessionState: {
-          ...defaultAnalysisSessionState,
-          view: 'quality' as unknown as typeof defaultAnalysisSessionState.view,
-        },
-      }),
-    );
-    expect(legacyHtml).toContain('data-view="summary"');
-    expect(legacyHtml).toContain('analysis-overview-panel');
+  it('renders gear and records boards', () => {
+    const gear = render({ view: 'gear' }, { ctpInventory: [{ ctpId: 'rage', normal: 1, mighty: 0, brilliant: 2 }] });
+    for (const label of ['CTP 장착', '아티팩트 6★', 'CTP 보유 현황', '아티팩트 보유 현황', '타입강화 단계', '6단계 비율']) expect(gear).toContain(label);
+
+    const records = render({ view: 'records' }, { status: 'unavailable', scoreStatus: 'ready' });
+    for (const label of ['analysis-saved-score-records', '주간 총합 점수', '회차별 점수', '조합별 점수 순위', 'Week 4']) expect(records).toContain(label);
+    expect(records).not.toContain('저장 데이터 읽기 실패');
   });
 
-  it('keeps loading, failure, and records states distinguishable', () => {
-    const loading = renderToStaticMarkup(createElement(AnalysisSection));
-    expect(loading).toContain('aria-busy="true"');
+  it('falls back to the overview for unknown views', () => {
+    expect(render({ view: 'quality' as unknown as AnalysisSessionState['view'] })).toContain('data-view="summary"');
+  });
 
-    const failed = renderToStaticMarkup(createElement(AnalysisDashboard, { dataset, status: 'unavailable' }));
+  it('keeps loading and failure states distinguishable', () => {
+    expect(renderToStaticMarkup(createElement(AnalysisSection))).toContain('aria-busy="true"');
+    const failed = render({}, { status: 'unavailable' });
     expect(failed).toContain('role="alert"');
     expect(failed).toContain('저장 데이터 읽기 실패');
-
-    const recordsWithCharError = renderToStaticMarkup(
-      createElement(AnalysisDashboard, {
-        dataset,
-        status: 'unavailable',
-        scoreStatus: 'ready',
-        sessionState: { ...defaultAnalysisSessionState, view: 'records' },
-      }),
-    );
-    expect(recordsWithCharError).not.toContain('저장 데이터 읽기 실패');
-    expect(recordsWithCharError).toContain('analysis-saved-score-records');
-  });
-
-  it('retains precise ring percentages and categorical bar colors in shared chart helpers', () => {
-    const ring = renderToStaticMarkup(createElement(MetricRing, { value: 100 / 3 }));
-    expect(ring).toContain('33.3%');
-    const bars = renderToStaticMarkup(
-      createElement(DistributionBars, { data: [{ key: 'test', label: '범주', value: 1, ids: ['saved'], color: '#24a9ba' }] }),
-    );
-    expect(bars).toContain('--analysis-progress-color:#24a9ba');
   });
 });

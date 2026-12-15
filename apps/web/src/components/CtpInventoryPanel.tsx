@@ -1,13 +1,13 @@
 'use client';
 
-import { accountStorage, getAccountScope, getScopedTransportKey, hasScopedAccountValue, isAccountStorageEvent, isAccountValueRemoved, writeAccountFallbackValue } from '@/lib/accountStorage';
+import { accountStorage, getScopedTransportKey, isAccountStorageEvent, writeAccountFallbackValue } from '@/lib/accountStorage';
+import { ctpInventoryCookieKey, ctpInventoryStorageKey, readStoredCtpInventory } from '@/lib/ctpInventoryStore';
 
 import {
   ctpGradeLabels,
   getCtpIconSrc,
   getCtpSelectorIconSrc,
   createDefaultCtpInventory,
-  normalizeCtpInventory,
   summarizeCtpInventory,
   updateCtpInventoryCount,
   type CtpGrade,
@@ -22,49 +22,7 @@ import { AccountSectionHeader } from './AccountSectionHeader';
 import accountPage from './AccountPage.module.css';
 import styles from './CtpInventoryPanel.module.css';
 
-const ctpInventoryStorageKey = 'mff-data-hub:ctp-inventory:v1';
-const ctpInventoryCookieKey = 'mff_ctp_inventory_v1';
 const grades: CtpGrade[] = ['normal', 'mighty', 'brilliant'];
-function readCtpInventoryCookie() {
-  if (typeof document === 'undefined') return undefined;
-  try {
-    const scopedPrefix = `${getScopedTransportKey(ctpInventoryCookieKey)}=`;
-    const legacyPrefix = `${ctpInventoryCookieKey}=`;
-    const rows = document.cookie.split('; ');
-    const scopedRow = rows.find((item) => item.startsWith(scopedPrefix));
-    if (scopedRow) return decodeURIComponent(scopedRow.slice(scopedPrefix.length));
-    let hasScoped = false;
-    try { hasScoped = hasScopedAccountValue(ctpInventoryStorageKey); } catch { /* Cookie transport can work independently. */ }
-    const useLegacy = getAccountScope().userId === null && !hasScoped;
-    const row = scopedRow ?? (useLegacy ? rows.find((item) => item.startsWith(legacyPrefix)) : undefined);
-    const prefix = scopedRow ? scopedPrefix : legacyPrefix;
-    return row ? decodeURIComponent(row.slice(prefix.length)) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function parseStoredCtpInventory(stored?: string | null) {
-  if (!stored) return undefined;
-  try {
-    const parsed: unknown = JSON.parse(stored);
-    return Array.isArray(parsed) ? normalizeCtpInventory(parsed) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function readStoredCtpInventory() {
-  if (typeof window === 'undefined') return createDefaultCtpInventory();
-  try {
-    if (isAccountValueRemoved(ctpInventoryStorageKey)) return createDefaultCtpInventory();
-    const local = parseStoredCtpInventory(accountStorage?.getItem(ctpInventoryStorageKey));
-    if (local) return local;
-  } catch {
-    // Continue to the existing cookie fallback when browser storage is unavailable.
-  }
-  return parseStoredCtpInventory(readCtpInventoryCookie()) ?? createDefaultCtpInventory();
-}
 
 function writeStoredCtpInventory(inventory: CtpInventoryEntry[]) {
   if (typeof window === 'undefined') return false;

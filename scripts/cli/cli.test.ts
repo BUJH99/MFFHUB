@@ -37,7 +37,7 @@ describe('project CLI contracts without executing child commands', () => {
 
   it('forwards test reporter/filter flags through the maintained aliases', async () => {
     await commandTest(['analysis', '--reporter=dot']);
-    expect(runNpm).toHaveBeenCalledWith(['test', '--', 'apps/web/src/lib/characterAnalysis', 'apps/web/src/components/analysis', 'apps/web/src/components/sections/AnalysisSection.test.ts', '--reporter=dot']);
+    expect(runNpm).toHaveBeenCalledWith(['test', '--', 'apps/web/src/lib/characterAnalysis', 'apps/web/src/lib/analysisBoards', 'apps/web/src/components/analysis', 'apps/web/src/components/sections/AnalysisSection.test.ts', '--reporter=dot']);
     await commandTest(['all', '--reporter=json', '--outputFile=output/test.json']);
     expect(runNpm).toHaveBeenLastCalledWith(['test', '--', '--reporter=json', '--outputFile=output/test.json']);
   });
