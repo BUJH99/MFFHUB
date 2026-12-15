@@ -9,7 +9,7 @@ import { artifactCatalog, artifactCategories, artifactMemoMaxLength, artifactSta
 import { catalogArtifactEffects, catalogArtifactSkillLine, catalogArtifactStars, type CatalogArtifactStar } from '@/lib/characterCatalog';
 import { SkillCondition, SkillEffects, parseSkillLine } from '@/components/ui/EffectIcons';
 import { myCharacterStorageKey, readStoredMyBuilds } from '@/lib/myCharacterBuild';
-import { artifactRunnerOptions, readArtifactRunners, type ArtifactRunnerFilter, type ArtifactRunners } from '@/lib/artifactRunners';
+import { artifactRunnerOptions, loadArtifactRunners, readArtifactRunners, type ArtifactRunnerFilter, type ArtifactRunners } from '@/lib/artifactRunners';
 import { sheetCustomizationStorageKey } from '@/lib/allianceBattleSheet';
 import { pvpDeckStorageKey } from '@/lib/pvpDeckState';
 import { useModalDialog } from '@/lib/useModalDialog';
@@ -147,6 +147,16 @@ export function ArtifactInventorySection() {
       setMemoDraft(null);
       refresh();
     }, refresh);
+  }, []);
+
+  // Official ABX/ABL boards may have a newer release than the local cache.
+  useEffect(() => {
+    let active = true;
+    const owner = getAccountScope();
+    loadArtifactRunners()
+      .then((next) => { if (active && isCurrentAccountScope(owner)) setRunners(next); })
+      .catch(() => { /* Keep the cached release when the server cannot be read. */ });
+    return () => { active = false; };
   }, []);
 
   const entries = useMemo(() => artifactCatalog.map((entry) => ({
