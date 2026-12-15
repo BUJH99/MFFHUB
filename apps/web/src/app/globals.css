@@ -130,14 +130,17 @@ svg tspan,
   color: #123d2f;
 }
 
-/* One scrollbar for every scroll area: a slim rounded pill on a clear track.
+/* One scrollbar for every scroll area: a slim pill tinted with the active accent,
+   quiet at rest, firmer while its area is hovered, full accent while dragged.
    Components must not set scrollbar-width/scrollbar-color (Chromium then ignores
    the pseudo-elements below); use `scrollbar-width: none` only to hide one. */
 :root {
-  --mff-scrollbar-size: 12px;
-  --mff-scrollbar-thumb: color-mix(in srgb, #5d6b78 30%, transparent);
-  --mff-scrollbar-thumb-hover: color-mix(in srgb, #5d6b78 52%, transparent);
-  --mff-scrollbar-thumb-active: color-mix(in srgb, var(--mff-accent) 72%, transparent);
+  --mff-scrollbar-size: 10px;
+  --mff-scrollbar-base: #e3e9e6;
+  --mff-scrollbar-thumb: color-mix(in srgb, var(--mff-accent) 20%, var(--mff-scrollbar-base));
+  --mff-scrollbar-thumb-near: color-mix(in srgb, var(--mff-accent) 36%, var(--mff-scrollbar-base));
+  --mff-scrollbar-thumb-hover: color-mix(in srgb, var(--mff-accent) 62%, var(--mff-scrollbar-base));
+  --mff-scrollbar-thumb-active: var(--mff-accent);
 }
 
 ::-webkit-scrollbar {
@@ -151,21 +154,29 @@ svg tspan,
   background: transparent;
 }
 
+::-webkit-scrollbar-track {
+  margin: 4px;
+}
+
 ::-webkit-scrollbar-thumb {
-  min-width: 36px;
-  min-height: 36px;
-  border: 3.5px solid transparent;
+  min-width: 40px;
+  min-height: 40px;
+  border: 3px solid transparent;
   border-radius: 999px;
   background: var(--mff-scrollbar-thumb) padding-box;
 }
 
+:hover::-webkit-scrollbar-thumb {
+  background-color: var(--mff-scrollbar-thumb-near);
+}
+
 ::-webkit-scrollbar-thumb:hover {
-  border-width: 2.5px;
+  border-width: 2px;
   background-color: var(--mff-scrollbar-thumb-hover);
 }
 
 ::-webkit-scrollbar-thumb:active {
-  border-width: 2.5px;
+  border-width: 2px;
   background-color: var(--mff-scrollbar-thumb-active);
 }
 
@@ -178,7 +189,7 @@ svg tspan,
 @supports not selector(::-webkit-scrollbar) {
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--mff-scrollbar-thumb-hover) transparent;
+    scrollbar-color: var(--mff-scrollbar-thumb-near) transparent;
   }
 }
 
