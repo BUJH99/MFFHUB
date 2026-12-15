@@ -1,7 +1,7 @@
 'use client';
 
 import Image from '@/components/ui/MffImage';
-import { defaultRangeExtractor, useVirtualizer, type Range } from '@tanstack/react-virtual';
+import { defaultRangeExtractor, useWindowVirtualizer, type Range } from '@tanstack/react-virtual';
 import { BarChart3, ChevronDown, ChevronUp, Columns3, GripVertical, History, MessageSquareShare, RotateCcw, Rows3, Search, Settings2, Trash2 } from 'lucide-react';
 import {
   closestCenter,
@@ -284,7 +284,11 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
     ? resetTierEntry(currentDetailEntity, baselineDetailEntity, rows.some((row) => row.tier === baselineDetailEntity.payload.tierId))
     : undefined;
   const boardScrollRef = useRef<HTMLElement>(null);
+  const virtualRowsRef = useRef<HTMLDivElement | null>(null);
   const [boardWidth, setBoardWidth] = useState(1200);
+  // The board scrolls with the page: rows start at rowsTop and sticky headers sit below the site header.
+  const [stickyTop, setStickyTop] = useState(0);
+  const [rowsTop, setRowsTop] = useState(0);
   const compactBoard = !support && boardWidth < (inlineDetails ? 690 : comparisonBoardMinWidth);
   const singleColumn = visibleColumns.length === 1;
   const headerHeight = support ? supportHeaderHeight : comparisonHeaderHeight;
@@ -295,6 +299,19 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
     updateWidth();
     const observer = new ResizeObserver(updateWidth);
     observer.observe(scrollport);
+    return () => observer.disconnect();
+  }, [showBoard]);
+  useLayoutEffect(() => {
+    const header = document.querySelector<HTMLElement>('[data-site-header]');
+    const measure = () => {
+      setStickyTop(header ? Math.round(header.getBoundingClientRect().height) : 0);
+      const rows = virtualRowsRef.current;
+      if (rows) setRowsTop(Math.round(rows.getBoundingClientRect().top + window.scrollY));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    if (header) observer.observe(header);
+    observer.observe(document.body);
     return () => observer.disconnect();
   }, [showBoard]);
   const activeTierIndex = activeEntry ? boardRows.findIndex((row) => row.cells.some((cell) => cell.tier === activeEntry.tier)) : -1;
@@ -311,9 +328,8 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
   }, [activeTierIndex, selectedTierIndex]);
   // Virtualize entire tier containers, never individual items inside a
   // SortableContext: rectSortingStrategy always receives a complete mounted grid.
-  const tierVirtualizer = useVirtualizer({
+  const tierVirtualizer = useWindowVirtualizer({
     count: boardRows.length,
-    getScrollElement: () => boardScrollRef.current,
     estimateSize: (index) => {
       // The CSS grid uses 48px cards and 4px gaps in both board layouts.
       const cells = boardRows[index].cells;
@@ -336,16 +352,25 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
     getItemKey: getVirtualTierKey,
     rangeExtractor: extractTierRange,
     overscan: 1,
-    scrollMargin: compactBoard ? 0 : headerHeight,
-    scrollPaddingStart: compactBoard ? 30 : headerHeight,
+    scrollMargin: rowsTop,
+    scrollPaddingStart: stickyTop + (compactBoard ? 30 : headerHeight),
     directDomUpdates: true,
   });
+  const setVirtualRows = useCallback((node: HTMLDivElement | null) => {
+    virtualRowsRef.current = node;
+    tierVirtualizer.containerRef(node);
+  }, [tierVirtualizer]);
   useLayoutEffect(() => {
     tierVirtualizer.measure();
   }, [boardWidth, normalizedQuery, readOnly, typeFilter, view, tierVirtualizer]);
+  // A new filter starts at the top of the board when the page was scrolled past it.
   useEffect(() => {
-    tierVirtualizer.scrollToOffset(0, { behavior: 'instant' });
-  }, [mode, query, tierFilter, typeFilter, view, tierVirtualizer]);
+    const board = boardScrollRef.current;
+    if (!board) return;
+    const siteHeader = document.querySelector<HTMLElement>('[data-site-header]')?.getBoundingClientRect().height ?? 0;
+    const top = Math.round(board.getBoundingClientRect().top + window.scrollY - siteHeader);
+    if (window.scrollY > top) window.scrollTo({ top, behavior: 'instant' });
+  }, [mode, query, tierFilter, typeFilter, view]);
   const latestResolvedRowsRef = useRef(resolvedRows);
   const latestTierLookupRef = useRef(tierLookup);
   const lastContainerTransferRef = useRef<{ key: string; overId: string; tier: string } | null>(null);
@@ -706,7 +731,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
         sensors={sensors}
       >
         <section ref={boardScrollRef} className={styles.boardScroll} aria-label={support ? 'Support 티어 보드' : view === 'all' ? '통합 티어 보드' : '타입별 티어 보드'}
-          data-single-tier={boardRows.length < 2 ? 'true' : undefined} tabIndex={0}>
+          style={{ '--tier-sticky-top': `${stickyTop}px` } as CSSProperties}>
           <div className={styles.board} style={{ '--type-count': support ? 2 : visibleColumns.length } as CSSProperties}
             data-support={support ? 'true' : undefined} data-compact={compactBoard ? 'true' : undefined} data-read-only={readOnly ? 'true' : undefined}>
           <div className={styles.boardHeader}>
@@ -719,7 +744,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
               {column === 'all' ? '전체 캐릭터' : <><Image src={thanosvibsAttributeIconUrl(column.toLowerCase())} alt="" width={20} height={20} unoptimized />{typeLabels[column]}</>}
             </div>)}
           </div>
-          <div ref={tierVirtualizer.containerRef} className={styles.virtualRows}>
+          <div ref={setVirtualRows} className={styles.virtualRows}>
           {tierVirtualizer.getVirtualItems().map((virtualRow) => {
             const row = boardRows[virtualRow.index];
             return (

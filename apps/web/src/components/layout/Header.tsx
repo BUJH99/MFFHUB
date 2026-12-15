@@ -120,7 +120,7 @@ export function Header({ section, onSelect, onOpenMobileMenu }: { section: Secti
   };
 
   return (
-    <header className={styles.header}>
+    <header className={styles.header} data-site-header>
       <div className={styles.topRow}>
         <div className={styles.pageIdentity}>
           <button type="button" aria-label="좌측 메뉴 열기" onClick={onOpenMobileMenu} className={`${styles.iconButton} ${styles.menuButton}`}>
