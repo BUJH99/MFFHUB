@@ -56,7 +56,7 @@
 .filterActions button:last-child { border-color: var(--ledger-accent); background: var(--ledger-accent); color: #fff; }
 
 /* Table */
-.tableScroll { min-width: 0; flex: 1; overflow: auto; scrollbar-width: thin; scrollbar-color: #ccd5d2 transparent; }
+.tableScroll { min-width: 0; flex: 1; overflow: auto; }
 .table { width: 100%; min-width: 880px; table-layout: fixed; border-collapse: separate; border-spacing: 0; text-align: left; }
 .abilityCol { width: 96px; }.instinctCol { width: 64px; }.growthCol { width: 96px; }.artifactCol { width: 68px; }.gearCol { width: 70px; }.isoCol { width: 66px; }.uruCol { width: 170px; }.uniformCol { width: 90px; }
 .table thead { position: sticky; top: 0; z-index: 3; }
@@ -154,7 +154,7 @@
 .navButtons button, .ghostButton { display: grid; min-width: 32px; height: 32px; place-items: center; border: 1px solid #d5dbe1; border-radius: 8px; background: #fff; color: #3f4b59; }
 .navButtons button:disabled, .ghostButton:disabled { opacity: .38; cursor: default; }
 .ghostButton { height: 36px; padding: 0 12px; font-size: 12px; font-weight: 800; }
-.editorBody { min-height: 0; flex: 1; overflow: auto; scrollbar-width: thin; }
+.editorBody { min-height: 0; flex: 1; overflow: auto; }
 .editorSection { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #eef1f4; }
 .sectionTitle, .sectionHead h4 { margin: 0; font-size: 13px; font-weight: 800; }
 .sectionHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

@@ -37,7 +37,7 @@ const swordVisuals: Record<XSwordElementId, { name: string; color: string; effec
   intelligence: { name: '지능', color: '#c99a10', effect: '에너지 피해 감소' },
   stamina: { name: '스태미나', color: '#1f9d55', effect: '물리 피해 감소' },
   judgement: { name: '판단력', color: '#d64545', effect: '관통 피해 감소' },
-  dexterity: { name: '기술', color: '#2f86d6', effect: '본능 공격력' },
+  dexterity: { name: '기술', color: '#2f86d6', effect: '천성 공격력' },
   psionic: { name: '사이오닉', color: '#8a4fd6', effect: '에너지 공격력' },
 };
 

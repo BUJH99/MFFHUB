@@ -156,8 +156,6 @@
   overscroll-behavior-x: contain;
   border-bottom: 1px solid #dce2e7;
   padding: 0 16px;
-  scrollbar-width: thin;
-  scrollbar-color: #dce2e7 transparent;
 }
 
 .navItem {
@@ -364,8 +362,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 20px;
-  scrollbar-width: thin;
-  scrollbar-color: #ccd5db transparent;
 }
 
 @media (max-height: 600px) {

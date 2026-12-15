@@ -18,7 +18,7 @@ const gameStatLabels: Record<string, string> = {
   criticalDamage: '치명타 피해율 상승',
   attackSpeed: '공격 속도 상승',
   elementalDamage: '속성 피해량 증가',
-  instinctAttack: '본능 공격력 상승',
+  instinctAttack: '천성 공격력 상승',
   pierce: '추가 관통 피해 증가',
   concentration: '집중 증가',
   dodge: '회피율 상승',

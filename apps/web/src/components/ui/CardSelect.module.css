@@ -184,8 +184,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   outline: none;
-  scrollbar-width: thin;
-  scrollbar-color: #d6dfdd transparent;
 }
 
 .option {

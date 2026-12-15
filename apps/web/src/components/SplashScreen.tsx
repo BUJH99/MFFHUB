@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import Image from 'next/image';
-import { ArrowRight, ChartNoAxesColumnIncreasing, Database, Swords } from 'lucide-react';
+import { ArrowRight, Database, Swords } from 'lucide-react';
 import { canOpenLocalAdmin, localAdminPath } from '@/lib/localAdmin';
 import styles from './SplashScreen.module.css';
 
@@ -37,8 +37,10 @@ export function SplashScreen({ onStart, authAction }: SplashScreenProps) {
           <span className={styles.wordmarkLine} aria-hidden="true"><span>DATA</span> HUB</span>
         </h1>
 
-        <p className={styles.headline}>나의 히어로, <span>나만의 전략.</span></p>
-        <p className={styles.description}>캐릭터부터 팀 편성, <wbr />성장 기록까지 한곳에서.</p>
+        <ul className={styles.features} aria-label="허브 주요 기능">
+          <li><Database size={18} strokeWidth={1.7} aria-hidden="true" /><span>캐릭터 DB</span></li>
+          <li><Swords size={18} strokeWidth={1.7} aria-hidden="true" /><span>PVE / PVP</span></li>
+        </ul>
 
         <div className={styles.actions}>
           <button type="button" className={styles.startButton} onClick={onStart}>
@@ -48,11 +50,6 @@ export function SplashScreen({ onStart, authAction }: SplashScreenProps) {
           {showLocalAdmin ? <a href={localAdminPath} className="rounded border border-emerald-300 bg-white px-4 py-2.5 text-center text-sm font-semibold text-emerald-800 hover:bg-emerald-50">로컬 관리자</a> : null}
         </div>
 
-        <ul className={styles.features} aria-label="허브 주요 기능">
-          <li><Database size={20} strokeWidth={1.6} aria-hidden="true" /><span>캐릭터 DB</span></li>
-          <li><Swords size={20} strokeWidth={1.6} aria-hidden="true" /><span>PVE / PVP</span></li>
-          <li><ChartNoAxesColumnIncreasing size={20} strokeWidth={1.8} aria-hidden="true" /><span>기록과 분석</span></li>
-        </ul>
       </div>
     </main>
   );

@@ -30,7 +30,7 @@
 .dialog { width:min(520px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); margin:auto; padding:24px; border:1px solid #dfe8e3; border-radius:12px; background:#fff; color:#14191f; box-shadow:0 24px 72px #17212e30; overflow:auto; }
 .dialog::backdrop { background:#142b234d; backdrop-filter:blur(3px); }
 .proposalDialog { width:min(660px,calc(100vw - 24px)); border-color:#e5e8eb; border-radius:18px; color:#191f28; box-shadow:none; }
-.proposalPreview { max-height:min(51dvh,430px); overflow-y:auto; overscroll-behavior:contain; margin:0 0 14px; padding:2px; scrollbar-width:thin; }
+.proposalPreview { max-height:min(51dvh,430px); overflow-y:auto; overscroll-behavior:contain; margin:0 0 14px; padding:2px; }
 .proposalPreview:focus-visible,.proposalDialog :where(button,textarea):focus-visible { outline:2px solid #3182f6; outline-offset:2px; border-radius:8px; }
 .proposalDialog .dialogHeader h2 { font-size:24px; }
 .proposalDialog .field textarea { min-height:72px; border-color:#e5e8eb; border-radius:10px; }

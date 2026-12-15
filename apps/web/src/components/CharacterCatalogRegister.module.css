@@ -54,7 +54,7 @@
 .allAbilities .filterOption { display: flex; align-items: center; flex-direction: column; gap: 5px; width: 100%; height: auto; min-height: 60px; padding: 7px 3px 5px; }
 .filterOptionLabel { font-size: 9px; line-height: 1.35; text-align: center; word-break: keep-all; }
 .mobileTools, .mobileFilterToggle { display: none; }
-.tableScroll { min-height: 0; flex: 1; overflow: auto; border: 1px solid var(--catalog-line); border-radius: 8px; background: white; scrollbar-width: thin; scrollbar-color: #d7dfe6 transparent; }
+.tableScroll { min-height: 0; flex: 1; overflow: auto; border: 1px solid var(--catalog-line); border-radius: 8px; background: white; }
 .table { width: 100%; min-width: 1030px; table-layout: fixed; border-collapse: separate; border-spacing: 0; text-align: left; }
 .serialColumn { width: 3.5%; }.nameColumn { width: 17%; }.traitColumn { width: 15%; }.leaderColumn { width: 18%; }.passiveColumn { width: 20%; }.uniformColumn { width: 22.5%; }.toggleColumn { width: 4%; }
 .table thead { position: sticky; top: 0; z-index: 4; }

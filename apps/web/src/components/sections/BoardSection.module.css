@@ -120,7 +120,7 @@
 
 .readerPane { min-width: 0; border-left: 1px solid #cbd6e3; }
 .reader { min-width: 0; padding: 19px 21px 24px; }
-.readerPane .reader { max-height: max(530px, 64dvh); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.readerPane .reader { max-height: max(530px, 64dvh); overflow: auto; overscroll-behavior: contain; }
 .reader h3 { margin: 8px 0 7px; font-size: 22px; line-height: 1.42; font-weight: 546; letter-spacing: -.035em; word-break: keep-all; overflow-wrap: anywhere; }
 .readerMeta { display: flex; min-width: 0; min-height: 36px; align-items: center; flex-wrap: wrap; gap: 4px 8px; padding-bottom: 9px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 .readerMeta > span:first-child { min-width: 0; overflow-wrap: anywhere; }

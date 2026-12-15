@@ -13,7 +13,6 @@
   border: 1px solid #c4d1e3;
   background: #fff;
   color: var(--record-ink);
-  scrollbar-width: thin;
 }
 
 .dialog { width: min(920px, calc(100vw - 32px)); }

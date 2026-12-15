@@ -44,33 +44,6 @@
 .allianceShell .pveTabs button { min-height: 36px; }
 .allianceShell .content .pveTabs + section { margin-block-start: 8px; }
 
-.catalogMain {
-  display: flex;
-  height: 100dvh;
-  min-height: 0;
-  flex-direction: column;
-  padding-bottom: calc(70px + env(safe-area-inset-bottom));
-}
-
-.catalogMain > header {
-  flex-shrink: 0;
-}
-
-.content.catalogContent {
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  flex-direction: column;
-  padding-bottom: 0;
-}
-
-.catalogContent > div {
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  flex-direction: column;
-}
-
 @media (min-width: 1280px) {
   .allianceShell {
     --mff-header-row-height: 56px;
@@ -86,10 +59,6 @@
 
   .ledgerMain,
   .ledgerContent {
-    padding-bottom: 0;
-  }
-
-  .catalogMain {
     padding-bottom: 0;
   }
 }

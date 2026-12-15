@@ -117,8 +117,6 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #d2dcd7 transparent;
 }
 
 .comparisonBoard {
@@ -480,8 +478,6 @@
   padding: 14px 24px 22px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #d2dcd7 transparent;
 }
 
 .cardOption {

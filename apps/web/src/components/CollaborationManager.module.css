@@ -78,7 +78,7 @@
 .error { background: #ffeeef; color: #af2935; }
 .warning { background: #fff4de; color: #805605; }
 .status svg { flex: 0 0 auto; }
-.content { flex: 1; min-height: 0; padding: 16px 24px 28px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.content { flex: 1; min-height: 0; padding: 16px 24px 28px; overflow-y: auto; overscroll-behavior: contain; }
 
 .sectionTitle { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 8px; }
 .content > .sectionTitle:not(:first-child) { margin-top: 20px; }
