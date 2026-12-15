@@ -8,6 +8,7 @@ import {
   type AllianceBattleCondition,
   type AllianceBattleIcon,
 } from './allianceBattle';
+import { pvpMemberCharacterId } from './pvpCtp';
 import { allianceCatalogId, buildRotationSheetCalendar, type ScheduleContent, type TeamKind } from './allianceBattleSheet';
 import { allianceEntitiesToView, allianceTeamKey } from './collabAlliance';
 import type { ContentEntity } from './collaborationTypes';
@@ -410,10 +411,7 @@ export type PvpBoard = {
 };
 
 function pvpMemberId(member: PvpDeckMember) {
-  if (member.catalogId && catalogById.has(member.catalogId)) return member.catalogId;
-  if (catalogById.has(member.id)) return member.id;
-  const key = member.name.toLowerCase().replace(/[^a-z0-9가-힣]+/g, '');
-  return catalogCharacters.find((character) => character.name.toLowerCase().replace(/[^a-z0-9가-힣]+/g, '') === key)?.id ?? member.catalogId ?? member.id;
+  return pvpMemberCharacterId(member) ?? member.catalogId ?? member.id;
 }
 
 function recommendedCtpMap(tierBundle: TierListAnalysisBundle, modes: TierListMode[]) {

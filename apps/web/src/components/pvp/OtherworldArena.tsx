@@ -5,15 +5,16 @@ import Image from '@/components/ui/MffImage';
 import { useState } from 'react';
 import type { CatalogCharacterPickerOption } from '@/lib/catalogCharacterPicker';
 import { isOtherworldSlotRestricted, otherworldDeckGroupLabels, otherworldLeagues, type OtherworldDeckRow, type OtherworldDeckSlot, type OtherworldLeagueId } from '@/lib/otherworldDeck';
-import type { PvpDeckMember, PvpDeckSlot } from '@/lib/pvpDeckState';
+import type { PvpDeckMember } from '@/lib/pvpDeckState';
 import type { PvpRestrictionCharacter } from '@/lib/pvpRestrictions';
-import { findPvpMemberOption, getPvpMemberType } from '@/lib/pvpSelection';
 import { pvpTierIconUrl } from '@/lib/pvpTiers';
+import { usePvpCtp } from '@/lib/usePvpCtp';
 import { useOtherworldSettings } from '@/lib/useOtherworldSettings';
 import { OtherworldControls } from './OtherworldControls';
 import { PvpCharacterPicker } from './PvpCharacterPicker';
+import { PvpDeckCard, PvpDeckColumn, pvpDeckStyles as deck } from './PvpDeckCard';
 import { PvpTeamPicker, type PvpPickerScope } from './PvpTeamPicker';
-import { PvpModeHeading, PvpResetButton, PvpRestrictionBar, PvpSlotCard, pvpConfirmStyles } from './PvpWorkspace';
+import { PvpModeHeading, PvpResetButton, PvpRestrictionBar, pvpConfirmStyles } from './PvpWorkspace';
 import styles from './PvpWorkspace.module.css';
 
 type Props = {
@@ -60,7 +61,9 @@ export function OtherworldArena({ rows, options, restrictions, restrictedIds, on
     if (rowIndex !== activeRowIndex) selectLeague(rowIndex === 0 ? 'bronze' : 'vibranium');
     setPicker({ mode: 'deck', rowIndex, slotKey: slot.slotKey });
   };
-  const memberType = (slot: PvpDeckSlot) => getPvpMemberType(slot.member, findPvpMemberOption(options, slot.member));
+  const ctp = usePvpCtp(options);
+  const isRestricted = (slot: OtherworldDeckSlot) => isOtherworldSlotRestricted(slot, restrictedIds);
+  const leagueIcon = (rowIndex: number) => pvpTierIconUrl(rowIndex === 0 ? 'bronze' : 'vibranium');
   const removeRestriction = (restriction: PvpRestrictionCharacter) => {
     try {
       onRemoveRestriction(restriction.id);
@@ -84,36 +87,25 @@ export function OtherworldArena({ rows, options, restrictions, restrictedIds, on
         onScoreChange={(score) => updateSettings({ score })} onLeagueChange={selectLeague} />
     </PvpModeHeading>
     {error && <p className={styles.error} role="alert">{error}</p>}
-    <div className={styles.workspace} data-five-slots="true">
-      <PvpRestrictionBar restrictions={restrictions} options={options} onAdd={() => setPicker({ mode: 'restriction' })}
-        onRemove={removeRestriction} onReset={() => setConfirmation({ kind: 'restrictions' })} />
-      <section className={`${styles.panel} ${styles.lineup}`} aria-labelledby="otherworld-deck-title">
-        <header className={styles.headingRow}>
-          <h2 id="otherworld-deck-title">Lineup <span>{activeGroupLabel}</span></h2>
-          {activeRow && <PvpResetButton label={`${activeGroupLabel} 덱 초기화`}
-            onClick={() => setConfirmation({ kind: 'row', rowIndex: activeRowIndex, label: activeGroupLabel })} />}
-        </header>
-        {activeRow ? <div className={`${styles.slotGrid} ${styles.fiveSlots}`} aria-label={activeGroupLabel} data-testid="otherworld-active-deck">
-          {activeRow.members.map((slot) => <PvpSlotCard key={slot.slotKey} slot={slot} label={activeGroupLabel} type={memberType(slot)} showSlotNumber
-            fallbackUrl={findPvpMemberOption(options, slot.member)?.imageUrl} restricted={isOtherworldSlotRestricted(slot, restrictedIds)} onOpen={() => openSlot(slot)} />)}
-        </div> : <p>등록된 덱 없음</p>}
-      </section>
-      <aside className={`${styles.panel} ${styles.best}`} aria-labelledby="otherworld-best-title">
-        <header className={styles.headingRow}><h2 id="otherworld-best-title">BEST</h2></header>
-        <div className={styles.leagueRows}>
-          {rows.map((row, rowIndex) => {
-            const label = otherworldDeckGroupLabels[rowIndex] ?? row.rowLabel ?? `${rowIndex + 1}번 덱`;
-            return <section key={row.rowKey} className={styles.leagueRow} data-active={rowIndex === activeRowIndex} aria-label={`BEST ${label}`}>
-              <h3><Image src={pvpTierIconUrl(rowIndex === 0 ? 'bronze' : 'vibranium')} width={22} height={22} alt="" unoptimized />{label}
-                {rowIndex === activeRowIndex && <span className={styles.currentBadge}>현재 리그</span>}</h3>
-              <div className={`${styles.slotGrid} ${styles.fiveSlots}`}>
-                {row.members.map((slot) => <PvpSlotCard key={slot.slotKey} slot={slot} label={`BEST ${label}`} compact
-                  fallbackUrl={findPvpMemberOption(options, slot.member)?.imageUrl} restricted={isOtherworldSlotRestricted(slot, restrictedIds)} onOpen={() => openSlot(slot)} />)}
-              </div>
-            </section>;
-          })}
-        </div>
-      </aside>
+    <PvpRestrictionBar restrictions={restrictions} options={options} onAdd={() => setPicker({ mode: 'restriction' })}
+      onRemove={removeRestriction} onReset={() => setConfirmation({ kind: 'restrictions' })} />
+    <div className={deck.columns}>
+      <PvpDeckColumn titleId="otherworld-deck-title" title="Lineup"
+        sub={<><Image src={leagueIcon(activeRowIndex)} alt="" width={20} height={20} unoptimized />{activeGroupLabel}</>}
+        actions={activeRow && <PvpResetButton label={`${activeGroupLabel} 덱 초기화`}
+          onClick={() => setConfirmation({ kind: 'row', rowIndex: activeRowIndex, label: activeGroupLabel })} />}>
+        {activeRow ? <PvpDeckCard cardKey="lineup" label={activeGroupLabel} heading="편성" icon={leagueIcon(activeRowIndex)} slots={activeRow.members}
+          options={options} ctp={ctp} isRestricted={isRestricted} listTestId="otherworld-active-deck" onOpenSlot={openSlot} /> : <p>등록된 덱 없음</p>}
+      </PvpDeckColumn>
+      <PvpDeckColumn titleId="otherworld-best-title" title="BEST">
+        {rows.map((row, rowIndex) => {
+          const label = otherworldDeckGroupLabels[rowIndex] ?? row.rowLabel ?? `${rowIndex + 1}번 덱`;
+          const active = rowIndex === activeRowIndex;
+          return <PvpDeckCard key={row.rowKey} cardKey={`best:${row.rowKey}`} label={`BEST ${label}`} heading={label} icon={leagueIcon(rowIndex)}
+            active={active} badge={active ? <span className={deck.current}>현재 리그</span> : null}
+            slots={row.members} options={options} ctp={ctp} isRestricted={isRestricted} onOpenSlot={openSlot} />;
+        })}
+      </PvpDeckColumn>
     </div>
     {picker?.mode === 'deck' && rows[picker.rowIndex] && <PvpTeamPicker key={`${picker.rowIndex}:${picker.slotKey}`} mode="Otherworld" scopes={pickerScopes}
       initialScope={String(picker.rowIndex)} initialTeam={rows[picker.rowIndex].rowKey} initialSlotKey={picker.slotKey} options={options} restrictions={restrictions}

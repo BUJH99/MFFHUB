@@ -6,18 +6,20 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { closestCenter, DndContext, KeyboardSensor, MeasuringStrategy, MouseSensor, pointerWithin, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { defaultAnimateLayoutChanges, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { ArrowDown, ArrowUp, Bookmark, Check, GripVertical, PencilLine, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Bookmark, Check, GripVertical, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CatalogCharacterPickerOption } from '@/lib/catalogCharacterPicker';
 import type { PvpRestrictionCharacter } from '@/lib/pvpRestrictions';
-import { findPvpMemberOption, getPvpMemberType, isPvpMemberRestricted } from '@/lib/pvpSelection';
+import { isPvpMemberRestricted } from '@/lib/pvpSelection';
 import type { PvpDeckMember, PvpDeckSlot } from '@/lib/pvpDeckState';
+import { usePvpCtp } from '@/lib/usePvpCtp';
 import { getTeamBattleBestDiff, getTeamBattleRows, moveTeamBattleRow, normalizeTeamBattlePreferences, teamBattlePreferenceKey, type TeamBattlePreferences, type TeamBattleRow } from '@/lib/teamBattleDeck';
 
 import { PvpCharacterPicker } from './PvpCharacterPicker';
+import { PvpDeckCard, PvpDeckColumn, pvpDeckStyles as deck } from './PvpDeckCard';
 import { PvpScoreField } from './PvpScoreField';
 import { PvpTeamPicker, type PvpPickerScope } from './PvpTeamPicker';
-import { PvpHeaderMetric, PvpModeHeading, PvpResetButton, PvpRestrictionBar, PvpSlotCard, PvpTierSelect, pvpConfirmStyles } from './PvpWorkspace';
+import { PvpHeaderMetric, PvpModeHeading, PvpResetButton, PvpRestrictionBar, PvpTierSelect, pvpConfirmStyles } from './PvpWorkspace';
 import styles from './PvpWorkspace.module.css';
 
 type Props = {
@@ -57,8 +59,7 @@ function TeamReorderBoard({ order, onReorder, children }: {
   </DndContext>;
 }
 
-function TeamSortableRow({ as: Row, teamKey, name, index, count, onMove, children, ...rowProps }: {
-  as: 'tr' | 'div';
+function TeamSortableRow({ teamKey, name, index, count, onMove, children }: {
   teamKey: string;
   name: string;
   index: number;
@@ -66,9 +67,6 @@ function TeamSortableRow({ as: Row, teamKey, name, index, count, onMove, childre
   onMove: (step: -1 | 1) => void;
   /** Receives the drag handle and the ↑↓ buttons separately so each board can place them. */
   children: (handle: ReactNode, arrows: ReactNode) => ReactNode;
-  className?: string;
-  'data-selected'?: boolean;
-  'data-strongest'?: boolean;
 }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging, isSorting } = useSortable({
     id: teamKey,
@@ -89,10 +87,10 @@ function TeamSortableRow({ as: Row, teamKey, name, index, count, onMove, childre
     <button type="button" aria-label={`${name} 위로 이동`} disabled={index === 0} onClick={() => onMove(-1)}><ArrowUp size={14} aria-hidden="true" /></button>
     <button type="button" aria-label={`${name} 아래로 이동`} disabled={index === count - 1} onClick={() => onMove(1)}><ArrowDown size={14} aria-hidden="true" /></button>
   </div>;
-  return <Row {...rowProps} ref={setNodeRef} data-row-key={teamKey} data-dragging={isDragging || undefined}
+  return <div ref={setNodeRef} className={styles.sortable} data-row-key={teamKey} data-dragging={isDragging || undefined}
     style={{ transform: CSS.Translate.toString(transform && { ...transform, x: 0 }), transition }}>
     {children(handle, arrows)}
-  </Row>;
+  </div>;
 }
 
 function ResetDialog({ kind, onConfirm, onClose }: { kind: 'deck' | 'restrictions'; onConfirm: () => void; onClose: () => void }) {
@@ -136,10 +134,8 @@ export function TeamBattleArena({ rows, bestRows, options, restrictions, restric
   };
   const orderedTeams = preferences.order.map((key) => teams.find((team) => team.rowKey === key)!).filter(Boolean);
   const orderedBestTeams = preferences.bestOrder.map((key) => bestRows.find((team) => team.rowKey === key)!).filter(Boolean);
-  const selected = teams.find((team) => team.rowKey === preferences.selectedTeam) ?? teams[0];
   const teamNumber = (key: string) => teams.findIndex((team) => team.rowKey === key) + 1;
   const teamName = (board: Board, key: string) => (board === 'best' ? preferences.bestNames : preferences.names)[key] ?? `${teamNumber(key)}팀`;
-  const chooseTeam = (key: string) => { updatePreferences({ selectedTeam: key }); setRenameDraft(null); };
   const openSlot = (board: Board, team: TeamBattleRow, slot: PvpDeckSlot) => { setError(''); setPicker({ mode: 'deck', board, teamKey: team.rowKey, slotKey: slot.slotKey }); };
   const orderFor = (board: Board) => board === 'best' ? preferencesRef.current.bestOrder : preferencesRef.current.order;
   const reorder = (board: Board, source: string, target: string) => {
@@ -179,7 +175,11 @@ export function TeamBattleArena({ rows, bestRows, options, restrictions, restric
     onSaveMembers(changes);
     setNotice(`${Object.keys(changes).length}개 슬롯 편성 변경 완료`);
   };
-  const memberType = (slot: PvpDeckSlot) => getPvpMemberType(slot.member, findPvpMemberOption(options, slot.member));
+  const ctp = usePvpCtp(options);
+  const isRestricted = (slot: PvpDeckSlot) => isPvpMemberRestricted(slot.member, restrictedIds);
+  const teamHeading = (board: Board, key: string, name: string) => renameDraft?.board === board && renameDraft.teamKey === key
+    ? renderRename(renameDraft)
+    : <button type="button" className={styles.teamName} title={`${name} 이름 변경`} onClick={() => beginRename(board, key)}>{name}</button>;
   return <section aria-label="팀배아 팀 편성" data-testid="tba-arena" data-pvp-tier={preferences.tier}>
     <PvpModeHeading title="Team Battle Arena">
       <PvpHeaderMetric label="티어">
@@ -190,88 +190,51 @@ export function TeamBattleArena({ rows, bestRows, options, restrictions, restric
       </PvpHeaderMetric>
     </PvpModeHeading>
     {error && <p className={styles.error} role="alert">{error}</p>}
-    <div className={styles.workspace}>
-      <PvpRestrictionBar restrictions={restrictions} options={options} onAdd={() => setPicker({ mode: 'restriction' })}
-        onRemove={(restriction) => {
-          try { onRemoveRestriction(restriction.id); setError(''); }
-          catch { setError('제한 목록 저장 실패'); }
-        }}
-        onReset={() => setConfirm('restrictions')} />
-      <section className={`${styles.panel} ${styles.lineup}`} aria-labelledby="tba-composition-heading">
-        <header className={styles.headingRow}>
-          <h2 id="tba-composition-heading">Lineup</h2>
-          {renameDraft?.board === 'lineup' ? renderRename(renameDraft)
-            : <button type="button" className={styles.action} onClick={() => beginRename('lineup', selected.rowKey)}><PencilLine size={14} aria-hidden="true" />팀 이름 변경</button>}
-          <PvpResetButton label="Lineup 초기화" onClick={() => setConfirm('deck')} />
-        </header>
+    <PvpRestrictionBar restrictions={restrictions} options={options} onAdd={() => setPicker({ mode: 'restriction' })}
+      onRemove={(restriction) => {
+        try { onRemoveRestriction(restriction.id); setError(''); }
+        catch { setError('제한 목록 저장 실패'); }
+      }}
+      onReset={() => setConfirm('restrictions')} />
+    <div className={deck.columns}>
+      <PvpDeckColumn titleId="tba-composition-heading" title="Lineup" actions={<PvpResetButton label="Lineup 초기화" onClick={() => setConfirm('deck')} />}>
         <TeamReorderBoard order={preferences.order} onReorder={(source, target) => reorder('lineup', source, target)}>
-        <table className={styles.teamBoard} aria-labelledby="tba-composition-heading">
-          <colgroup><col className={styles.teamBoardLabel} /><col span={3} /><col className={styles.teamBoardMove} /></colgroup>
-          <thead className="sr-only">
-            <tr><th scope="col">팀</th><th scope="col">슬롯 1</th><th scope="col">슬롯 2</th><th scope="col">슬롯 3</th><th scope="col">순서</th></tr>
-          </thead>
-          <tbody>
-            {orderedTeams.map((team, index) => {
-              const name = preferences.names[team.rowKey] ?? `Team ${teamNumber(team.rowKey)}`;
-              const active = team.rowKey === selected.rowKey;
-              return <TeamSortableRow as="tr" key={team.rowKey} teamKey={team.rowKey} data-selected={active}
-                name={name} index={index} count={orderedTeams.length} onMove={(step) => moveByStep('lineup', team.rowKey, step)}>
-                {(handle, arrows) => <>
-                  <th scope="row">
-                    <div className={styles.teamRowControls}>
-                      {handle}
-                      <button type="button" className={styles.teamRowName} aria-pressed={active} title={name} onClick={() => chooseTeam(team.rowKey)}>{name}</button>
-                    </div>
-                  </th>
-                  {team.members.map((slot) => <td key={slot.slotKey}>
-                    <PvpSlotCard slot={slot} label={teamName('lineup', team.rowKey)} type={memberType(slot)}
-                      fallbackUrl={findPvpMemberOption(options, slot.member)?.imageUrl}
-                      restricted={isPvpMemberRestricted(slot.member, restrictedIds)} onOpen={() => openSlot('lineup', team, slot)} />
-                  </td>)}
-                  <td className={styles.teamMoveCell}>{arrows}</td>
-                </>}
-              </TeamSortableRow>;
-            })}
-          </tbody>
-        </table>
+          {orderedTeams.map((team, index) => {
+            const name = teamName('lineup', team.rowKey);
+            return <TeamSortableRow key={team.rowKey} teamKey={team.rowKey} name={name} index={index} count={orderedTeams.length}
+              onMove={(step) => moveByStep('lineup', team.rowKey, step)}>
+              {(handle, arrows) => <PvpDeckCard cardKey={`lineup:${team.rowKey}`} label={name} heading={teamHeading('lineup', team.rowKey, name)}
+                start={handle} end={arrows} slots={team.members} options={options} ctp={ctp} leader isRestricted={isRestricted}
+                onOpenSlot={(slot) => openSlot('lineup', team, slot)} />}
+            </TeamSortableRow>;
+          })}
         </TeamReorderBoard>
-      </section>
-      <aside className={`${styles.panel} ${styles.best}`} aria-labelledby="tba-best-title">
-        <header className={styles.headingRow}>
-          <h2 id="tba-best-title">BEST</h2>
-          {renameDraft?.board === 'best' && renderRename(renameDraft)}
-        </header>
+      </PvpDeckColumn>
+      <PvpDeckColumn titleId="tba-best-title" title="BEST">
         <TeamReorderBoard order={preferences.bestOrder} onReorder={(source, target) => reorder('best', source, target)}>
-        <div className={styles.bestRows}>
           {orderedBestTeams.map((team, index) => {
             const name = teamName('best', team.rowKey);
             const strongest = team.rowKey === preferences.strongestTeam;
             const diff = getTeamBattleBestDiff(teams.find((lineupTeam) => lineupTeam.rowKey === team.rowKey), team);
-            return <TeamSortableRow as="div" key={team.rowKey} teamKey={team.rowKey} className={styles.bestRow} data-strongest={strongest}
-              name={name} index={index} count={orderedBestTeams.length} onMove={(step) => moveByStep('best', team.rowKey, step)}>
-              {(handle, arrows) => <>
-                {handle}
-                <button type="button" className={styles.bestName} title={`${name} 이름 변경`} onClick={() => beginRename('best', team.rowKey)}>{name}</button>
-                <div className={styles.bestMembers}>
-                  {team.members.map((slot) => <PvpSlotCard key={slot.slotKey} slot={slot} label={`BEST ${name}`} compact
-                    changed={diff.changedSlotKeys.has(slot.slotKey)}
-                    fallbackUrl={findPvpMemberOption(options, slot.member)?.imageUrl}
-                    restricted={isPvpMemberRestricted(slot.member, restrictedIds)} onOpen={() => openSlot('best', team, slot)} />)}
-                </div>
-                <span className={styles.bestStatus} data-same={diff.changedCount === 0}>
-                  {diff.changedCount === 0 ? <><Check size={13} strokeWidth={2.5} aria-hidden="true" />동일</> : `${diff.changedCount}명 다름`}
-                </span>
-                {arrows}
-                <button type="button" className={styles.bookmark} aria-label={`${name} 가장 강한 팀 지정`} title="가장 강한 팀 지정"
-                  aria-pressed={strongest} onClick={() => {
-                    if (updatePreferences({ strongestTeam: team.rowKey })) setNotice(`${name}을 가장 강한 팀으로 지정 완료`);
-                  }}><Bookmark size={17} fill={strongest ? 'currentColor' : 'none'} /></button>
-              </>}
+            return <TeamSortableRow key={team.rowKey} teamKey={team.rowKey} name={name} index={index} count={orderedBestTeams.length}
+              onMove={(step) => moveByStep('best', team.rowKey, step)}>
+              {(handle, arrows) => <PvpDeckCard cardKey={`best:${team.rowKey}`} label={`BEST ${name}`} heading={teamHeading('best', team.rowKey, name)}
+                active={strongest} start={handle} slots={team.members} options={options} ctp={ctp} leader isRestricted={isRestricted}
+                changedSlotKeys={diff.changedSlotKeys} onOpenSlot={(slot) => openSlot('best', team, slot)}
+                end={<>
+                  <span className={styles.bestStatus} data-same={diff.changedCount === 0}>
+                    {diff.changedCount === 0 ? <><Check size={13} strokeWidth={2.5} aria-hidden="true" />동일</> : `${diff.changedCount}명 다름`}
+                  </span>
+                  {arrows}
+                  <button type="button" className={styles.bookmark} aria-label={`${name} 가장 강한 팀 지정`} title="가장 강한 팀 지정"
+                    aria-pressed={strongest} onClick={() => {
+                      if (updatePreferences({ strongestTeam: team.rowKey })) setNotice(`${name}을 가장 강한 팀으로 지정 완료`);
+                    }}><Bookmark size={17} fill={strongest ? 'currentColor' : 'none'} /></button>
+                </>} />}
             </TeamSortableRow>;
           })}
-        </div>
         </TeamReorderBoard>
-      </aside>
+      </PvpDeckColumn>
     </div>
     <p className="sr-only" role="status" aria-live="polite">{notice}</p>
     {picker?.mode === 'deck' && <PvpTeamPicker key={`${picker.board}:${picker.slotKey}`} mode="Team Battle Arena" scopes={pickerScopes}

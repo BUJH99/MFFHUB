@@ -14,6 +14,7 @@ import { usePvpDeckOverrides } from '@/lib/usePvpDeckOverrides';
 import { OtherworldArena } from '../pvp/OtherworldArena';
 import { TeamBattleArena } from '../pvp/TeamBattleArena';
 import { TimelineArena } from '../pvp/TimelineArena';
+import { pvpModeIcons } from '../pvp/PvpWorkspace';
 import styles from '../pvp/PvpWorkspace.module.css';
 
 const modes = [
@@ -28,7 +29,7 @@ export function PvpModeSection({ content, onSelectCharacter, onNavigate }: Props
   const rule = pvpModeRules.find((item) => item.content === content)!;
   const deck = pvpDecks.find((item) => item.content === content);
   const { restrictions, restrictedIds, addRestriction, removeRestriction, clearRestrictions } = usePvpRestrictionOverrides(content, rule.restrictionCharacters);
-  const { overrides, setOverride, updateOverrides } = usePvpDeckOverrides(content);
+  const { overrides, updateOverrides } = usePvpDeckOverrides(content);
   const rows = deck ? getPvpDeckRows(deck, overrides) : [];
 
   /** Follow the last placed app character, as a single-slot save used to. */
@@ -50,8 +51,11 @@ export function PvpModeSection({ content, onSelectCharacter, onNavigate }: Props
 
   return <div className={styles.surface}>
     {onNavigate && <nav className={styles.tabs} aria-label="PvP 모드">
-      {modes.map((mode) => <button key={mode.content} type="button" aria-current={mode.content === content ? 'page' : undefined}
-        onClick={() => onNavigate(mode.section)}>{mode.label}</button>)}
+      {modes.map((mode) => {
+        const Icon = pvpModeIcons[mode.content];
+        return <button key={mode.content} type="button" aria-current={mode.content === content ? 'page' : undefined}
+          onClick={() => onNavigate(mode.section)}><Icon size={15} aria-hidden="true" />{mode.label}</button>;
+      })}
     </nav>}
     {content === 'Otherworld' ? <OtherworldArena
         {...shared}
@@ -62,7 +66,6 @@ export function PvpModeSection({ content, onSelectCharacter, onNavigate }: Props
         {...shared}
         slots={rows[0]?.members ?? []}
         bestSlots={getTimelineBestSlots(overrides)}
-        onRemoveMember={(slotKey) => setOverride(slotKey, null)}
         onResetDeck={() => updateOverrides((current) => resetTimelineDeckOverrides(current, 'main'))}
         onResetBestDeck={() => updateOverrides((current) => resetTimelineDeckOverrides(current, 'best'))}
         onCopyLineupToBest={() => updateOverrides((current) => copyTimelineLineupToBest(current, deck ? getPvpDeckRows(deck, current)[0]?.members ?? [] : []))}

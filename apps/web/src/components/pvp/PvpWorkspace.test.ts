@@ -32,15 +32,18 @@ describe('PvP formation controls', () => {
     expect(html).toContain('aria-haspopup="listbox"');
     expect(html).toContain('data-pvp-tier="vibranium"');
     expect(html).toContain(resolveMffImageUrl('/mff-assets/pvp/tier-vibranium.svg'));
-    const lineup = html.match(/<tbody>(.*?)<\/tbody>/)?.[1] ?? '';
-    const lineupRows = lineup.match(/<tr\b.*?<\/tr>/g) ?? [];
-    expect(lineupRows).toHaveLength(5);
-    for (const [index, row] of lineupRows.entries()) {
-      expect(row.match(/data-slot-key="[^"]+"/g)).toEqual([0, 1, 2].map((slot) => `data-slot-key="Team Battle Arena:${index}:${slot}"`));
-      expect(row).toContain(`aria-label="Team ${index + 1} 순서 변경, 위아래 방향키 사용"`);
+    const lineup = html.slice(html.indexOf('id="tba-composition-heading"'), html.indexOf('id="tba-best-title"'));
+    const lineupCards = lineup.match(/<article\b.*?<\/article>/g) ?? [];
+    expect(lineupCards).toHaveLength(5);
+    for (const [index, card] of lineupCards.entries()) {
+      expect(card.match(/data-slot-key="[^"]+"/g)).toEqual([0, 1, 2].map((slot) => `data-slot-key="Team Battle Arena:${index}:${slot}"`));
+      expect(card).toContain(`aria-label="${index + 1}팀 순서 변경, 위아래 방향키 사용"`);
+      // Slot 1 leads; every filled slot carries a CTP badge that opens the picker.
+      expect(card.match(/title="리더"/g)).toHaveLength(1);
+      expect(card.match(/CTP 변경 · /g)?.length).toBe(card.match(/번 슬롯 · (?!빈 슬롯)/g)?.length);
     }
-    expect(lineupRows[0]).toContain('aria-label="Team 1 위로 이동" disabled=""');
-    expect(lineupRows[4]).toContain('aria-label="Team 5 아래로 이동" disabled=""');
+    expect(lineupCards[0]).toContain('aria-label="1팀 위로 이동" disabled=""');
+    expect(lineupCards[4]).toContain('aria-label="5팀 아래로 이동" disabled=""');
     expect(html.match(/data-slot-key="Team Battle Arena:[0-4]:[0-2]"/g)).toHaveLength(15);
     expect(html.match(/data-slot-key="Team Battle Arena:best:[0-4]:[0-2]"/g)).toHaveLength(15);
     expect(html).toContain('1팀 순서 변경, 위아래 방향키 사용');
@@ -56,6 +59,8 @@ describe('PvP formation controls', () => {
     expect(html).toContain('inputMode="numeric"');
     expect(html).toContain('aria-label="적용 리그 선택: 비브라늄"');
     expect(html).toContain('id="otherworld-deck-title">Lineup');
+    expect(html).toContain('현재 리그');
+    expect(html).not.toContain('title="리더"');
     expect(html).toContain('aria-haspopup="listbox"');
     expect(html).toContain('data-pvp-tier="vibranium"');
     expect(html).toContain('aria-label="BEST 브론즈–플래티넘"');
@@ -68,7 +73,7 @@ describe('PvP formation controls', () => {
     const deck = pvpDecks.find((entry) => entry.content === 'Timeline Battle')!;
     const slots = getPvpDeckRows(deck, {})[0].members;
     const props = {
-      ...shared, slots, onRemoveMember: vi.fn(), onResetDeck: vi.fn(), onResetBestDeck: vi.fn(), onCopyLineupToBest: vi.fn(),
+      ...shared, slots, onResetDeck: vi.fn(), onResetBestDeck: vi.fn(), onCopyLineupToBest: vi.fn(),
     };
     const html = renderToStaticMarkup(createElement(TimelineArena, { ...props, bestSlots: getTimelineBestSlots({}) }));
     expect(html.match(/data-slot-key="Timeline Battle:0:[0-2]"/g)).toHaveLength(3);

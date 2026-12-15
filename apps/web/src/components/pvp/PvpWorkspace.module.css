@@ -16,7 +16,7 @@
   gap: 1rem;
   border: 1px solid #e5eaf1;
   border-radius: 20px;
-  padding: .5rem 1.25rem 1.375rem;
+  padding: 1rem 1.25rem 1.375rem;
   background: #f6f7f9;
   color: var(--pvp-ink);
   font-family: var(--mff-font-sans);
@@ -29,10 +29,11 @@
 .surface:has(> [data-pvp-tier='challenger']), .tier-challenger { --pvp-accent: #10725a; --pvp-wash: #e6f6ef; }
 .surface > section { display: flex; min-width: 0; flex-direction: column; gap: 1rem; }
 
-.tabs { display: flex; gap: .25rem; border-bottom: 1px solid var(--pvp-line); }
-.tabs button { position: relative; min-height: 2.75rem; padding: 0 1rem; color: var(--pvp-muted); font-size: .9375rem; font-weight: 650; white-space: nowrap; }
-.tabs button[aria-current='page'] { color: var(--pvp-accent); font-weight: 750; }
-.tabs button[aria-current='page']::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 3px; background: var(--pvp-accent); content: ''; }
+.tabs { display: inline-flex; flex-wrap: wrap; align-self: flex-start; border-radius: 10px; padding: 3px; background: #e7ebef; }
+.tabs button { display: inline-flex; min-height: 2.25rem; align-items: center; gap: .4375rem; border-radius: 8px; padding: 0 .875rem; color: var(--pvp-muted); font-size: .8125rem; font-weight: 700; white-space: nowrap; }
+.tabs button:hover { color: var(--pvp-ink); }
+.tabs button[aria-current='page'] { background: #fff; box-shadow: 0 1px 2px #14191f1f; color: var(--pvp-ink); font-weight: 800; }
+.tabs button[aria-current='page'] svg { color: var(--pvp-accent); }
 
 /* Mode header card */
 .heading {
@@ -42,7 +43,7 @@
   gap: 1.25rem 2rem;
   border: 1px solid var(--pvp-line);
   border-radius: 12px;
-  padding: 1.375rem 1.5rem;
+  padding: 1rem 1.375rem;
   background: var(--pvp-panel);
 }
 .heading h1 {
@@ -52,15 +53,15 @@
   align-items: center;
   gap: .875rem;
   margin: 0;
-  font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+  font-size: clamp(1.375rem, 2vw, 1.625rem);
   line-height: 1.15;
   letter-spacing: -.02em;
   font-weight: 800;
 }
 .headingIcon {
   display: grid;
-  width: 3.25rem;
-  height: 3.25rem;
+  width: 2.875rem;
+  height: 2.875rem;
   flex: 0 0 auto;
   place-items: center;
   border-radius: 12px;
@@ -125,13 +126,9 @@
 .score button:disabled { opacity: .4; }
 .surface .score input:focus-visible { outline-offset: -2px; }
 
-/* Restricted characters: hero icons above Lineup and BEST */
-.workspace { display: grid; grid-template-columns: minmax(0, 1.68fr) minmax(0, 1fr); align-items: stretch; gap: 1rem; }
-.workspace[data-five-slots='true'] { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-.workspace[data-timeline='true'] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+/* Restricted characters above Lineup and BEST */
 .restrictions {
   display: flex;
-  grid-column: 1 / -1;
   flex-wrap: wrap;
   align-items: center;
   gap: .625rem .875rem;
@@ -150,135 +147,40 @@
 .addRestriction { display: grid; width: 2.75rem; height: 2.75rem; flex: 0 0 auto; place-items: center; border: 1.5px dashed #c6ced6; border-radius: 10px; background: #fff; color: var(--pvp-muted); }
 .addRestriction:hover { border-color: var(--pvp-accent); color: var(--pvp-accent); }
 
-/* Lineup and BEST panels */
-.panel { min-width: 0; border: 1px solid var(--pvp-line); border-radius: 12px; background: var(--pvp-panel); }
-.lineup { padding: 0 1rem 1rem; }
-.best { display: flex; flex-direction: column; padding: 0 1rem 1rem; }
-.headingRow { display: flex; min-height: 3.75rem; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
-.headingRow h2 { display: flex; align-items: center; margin: 0 auto 0 0; font-size: 1.125rem; font-weight: 800; letter-spacing: -.02em; }
-.headingRow h2 span { display: inline-flex; height: 1.625rem; align-items: center; margin-left: .625rem; border-radius: 6px; padding: 0 .5rem; background: var(--pvp-wash); color: var(--pvp-accent); font-size: .75rem; font-weight: 750; letter-spacing: 0; }
 .iconButton { display: inline-grid; width: 2.25rem; height: 2.25rem; flex: 0 0 auto; place-items: center; border: 1px solid var(--pvp-line); border-radius: 8px; background: #fff; color: var(--pvp-muted); }
 .action, .primary { display: inline-flex; min-height: 2.25rem; flex: 0 0 auto; align-items: center; justify-content: center; gap: .375rem; border: 1px solid var(--pvp-line); border-radius: 8px; padding: 0 .75rem; background: #fff; color: var(--pvp-ink); font-size: .8125rem; font-weight: 650; }
 .primary { border-color: var(--pvp-accent, #234edf); background: var(--pvp-accent, #234edf); color: #fff; }
 .primary:disabled { opacity: .45; }
 .iconButton:hover:not(:disabled), .action:hover { background: var(--pvp-wash, #edf3ff); color: var(--pvp-accent, #234edf); }
 .iconButton:disabled { opacity: .4; }
-
-/* Character cards */
-.slotGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
-.fiveSlots { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.slot { position: relative; min-width: 0; overflow: hidden; border: 1px solid #e3e8ed; border-radius: 12px; background: #fff; }
-.slot:hover { border-color: var(--pvp-accent); }
-.slotButton { display: block; width: 100%; min-width: 0; color: var(--pvp-ink); text-align: left; }
-.portrait { position: relative; display: grid; width: 100%; aspect-ratio: 1; place-items: center; overflow: hidden; background: var(--pvp-portrait); color: #647793; }
-.portrait img { width: 100%; height: 100%; object-fit: cover; }
-/* Three cards at Otherworld's card size instead of stretching across the panel. */
-.timelineSlots { grid-template-columns: repeat(3, minmax(0, 8.5rem)); justify-content: center; }
-.timelineSlots .portrait img { object-position: center 20%; }
-.slot[data-restricted='true'] .portrait { box-shadow: inset 0 0 0 3px var(--pvp-danger); }
-.slotNumber { position: absolute; top: .5rem; left: .5rem; display: grid; width: 1.5rem; height: 1.5rem; place-items: center; border-radius: 6px; background: #fff; color: var(--pvp-ink); font-size: .75rem; font-weight: 800; }
-.slotCaption { display: flex; min-width: 0; flex-direction: column; gap: .25rem; padding: .625rem .75rem .75rem; }
-.slotName { display: flex; min-width: 0; align-items: center; gap: .375rem; }
-.slotName strong { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9375rem; font-weight: 750; }
 .typeIcon { width: 1.125rem; height: 1.125rem; flex: 0 0 auto; }
-.editIcon { flex: 0 0 auto; color: var(--pvp-muted); }
-.uniformName { overflow: hidden; color: var(--pvp-muted); font-size: .75rem; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.restrictedBadge { display: inline-flex; height: 1.25rem; flex: 0 0 auto; align-items: center; border-radius: 5px; padding: 0 .375rem; background: var(--pvp-danger); color: #fff; font-size: .6875rem; font-weight: 800; }
-.removeMember { position: absolute; top: .5rem; right: .5rem; display: grid; width: 2rem; height: 2rem; place-items: center; border: 1px solid var(--pvp-line); border-radius: 8px; background: #fff; color: #42526b; }
 
-/* Compact portraits in BEST */
-.compactSlot { position: relative; min-width: 0; overflow: hidden; border-radius: 8px; background: var(--pvp-portrait); }
-.compactSlot .portrait { border-radius: inherit; }
-.compactSlot:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--pvp-accent) 55%, transparent); }
-.compactSlot[data-changed='true'] { box-shadow: 0 0 0 2px var(--pvp-accent); }
-.compactSlot[data-restricted='true'] { box-shadow: 0 0 0 2px var(--pvp-danger); }
-
-/* Team Battle Arena Lineup rows */
-.teamBoard { width: 100%; margin-top: -6px; table-layout: fixed; border-collapse: separate; border-spacing: 0 6px; }
-.teamBoardLabel { width: 7.5rem; }
-/* The ↑↓ column takes no width; its buttons float over the row end while hovered or focused. */
-.teamBoardMove { width: 0; }
-.teamBoard :is(th, td) { padding: 0; border-top: 1px solid var(--pvp-line-soft); border-bottom: 1px solid var(--pvp-line-soft); background: #fff; vertical-align: middle; }
-.teamBoard th { border-left: 1px solid var(--pvp-line-soft); border-radius: 10px 0 0 10px; text-align: left; }
-.teamBoard td:last-child { border-right: 1px solid var(--pvp-line-soft); border-radius: 0 10px 10px 0; }
-.teamBoard tr:hover > * { border-color: #cfd6dd; background: #f7f8fa; }
-.teamBoard tr[data-selected='true'] > * { border-color: var(--pvp-selected-line); background: var(--pvp-wash); }
-.teamRowControls { display: flex; min-width: 0; align-items: center; gap: .125rem; padding-left: .25rem; }
-.dragHandle { display: grid; width: 1.75rem; height: 2.5rem; flex: 0 0 auto; place-items: center; border-radius: 6px; color: #9aa4b0; cursor: grab; touch-action: none; }
+/* Team Battle Arena cards: drag handle, team name, ↑↓, BEST status and bookmark in the card header */
+.sortable { position: relative; border-radius: 12px; }
+.sortable[data-dragging='true'] { z-index: 1; box-shadow: 0 6px 18px #1224421f; }
+.dragHandle { display: grid; width: 1.5rem; height: 1.75rem; flex: 0 0 auto; place-items: center; margin-left: -.375rem; border-radius: 6px; color: #9aa4b0; cursor: grab; touch-action: none; }
 .dragHandle:hover { color: var(--pvp-ink); }
 .dragHandle[aria-pressed='true'] { cursor: grabbing; }
-.teamRowName { min-width: 0; min-height: 3.5rem; overflow: hidden; flex: 1 1 auto; padding: 0 .25rem; color: var(--pvp-ink); font-size: .9375rem; font-weight: 800; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
-.teamRowName[aria-pressed='true'] { color: var(--pvp-accent); }
-.teamBoard .slot { overflow: visible; border: 0; border-radius: 0; background: transparent; }
-.teamBoard .slotButton { display: flex; align-items: center; gap: .625rem; min-height: 4.125rem; padding: 0 .5rem; }
-.teamBoard .slot .portrait { width: 2.875rem; flex: 0 0 auto; border-radius: 9px; }
-.teamBoard .slot[data-restricted='true'] .portrait { box-shadow: 0 0 0 2px var(--pvp-danger); }
-.teamBoard .slotButton:hover .portrait { box-shadow: 0 0 0 2px var(--pvp-accent); }
-.teamBoard .slotCaption { flex: 1; padding: 0; }
-.teamBoard .slotName strong { font-size: .875rem; font-weight: 700; }
-.teamBoard :is(.editIcon, .uniformName) { display: none; }
-.reorder { display: flex; justify-content: flex-end; gap: .25rem; }
-.reorder button { display: grid; width: 2rem; height: 2rem; place-items: center; border: 1px solid var(--pvp-line); border-radius: 8px; background: #fff; color: var(--pvp-ink); }
+.teamName { min-width: 0; overflow: hidden; border-radius: 6px; padding: .125rem .25rem; color: var(--pvp-ink); font-size: .875rem; font-weight: 800; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.teamName:hover { background: #f1f3f5; }
+.reorder { display: flex; gap: .25rem; opacity: 0; transition: opacity .15s ease; }
+.sortable:is(:hover, :focus-within) .reorder { opacity: 1; }
+.reorder button { display: grid; width: 1.75rem; height: 1.75rem; place-items: center; border: 1px solid var(--pvp-line); border-radius: 7px; background: #fff; color: var(--pvp-ink); }
 .reorder button:disabled { opacity: .35; }
-.teamMoveCell { position: relative; }
-.teamMoveCell .reorder { position: absolute; top: 50%; right: .5rem; border-radius: 10px; padding: .25rem; background: inherit; opacity: 0; transform: translateY(-50%); transition: opacity .15s ease; }
-.teamBoard tr:is(:hover, :focus-within) .teamMoveCell .reorder { opacity: 1; }
-
-/* Team Battle Arena BEST rows */
-.bestRows { display: flex; flex-direction: column; gap: 6px; }
-.bestRow {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1.75rem minmax(2.5rem, 4.5rem) auto minmax(0, 1fr) auto 2rem;
-  align-items: center;
-  gap: .375rem .5rem;
-  min-height: 4.125rem;
-  border: 1px solid var(--pvp-line-soft);
-  border-radius: 10px;
-  padding: 0 .375rem 0 .25rem;
-  background: #fff;
-}
-.bestRow:hover { border-color: #cfd6dd; }
-.bestRow[data-strongest='true'] { border-color: var(--pvp-selected-line); background: var(--pvp-wash); }
-.bestRow .reorder { display: none; grid-column: 5; }
-.bestRow .bookmark { grid-column: 6; }
-.bestRow:is(:hover, :focus-within) .reorder { display: flex; }
-.bestName { min-width: 0; overflow: hidden; color: var(--pvp-ink); font-size: .875rem; font-weight: 800; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
-.bestMembers { display: flex; gap: .25rem; }
-.bestMembers .compactSlot { width: 2.375rem; height: 2.375rem; flex: 0 0 auto; }
-.bestStatus { display: inline-flex; height: 1.625rem; align-items: center; justify-self: end; gap: .25rem; border-radius: 6px; padding: 0 .5rem; background: var(--pvp-wash); color: var(--pvp-accent); font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.bestStatus { display: inline-flex; height: 1.5rem; flex: 0 0 auto; align-items: center; gap: .25rem; border-radius: 6px; padding: 0 .5rem; background: var(--pvp-wash); color: var(--pvp-accent); font-size: .75rem; font-weight: 700; white-space: nowrap; }
 .bestStatus[data-same='true'] { background: #eef5f1; color: #3d6b55; }
-.bookmark { display: grid; width: 2rem; height: 2rem; place-items: center; border-radius: 8px; color: #9aa4b0; }
+.bookmark { display: grid; width: 1.75rem; height: 1.75rem; flex: 0 0 auto; place-items: center; border-radius: 7px; color: #9aa4b0; }
 .bookmark[aria-pressed='true'] { color: var(--pvp-accent); }
-.bestRow[data-dragging='true'], .teamBoard tr[data-dragging='true'] { position: relative; z-index: 1; box-shadow: 0 6px 18px #1224421f; }
-.teamBoard tr[data-dragging='true'] > * { background: var(--pvp-wash); }
 
 @media (prefers-reduced-motion: reduce) {
-  .bestRow, .teamBoard tr, .teamMoveCell .reorder { transition: none !important; }
+  .sortable, .reorder { transition: none !important; }
 }
 @media (hover: none) {
-  .teamMoveCell .reorder { opacity: 1; }
-  .bestRow .reorder { display: flex; }
+  .reorder { opacity: 1; }
 }
 
-/* Otherworld BEST league groups */
-.leagueRows { display: flex; flex-direction: column; gap: .625rem; }
-.leagueRow { border: 1px solid var(--pvp-line-soft); border-radius: 10px; padding: .75rem; }
-.leagueRow[data-active='true'] { border-color: var(--pvp-selected-line); background: var(--pvp-wash); }
-.leagueRow h3 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .625rem; font-size: .875rem; font-weight: 750; }
-.leagueRow .slotGrid { gap: .375rem; }
-.currentBadge { display: inline-flex; height: 1.375rem; align-items: center; border-radius: 5px; padding: 0 .4375rem; background: var(--pvp-accent); color: #fff; font-size: .6875rem; font-weight: 800; }
-
-/* Row cards: portrait beside the name, used where a panel is narrower than the Lineup (Timeline BEST) */
-.slotList { display: flex; flex-direction: column; gap: .625rem; }
-.slot[data-layout='row'] .slotButton { display: flex; align-items: center; gap: .875rem; min-height: 5.5rem; padding: .75rem; }
-.slot[data-layout='row'] .portrait { width: 4rem; flex: 0 0 auto; border-radius: 10px; }
-.slot[data-layout='row'] .slotNumber { top: .25rem; left: .25rem; width: 1.25rem; height: 1.25rem; border-radius: 5px; font-size: .6875rem; }
-.slot[data-layout='row'] .slotCaption { flex: 1; gap: .375rem; padding: 0; }
-.slot[data-layout='row'] .slotName strong { font-size: 1rem; }
-
 /* Timeline BEST */
-.bestEmpty { display: flex; min-height: 14rem; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; border: 1.5px dashed #cfd6dd; border-radius: 12px; padding: 1.75rem 1.25rem; background: #fafbfc; text-align: center; }
+.bestEmpty { display: flex; min-height: 9.5rem; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; border: 1.5px dashed #cfd6dd; border-radius: 12px; padding: 1.75rem 1.25rem; background: #fafbfc; text-align: center; }
 .bestEmpty h3 { margin: 0; font-size: 1rem; font-weight: 800; }
 .bestEmptyActions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
 .bestEmptyActions :is(.primary, .action) { min-height: 2.75rem; border-radius: 10px; padding: 0 1rem; font-size: .875rem; font-weight: 750; }
@@ -295,16 +197,12 @@
 .confirmActions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
 .surface :is(button, select, input):focus-visible, .confirm button:focus-visible { outline: 2px solid var(--pvp-accent, #234edf); outline-offset: 2px; }
 
-@media (max-width: 1050px) {
-  .workspace, .workspace[data-five-slots='true'], .workspace[data-timeline='true'] { grid-template-columns: minmax(0, 1fr); }
-  .leagueRows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (max-width: 630px) {
-  .surface { gap: .75rem; border-radius: 14px; padding: .25rem .625rem .75rem; }
+  .surface { gap: .75rem; border-radius: 14px; padding: .625rem .625rem .75rem; }
   .surface > section { gap: .75rem; }
-  .tabs { gap: 0; }
-  .tabs button { flex: 1 1 auto; min-height: 2.75rem; padding-inline: .375rem; font-size: .8125rem; }
-  .heading { padding: 1rem; gap: .875rem; }
+  .tabs { display: flex; align-self: stretch; }
+  .tabs button { flex: 1 1 auto; justify-content: center; padding-inline: .375rem; }
+  .heading { padding: .875rem 1rem; gap: .875rem; }
   .heading h1 { flex-basis: 100%; }
   .headingIcon { width: 2.5rem; height: 2.5rem; }
   .headingIcon svg { width: 1.25rem; height: 1.25rem; }
@@ -315,24 +213,5 @@
   .score input { width: 5rem; }
   .date { font-size: 1rem; }
   .restrictions { padding: .625rem .75rem; }
-  .lineup, .best { padding-inline: .625rem; }
-  .headingRow { min-height: 3.125rem; padding-block: .25rem; }
-  .slotGrid { gap: .375rem; }
-  .slotCaption { padding: .375rem .375rem .5rem; }
-  .slotName strong { font-size: .75rem; }
-  .fiveSlots :is(.editIcon, .uniformName, .typeIcon) { display: none; }
-  .teamBoardLabel { width: 4.5rem; }
-  .teamBoardMove { width: 0; }
-  .teamMoveCell .reorder { display: none; }
-  .teamRowControls { flex-direction: column; align-items: stretch; padding: .25rem; }
-  .dragHandle { width: 100%; height: 1.5rem; }
-  .teamRowName { min-height: 1.5rem; font-size: .75rem; text-align: center; }
-  .teamBoard .slotButton { flex-direction: column; justify-content: center; gap: .25rem; min-height: 4.5rem; padding: .375rem .125rem; }
-  .teamBoard .slot .portrait { width: min(100%, 2.5rem); }
-  .teamBoard .slotName { justify-content: center; }
-  .teamBoard .slotName strong { flex: 0 1 auto; font-size: .6875rem; }
-  .teamBoard :is(.typeIcon, .restrictedBadge) { display: none; }
-  .bestRow { grid-template-columns: 1.5rem 0 auto minmax(0, 1fr) auto 2rem; }
-  .bestName { display: none; }
-  .leagueRows { grid-template-columns: minmax(0, 1fr); }
+  .reorder { display: none; }
 }

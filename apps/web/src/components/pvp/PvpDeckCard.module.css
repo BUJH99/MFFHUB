@@ -1,0 +1,87 @@
+/* PvP deck cards: Lineup and BEST side by side, one card per team, CTP badge on each portrait. */
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 27.5rem), 1fr)); align-items: start; gap: 1rem; }
+.column { display: flex; min-width: 0; flex-direction: column; gap: .625rem; }
+.columnHead { display: flex; min-height: 2.25rem; flex-wrap: wrap; align-items: center; gap: .5rem .625rem; }
+.columnHead h2 { margin: 0; font-size: 1.125rem; font-weight: 850; letter-spacing: -.01em; }
+.columnSub { display: inline-flex; align-items: center; gap: .3125rem; color: var(--pvp-muted); font-size: .8125rem; font-weight: 750; white-space: nowrap; }
+.columnSub img { width: 1.25rem; height: 1.25rem; object-fit: contain; }
+.columnActions { display: inline-flex; align-items: center; gap: .375rem; margin-left: auto; }
+.stack { display: flex; flex-direction: column; gap: .625rem; }
+
+.card { display: flex; min-width: 0; flex-direction: column; gap: .875rem; border: 1px solid var(--pvp-line); border-radius: 12px; padding: .75rem .875rem .875rem; background: var(--pvp-panel); }
+.card[data-active] { border-color: var(--pvp-selected-line); background: var(--pvp-wash); }
+.cardHead { display: flex; min-width: 0; min-height: 1.75rem; align-items: center; gap: .5rem; }
+.cardHead > img { width: 1.375rem; height: 1.375rem; flex: 0 0 auto; object-fit: contain; }
+.cardHead h3 { display: flex; min-width: 0; align-items: center; margin: 0; font-size: .875rem; font-weight: 800; white-space: nowrap; }
+.cardEnd { display: inline-flex; min-width: 0; align-items: center; gap: .25rem; margin-left: auto; }
+.current { height: 1.25rem; flex: 0 0 auto; border-radius: 5px; padding: 0 .4375rem; background: var(--pvp-accent); color: #fff; font-size: .6875rem; font-weight: 850; line-height: 1.25rem; white-space: nowrap; }
+
+.slots { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: .5rem; margin: 0; padding: 0 0 .125rem; list-style: none; }
+.slot { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: .75rem; }
+.face { position: relative; width: 4rem; height: 4rem; flex: 0 0 auto; }
+.portrait { display: grid; width: 100%; height: 100%; box-sizing: border-box; place-items: center; overflow: hidden; border: 1px solid var(--pvp-line); border-radius: 14px; padding: 0; background: var(--pvp-portrait); color: #8a94a1; }
+.portrait img { width: 100%; height: 100%; object-fit: cover; }
+.portrait:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--pvp-accent) 55%, transparent); }
+.slot[data-empty] .portrait { border: 1.5px dashed #aab4bf; background: #fff; }
+.slot[data-empty] .portrait:hover { border-color: var(--pvp-accent); color: var(--pvp-accent); box-shadow: none; }
+.slot[data-changed] .portrait { box-shadow: 0 0 0 2px var(--pvp-accent); }
+.slot[data-restricted] .portrait { box-shadow: 0 0 0 2px var(--pvp-danger); }
+.type, .leader { position: absolute; top: -7px; display: grid; width: 22px; height: 22px; box-sizing: border-box; place-items: center; border-radius: 50%; pointer-events: none; }
+.type { left: -7px; border: 1px solid var(--pvp-line); background: #fff; }
+.type img { width: 15px; height: 15px; }
+.leader { right: -7px; border: 2px solid #fff; background: #f5b400; color: #fff; }
+.ctp { --ring: #9aa5b1; position: absolute; right: -9px; bottom: -9px; display: grid; width: 30px; height: 30px; box-sizing: border-box; place-items: center; border: 2px solid var(--ring); border-radius: 50%; padding: 0; background: #fff; color: #8a94a1; box-shadow: 0 1px 3px #14191f29; }
+.ctp img { width: 21px; height: 21px; object-fit: contain; }
+.ctp[data-grade='mighty'] { --ring: #338ced; }
+.ctp[data-grade='brilliant'] { --ring: #1757ac; }
+.ctp[data-grade='obelisk'] { --ring: #f59e0b; }
+.ctp[data-grade='none'] { border: 1.5px dashed #aab4bf; }
+.ctp:hover { color: var(--pvp-accent); }
+.ctp[aria-expanded='true'] { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pvp-accent) 35%, transparent); }
+.name { max-width: 100%; overflow: hidden; font-size: .75rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.slot[data-empty] .name { color: #8a94a1; }
+
+/* CTP picker, opened in the card under the portraits */
+.picker { display: flex; flex-direction: column; gap: .75rem; border: 1px solid var(--pvp-selected-line); border-radius: 10px; padding: .875rem; background: #fff; box-shadow: 0 6px 18px #14191f14; }
+.pickerHead { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem; }
+.pickerFace { width: 34px; height: 34px; flex: 0 0 auto; border-radius: 9px; object-fit: cover; background: var(--pvp-portrait); }
+.pickerName { display: flex; min-width: 0; flex-direction: column; gap: 3px; margin-right: auto; }
+.pickerName strong { font-size: .875rem; font-weight: 850; white-space: nowrap; }
+.pickerName span { display: inline-flex; align-items: center; gap: 4px; color: var(--pvp-muted); font-size: .75rem; font-weight: 750; white-space: nowrap; }
+.pickerName span img { width: 16px; height: 16px; object-fit: contain; }
+.grades { display: inline-flex; border-radius: 9px; padding: 3px; background: #eef1f4; }
+.grades button { display: inline-flex; height: 30px; align-items: center; gap: 5px; border-radius: 7px; padding: 0 10px; color: var(--pvp-muted); font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.grades button img { width: 18px; height: 18px; object-fit: contain; }
+.grades button[aria-pressed='true'] { background: #fff; box-shadow: 0 1px 2px #14191f1f; color: var(--pvp-ink); font-weight: 850; }
+.grades button:disabled { opacity: .45; cursor: default; }
+.close { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 8px; color: var(--pvp-muted); }
+.close:hover { background: #f1f3f5; color: var(--pvp-ink); }
+.basics { display: flex; flex-wrap: wrap; gap: .5rem; }
+.basics button { display: inline-flex; height: 36px; box-sizing: border-box; align-items: center; gap: 7px; border: 1.5px solid var(--pvp-line); border-radius: 9px; padding: 0 12px; background: #fff; color: #3f4b59; font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.basics button img { width: 20px; height: 20px; object-fit: contain; }
+.noneMark { width: 16px; height: 16px; box-sizing: border-box; border: 1.5px dashed #aab4bf; border-radius: 50%; }
+.roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(14.75rem, 1fr)); gap: .5rem 1.125rem; }
+.role { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: center; gap: .375rem; }
+.role > span:first-child { color: var(--pvp-muted); font-size: .6875rem; font-weight: 850; letter-spacing: .02em; white-space: nowrap; }
+.role > span[data-pvp] { color: var(--pvp-accent); }
+.roleOptions { display: flex; gap: 4px; }
+.roleOptions button { display: flex; width: 54px; box-sizing: border-box; flex-direction: column; align-items: center; gap: 3px; border: 1.5px solid transparent; border-radius: 10px; padding: 5px 0 4px; color: #3f4b59; font-size: .6875rem; font-weight: 700; white-space: nowrap; }
+.roleOptions button img { width: 30px; height: 30px; object-fit: contain; }
+:is(.basics, .roleOptions) button:hover:not(:disabled) { background: #f5f7f9; }
+:is(.basics, .roleOptions) button[aria-pressed='true'], :is(.basics, .roleOptions) button[aria-pressed='true']:hover { border-color: var(--pvp-accent); background: var(--pvp-wash); color: var(--pvp-ink); font-weight: 850; }
+:is(.basics, .roleOptions) button:disabled { opacity: .5; cursor: default; }
+.pickerError { margin: 0; color: #a5283c; font-size: .75rem; font-weight: 700; }
+
+@media (max-width: 630px) {
+  .columns { gap: .75rem; }
+  .card { gap: .75rem; padding: .625rem .625rem .75rem; }
+  .slots { gap: .25rem; }
+  .face { width: 3.25rem; height: 3.25rem; }
+  .portrait { border-radius: 12px; }
+  .ctp { right: -7px; bottom: -7px; width: 26px; height: 26px; }
+  .ctp img { width: 18px; height: 18px; }
+  .slot { gap: .625rem; }
+  .name { font-size: .6875rem; }
+  .picker { padding: .625rem; }
+  .grades { order: 3; }
+}

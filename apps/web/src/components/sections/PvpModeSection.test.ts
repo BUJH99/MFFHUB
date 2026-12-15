@@ -15,7 +15,6 @@ type ArenaProps = {
   slots?: PvpDeckSlot[];
   bestSlots?: PvpDeckSlot[];
   onSaveMembers: SaveMembers;
-  onRemoveMember?: (key: string) => void;
   onResetRow?: (row: 0 | 1) => void;
   onResetDeck?: () => void;
   onResetBestDeck?: () => void;
@@ -100,8 +99,6 @@ describe('PVP mode routing and callbacks', () => {
     mocks.overrides = { 'Timeline Battle:0:0': member, 'Timeline Battle:best:0': member };
     const { props } = renderMode('Timeline Battle');
     expect(props.bestSlots?.[0].member).toEqual(member);
-    props.onRemoveMember!('Timeline Battle:0:0');
-    expect(mocks.setOverride).toHaveBeenLastCalledWith('Timeline Battle:0:0', null);
     props.onResetDeck!();
     expect(mocks.updateOverrides.mock.calls.at(-1)![0](mocks.overrides)).toEqual({ 'Timeline Battle:best:0': member });
     props.onResetBestDeck!();
