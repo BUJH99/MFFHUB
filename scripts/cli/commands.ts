@@ -266,5 +266,15 @@ Maintenance:
   map [topic|list]
   routes [topic|list]
   clean [debug|generated|assets] [--confirm]
+
+Operations (production; "help-ops" for every option):
+  tier show|move|add|remove|set     Tier lists (pve, pvp, support)
+  alliance show|set                 ABX/ABL boards and team slots
+  content list|diff|publish|history|restore|get|set|requests|review
+  me list|get|set|patch             The admin's own personal data
+  board list|pin|unpin|delete       Board moderation
+  ops status|users|sql              DB health, users, raw SQL
+  catalog find <name>               Character and uniform ids
+  deploy [--dry-run]                Push, check, build, Pages upload
 `);
 }

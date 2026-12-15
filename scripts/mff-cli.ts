@@ -1,6 +1,8 @@
 import { getOption } from './cli/arguments';
 import { runNpm, projectEnv } from './cli/runtime';
 import { commandClean } from './cli/clean';
+import { commandAlliance, commandBoard, commandCatalog, commandContent, commandMe, commandOps, commandTier, opsHelp } from './cli/ops/commands';
+import { commandDeploy } from './cli/ops/deploy';
 import {
   commandDoctor,
   commandDev,
@@ -80,6 +82,17 @@ async function main(): Promise<number> {
   }
   if (command === "map" || command === "routes") {
     return commandMap(args);
+  }
+  const operations: Record<string, (args: string[]) => number | Promise<number>> = {
+    tier: commandTier, alliance: commandAlliance, content: commandContent, me: commandMe,
+    board: commandBoard, ops: commandOps, catalog: commandCatalog, deploy: commandDeploy,
+  };
+  if (operations[command]) {
+    return operations[command](args);
+  }
+  if (command === "help-ops") {
+    console.log(opsHelp);
+    return 0;
   }
 
   console.error(`[mff] Unknown command "${command}". Run "mff help".`);

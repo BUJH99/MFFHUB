@@ -15,6 +15,7 @@ export const TEST_ALIASES: Record<string, string[]> = {
   catalog: ["packages/data/src/catalog.test.ts"],
   "character-db": ["apps/web/src/components/EnhancedCharacterDB.test.ts", "apps/web/src/components/MyCharactersSection.test.ts", "apps/web/src/lib/characterCatalog.test.ts", "apps/web/src/lib/myCharacterBuild.test.ts", "apps/web/src/lib/myCharacterLedger.test.ts", "apps/web/src/lib/seasonUniforms.test.ts", "apps/web/src/components/sections/SeasonUniformSection.test.ts"],
   cli: ["scripts/cli"],
+  ops: ["scripts/cli/ops"],
   "character-names": ["packages/data/src/characterNames.test.ts"],
   "comic-card": ["apps/web/src/lib/comicCardEditor.test.ts"],
   effects: ["apps/web/src/lib/effectIcons.test.ts"],
@@ -67,6 +68,11 @@ export const MAP_TOPICS: Record<string, { title: string; files: string[]; note?:
   cli: {
     title: 'CLI dispatch, commands, environment, diagnostics, and safe cleanup',
     files: ['scripts/mff-cli.ts', 'scripts/cli/', 'scripts/tsconfig.json'],
+  },
+  ops: {
+    title: 'Production operations CLI (tier, alliance, content, me, board, ops, catalog, deploy)',
+    files: ['scripts/cli/ops/', 'supabase/migrations/20261215100000_ops_terminal_functions.sql', 'supabase/migrations/20261215100100_ops_alliance_and_personal.sql'],
+    note: 'Runs directly with DATABASE_URL; otherwise prints SQL for the Supabase connector or SQL editor.',
   },
   nav: {
     title: "Navigation and app shell",

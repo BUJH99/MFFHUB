@@ -28,7 +28,7 @@ function commandName(name: string): string {
   return name;
 }
 
-function run(command: string, args: string[], options: RunOptions = {}): Promise<number> {
+export function run(command: string, args: string[], options: RunOptions = {}): Promise<number> {
   return new Promise((resolve) => {
     const resolvedCommand = commandName(command);
     const child = spawn(resolvedCommand, args, {

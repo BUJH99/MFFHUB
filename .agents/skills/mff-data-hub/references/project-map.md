@@ -29,6 +29,7 @@ All file locations are relative to the repository. Web component and helper path
 - The development splash links to `/local-admin` on loopback hosts. The normal app shell opens the admin console with test profiles, collaboration documents, and a sample board post. Account storage uses a separate test profile, and collaboration operations use browser storage through `lib/localContent.ts`.
 - Published reads send the cached release ID and reuse local entities when the server returns the same public release. Personal settings keep a replay fingerprint and response for 2 days; a later replay that finds its value already on the server counts as saved, not as a conflict. Conflicts still return the server setting, and the retention job leaves the latest setting row intact.
 - `supabase/schema.sql` is the bootstrap snapshot. `supabase/migrations/` contains incremental SQL. `packages/db/src/schema.ts` and `collaborationSchema.ts` describe Drizzle types. Generated CSVs in `supabase/imports/` are seed inputs. [Release and DB procedure](../../mff-data-hub-cli/references/release.md)
+- `ops` schema (owner-only SQL functions) backs the terminal commands in `scripts/cli/ops/` (`tier`, `alliance`, `content`, `me`, `board`, `ops`, `catalog`, `deploy`). Content writes call `public.collab_command` as the single admin; personal writes call `collab_private.save_user_settings`. Keep these functions in step when collab commands or personal settings change.
 
 ## Packages and generated inputs
 

@@ -37,8 +37,13 @@ The local and production versions below identify the same named migrations. Comp
 | `fix_alliance_species_tag_validation` | `20261210073000` | `20261210073037` |
 | `review_tier_requests` | `20261214090000` | `20261214081340` |
 | `harden_member_content` | `20261214100000` | `20261214094755` |
+| `shorten_personal_save_request_retention` | `20261215090000` | `20261215085834` |
+| `ops_terminal_functions` | `20261215100000` | `20261215093440` |
+| `ops_alliance_and_personal` | `20261215100100` | `20261215093741` |
 
 ## Publish and verify
+
+`npm run hub -- deploy` runs the Pages half below in one step from a clean, committed `main`: push if ahead, `check --fast`, lint, a fresh `.next` build, a Wrangler upload labelled with the HEAD SHA, and a production status check. It then lists local migrations that production lacks (with `DATABASE_URL`) or the latest ones to verify through the connector. `deploy --dry-run` prints the plan. It never applies migrations.
 
 1. Commit and push the reviewed source, then verify the SHA on `origin/main`. For a clean local direct upload, `npm run deploy:cloudflare` builds and uploads the app. To upload the already verified static build and label it with the source SHA, use the installed Wrangler.
 
