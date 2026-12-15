@@ -77,7 +77,7 @@ function UsageTables({ summary }: { summary: AllianceUsageSummary }) {
 
 export function AllianceBattleUsage({ content, today, entities, mode, stored, teamKind, onTeamKindChange, onRefresh, active, offline, exportTarget, exportDisabled }: Props) {
   const companionContent: ScheduleContent = content === 'ABX' ? 'ABL' : 'ABX';
-  const [scope, setScope] = useState<ScheduleContent | 'all'>(content);
+  const [scope, setScope] = useState<ScheduleContent | 'all'>('all');
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
   const [type, setType] = useState<UsageCombatType | 'all'>('all');
