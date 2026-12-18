@@ -44,6 +44,12 @@ export const TEST_ALIASES: Record<string, string[]> = {
     "apps/web/src/lib/imageFallback.test.ts",
   ],
   record: ["apps/web/src/components/sections/RecordSection.test.ts", "apps/web/src/lib/scoreRecords.test.ts", "apps/web/src/lib/communityStorage.test.ts"],
+  rotation: [
+    "apps/web/src/lib/rotationSequence.test.ts",
+    "apps/web/src/lib/characterRotations.test.ts",
+    "apps/web/src/lib/useCharacterRotations.test.ts",
+    "apps/web/src/components/SkillRotationPanel.test.ts",
+  ],
   sidebar: ["apps/web/src/components/Sidebar.test.ts"],
   sync: ["packages/data/scripts", "scripts/assets", "scripts/sheets", "scripts/studio"],
   "team-up": ["apps/web/src/lib/teamUpEditor.test.ts"],
@@ -137,6 +143,16 @@ export const MAP_TOPICS: Record<string, { title: string; files: string[]; note?:
       "apps/web/src/components/ui/EffectIconReference.tsx",
     ],
     note: "Original attribute icons come from effectAssets.ts and are cached by scripts/sync-web-assets.ts; other effects are asset-tone SVG tiles.",
+  },
+  rotation: {
+    title: "Character guide skill rotation editor",
+    files: [
+      "apps/web/src/lib/rotationSequence.ts",
+      "apps/web/src/components/SkillRotationPanel.tsx",
+      "apps/web/src/lib/characterRotations.ts",
+      "apps/web/src/lib/useCharacterRotations.ts",
+    ],
+    note: "Stored as text (3c 5dc T3); 6 = T3, 7 = T4; text the parser rejects is shown as written until cleared.",
   },
   abx: {
     title: "ABX / ABL schedule and rotations",
