@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CatalogCharacter } from '@mff-data-hub/data';
 import { buildAnalysisDataset } from './characterAnalysis';
-import { characters } from './data';
-import { boardMember, buildGearBoard, buildRecordsBoard, characterPortrait, countGaps, rankCombos, type RecordRound } from './analysisBoards';
+import { boardMember, buildGearBoard, buildRecordsBoard, countGaps, rankCombos, type RecordRound } from './analysisBoards';
 
 const character = (id: string, type: CatalogCharacter['type']): CatalogCharacter => ({
   id, name: id, imageUrl: `/${id}.webp`, type, side: 'Hero', tags: [], sourceStatus: 'manual', uniforms: [{ name: 'Modern', baseCharacter: true }],
@@ -15,11 +14,6 @@ const { rows } = buildAnalysisDataset(catalog, {
 const rowOf = (id: string) => rows.find((row) => row.id === id);
 
 describe('analysis board builders', () => {
-  it('resolves legacy score-record character ids to catalog portraits', () => {
-    expect(characterPortrait('luna-snow').imageUrl).not.toBe('/icon.svg');
-    const missing = characters.filter((item) => characterPortrait(item.id).imageUrl === '/icon.svg').map((item) => item.id);
-    expect(missing).toEqual([]);
-  });
 
   it('checks T4, CTP and artifact per member and marks unowned members', () => {
     const ready = boardMember('ready', rowOf('ready'));

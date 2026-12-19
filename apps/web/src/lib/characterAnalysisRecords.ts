@@ -1,3 +1,4 @@
+import { toCatalogCharacterId } from './allianceBattleSheet';
 import { isRecord } from './valueGuards';
 import { analysisCsv } from './analysisCsv';
 import { pveWeeklyModes, type PveWeeklyContent } from './scoreDisplay';
@@ -39,7 +40,7 @@ export function buildSavedScoreAnalysis(value: unknown): SavedScoreAnalysis {
     for (const { content } of pveWeeklyModes) {
       scores[content] = scoreValue(sourceScores[content]);
       const combo = sourceCombos[content];
-      combos[content] = Array.isArray(combo) ? combo.slice(0, 3).filter((id): id is string => typeof id === 'string' && id.trim() !== '').map(id => id.trim()) : [];
+      combos[content] = Array.isArray(combo) ? combo.slice(0, 3).filter((id): id is string => typeof id === 'string' && id.trim() !== '').map(id => toCatalogCharacterId(id) ?? id.trim()) : [];
     }
     const date = raw.date as string;
     if (byDate.has(date)) duplicateDates += 1;

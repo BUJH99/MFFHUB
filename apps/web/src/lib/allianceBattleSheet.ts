@@ -79,6 +79,8 @@ const rosterByCharacterId = new Map(userRoster.map((item) => [item.characterId, 
 const catalogCharacterIdAliases: Record<string, string> = {
   hades: 'hadespluto',
   'hulk-red': 'redhulk',
+  kang: 'kangtheconqueror',
+  'sharon-rogers': 'captainamericasharonrogers',
   valeria: 'valeriarichards',
 };
 
@@ -108,6 +110,15 @@ for (const [aliasId, catalogId] of Object.entries(catalogCharacterIdAliases)) {
   if (catalogCharacter) {
     catalogCharacterByKey.set(normalizeCharacterKey(aliasId), catalogCharacter);
   }
+}
+
+const catalogCharacterIds = new Set(catalogCharacters.map((character) => character.id));
+
+/** The one id for a stored character reference: catalog ids pass through, legacy app ids (luna-snow, hulk-red) map to theirs. */
+export function toCatalogCharacterId(id: string): string | undefined {
+  const value = id.trim();
+  if (!value) return undefined;
+  return catalogCharacterIds.has(value) ? value : catalogCharacterByKey.get(normalizeCharacterKey(value))?.id;
 }
 
 const defaultCtpByCharacterId: Record<string, string> = {

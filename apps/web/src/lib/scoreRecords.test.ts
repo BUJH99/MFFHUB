@@ -77,6 +77,18 @@ describe('dated score records', () => {
     expect(modeTotal([record, record], 'ABL')).toBe(20);
   });
 
+  it('stores catalog ids and reads ids saved by older versions as catalog ids', () => {
+    const old = normalizeRecord({ date: '2026-10-17', combos: { ABX: ['luna-snow', 'hulk-red', 'white-fox'], ABL: [], 'Infinity Challenge': [] } }, '2026-10-17');
+    expect(old.combos.ABX).toEqual(['lunasnow', 'redhulk', 'whitefox']);
+    const snapshot = createManualTeamSnapshot('2026-10-17', 'ABX', ['luna-snow']);
+    expect(snapshot.members[0]).toMatchObject({ characterId: 'lunasnow' });
+    expect(snapshot.members[0]).not.toHaveProperty('legacyCharacterId');
+    expect(withRecordTeamSnapshot(createRecord('2026-10-17'), 'ABX', snapshot).combos.ABX).toEqual(['lunasnow', '', '']);
+    const stored = structuredClone(snapshot) as unknown as { members: Record<string, unknown>[] };
+    stored.members[0] = { ...stored.members[0], characterId: 'luna-snow', legacyCharacterId: 'luna-snow' };
+    expect(normalizeRecord({ date: '2026-10-17', teamSnapshots: { ABX: stored as never } }, '2026-10-17').combos.ABX[0]).toBe('lunasnow');
+  });
+
   it('reads the existing v1 list and guarantees one empty record when storage is invalid', () => {
     const localStorage = createMemoryStorage();
     vi.stubGlobal('window', { localStorage });

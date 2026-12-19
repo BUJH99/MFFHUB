@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { catalogCharacters } from '@mff-data-hub/data';
 import { createMemoryStorage } from '../test/memoryStorage';
+import { characters } from './data';
 import {
   buildRotationSheetCalendar,
   emptySheetCustomizations,
@@ -10,12 +12,22 @@ import {
   makeSlotKey,
   migrateDealerSlotOverrides,
   readStoredCustomizations,
+  toCatalogCharacterId,
   writeStoredCustomizations,
   type SheetMember,
 } from './allianceBattleSheet';
 
 const member = (id: string, ctp: string): SheetMember => ({ id, name: id, portraitUrl: '/test.webp', ctp });
 afterEach(() => vi.unstubAllGlobals());
+
+describe('stored character ids', () => {
+  it('maps every legacy app id to a catalog id and keeps catalog ids as they are', () => {
+    expect(characters.filter((item) => !toCatalogCharacterId(item.id)).map((item) => item.id)).toEqual([]);
+    expect(catalogCharacters.filter((item) => toCatalogCharacterId(item.id) !== item.id).map((item) => item.id)).toEqual([]);
+    expect(toCatalogCharacterId('luna-snow')).toBe('lunasnow');
+    expect(toCatalogCharacterId('unknown-id')).toBeUndefined();
+  });
+});
 
 describe('ABX/ABL sheet domain rules', () => {
   it('keeps all 28 rounds, exactly one current round, and the four Infinity Challenge days', () => {

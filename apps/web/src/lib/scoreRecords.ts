@@ -1,16 +1,14 @@
 import { accountStorage } from '@/lib/accountStorage';
-import { characters } from '@/lib/data';
 import { pveWeeklyModes, type PveWeeklyContent } from '@/lib/scoreDisplay';
 import { catalogCharacters } from '@mff-data-hub/data';
 import { getAllianceBattleRoundForDate } from './allianceBattle';
-import { getCatalogCharacterForMember, readStoredCustomizations, type TeamKind } from './allianceBattleSheet';
+import { readStoredCustomizations, toCatalogCharacterId, type TeamKind } from './allianceBattleSheet';
 import { battlePayloadMember, createAllianceSeed, resolveAllianceReadEntities, shareUnrestrictedAllianceTeams, type BattleTeamPayload } from './collabAlliance';
 import { readContent } from './collaboration';
 import type { ContentEntity, ContentSnapshot } from './collaborationTypes';
 
 export type ScoreTeamMemberSnapshot = {
   characterId: string;
-  legacyCharacterId?: string;
   characterName: string;
   appearanceId: string | null;
   appearanceName: string | null;
@@ -58,7 +56,7 @@ const emptyCombos = (): Record<PveWeeklyContent, string[]> => ({
   'Infinity Challenge': ['', '', ''],
 });
 
-export const characterById = new Map(characters.map((character) => [character.id, character]));
+const catalogById = new Map(catalogCharacters.map((character) => [character.id, character]));
 
 const snapshotRecord = (value: unknown): Record<string, unknown> | null => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;
 const optionalText = (value: unknown) => typeof value === 'string' ? value : null;
@@ -76,7 +74,6 @@ export function normalizeScoreTeamSnapshot(value: unknown): ScoreTeamSnapshot | 
       characterId: member.characterId, characterName: optionalText(member.characterName) ?? member.characterId,
       appearanceId: optionalText(member.appearanceId), appearanceName: optionalText(member.appearanceName),
       portraitUrl: optionalText(member.portraitUrl) ?? '/icon.svg', ctpId: optionalText(member.ctpId),
-      ...(typeof member.legacyCharacterId === 'string' ? { legacyCharacterId: member.legacyCharacterId } : {}),
       ...(['normal', 'mighty', 'brilliant'].includes(String(member.ctpGrade)) ? { ctpGrade: member.ctpGrade as ScoreTeamMemberSnapshot['ctpGrade'] } : {}),
       ...(member.role === 'dealer' || member.role === 'buffer' ? { role: member.role } : {}),
     };
@@ -95,17 +92,14 @@ export function normalizeScoreTeamSnapshot(value: unknown): ScoreTeamSnapshot | 
 }
 
 export function snapshotMemberForCharacter(characterId: string): ScoreTeamMemberSnapshot | null {
-  const appCharacter = characterById.get(characterId);
-  const catalog = catalogCharacters.find((character) => character.id === characterId)
-    ?? (appCharacter ? getCatalogCharacterForMember({ id: appCharacter.id, name: appCharacter.name, portraitUrl: appCharacter.portraitUrl, ctp: '' }) : undefined);
-  if (!catalog && !appCharacter) return null;
+  const catalog = catalogById.get(toCatalogCharacterId(characterId) ?? '');
+  if (!catalog) return null;
   // A character-only selection does not assert which equipment or uniform was actually used.
-  return {
-    characterId: catalog?.id ?? characterId, legacyCharacterId: appCharacter?.id ?? characterId,
-    characterName: catalog?.name ?? appCharacter!.name, appearanceId: null, appearanceName: null,
-    portraitUrl: appCharacter?.portraitUrl ?? catalog?.imageUrl ?? '/icon.svg', ctpId: null,
-  };
+  return { characterId: catalog.id, characterName: catalog.name, appearanceId: null, appearanceName: null, portraitUrl: catalog.imageUrl ?? '/icon.svg', ctpId: null };
 }
+
+/** Combos hold catalog ids; ids saved by older versions (luna-snow) are read as the catalog id. */
+const comboCharacterId = (member: ScoreTeamMemberSnapshot | null | undefined) => member ? toCatalogCharacterId(member.characterId) ?? member.characterId : '';
 
 export function createManualTeamSnapshot(recordDate: string, content: PveWeeklyContent, characterIds: string[], capturedAt = new Date().toISOString()): ScoreTeamSnapshot {
   return { schemaVersion: 1, recordDate, content, capturedAt, source: 'manual', members: [0, 1, 2].map((index) => snapshotMemberForCharacter(characterIds[index] ?? '')) };
@@ -116,7 +110,7 @@ export function withRecordTeamSnapshot(record: ScoreRecord, content: PveWeeklyCo
   if (!snapshot || snapshot.content !== content || snapshot.recordDate !== record.date) return record;
   return {
     ...record,
-    combos: { ...record.combos, [content]: snapshot.members.map((member) => member?.legacyCharacterId ?? member?.characterId ?? '') },
+    combos: { ...record.combos, [content]: snapshot.members.map(comboCharacterId) },
     teamSnapshots: { ...record.teamSnapshots, [content]: snapshot },
   };
 }
@@ -139,9 +133,8 @@ export function captureAllianceScoreSnapshot(options: {
     members: team.members.slice(0, 3).map((member) => {
       const display = battlePayloadMember(member);
       if (!display) return null;
-      const legacy = characters.find((character) => getCatalogCharacterForMember({ id: character.id, name: character.name, portraitUrl: character.portraitUrl, ctp: '' })?.id === member.characterId);
       return {
-        characterId: member.characterId, legacyCharacterId: legacy?.id ?? member.characterId,
+        characterId: toCatalogCharacterId(member.characterId) ?? member.characterId,
         characterName: display.name, appearanceId: member.appearanceId || null, appearanceName: display.uniformName ?? null,
         portraitUrl: display.portraitUrl, ctpId: member.ctpId || null, ctpGrade: member.ctpGrade, role: member.role,
       };
@@ -185,8 +178,8 @@ export function normalizeRecord(value: Partial<ScoreRecord> | undefined, fallbac
     combos[mode.content] = [0, 1, 2].map((index) => {
       const characterId = Array.isArray(storedCombo) ? storedCombo[index] : '';
       const member = teamSnapshots[mode.content]?.members[index];
-      if (member) return member.legacyCharacterId ?? member.characterId;
-      return characterId && characterById.has(characterId) ? characterId : '';
+      if (member) return comboCharacterId(member);
+      return typeof characterId === 'string' ? toCatalogCharacterId(characterId) ?? '' : '';
     });
   }
 
@@ -228,5 +221,5 @@ export function modeTotal(records: ScoreRecord[], content: PveWeeklyContent) {
 }
 
 export function getCharacterLabel(characterId: string) {
-  return characterById.get(characterId)?.name ?? '미선택';
+  return catalogById.get(toCatalogCharacterId(characterId) ?? '')?.name ?? '미선택';
 }

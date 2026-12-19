@@ -11,6 +11,10 @@ const data = buildSavedScoreAnalysis([
 ]);
 
 describe('real saved score input analysis', () => {
+  it('reads team ids saved by older versions as catalog ids', () => {
+    const [row] = buildSavedScoreAnalysis([{ date: '2026-10-01', scores: { ABX: 1 }, combos: { ABX: ['luna-snow', 'phil-coulson', 'kang'] } }]).rows;
+    expect(row.combos.ABX).toEqual(['lunasnow', 'philcoulson', 'kangtheconqueror']);
+  });
   it('never invents today or default-zero rows when no records are saved', () => {
     expect(buildSavedScoreAnalysis(undefined).rows).toEqual([]);
     expect(buildSavedScoreAnalysis([]).rows).toEqual([]);
