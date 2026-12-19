@@ -9,7 +9,7 @@ import {
   type AllianceBattleIcon,
 } from './allianceBattle';
 import { pvpMemberCharacterId } from './pvpCtp';
-import { allianceCatalogId, buildRotationSheetCalendar, type ScheduleContent, type TeamKind } from './allianceBattleSheet';
+import { allianceCatalogId, buildRotationSheetCalendar, getCatalogCharacterForMember, type ScheduleContent, type TeamKind } from './allianceBattleSheet';
 import { allianceEntitiesToView, allianceTeamKey } from './collabAlliance';
 import type { ContentEntity } from './collaborationTypes';
 import { combatTypeLabels, type AnalysisRow, type AnalysisTier } from './characterAnalysis';
@@ -25,7 +25,7 @@ import {
   type CtpGrade,
   type CtpRole,
 } from './ctpInventory';
-import { pvpDecks } from './data';
+import { characters as appCharacters, pvpDecks } from './data';
 import { getMffAttributeIcon } from './mffAttributeIcons';
 import { normalUruOptions, odinBlessingOptions } from './myCharacterBuild';
 import { otherworldDeckGroupLabels } from './otherworldDeck';
@@ -828,7 +828,12 @@ export function rankCombos(rounds: readonly RecordRound[], todayRound: number): 
   return combos.sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || a.rounds[0] - b.rounds[0]);
 }
 
+const appCharacterById = new Map(appCharacters.map((character) => [character.id, character]));
+
+/** Score records keep legacy app ids (luna-snow), while the catalog uses its own ids (lunasnow). */
 export function characterPortrait(id: string) {
-  const catalog = catalogById.get(id);
-  return { id, name: catalog?.name ?? id, imageUrl: catalog?.imageUrl ?? '/icon.svg', type: typeIconOf(catalog?.type ?? 'Unknown') };
+  const app = appCharacterById.get(id);
+  const catalog = catalogById.get(allianceCatalogId(id))
+    ?? getCatalogCharacterForMember({ id, name: app?.name ?? id, portraitUrl: app?.portraitUrl ?? '', ctp: '' });
+  return { id, name: catalog?.name ?? app?.name ?? id, imageUrl: catalog?.imageUrl ?? app?.portraitUrl ?? '/icon.svg', type: typeIconOf(catalog?.type ?? 'Unknown') };
 }
