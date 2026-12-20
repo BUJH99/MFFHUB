@@ -86,9 +86,9 @@ const minUniformStrip = 4;
 const tier4Icon = tierIconOptions.find((option) => option.value === 'T4')!.iconSrc;
 const uruSummaryIcon = uruOptionFor('normal:energy-attack').iconSrc!;
 
-export function CharacterEditorDialog({ label, onClose, children, testId, className }: { label: string; onClose: () => void; children: ReactNode; testId?: string; className?: string }) {
+export function CharacterEditorDialog({ label, title, onClose, children, testId, className }: { label: string; title?: ReactNode; onClose: () => void; children: ReactNode; testId?: string; className?: string }) {
   const dialogRef = useModalDialog();
-  return <dialog ref={dialogRef} aria-label={label} className={`${styles.modal} ${className ?? ''}`} data-testid={testId} onCancel={(event) => { event.stopPropagation(); onClose(); }} onClose={(event) => event.stopPropagation()} onClick={(event) => { if (isDialogBackdropClick(event)) onClose(); }}><div className={styles.modalHeader}><h3>{label}</h3><button type="button" aria-label={`${label} 닫기`} onClick={onClose}><X size={18} /></button></div>{children}</dialog>;
+  return <dialog ref={dialogRef} aria-label={label} className={`${styles.modal} ${className ?? ''}`} data-testid={testId} onCancel={(event) => { event.stopPropagation(); onClose(); }} onClose={(event) => event.stopPropagation()} onClick={(event) => { if (isDialogBackdropClick(event)) onClose(); }}><div className={styles.modalHeader}><h3>{title ?? label}</h3><button type="button" aria-label={`${label} 닫기`} onClick={onClose}><X size={18} /></button></div>{children}</dialog>;
 }
 
 /** Twenty uru icons in four groups of five, as the game lays out the slots. */
@@ -293,7 +293,7 @@ export function MyCharactersLedger(props: Props) {
                     <span data-grade={row.ctp.grade ?? 'none'}>{row.ctp.grade ? gradeLabels[row.ctp.grade] : row.ctp.iconSrc ? row.ctp.name : '없음'}</span>
                   </span></td>
                   <td><abbr className={styles.iso} title={row.iso8.label}><i style={{ background: iso8SetColor(row.iso8.value) }} />{row.iso8.shortLabel}</abbr></td>
-                  <td><UruGroups slots={row.uruSlots} size="row" testId={`my-ledger-uru-${row.character.id}`} label={`우루 ${row.uru.equipped} / 20 · 오딘 ${row.uru.odin}개`} /></td>
+                  <td><UruGroups slots={row.uruSlots} size="row" testId={`my-ledger-uru-${row.character.id}`} label={`우루 ${row.uru.equipped} / 20 · 오축 ${row.uru.odin}개`} /></td>
                   <td>{uniformFit ? <UniformStrip row={row} fit={uniformFit} /> : <span className={styles.uniform}>
                     {row.uniform?.imageUrl ? <Image src={row.uniform.imageUrl} alt="" width={30} height={30} unoptimized /> : null}
                     <span><strong>{row.uniformOwned}/{row.uniformTotal}</strong><small style={row.uniformRank ? { color: row.uniformRank.color } : undefined}>{row.uniformRank?.label ?? (row.uniform?.baseCharacter ? '기본' : row.uniforms[row.selectedUniformIndex]?.owned ? '보유' : '미보유')}</small></span>

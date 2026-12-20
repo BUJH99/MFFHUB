@@ -65,7 +65,7 @@ export const normalUruOptions = [
   { value: 'hp', iconSrc: '/mff-assets/items/uru_hp.png', name: '일반 우루: HP', label: 'HP', stats: ['HP'], tone: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   { value: 'critical-rate', iconSrc: '/mff-assets/items/uru_critical_rate.png', name: '일반 우루: 치명타율', label: '치확', stats: ['Critical Rate'], tone: 'bg-amber-50 text-amber-700 border-amber-200' },
   { value: 'critical-damage', iconSrc: '/mff-assets/items/uru_critical_damage.png', name: '일반 우루: 치명타 피해', label: '치피', stats: ['Critical Damage'], tone: 'bg-orange-50 text-orange-700 border-orange-200' },
-  { value: 'ignore-defense', iconSrc: '/mff-assets/items/uru_ignore_defense.png', name: '일반 우루: 방어 무시', label: '무방', stats: ['Ignore Defense'], tone: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
+  { value: 'ignore-defense', iconSrc: '/mff-assets/items/uru_ignore_defense.png', name: '일반 우루: 방어 무시', label: '방무', stats: ['Ignore Defense'], tone: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
   { value: 'skill-cooldown', iconSrc: '/mff-assets/items/uru_skill_cooldown.png', name: '일반 우루: 스킬 쿨타임', label: '쿨감', stats: ['Skill Cooldown'], tone: 'bg-violet-50 text-violet-700 border-violet-200' },
   { value: 'attack-speed', iconSrc: '/mff-assets/items/uru_attack_speed.png', name: '일반 우루: 공격 속도', label: '공속', stats: ['Attack Speed'], tone: 'bg-slate-50 text-slate-700 border-slate-200' },
   { value: 'dodge', iconSrc: '/mff-assets/items/uru_dodge.png', name: '일반 우루: 회피율', label: '회피', stats: ['Dodge'], tone: 'bg-lime-50 text-lime-700 border-lime-200' },
@@ -375,7 +375,7 @@ export function countUruStats(slots: UruSlotValue[]) {
 
 const uruStatShortLabels: Record<string, string> = Object.fromEntries([
   ...normalUruOptions.map((option) => [option.stats[0], option.label]),
-  ['All Basic Attacks', '모공'], ['Fire Damage', '화염'], ['Cold Damage', '냉기'], ['Lightning Damage', '번개'], ['Poison Damage', '독'], ['Mind Damage', '정신'],
+  ['All Basic Attacks', '모공'], ['Fire Damage', '화염'], ['Cold Damage', '냉기'], ['Lightning Damage', '전기'], ['Poison Damage', '독'], ['Mind Damage', '정신'],
 ]);
 const uruStatColors: Record<string, string> = {
   'All Basic Attacks': '#475569', 'Fire Damage': '#dc2626', 'Cold Damage': '#0284c7', 'Lightning Damage': '#ca8a04', 'Poison Damage': '#16a34a', 'Mind Damage': '#9333ea',

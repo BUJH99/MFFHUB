@@ -92,6 +92,7 @@ export function WorldBossAccountHeader({ conquest, progressReady }: {
         title="World Boss"
         icon="worldboss"
         layout="balanced"
+        density="regular"
         primary={{ label: '레이드 레벨', value: ready ? displayStat(stats.raidLevel) : '—', testId: 'world-boss-raid-level' }}
         secondary={[
           {

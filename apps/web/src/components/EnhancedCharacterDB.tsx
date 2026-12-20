@@ -350,7 +350,7 @@ function MyCharacterLedgerEditor({ character, build, selectedUniformIndex, onBui
           {iso8SetOptions.map((option) => <button key={option.value} type="button" aria-label={option.label} title={option.label} aria-pressed={build.iso8Set === option.value} onClick={() => onBuildChange({ iso8Set: option.value })}><i style={{ background: iso8SetColor(option.value) }} />{option.shortLabel}</button>)}
         </div>
       </section>
-      <section className={ledgerStyles.editorSection} aria-label="우루 편집"><CharacterUruEditor key={character.id} character={character} slots={build.uruSlots} onApply={(uruSlots) => onBuildChange({ uruSlots })} /></section>
+      <section className={ledgerStyles.editorSection} aria-label="우루 편집"><CharacterUruEditor key={character.id} character={character} portraitUrl={portrait} type={type} slots={build.uruSlots} onApply={(uruSlots) => onBuildChange({ uruSlots })} /></section>
       <UniformPanel character={character} build={build} selectedUniformIndex={selectedUniformIndex} onSelectUniform={onSelectUniform} onBuildChange={onBuildChange} />
     </div>
     <footer className={ledgerStyles.editorFooter}>

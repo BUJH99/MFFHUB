@@ -23,6 +23,7 @@ export const personalDataKeys: PersonalDataKey[] = [
   { storageKey: timelineTierStorageKey, contentKey: 'pvp.timeline_tier', label: '타임라인 티어' },
   { storageKey: 'mff-data-hub:my-character-builds:v1', contentKey: 'my_characters.builds', label: '나의 캐릭터' },
   { storageKey: 'mff-data-hub:character-rotations:v1', contentKey: 'my_characters.rotations', label: '캐릭터 로테이션' },
+  { storageKey: 'mff-data-hub:uru-presets:v1', contentKey: 'my_characters.uru_presets', label: '우루 프리셋' },
   { storageKey: 'mff-data-hub:alliance-battle-sheet:v1', contentKey: 'alliance_battle.personal_sheet', label: 'ABX/ABL 나의 조합' },
   { storageKey: 'mff-data-hub:tier-list-editor:v1:pve', contentKey: 'tier_list.personal_pve', label: '나의 PVE 티어표' },
   { storageKey: 'mff-data-hub:tier-list-editor:v1:pvp', contentKey: 'tier_list.personal_pvp', label: '나의 PVP 티어표' },

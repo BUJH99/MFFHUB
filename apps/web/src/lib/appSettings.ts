@@ -112,6 +112,7 @@ const storageLabels: Record<string, string> = {
   'mff-data-hub:emblem-inventory:v1': '엠블럼',
   'mff-data-hub:my-character-builds:v1': '나의 캐릭터',
   'mff-data-hub:character-rotations:v1': '캐릭터 로테이션',
+  'mff-data-hub:uru-presets:v1': '우루 프리셋',
   'mff-data-hub:alliance-battle-sheet:v1': 'ABX/ABL 커스텀',
   'mff-data-hub:alliance-score-analysis:v1': '점수 기록',
   'mff-data-hub:user-score-entries:v1': '점수 입력',

@@ -24,6 +24,8 @@ export interface AccountSectionHeaderProps {
   /** `focus` highlights the first metric in the accent colour; `balanced` keeps every metric equal. */
   layout?: 'focus' | 'balanced';
   headingLevel?: 1 | 2;
+  /** `compact` is the slim card for the character info pages; `regular` keeps the taller hero card. */
+  density?: 'compact' | 'regular';
   primary: AccountHeaderMetric;
   secondary: readonly AccountHeaderMetric[];
   action?: ReactNode;
@@ -39,12 +41,12 @@ const selectorImages = {
 };
 
 /** Presentational summary card shared by account pages; callers own calculations and saved state. */
-export function AccountSectionHeader({ headingId, title, icon, primary, secondary, action, layout = 'focus', headingLevel = 2 }: AccountSectionHeaderProps) {
+export function AccountSectionHeader({ headingId, title, icon, primary, secondary, action, layout = 'focus', headingLevel = 2, density = 'compact' }: AccountSectionHeaderProps) {
   const Heading = headingLevel === 1 ? 'h1' : 'h2';
   const metrics = [primary, ...secondary];
 
   return (
-    <header className={styles.header} data-testid="account-section-header" data-layout={layout} aria-labelledby={headingId}>
+    <header className={styles.header} data-testid="account-section-header" data-layout={layout} data-density={density} aria-labelledby={headingId}>
       <div className={styles.identity}>
         <span className={styles.iconTile} data-icon={icon} aria-hidden="true">
           {icon === 'worldboss'
