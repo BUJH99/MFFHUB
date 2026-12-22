@@ -34,6 +34,13 @@ export function getCharacterTraitGroups(character: CatalogCharacter, uniform?: C
   });
 }
 
+/** The three groups the tables show apart: basics under the name, abilities and instinct in their own columns. */
+export function getCharacterTraits(character: CatalogCharacter, uniform?: CatalogUniform) {
+  const groups = getCharacterTraitGroups(character, uniform);
+  const icons = (key: AttributeFilterKey) => groups.find((group) => group.key === key)?.icons ?? [];
+  return { basics: groups.filter((group) => group.key !== 'ability' && group.key !== 'instinct'), abilities: icons('ability'), instinct: icons('instinct').at(0) };
+}
+
 export function ledgerCharacterMatchesFilters(character: CatalogCharacter, uniform: CatalogUniform | undefined, filters: Record<AttributeFilterKey, string[]>) {
   return getCharacterTraitGroups(character, uniform).every((group) => !filters[group.key].length || filters[group.key].some((value) =>
     group.icons.some((icon) => normalizeAttributeKey(icon.key) === normalizeAttributeKey(value))));
@@ -84,7 +91,7 @@ const tierRank: Record<string, number> = { T1: 1, T2: 2, T3: 3, T4: 4 };
 const ctpGradeRank = { normal: 1, mighty: 2, brilliant: 3 } as const;
 const instinctOrder = ['Justice', 'Order', 'Ruthless', 'Destruction'];
 const columnScore: Record<Exclude<LedgerColumn, 'all'>, (build: MyCharacterBuild, character: CatalogCharacter) => number> = {
-  instinct: (build, character) => { const key = getCharacterTraitGroups(character, buildUniform(character, build)).find((group) => group.key === 'instinct')?.icons[0]?.key; const index = instinctOrder.indexOf(key ?? ''); return index < 0 ? -instinctOrder.length : -index; },
+  instinct: (build, character) => { const index = instinctOrder.indexOf(getCharacterTraits(character, buildUniform(character, build)).instinct?.key ?? ''); return index < 0 ? -instinctOrder.length : -index; },
   growth: (build) => (tierRank[build.tier] ?? 0) * 1000 + build.level * 10 + build.typeEnhancement,
   elite: (build) => build.eliteGearUnlocked ? build.eliteGearLevel : 0,
   artifact: (build) => build.artifactStars,

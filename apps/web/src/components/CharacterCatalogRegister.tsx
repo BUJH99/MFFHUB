@@ -1,5 +1,6 @@
 'use client';
 
+import { AbilityTraits, CharacterNameTraits, InstinctTrait } from '@/components/ui/CharacterTraits';
 import Image from '@/components/ui/MffImage';
 import { ArrowDownUp, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Crown, Gem, LibraryBig, RotateCcw, Search, Shirt, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -8,7 +9,7 @@ import { EffectIconReference } from '@/components/ui/EffectIconReference';
 import { catalogCharacters, getLatestUniform, uniformReleaseScore, type CatalogCharacter } from '@mff-data-hub/data';
 import { PageHero } from '@/components/ui/PageHero';
 import { filterIconGroups, normalizeAttributeKey, type FilterIconGroup, type MffAttributeIcon } from '@/lib/mffAttributeIcons';
-import { getCharacterTraitGroups } from '@/lib/myCharacterLedger';
+import { getCharacterTraits } from '@/lib/myCharacterLedger';
 import {
   catalogArtifactSkillLine, catalogEntryMatches, catalogPageNumbers,
   catalogPageSizes, catalogUniformIndex, createCatalogFilters,
@@ -274,26 +275,16 @@ export function CharacterCatalogRegister({ selectedId, onSelect, onSelectCatalog
         const uniformIndex = uniformIndexOf(character);
         const uniform = character.uniforms[uniformIndex];
         const expanded = expandedId === character.id;
-        const groups = getCharacterTraitGroups(character, uniform);
-        const instinct = groups.find((group) => group.key === 'instinct')?.icons[0];
-        const nameGroups = groups.filter((group) => group.key !== 'ability' && group.key !== 'instinct');
-        const abilities = groups.find((group) => group.key === 'ability')?.icons ?? [];
+        const { basics, abilities, instinct } = getCharacterTraits(character, uniform);
         const artifact = character.artifact;
         return <li key={character.id} data-character-id={character.id} data-expanded={expanded || undefined}>
           <div className={styles.dbRow} onClick={() => expand(character)}>
             <button type="button" className={styles.dbIdentity} aria-expanded={expanded} aria-controls={`catalog-details-${character.id}`} aria-label={`${character.name} 상세 ${expanded ? '접기' : '펼치기'}`} onClick={(event) => { event.stopPropagation(); expand(character); }}>
               <CatalogImage src={uniform?.imageUrl ?? character.imageUrl} fallbackSrc={character.imageUrl} alt="" size={42} className={styles.dbPortrait} />
-              <span>
-                <span className={styles.dbName}><strong title={character.name}>{character.name}</strong>
-                  <span className={styles.dbNameIcons}>{nameGroups.map((group) => <span key={group.key} className={styles.traitGroup} data-trait-group={group.key}>{group.icons.map((icon) =>
-                    <Image key={icon.key} src={icon.src} alt={icon.label} title={icon.label} width={18} height={18} unoptimized />)}</span>)}</span>
-                </span>
-                <small title={uniform?.name}>{uniform?.baseCharacter ? '기본 외형' : uniform?.name}</small>
-              </span>
+              <CharacterNameTraits name={character.name} basics={basics} note={uniform ? `${uniform.name}${uniform.baseCharacter ? ' · 기본' : ''}` : undefined} />
             </button>
-            <span className={styles.dbAbilities} data-trait-group="ability">{abilities.length ? abilities.map((icon) =>
-              <Image key={icon.key} src={icon.src} alt={icon.label} title={icon.label} width={22} height={22} unoptimized />) : <span className={styles.rowNone}>—</span>}</span>
-            {instinct ? <span className={styles.dbInstinct} data-instinct={instinct.key.toLowerCase()} title={`천성 · ${instinct.label}`}><Image src={instinct.src} alt="" width={20} height={20} unoptimized />{instinct.label}</span> : <span className={styles.dbInstinct} data-instinct="none">—</span>}
+            <AbilityTraits icons={abilities} className={styles.dbAbilities} />
+            <InstinctTrait icon={instinct} className={styles.dbInstinct} />
             <span data-testid={`catalog-leader-${character.id}`}><RowEffects skills={uniformSkills(uniform).leader} target max={3} /></span>
             <span className={styles.dbUniforms} role="group" aria-label={`${character.name} 유니폼 ${character.uniforms.length}개`} data-testid={`catalog-uniforms-${character.id}`}>
               {character.uniforms.map((entry, index) => <button key={`${index}:${entry.name}`} type="button" aria-pressed={index === uniformIndex} title={entry.baseCharacter ? `${entry.name} · 기본` : entry.name}

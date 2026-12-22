@@ -1,5 +1,6 @@
 'use client';
 
+import { AbilityTraits, CharacterNameTraits, InstinctTrait } from '@/components/ui/CharacterTraits';
 import Image from '@/components/ui/MffImage';
 import { ArrowDown, Check, ChevronDown, ChevronUp, CircleAlert, RotateCcw, Search, SlidersHorizontal, UsersRound, X } from 'lucide-react';
 import { Fragment, memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react';
@@ -12,7 +13,7 @@ import {
   maxEliteGearLevel, tierIconOptions, typeEnhancementTone, ultimateObeliskOption, uruOptionFor, type MyCharacterBuild,
 } from '@/lib/myCharacterBuild';
 import {
-  buildType, buildUniform, equippedUruCount, getCharacterTraitGroups, ledgerGaps, listLedgerCharacters, ownedUniformCount, selectedBuildUniformIndex, unequippedCtp,
+  buildType, buildUniform, equippedUruCount, getCharacterTraits, ledgerGaps, listLedgerCharacters, ownedUniformCount, selectedBuildUniformIndex, unequippedCtp,
   type LedgerColumn, type LedgerFilters, type LedgerSort,
 } from '@/lib/myCharacterLedger';
 import { isDialogBackdropClick, useModalDialog } from '@/lib/useModalDialog';
@@ -70,9 +71,7 @@ type RowProps = {
 const LedgerRow = memo(function LedgerRow({ character, build, owned, openColumn, uniformFit, onOpen }: RowProps) {
   const uniform = buildUniform(character, build);
   const mainIndex = selectedBuildUniformIndex(character, build.selectedUniformKey);
-  const traits = getCharacterTraitGroups(character, uniform);
-  const abilities = traits.find((group) => group.key === 'ability')?.icons ?? [];
-  const instinct = traits.find((group) => group.key === 'instinct')?.icons[0];
+  const { basics, abilities, instinct } = getCharacterTraits(character, uniform);
   const levelCap = getMyCharacterLevelCap(build.tier);
   const ctpBase = ctpBaseValueFor(build.ctp);
   const ctp = ctpOptionForValue(ctpBase);
@@ -91,10 +90,10 @@ const LedgerRow = memo(function LedgerRow({ character, build, owned, openColumn,
   return <li className={styles.row} data-character-id={character.id} data-owned={owned} data-active={openColumn ? true : undefined} style={{ '--type-tone': typeEnhancementTone(buildType(character, build)) } as CSSProperties}>
     <button type="button" className={`${styles.cell} ${styles.who}`} data-cell="all" data-open={openColumn === 'all' || undefined} aria-haspopup="dialog" aria-label={`${character.name} 전체 편집 · ${owned ? '보유' : '미보유'}`} title={[character.name, uniform?.name].filter(Boolean).join(' · ')} onClick={() => onOpen(character.id, 'all')}>
       <Image src={uniform?.imageUrl ?? character.imageUrl} data-fallback={character.imageUrl} alt="" width={38} height={38} unoptimized onError={portraitFallback} />
-      <span><strong>{character.name}</strong><span className={styles.traits}>{traits.filter((group) => group.key !== 'ability' && group.key !== 'instinct').flatMap((group) => group.icons.map((icon) => <Image key={`${group.key}:${icon.key}`} src={icon.src} alt={icon.label} title={`${group.label} · ${icon.label}`} width={16} height={16} unoptimized />))}</span></span>
+      <CharacterNameTraits name={character.name} basics={basics} />
     </button>
-    <span className={styles.abilities}>{abilities.map((icon) => <Image key={icon.key} src={icon.src} alt={icon.label} title={`능력 · ${icon.label}`} width={21} height={21} unoptimized />)}</span>
-    <span className={styles.instinct} title={instinct ? `천성 · ${instinct.label}` : undefined}>{instinct ? <><Image src={instinct.src} alt={instinct.label} width={22} height={22} unoptimized /><small aria-hidden="true">{instinct.label}</small></> : none}</span>
+    <AbilityTraits icons={abilities} className={styles.abilities} />
+    <InstinctTrait icon={instinct} className={styles.instinct} />
     {cell('growth', owned ? `${build.tier} 레벨 ${build.level} 타입 강화 ${build.typeEnhancement}` : '미보유', owned ? <>
       {tierIcon ? <Image src={tierIcon} alt="" title={build.tier} width={25} height={25} unoptimized /> : null}
       <span className={styles.level} title={`타입 강화 ${build.typeEnhancement}/6`}><b data-max={build.level >= levelCap || undefined}>{build.level}</b><span className={styles.steps}>{[1, 2, 3, 4, 5, 6].map((step) => <i key={step} data-on={step <= build.typeEnhancement || undefined} />)}</span></span>

@@ -89,15 +89,7 @@
 .row b[data-max] { color: var(--accent); font-weight: 800; }
 .who { gap: 9px; height: 44px; }
 .who > img { flex: none; width: 38px; height: 38px; border-radius: 9px; object-fit: cover; background: #eef2f6; }
-.who > span { min-width: 0; }
-.who strong { display: block; overflow: hidden; font-size: 14px; font-weight: 750; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
-.traits { display: flex; gap: 4px; height: 16px; margin-top: 3px; }
-.traits img { flex: none; width: 16px; height: 16px; }
-.abilities { display: flex; gap: 2px; padding: 0 6px; }
-.abilities img { flex: none; width: 21px; height: 21px; border-radius: 5px; }
-.instinct { display: flex; align-items: center; gap: 4px; padding: 0 6px; }
-.instinct img { flex: none; width: 22px; height: 22px; }
-.instinct small { color: #3f4b59; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.row :is(.abilities, .instinct) { padding: 0 6px; }
 .level { display: grid; gap: 4px; }
 .steps { display: flex; gap: 2px; }
 .steps i { width: 5px; height: 5px; border-radius: 1.5px; background: #dfe5ea; }
@@ -126,8 +118,8 @@
 .uniformIcon[data-main]::after { position: absolute; bottom: -6px; left: 50%; width: 14px; height: 3px; border-radius: 2px; background: var(--accent); content: ''; translate: -50%; }
 .moreUniforms { height: 30px; padding: 0 5px; color: var(--muted); font-size: 12px; font-weight: 750; }
 .row[data-owned='false'] .who > img { filter: grayscale(.8); opacity: .65; }
-.row[data-owned='false'] .who strong { color: var(--muted); font-weight: 650; }
-.row[data-owned='false'] :is(.traits, .abilities, .instinct) { opacity: .55; }
+.row[data-owned='false'] .who strong { color: var(--muted); font-weight: 500; }
+.row[data-owned='false'] :is(.who > span > span, .abilities, .instinct) { opacity: .55; }
 .row[data-owned='false'] .uniformCount b { color: var(--faint); }
 
 /* popover editors */
@@ -224,7 +216,7 @@
 }
 @media (max-width: 1180px) and (min-width: 768px) {
   .head, .row { grid-template-columns: minmax(150px, 1fr) 62px 80px 74px 86px 58px 170px 118px; }
-  .head :is([data-head='elite'], [data-head='ability']), .row [data-cell='elite'], .abilities { display: none; }
+  .head :is([data-head='elite'], [data-head='ability']), .row [data-cell='elite'], .row .abilities { display: none; }
   .pop[data-column='all'] { width: 720px; }
   .allGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .allGrid > .uruBox { grid-column: 1 / -1; }
@@ -242,8 +234,8 @@
   .gaps button { gap: 4px; padding: 0 7px; font-size: 12px; }
   .tools .more { grid-template-columns: minmax(0, 1fr); }
   .head, .row { grid-template-columns: minmax(0, 1fr) 32px 62px 32px 34px 28px; column-gap: 2px; padding: 0 6px; }
-  .head :is([data-wide], [data-head='ability']), .row .wide, .abilities, .instinct small { display: none; }
-  .instinct { justify-content: center; padding: 0; }
+  .head :is([data-wide], [data-head='ability']), .row .wide, .row .abilities, .row .instinct small { display: none; }
+  .row .instinct { justify-content: center; padding: 0; }
   .head button { padding: 0 3px; font-size: 11px; }
   .head [data-head='artifact'] { font-size: 0; }
   .head [data-head='artifact']::before { content: '성급'; font-size: 11px; }
