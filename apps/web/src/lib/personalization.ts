@@ -9,6 +9,7 @@ import { timelineTierStorageKey } from './timelineDeck';
 export type PersonalDataKey = { storageKey: string; contentKey: string; label: string };
 export const personalDataKeys: PersonalDataKey[] = [
   { storageKey: 'mff-data-hub:comic-card-editor:v1', contentKey: 'character_info.cards', label: '카드' },
+  { storageKey: 'mff-data-hub:comic-card-editor:v1:set-2', contentKey: 'character_info.cards_set_2', label: '카드 세트 2' },
   { storageKey: 'mff-data-hub:x-sword-editor:v1', contentKey: 'character_info.x_swords', label: 'X-소드' },
   { storageKey: 'mff-data-hub:team-up-editor:v1', contentKey: 'character_info.team_ups', label: '팀업' },
   { storageKey: 'mff-data-hub:ctp-inventory:v1', contentKey: 'character_info.ctp', label: 'CTP 인벤토리' },

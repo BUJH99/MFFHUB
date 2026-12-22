@@ -3,7 +3,8 @@ import { accountStorage, getAccountScope, getScopedTransportKey, hasScopedAccoun
 /** The account editors share this transport; their normalizers own the data schema. */
 export type BrowserStoreOptions<T> = {
   storageKey: string;
-  cookieKey: string;
+  /** null keeps the value out of cookies; local storage and the hash draft still apply. */
+  cookieKey: string | null;
   hashKey: string;
   createDefault: () => T;
   normalize: (value: unknown) => T;
@@ -15,8 +16,8 @@ function attempt<T>(read: () => T): T | undefined {
 
 export function createBrowserStore<T>(options: BrowserStoreOptions<T>) {
   const { storageKey, cookieKey, hashKey, createDefault, normalize } = options;
-  const readCookie = (key = getScopedTransportKey(cookieKey)) => attempt(() => {
-    if (typeof document === 'undefined') return undefined;
+  const readCookie = (key = cookieKey && getScopedTransportKey(cookieKey)) => attempt(() => {
+    if (!key || typeof document === 'undefined') return undefined;
     const prefix = `${key}=`;
     const row = document.cookie.split('; ').find((item) => item.startsWith(prefix));
     return row ? decodeURIComponent(row.slice(prefix.length)) : undefined;
@@ -52,7 +53,7 @@ export function createBrowserStore<T>(options: BrowserStoreOptions<T>) {
         return accountStorage.getItem(storageKey) === raw;
       });
       attempt(() => {
-        if (typeof document === 'undefined') return false;
+        if (!cookieKey || typeof document === 'undefined') return false;
         document.cookie = `${getScopedTransportKey(cookieKey)}=${encodeURIComponent(raw)}; Path=/; Max-Age=31536000; SameSite=Lax`;
         return readCookie() === raw;
       });

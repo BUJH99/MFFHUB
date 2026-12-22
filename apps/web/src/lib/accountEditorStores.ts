@@ -11,6 +11,16 @@ export const comicCardStore = createBrowserStore({
   normalize: normalizeCardSlots,
 });
 
+/** Set 2 has its own key, so clients that only know set 1 can never overwrite it.
+    It skips the cookie: one set is about 3.4 KB, close to the per-cookie limit and heavy on request headers. */
+export const comicCardSecondStore = createBrowserStore({
+  storageKey: 'mff-data-hub:comic-card-editor:v1:set-2',
+  cookieKey: null,
+  hashKey: 'cards2',
+  createDefault: createDefaultCardSlots,
+  normalize: normalizeCardSlots,
+});
+
 export const xSwordStore = createBrowserStore({
   storageKey: 'mff-data-hub:x-sword-editor:v1',
   cookieKey: 'mff_x_sword_editor_v1',

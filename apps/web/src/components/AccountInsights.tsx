@@ -24,6 +24,7 @@ import { getXSwordElement, round1, type AccountStatKey, type ComicCardDefinition
 import { Activity, Shield, Sparkles, Star, Swords } from 'lucide-react';
 import cardStyles from './AccountInsights.module.css';
 import accountPage from './AccountPage.module.css';
+import { cardSets } from '@/lib/cardSets';
 import { useComicCardSlots, useXSwordSlots, useTeamUpCollections } from '@/lib/useAccountEditors';
 import {
   formatNumber,
@@ -258,7 +259,7 @@ const accountSpecPageMeta: Record<AccountSpecPage, { title: string; testId: stri
 };
 
 export function AccountSpecPanel({ page = 'cards' }: { page?: AccountSpecPage }) {
-  const { slots: comicCardSlots, assignCard, updateCardSlot, updateCardOption, updateCraft } = useComicCardSlots();
+  const { activeSet, selectSet, slots: comicCardSlots, assignCard, updateCardSlot, updateCardOption, updateCraft } = useComicCardSlots();
   const { slots: xSwordSlots, updateMasteryLevel, updateOption: updateXSwordOption } = useXSwordSlots();
   const {
     collections: teamUpCollections,
@@ -330,6 +331,13 @@ export function AccountSpecPanel({ page = 'cards' }: { page?: AccountSpecPage })
             { label: '물리 공격력', value: `+${formatNumber(cardPhysicalAttack)}%`, testId: 'card-physical-attack' },
             { label: '에너지 공격력', value: `+${formatNumber(cardEnergyAttack)}%`, testId: 'card-energy-attack' },
           ]}
+          action={(
+            <div className={accountPage.segmented} role="group" aria-label="카드 세트">
+              {cardSets.map(({ index, label }) => (
+                <button key={index} type="button" aria-pressed={activeSet === index} onClick={() => selectSet(index)}>{label}</button>
+              ))}
+            </div>
+          )}
         />
         <CardStatPanel cardSummary={cardSummary} />
         <section className={accountPage.panel} aria-labelledby="card-slots-title">
@@ -340,7 +348,7 @@ export function AccountSpecPanel({ page = 'cards' }: { page?: AccountSpecPage })
           <ol className={cardStyles.slotList} aria-label="장착 카드 5개와 전체 옵션">
             {cardSummary.calculatedCards.map(({ slot, card, calculated }, index) => (
               <ComicCardEditorCard
-                key={slot.slotId}
+                key={`${activeSet}-${slot.slotId}`}
                 slot={slot}
                 card={card}
                 calculated={calculated}

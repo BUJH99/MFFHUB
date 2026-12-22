@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createBrowserStore } from './browserStore';
-import { comicCardStore, teamUpStore, xSwordStore } from './accountEditorStores';
+import { comicCardSecondStore, comicCardStore, teamUpStore, xSwordStore } from './accountEditorStores';
+import { activeCardSetStorageKey, readActiveCardSet, writeActiveCardSet } from './cardSets';
 import { getScopedTransportKey } from './accountStorage';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -73,17 +74,53 @@ describe('account editor browser transport', () => {
     expect(memory.replaceState).toHaveBeenCalledWith({ retained: true }, '', expect.stringMatching(/^\/hub\?mode=cards(?:#|$)/));
   });
 
+  it('keeps the two card sets independent and set 2 out of cookies', () => {
+    const memory = memoryBrowser();
+    const first = comicCardStore.createDefault();
+    first[0].quality = 3;
+    comicCardStore.write(first);
+    const cookie = document.cookie;
+    const second = comicCardSecondStore.createDefault();
+    second[0].quality = 5;
+    comicCardSecondStore.write(second);
+    expect(comicCardStore.read()[0].quality).toBe(3);
+    expect(comicCardSecondStore.read()[0].quality).toBe(5);
+    expect(document.cookie).toBe(cookie);
+    expect(memory.location.hash).toBe('');
+  });
+
+  it('keeps set 2 as a recoverable hash draft when local storage is blocked', () => {
+    const memory = memoryBrowser({ localBlocked: true });
+    const second = comicCardSecondStore.createDefault();
+    second[0].quality = 2;
+    comicCardSecondStore.write(second);
+    expect(comicCardSecondStore.read()[0].quality).toBe(2);
+    expect(new URLSearchParams(memory.location.hash.slice(1)).has(getScopedTransportKey('cards2'))).toBe(true);
+    expect(document.cookie).toBe('');
+  });
+
+  it('remembers the selected card set and falls back to set 1', () => {
+    const memory = memoryBrowser();
+    expect(readActiveCardSet()).toBe(0);
+    writeActiveCardSet(1);
+    expect(readActiveCardSet()).toBe(1);
+    memory.local.clear();
+    memory.local.set(activeCardSetStorageKey, 'broken');
+    expect(readActiveCardSet()).toBe(0);
+  });
+
   it('does not let malformed cookies break a blocked-storage fallback', () => {
     memoryBrowser({ localBlocked: true, cookie: 'test_items=%broken' });
     expect(store.read()).toEqual([0]);
   });
 
   it.each([
-    [comicCardStore, 'comic-card-editor', 'mff_comic_card_editor_v1', 'cards'],
-    [xSwordStore, 'x-sword-editor', 'mff_x_sword_editor_v1', 'swords'],
-    [teamUpStore, 'team-up-editor', 'mff_team_up_editor_v1', 'teamUps'],
-  ] as const)('keeps the existing %s editor contracts and restores its normalized values', (editor, key, cookieKey, hashKey) => {
-    expect(editor.storageKey).toBe(`mff-data-hub:${key}:v1`);
+    [comicCardStore, 'comic-card-editor', 'mff_comic_card_editor_v1', 'cards', ''],
+    [comicCardSecondStore, 'comic-card-editor', null, 'cards2', ':set-2'],
+    [xSwordStore, 'x-sword-editor', 'mff_x_sword_editor_v1', 'swords', ''],
+    [teamUpStore, 'team-up-editor', 'mff_team_up_editor_v1', 'teamUps', ''],
+  ] as const)('keeps the existing %s editor contracts and restores its normalized values', (editor, key, cookieKey, hashKey, suffix) => {
+    expect(editor.storageKey).toBe(`mff-data-hub:${key}:v1${suffix}`);
     expect(editor.cookieKey).toBe(cookieKey);
     expect(editor.hashKey).toBe(hashKey);
     memoryBrowser();

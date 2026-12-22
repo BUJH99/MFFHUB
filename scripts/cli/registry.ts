@@ -101,6 +101,7 @@ export const MAP_TOPICS: Record<string, { title: string; files: string[]; note?:
       "apps/web/src/components/AccountInsights.tsx",
       "apps/web/src/lib/useAccountEditors.ts",
       "apps/web/src/lib/accountEditorStores.ts",
+      "apps/web/src/lib/cardSets.ts",
       "apps/web/src/lib/browserStore.ts",
       "apps/web/src/lib/accountStatDisplay.ts",
       "packages/account/src/index.ts",

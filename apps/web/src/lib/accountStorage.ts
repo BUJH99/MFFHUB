@@ -13,12 +13,13 @@ const valuePrefix = 'mff-data-hub:account:v2:';
 const metaPrefix = 'mff-data-hub:account-meta:v1:';
 const removedPrefix = 'mff-data-hub:account-removed:v1:';
 const localAdminPrefix = 'mff-data-hub:local-admin:';
-const fallbackTransports = [
+const fallbackTransports: ReadonlyArray<readonly [storageKey: string, cookieKey: string | null, hashKey: string]> = [
   ['mff-data-hub:comic-card-editor:v1', 'mff_comic_card_editor_v1', 'cards'],
+  ['mff-data-hub:comic-card-editor:v1:set-2', null, 'cards2'],
   ['mff-data-hub:x-sword-editor:v1', 'mff_x_sword_editor_v1', 'swords'],
   ['mff-data-hub:team-up-editor:v1', 'mff_team_up_editor_v1', 'teamUps'],
   ['mff-data-hub:ctp-inventory:v1', 'mff_ctp_inventory_v1', 'ctp'],
-] as const;
+];
 let scope: AccountScope = { userId: null, generation: 0 };
 const scopeListeners = new Set<() => void>();
 const writeListeners = new Set<(write: AccountWrite) => void>();
@@ -145,7 +146,7 @@ function updateScopedFallbacks(key: string, raw: string | null, owner: AccountSc
   if (!transport) return;
   const [, cookieKey, hashKey] = transport;
   try {
-    if (typeof document !== 'undefined') document.cookie = `${getScopedTransportKey(cookieKey, owner)}=${raw === null ? '' : encodeURIComponent(raw)}; Path=/; Max-Age=${raw === null ? 0 : 31536000}; SameSite=Lax`;
+    if (cookieKey && typeof document !== 'undefined') document.cookie = `${getScopedTransportKey(cookieKey, owner)}=${raw === null ? '' : encodeURIComponent(raw)}; Path=/; Max-Age=${raw === null ? 0 : 31536000}; SameSite=Lax`;
   } catch { /* The primary scoped store has already succeeded. */ }
   try {
     if (typeof window === 'undefined' || !hashKey || !window.location) return;
@@ -294,9 +295,9 @@ export function subscribeScopedAccountData(keys: string[], onScope: () => void, 
 export function readGuestStorage(): Record<string, string> {
   const guest: AccountScope = { userId: null, generation: -1 };
   const result = Object.fromEntries(logicalKeys(guest, false).map((key) => [key, readValue(key, guest, false)!]));
-  const cookie = (key: string) => {
+  const cookie = (key: string | null) => {
     try {
-      if (typeof document === 'undefined') return null;
+      if (!key || typeof document === 'undefined') return null;
       const prefix = `${key}=`;
       const row = document.cookie.split('; ').find((part) => part.startsWith(prefix));
       return row ? decodeURIComponent(row.slice(prefix.length)) : null;
@@ -306,7 +307,7 @@ export function readGuestStorage(): Record<string, string> {
   for (const [key, cookieKey, hashKey] of fallbackTransports) {
     if (isAccountValueRemoved(key, guest)) continue;
     const scoped = (hashKey ? params.get(getScopedTransportKey(hashKey, guest)) : null)
-      ?? readScopedAccountValue(key, guest) ?? cookie(getScopedTransportKey(cookieKey, guest));
+      ?? readScopedAccountValue(key, guest) ?? cookie(cookieKey && getScopedTransportKey(cookieKey, guest));
     const raw = scoped ?? (hashKey ? params.get(hashKey) : null) ?? result[key] ?? cookie(cookieKey);
     if (raw != null) result[key] = raw;
   }

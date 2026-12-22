@@ -3,6 +3,7 @@ import { isRecord } from '@/lib/valueGuards';
 import { readStoredJson } from './browserStorage';
 import type { Section } from './navigation';
 import { titles } from './navigationMeta';
+import { activeCardSetStorageKey } from './cardSets';
 
 export type SettingsTab = 'appearance' | 'data';
 
@@ -106,6 +107,8 @@ export const textScaleOptions: Array<{ value: TextScale; label: string }> = [
 const storageLabels: Record<string, string> = {
   [uiPreferenceStorageKey]: 'UI 설정',
   'mff-data-hub:comic-card-editor:v1': '카드 편집',
+  'mff-data-hub:comic-card-editor:v1:set-2': '카드 편집 · 세트 2',
+  [activeCardSetStorageKey]: '선택한 카드 세트',
   'mff-data-hub:x-sword-editor:v1': 'X-Sword 편집',
   'mff-data-hub:team-up-editor:v1': 'Team-Up 편집',
   'mff-data-hub:ctp-inventory:v1': 'CTP 인벤토리',

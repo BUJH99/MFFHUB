@@ -69,6 +69,10 @@ describe('account editors and confirmed card options', () => {
     const html = renderToStaticMarkup(createElement(AccountSpecPanel, { page }));
     expect(html).toContain('data-testid="' + id + '"');
     expect(html).not.toContain('우선 보완 후보');
-    if (page === 'cards') expect(html.match(/data-testid="comic-card-row-/g)).toHaveLength(5);
+    if (page === 'cards') {
+      expect(html.match(/data-testid="comic-card-row-/g)).toHaveLength(5);
+      expect(html).toContain('aria-pressed="true">세트 1</button>');
+      expect(html).toContain('aria-pressed="false">세트 2</button>');
+    }
   });
 });

@@ -8,13 +8,24 @@ import {
 } from '@/lib/comicCardEditor';
 import { type EditableXSwordOption } from '@/lib/xSwordEditor';
 import { updateTeamUpCollectionLevel, updateTeamUpOption, updateTeamUpOptionLevel } from '@/lib/teamUpEditor';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { type AccountStatKey, type TeamUpOptionId } from '@mff-data-hub/account';
-import { comicCardStore, teamUpStore, xSwordStore } from './accountEditorStores';
+import { readActiveCardSet, writeActiveCardSet, type CardSetIndex } from './cardSets';
+import { comicCardSecondStore, comicCardStore, teamUpStore, xSwordStore } from './accountEditorStores';
 import { useStoredEditor } from './useStoredEditor';
 
 export function useComicCardSlots() {
-  const [slots, updateSlots] = useStoredEditor(comicCardStore);
+  const [activeSet, setActiveSet] = useState<CardSetIndex>(0);
+  const first = useStoredEditor(comicCardStore);
+  const second = useStoredEditor(comicCardSecondStore);
+  const [slots, updateSlots] = activeSet === 1 ? second : first;
+
+  useEffect(() => { setActiveSet(readActiveCardSet()); }, []);
+
+  const selectSet = useCallback((index: CardSetIndex) => {
+    setActiveSet(index);
+    writeActiveCardSet(index);
+  }, []);
 
   const assignCard = useCallback((slotIndex: number, cardId: string, selectedOptions?: EditableComicCardSlot['selectedOptions']) => {
     updateSlots((current) => assignCardToSlots(current, slotIndex, cardId, selectedOptions));
@@ -40,7 +51,7 @@ export function useComicCardSlots() {
     }));
   }, [updateSlots]);
 
-  return { slots, assignCard, updateCardSlot, updateCardOption, updateCraft };
+  return { activeSet, selectSet, slots, assignCard, updateCardSlot, updateCardOption, updateCraft };
 }
 
 export function useXSwordSlots() {

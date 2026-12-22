@@ -69,7 +69,7 @@
   margin-left: auto;
 }
 
-.action :is(button, a) {
+.action > :is(button, a) {
   display: inline-flex;
   min-height: 2.25rem;
   align-items: center;
@@ -84,12 +84,12 @@
   white-space: nowrap;
 }
 
-.action :is(button, a):hover:not(:disabled) {
+.action > :is(button, a):hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--header-accent) 35%, var(--header-line));
   color: var(--header-accent);
 }
 
-.action :is(button, a):focus-visible {
+.action > :is(button, a):focus-visible {
   outline: 2px solid var(--header-accent);
   outline-offset: 2px;
 }
@@ -182,7 +182,7 @@
 .header[data-density='compact'] .iconTile img { width: 2rem; height: 2rem; }
 .header[data-density='compact'] .iconTile[data-icon='ctp'] img { width: 2.125rem; height: 2.125rem; border-radius: 6px; }
 .header[data-density='compact'] .identity :is(h1, h2) { font-size: 1.375rem; }
-.header[data-density='compact'] .action :is(button, a) { min-height: 2rem; }
+.header[data-density='compact'] .action > :is(button, a) { min-height: 2rem; }
 .header[data-density='compact'] .metric { padding: 0.125rem 1.25rem; }
 .header[data-density='compact'] .metric dt { font-size: 0.75rem; }
 .header[data-density='compact'] .metric dd { margin-top: 0.125rem; }
