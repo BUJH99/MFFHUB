@@ -56,11 +56,6 @@
   .main {
     padding-bottom: 24px;
   }
-
-  .ledgerMain,
-  .ledgerContent {
-    padding-bottom: 0;
-  }
 }
 
 @media (max-width: 767px) {

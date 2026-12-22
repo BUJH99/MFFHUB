@@ -15,6 +15,11 @@ const character: CatalogCharacter = {
 const row = (patch: Record<string, unknown> = {}) => normalizeAnalysisRow(character, patch);
 
 describe('saved-only character analysis', () => {
+  it('leaves out a character whose base uniform was unchecked', () => {
+    expect(buildAnalysisDataset([character], { [character.id]: { tier: 'T4', owned: true } }).rows).toHaveLength(1);
+    expect(buildAnalysisDataset([character], { [character.id]: { tier: 'T4', owned: false } })).toMatchObject({ rows: [], skipped: [] });
+  });
+
   it('does not add a roster or default build when no entries exist', () => {
     expect(buildAnalysisDataset([character], {})).toMatchObject({ rows: [], catalogCount: 1, savedEntryCount: 0 });
     expect(buildAnalysisDataset([character], null).rows).toEqual([]);

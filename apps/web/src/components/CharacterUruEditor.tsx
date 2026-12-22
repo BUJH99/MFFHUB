@@ -10,7 +10,7 @@ import { countEquippedUru } from '@/lib/myCharacterLedger';
 import { countUruStats, normalizeMyBuild, normalUruOptions, odinBlessingOptions, readStoredMyBuilds, uruOptionFor, uruSlotIndexes, type UruSlotValue } from '@/lib/myCharacterBuild';
 import { defaultUruPresets, newUruPresetId, readUruPresets, uruPresetIcon, uruPresetLimits, uruPresetParts, writeUruPresets, type UruPreset } from '@/lib/uruPresets';
 import { canPlaceUru, fillEmptyUru, uruLineCount, uruLineMessage, uruLineSize, uruRuleViolations } from '@/lib/uruRules';
-import { CharacterEditorDialog } from './MyCharactersLedger';
+import { CharacterEditorDialog } from './CharacterEditorDialog';
 import styles from './CharacterUruEditor.module.css';
 
 const normalChoices = normalUruOptions.map(({ value }) => `normal:${value}` as UruSlotValue);
@@ -266,7 +266,7 @@ function UruDialog({ character, portraitUrl, type, initialSlot, slots, onClose, 
   </CharacterEditorDialog>;
 }
 
-export function CharacterUruEditor({ character, portraitUrl, type, slots, onApply }: { character: CatalogCharacter; portraitUrl?: string; type?: string; slots: UruSlotValue[]; onApply: (slots: UruSlotValue[]) => void }) {
+export function CharacterUruEditor({ character, portraitUrl, type, slots, onApply, onDialogClose }: { character: CatalogCharacter; portraitUrl?: string; type?: string; slots: UruSlotValue[]; onApply: (slots: UruSlotValue[]) => void; /** Presets may have been edited in the dialog. */ onDialogClose?: () => void }) {
   const [selected, setSelected] = useState<number | null>(null);
   const counts = countEquippedUru(slots);
   return <div className={styles.inline}>
@@ -281,6 +281,6 @@ export function CharacterUruEditor({ character, portraitUrl, type, slots, onAppl
       ))}</div>
     ))}</div>
     {countUruStats(slots).length ? <UruTotals slots={slots} /> : null}
-    {selected !== null ? <UruDialog character={character} portraitUrl={portraitUrl} type={type} initialSlot={selected} slots={slots} onClose={() => setSelected(null)} onApply={onApply} /> : null}
+    {selected !== null ? <UruDialog character={character} portraitUrl={portraitUrl} type={type} initialSlot={selected} slots={slots} onClose={() => { setSelected(null); onDialogClose?.(); }} onApply={onApply} /> : null}
   </div>;
 }

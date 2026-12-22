@@ -42,7 +42,7 @@ import { CollaborationToolbar } from '@/components/CollaborationToolbar';
 import { CollaborationManager } from '@/components/CollaborationManager';
 import { diffContentEntities, readContent, releaseEntities } from '@/lib/collaboration';
 import { appliedTierRequests, tierReleaseChanges } from '@/lib/tierReleaseChanges';
-import { getRosterForCharacter, readStoredMyBuilds } from '@/lib/myCharacterBuild';
+import { isMyCharacterOwned, readStoredMyBuilds } from '@/lib/myCharacterBuild';
 import { type CardSelectOption } from '@/components/ui/CardSelect';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { applyTierEditorState, createTierEntry, createTierSeed, hideLegacySupportTier, resetTierEntry, tierEntitiesToRows, tierEntityChanges, tierStateFromEntities, validateTierEntities, withSupportTierGroups } from '@/lib/collabTier';
@@ -150,10 +150,11 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
   const [selectedTierFilter, setTierFilter] = useState('ALL');
   const [ownedOnly, setOwnedOnly] = useState(false);
   const [toggledTiers, setToggledTiers] = useState<ReadonlySet<string>>(() => new Set());
-  const ownedIds = useMemo(() => ownedOnly ? new Set([
-    ...catalogCharacters.filter((character) => getRosterForCharacter(character)?.owned).map((character) => character.id),
-    ...Object.keys(readStoredMyBuilds()),
-  ]) : null, [ownedOnly]);
+  const ownedIds = useMemo(() => {
+    if (!ownedOnly) return null;
+    const stored = readStoredMyBuilds();
+    return new Set(catalogCharacters.filter((character) => isMyCharacterOwned(character, stored[character.id])).map((character) => character.id));
+  }, [ownedOnly]);
   const [selectedEntryKey, setSelectedEntryKey] = useState<string | null>(null);
   const [detailAnchor, setDetailAnchor] = useState({ left: 16, top: 160 });
   const openedEntryRef = useRef<ContentEntity | undefined>(undefined);

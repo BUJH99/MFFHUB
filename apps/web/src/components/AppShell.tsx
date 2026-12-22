@@ -85,9 +85,9 @@ export function AppShell({ initialSection }: { initialSection?: Section } = {}) 
     <div className={`mff-app-shell ${styles.shell} ${isAccountSpec ? styles.accountSpecShell : ''} ${isWorkspace ? styles.workspaceShell : ''} ${section === 'analysis' ? styles.analysisShell : ''} ${isAllianceBattle ? styles.allianceShell : ''}`}>
       <div className={styles.layout}>
         <Sidebar section={section} setSection={setSection} mobileOpen={mobileSidebarOpen} onMobileClose={() => setMobileSidebarOpen(false)} />
-        <main className={`${styles.main} ${section === 'myCharacters' ? styles.ledgerMain : ''}`}>
+        <main className={`${styles.main}`}>
           <Header section={section} onSelect={setSection} onOpenMobileMenu={() => setMobileSidebarOpen(true)} />
-          <div className={`mff-main-grid ${styles.content} ${section === 'myCharacters' ? styles.ledgerContent : ''}`}>
+          <div className={`mff-main-grid ${styles.content}`}>
             <div className="min-w-0 space-y-5">
               {isPveMatch ? <nav aria-label="PVE 자료" className={styles.pveTabs}>
                 <button type="button" aria-current={section === 'worldBoss' ? 'page' : undefined} onClick={() => setSection('worldBoss')}>World Boss</button>

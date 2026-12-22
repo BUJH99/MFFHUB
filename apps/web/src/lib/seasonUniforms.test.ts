@@ -2,6 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { isSeasonUniformOwned, mergeLegacySeasonOwnership, seasonLabelForUniform, seasonUniformSlots, seasonUniformTarget, withSeasonUniformOwned } from './seasonUniforms';
 
 describe('season uniforms share ownership with My Characters', () => {
+  it('counts nothing for a character without its base uniform until one is marked again', () => {
+    const id = seasonUniformTarget('jeangrey4')!.character.id;
+    const unowned = { [id]: { ...withSeasonUniformOwned({}, 'jeangrey4', true)[id], owned: false } };
+    expect(isSeasonUniformOwned(unowned, 'jeangrey4')).toBe(false);
+    const again = withSeasonUniformOwned(unowned, 'jeangrey4', true);
+    expect(again[id].owned).toBe(true);
+    expect(isSeasonUniformOwned(again, 'jeangrey4')).toBe(true);
+  });
+
   it('maps every season slot to one catalog uniform', () => {
     expect(seasonUniformSlots).toHaveLength(48);
     for (const slot of seasonUniformSlots) {

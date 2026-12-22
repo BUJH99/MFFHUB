@@ -1,4 +1,5 @@
 import type { CatalogCharacter, CatalogUniform } from '@mff-data-hub/data';
+import { catalogSearchIndex, ctpBaseValueFor, ctpGradeForValue, getMyCharacterLevelCap, iso8SetOptions, uniformOwnershipKey, type MyCharacterBuild } from './myCharacterBuild';
 import { filterIconGroups, getMffAbilityIcons, getMffAttributeIcon, normalizeAttributeKey, type AttributeFilterKey, type MffAttributeIcon } from './mffAttributeIcons';
 
 export type UruSlotCounts = { equipped: number; normal: number; odin: number; empty: number; total: number };
@@ -46,4 +47,75 @@ export function selectedBuildUniformIndex(character: CatalogCharacter, key?: str
   const name = key.slice(key.indexOf(':') + 1);
   const byName = character.uniforms.findIndex((uniform) => uniform.name === name);
   return byName >= 0 ? byName : 0;
+}
+
+export const unequippedCtp = '미장착';
+export const equippedUruCount = (build: MyCharacterBuild) => countEquippedUru(build.uruSlots).equipped;
+export const ownedUniformCount = (character: CatalogCharacter, build: MyCharacterBuild) =>
+  character.uniforms.filter((uniform, index) => !uniform.baseCharacter && build.ownedUniforms[uniformOwnershipKey(uniform, index)]).length;
+export const buildUniform = (character: CatalogCharacter, build: MyCharacterBuild): CatalogUniform | undefined =>
+  character.uniforms[selectedBuildUniformIndex(character, build.selectedUniformKey)];
+export const buildType = (character: CatalogCharacter, build: MyCharacterBuild) => buildUniform(character, build)?.type ?? character.type;
+
+/** What an owned character can still raise. */
+export const ledgerGaps = [
+  { key: 'level', label: '레벨', test: (build: MyCharacterBuild) => build.level < getMyCharacterLevelCap(build.tier) },
+  { key: 'type', label: '타입 강화', test: (build: MyCharacterBuild) => build.typeEnhancement < 6 },
+  { key: 'artifact', label: '아티팩트', test: (build: MyCharacterBuild, character: CatalogCharacter) => Boolean(character.artifact) && build.artifactStars < 6 },
+  { key: 'ctp', label: 'CTP', test: (build: MyCharacterBuild) => ctpBaseValueFor(build.ctp) === unequippedCtp },
+  { key: 'uru', label: '우루', test: (build: MyCharacterBuild) => equippedUruCount(build) < build.uruSlots.length },
+] as const;
+export type LedgerGap = (typeof ledgerGaps)[number]['key'];
+
+export type LedgerColumn = 'all' | 'instinct' | 'growth' | 'elite' | 'artifact' | 'ctp' | 'iso' | 'uru' | 'uniform';
+export type LedgerSort = { column: LedgerColumn; descending: boolean };
+export type LedgerFilters = {
+  scope: 'all' | 'owned' | 'missing';
+  query: string;
+  tier: string;
+  type: string;
+  gap: LedgerGap | '';
+  ctp: string;
+  iso: string;
+  traits: Record<AttributeFilterKey, string[]>;
+};
+
+const tierRank: Record<string, number> = { T1: 1, T2: 2, T3: 3, T4: 4 };
+const ctpGradeRank = { normal: 1, mighty: 2, brilliant: 3 } as const;
+const instinctOrder = ['Justice', 'Order', 'Ruthless', 'Destruction'];
+const columnScore: Record<Exclude<LedgerColumn, 'all'>, (build: MyCharacterBuild, character: CatalogCharacter) => number> = {
+  instinct: (build, character) => { const key = getCharacterTraitGroups(character, buildUniform(character, build)).find((group) => group.key === 'instinct')?.icons[0]?.key; const index = instinctOrder.indexOf(key ?? ''); return index < 0 ? -instinctOrder.length : -index; },
+  growth: (build) => (tierRank[build.tier] ?? 0) * 1000 + build.level * 10 + build.typeEnhancement,
+  elite: (build) => build.eliteGearUnlocked ? build.eliteGearLevel : 0,
+  artifact: (build) => build.artifactStars,
+  ctp: (build) => ctpBaseValueFor(build.ctp) === unequippedCtp ? 0 : ctpGradeRank[ctpGradeForValue(build.ctp)],
+  iso: (build) => -iso8SetOptions.findIndex((option) => option.value === build.iso8Set),
+  uru: equippedUruCount,
+  uniform: (build, character) => ownedUniformCount(character, build),
+};
+
+/** Filtered characters, owned first; tier, gear and gap filters look at owned characters only. */
+export function listLedgerCharacters(builds: ReadonlyMap<string, MyCharacterBuild>, owned: ReadonlySet<string>, filters: LedgerFilters, sort: LedgerSort): CatalogCharacter[] {
+  const query = filters.query.trim().toLowerCase();
+  const gap = ledgerGaps.find((item) => item.key === filters.gap);
+  const byName = (a: CatalogCharacter, b: CatalogCharacter) => a.name.localeCompare(b.name, 'ko');
+  const direction = sort.descending ? 1 : -1;
+  return catalogSearchIndex.filter(({ character, searchText }) => {
+    const build = builds.get(character.id);
+    if (!build || (query && !searchText.includes(query))) return false;
+    const has = owned.has(character.id);
+    if (filters.scope !== 'all' && has !== (filters.scope === 'owned')) return false;
+    if (filters.type !== 'all' && buildType(character, build) !== filters.type) return false;
+    if (filters.tier !== 'all' && !(has && build.tier === filters.tier)) return false;
+    if (filters.ctp && !(has && ctpBaseValueFor(build.ctp) === filters.ctp)) return false;
+    if (filters.iso && !(has && build.iso8Set === filters.iso)) return false;
+    if (gap && !(has && gap.test(build, character))) return false;
+    return ledgerCharacterMatchesFilters(character, buildUniform(character, build), filters.traits);
+  }).map(({ character }) => character).sort((a, b) => {
+    if (sort.column === 'all') return direction * byName(a, b);
+    const score = columnScore[sort.column];
+    return Number(owned.has(b.id)) - Number(owned.has(a.id))
+      || (owned.has(a.id) ? direction * (score(builds.get(b.id)!, b) - score(builds.get(a.id)!, a)) : 0)
+      || byName(a, b);
+  });
 }

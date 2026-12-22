@@ -71,10 +71,11 @@ export function seasonLabelForUniform(uniform: CatalogUniform | undefined) {
   return slot ? `${slot.year} ${slot.season}` : undefined;
 }
 
-/** Same rule as the My Characters ledger: a saved choice wins, otherwise the starting roster decides. */
+/** Same rule as the My Characters ledger: no base uniform means none owned, a saved choice wins, otherwise the starting roster decides. */
 export function isSeasonUniformOwned(builds: Readonly<Record<string, StoredMyCharacterBuild>>, portraitId: string) {
   const target = targetByPortrait.get(portraitId);
   if (!target) return false;
+  if (builds[target.character.id]?.owned === false) return false;
   const saved = builds[target.character.id]?.ownedUniforms?.[target.ownershipKey];
   return typeof saved === 'boolean' ? saved : isRosterUniformOwned(getRosterForCharacter(target.character), target.uniform, target.index);
 }
@@ -89,6 +90,7 @@ export function withSeasonUniformOwned(builds: Readonly<Record<string, StoredMyC
     ...builds,
     [id]: {
       ...stored,
+      ...(owned && stored.owned === false ? { owned: true } : {}),
       ownedUniforms: { ...stored.ownedUniforms, [target.ownershipKey]: owned },
       ...(owned ? {} : { uniformRanks: { ...stored.uniformRanks, [target.ownershipKey]: [] } }),
     },

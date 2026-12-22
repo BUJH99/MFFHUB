@@ -1,166 +1,240 @@
 'use client';
 
 import Image from '@/components/ui/MffImage';
-import { Check, ChevronLeft, ChevronRight, CircleAlert, Gem, Search, SlidersHorizontal, UsersRound, X } from 'lucide-react';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import type { CatalogCharacter, CatalogUniform } from '@mff-data-hub/data';
-import type { UruSlotCounts } from '@/lib/myCharacterLedger';
-import type { MffAttributeIcon } from '@/lib/mffAttributeIcons';
-import { CardSelect, type CardSelectOption } from '@/components/ui/CardSelect';
-import { isDialogBackdropClick, openModalDialog, useModalDialog } from '@/lib/useModalDialog';
-import { artifactSixStarIconSrc, iso8SetColor, tierIconOptions, typeEnhancementTone, uruOptionFor } from '@/lib/myCharacterBuild';
+import { ArrowDown, Check, ChevronDown, ChevronUp, CircleAlert, RotateCcw, Search, SlidersHorizontal, UsersRound, X } from 'lucide-react';
+import { Fragment, memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { catalogCharacters, type CatalogCharacter } from '@mff-data-hub/data';
+import { PageHero } from '@/components/ui/PageHero';
+import { portraitFallback } from '@/lib/imageFallback';
+import { filterIconGroups, getMffAttributeIcon, normalizeAttributeKey, type AttributeFilterKey } from '@/lib/mffAttributeIcons';
+import {
+  createEmptyFilters, ctpBaseOptions, ctpBaseValueFor, ctpGradeForValue, ctpOptionForValue, getMyCharacterLevelCap, highestUniformRank, iso8SetColor, iso8SetOptionFor, iso8SetOptions,
+  maxEliteGearLevel, tierIconOptions, typeEnhancementTone, ultimateObeliskOption, uruOptionFor, type MyCharacterBuild,
+} from '@/lib/myCharacterBuild';
+import {
+  buildType, buildUniform, equippedUruCount, getCharacterTraitGroups, ledgerGaps, listLedgerCharacters, ownedUniformCount, selectedBuildUniformIndex, unequippedCtp,
+  type LedgerColumn, type LedgerFilters, type LedgerSort,
+} from '@/lib/myCharacterLedger';
+import { isDialogBackdropClick, useModalDialog } from '@/lib/useModalDialog';
+import { uruPresetParts } from '@/lib/uruPresets';
+import { CharacterFieldEditor, ledgerUniforms } from './MyCharacterEditors';
 import styles from './MyCharactersLedger.module.css';
 
-export type LedgerSort = 'name' | 'growth' | 'uru' | 'catalog';
-export type LedgerTypeFilter = 'all' | 'Combat' | 'Blast' | 'Speed' | 'Universal';
-
-export type LedgerRow = {
-  character: CatalogCharacter;
-  uniform?: CatalogUniform;
-  type: { key: string; label: string; iconSrc?: string };
-  tier: string;
-  level: number;
-  typeEnhancement: number;
-  artifactStars: number;
-  artifactOwned: boolean;
-  ctp: { name: string; iconSrc?: string; grade?: 'normal' | 'mighty' | 'brilliant' };
-  iso8: { value: string; label: string; shortLabel: string };
-  uru: UruSlotCounts;
-  uruSlots: readonly string[];
-  uniformOwned: number;
-  uniformTotal: number;
-  uniformRank?: { label: string; color: string };
-  /** Every appearance in catalog order, for the icon strip on roomy screens. */
-  uniforms: LedgerUniform[];
-  selectedUniformIndex: number;
-  /** Species, gender and side icons shown beside the name and type; abilities and instinct have their own columns. */
-  traits: MffAttributeIcon[];
-  abilities: MffAttributeIcon[];
-  instinct?: MffAttributeIcon;
-};
-
-export type LedgerUniform = { key: string; name: string; imageUrl?: string; base: boolean; owned: boolean; rank?: { label: string; color: string } };
-
 type Props = {
-  rows: LedgerRow[];
-  selectedId?: string;
-  onSelect: (id: string) => void;
-  editor: ReactNode;
-  query: string;
-  onQueryChange: (query: string) => void;
-  tierFilter: string;
-  onTierFilterChange: (tier: string) => void;
-  typeFilter: LedgerTypeFilter;
-  onTypeFilterChange: (type: LedgerTypeFilter) => void;
-  typeOptions: { value: Exclude<LedgerTypeFilter, 'all'>; label: string; iconSrc?: string }[];
-  todoOnly: boolean;
-  onTodoOnlyChange: (value: boolean) => void;
-  sort: LedgerSort;
-  onSortChange: (sort: LedgerSort) => void;
-  moreFilters: ReactNode;
-  activeMoreFilters: boolean;
-  onResetFilters: () => void;
-  summary: { owned: number; total: number; tier4: number; uruFull: number; artifactMax: number; uniforms: number; uniformTotal: number };
-  page: number;
-  pageCount: number;
-  pageSize: number;
-  onPageChange: (page: number) => void;
-  onPageSizeChange: (size: number) => void;
+  builds: ReadonlyMap<string, MyCharacterBuild>;
+  owned: ReadonlySet<string>;
+  /** Changes when builds are loaded from outside this page, which re-sorts the list. */
+  revision: number;
   saveState: 'loading' | 'saved' | 'error';
-  openEditorToken?: number;
-  onEditorRequestHandled?: () => void;
+  onChange: (id: string, patch: Partial<MyCharacterBuild>) => void;
+  /** Captures the saved build; the returned function puts exactly that back. */
+  onCapture: (id: string) => () => void;
+  onRetrySave: () => void;
+  onSelect?: (id: string) => void;
+  openId?: string;
+  openToken?: number;
+  onOpenHandled?: () => void;
 };
 
-const gradeLabels = { normal: '일반', mighty: '강력', brilliant: '찬란' } as const;
-const sortOptions: CardSelectOption[] = [
-  { value: 'name', label: '이름순' },
-  { value: 'growth', label: '성장순' },
-  { value: 'uru', label: '우루 적은 순' },
-  { value: 'catalog', label: '도감순' },
+const columns: { key: LedgerColumn; label: string; wide?: true }[] = [
+  { key: 'all', label: '캐릭터' }, { key: 'instinct', label: '천성' }, { key: 'growth', label: '성장' }, { key: 'elite', label: '엘리트', wide: true }, { key: 'artifact', label: '아티팩트' },
+  { key: 'ctp', label: 'CTP' }, { key: 'iso', label: 'ISO-8', wide: true }, { key: 'uru', label: '우루' }, { key: 'uniform', label: '유니폼', wide: true },
 ];
-const pageSizeOptions: CardSelectOption[] = [10, 20, 50].map((size) => ({ value: String(size), label: String(size) }));
-/** Uniform strip geometry: 30px icons on a 34px step after a 44px count. */
+const editorTitles: Record<LedgerColumn, string> = { all: '전체 편집', instinct: '천성', growth: '성장', elite: '성장', artifact: '아티팩트', ctp: 'CTP', iso: 'ISO-8', uru: '우루', uniform: '유니폼' };
+const typeOptions = ['Combat', 'Blast', 'Speed', 'Universal'].map((value) => { const icon = getMffAttributeIcon(value, 'type'); return { value, label: icon?.label ?? value, iconSrc: icon?.src }; });
+const characterById = new Map(catalogCharacters.map((character) => [character.id, character]));
+const uniformTotal = catalogCharacters.reduce((sum, character) => sum + character.uniforms.filter((uniform) => !uniform.baseCharacter).length, 0);
+const noFilters = (): LedgerFilters => ({ scope: 'all', query: '', tier: 'all', type: 'all', gap: '', ctp: '', iso: '', traits: createEmptyFilters() });
+const undoVisibleMs = 8000;
+/** Uniform strip: 30px icons on a 34px step after the count and the base uniform's divider. */
 const uniformStep = 34;
-const uniformCountWidth = 44;
-const minUniformStrip = 4;
-const tier4Icon = tierIconOptions.find((option) => option.value === 'T4')!.iconSrc;
-const uruSummaryIcon = uruOptionFor('normal:energy-attack').iconSrc!;
+const uniformCountWidth = 58;
+const none = <em className={styles.none}>–</em>;
+const rowOf = (board: HTMLElement | null, id: string) => board?.querySelector<HTMLElement>(`[data-character-id="${CSS.escape(id)}"]`);
+const isPhone = () => window.matchMedia('(max-width: 767px)').matches;
 
-export function CharacterEditorDialog({ label, title, onClose, children, testId, className }: { label: string; title?: ReactNode; onClose: () => void; children: ReactNode; testId?: string; className?: string }) {
-  const dialogRef = useModalDialog();
-  return <dialog ref={dialogRef} aria-label={label} className={`${styles.modal} ${className ?? ''}`} data-testid={testId} onCancel={(event) => { event.stopPropagation(); onClose(); }} onClose={(event) => event.stopPropagation()} onClick={(event) => { if (isDialogBackdropClick(event)) onClose(); }}><div className={styles.modalHeader}><h3>{title ?? label}</h3><button type="button" aria-label={`${label} 닫기`} onClick={onClose}><X size={18} /></button></div>{children}</dialog>;
+/** When space runs out the heaviest uniforms stay, still in the usual order; one place is left for the +N button. */
+function fitUniforms<T>(uniforms: T[], fit: number, weight: (uniform: T) => number) {
+  if (uniforms.length <= fit) return uniforms;
+  const kept = new Set([...uniforms].sort((a, b) => weight(b) - weight(a)).slice(0, fit - 1));
+  return uniforms.filter((uniform) => kept.has(uniform));
 }
 
-/** Twenty uru icons in four groups of five, as the game lays out the slots. */
-export function UruGroups({ slots, size, testId, label }: { slots: readonly string[]; size: 'row' | 'panel'; testId?: string; label: string }) {
-  return <div className={styles.uruGroups} data-size={size} data-testid={testId} role="img" aria-label={label}>
-    {[0, 1, 2, 3].map((group) => <span key={group} className={styles.uruGroup}>
-      {slots.slice(group * 5, group * 5 + 5).map((slot, offset) => {
-        const option = uruOptionFor(slot);
-        return <span key={offset} className={styles.uruCell} data-kind={option.kind} title={`${group * 5 + offset + 1}번 · ${option.kind === 'none' ? '빈 칸' : option.name}`}>
-          {option.iconSrc ? <Image src={option.iconSrc} alt="" width={28} height={28} unoptimized /> : null}
-        </span>;
+type OpenEditor = { id: string; column: LedgerColumn; uniformKey?: string; sheet: boolean; reveal?: boolean };
+type RowProps = {
+  character: CatalogCharacter; build: MyCharacterBuild; owned: boolean; openColumn?: LedgerColumn; uniformFit: number;
+  onOpen: (id: string, column: LedgerColumn, uniformKey?: string) => void;
+};
+
+/** One character; every value is a button that opens its own small editor. */
+const LedgerRow = memo(function LedgerRow({ character, build, owned, openColumn, uniformFit, onOpen }: RowProps) {
+  const uniform = buildUniform(character, build);
+  const mainIndex = selectedBuildUniformIndex(character, build.selectedUniformKey);
+  const traits = getCharacterTraitGroups(character, uniform);
+  const abilities = traits.find((group) => group.key === 'ability')?.icons ?? [];
+  const instinct = traits.find((group) => group.key === 'instinct')?.icons[0];
+  const levelCap = getMyCharacterLevelCap(build.tier);
+  const ctpBase = ctpBaseValueFor(build.ctp);
+  const ctp = ctpOptionForValue(ctpBase);
+  const ctpGrade = ctpGradeForValue(build.ctp);
+  const uru = equippedUruCount(build);
+  const iso = iso8SetOptionFor(build.iso8Set);
+  const uniforms = ledgerUniforms(character);
+  const uniformCount = uniforms.filter((item) => !item.baseCharacter).length;
+  const uniformsOwned = owned ? ownedUniformCount(character, build) : 0;
+  const shown = fitUniforms(uniforms, uniformFit, (item) => item.baseCharacter ? 3 : !owned ? 0 : item.index === mainIndex ? 2 : build.ownedUniforms[item.key] ? 1 : 0);
+  const tierIcon = tierIconOptions.find((option) => option.value === build.tier)?.iconSrc;
+  const cell = (column: LedgerColumn, value: string, children: ReactNode, wide = false) =>
+    <button type="button" className={`${styles.cell} ${wide ? styles.wide : ''}`} data-cell={column} data-open={openColumn === column || undefined} aria-haspopup="dialog"
+      aria-label={`${character.name} ${editorTitles[column]} 편집 · ${value}`} onClick={() => onOpen(character.id, column)}>{children}</button>;
+
+  return <li className={styles.row} data-character-id={character.id} data-owned={owned} data-active={openColumn ? true : undefined} style={{ '--type-tone': typeEnhancementTone(buildType(character, build)) } as CSSProperties}>
+    <button type="button" className={`${styles.cell} ${styles.who}`} data-cell="all" data-open={openColumn === 'all' || undefined} aria-haspopup="dialog" aria-label={`${character.name} 전체 편집 · ${owned ? '보유' : '미보유'}`} title={[character.name, uniform?.name].filter(Boolean).join(' · ')} onClick={() => onOpen(character.id, 'all')}>
+      <Image src={uniform?.imageUrl ?? character.imageUrl} data-fallback={character.imageUrl} alt="" width={38} height={38} unoptimized onError={portraitFallback} />
+      <span><strong>{character.name}</strong><span className={styles.traits}>{traits.filter((group) => group.key !== 'ability' && group.key !== 'instinct').flatMap((group) => group.icons.map((icon) => <Image key={`${group.key}:${icon.key}`} src={icon.src} alt={icon.label} title={`${group.label} · ${icon.label}`} width={16} height={16} unoptimized />))}</span></span>
+    </button>
+    <span className={styles.abilities}>{abilities.map((icon) => <Image key={icon.key} src={icon.src} alt={icon.label} title={`능력 · ${icon.label}`} width={21} height={21} unoptimized />)}</span>
+    <span className={styles.instinct} title={instinct ? `천성 · ${instinct.label}` : undefined}>{instinct ? <><Image src={instinct.src} alt={instinct.label} width={22} height={22} unoptimized /><small aria-hidden="true">{instinct.label}</small></> : none}</span>
+    {cell('growth', owned ? `${build.tier} 레벨 ${build.level} 타입 강화 ${build.typeEnhancement}` : '미보유', owned ? <>
+      {tierIcon ? <Image src={tierIcon} alt="" title={build.tier} width={25} height={25} unoptimized /> : null}
+      <span className={styles.level} title={`타입 강화 ${build.typeEnhancement}/6`}><b data-max={build.level >= levelCap || undefined}>{build.level}</b><span className={styles.steps}>{[1, 2, 3, 4, 5, 6].map((step) => <i key={step} data-on={step <= build.typeEnhancement || undefined} />)}</span></span>
+    </> : none)}
+    {cell('elite', owned && build.eliteGearUnlocked ? `엘리트 장비 ${build.eliteGearLevel}` : '엘리트 장비 없음', owned && build.eliteGearUnlocked ? <b data-max={build.eliteGearLevel >= maxEliteGearLevel || undefined}>{build.eliteGearLevel}</b> : none, true)}
+    {cell('artifact', build.artifactStars ? `${build.artifactStars}성` : build.artifactOwned ? '보유 · 등급 미입력' : '없음', build.artifactStars || build.artifactOwned ? <>
+      {character.artifact?.imageUrl ? <Image src={character.artifact.imageUrl} alt="" width={26} height={26} unoptimized /> : null}<b data-max={build.artifactStars === 6 || undefined}>{build.artifactStars ? `${build.artifactStars}★` : '보유'}</b>
+    </> : none)}
+    {cell('ctp', owned ? ctpOptionForValue(build.ctp).label : '미보유', owned && ctpBase !== unequippedCtp ? <>
+      <Image src={ctp.iconSrc} alt="" width={28} height={28} unoptimized />
+      <span className={styles.ctpName} data-grade={ctpGrade}>{ctpGrade === 'normal' ? null : <small>{ctpGrade === 'mighty' ? '강력' : '찬란'}</small>}{ctpBase === ultimateObeliskOption.value ? '오벨' : ctp.label}</span>
+    </> : none)}
+    {cell('iso', owned ? iso.label : '미보유', owned ? <span className={styles.isoTag} title={iso.label}><i style={{ background: iso8SetColor(build.iso8Set) }} />{iso.shortLabel}</span> : none, true)}
+    {cell('uru', `${owned ? uru : 0}/${build.uruSlots.length}칸`, owned && uru ? <>
+      <b className={styles.count} data-max={uru === build.uruSlots.length || undefined}>{uru}</b>
+      <span className={styles.recipe}>{uruPresetParts(build.uruSlots).slice(0, 4).map(([value, count]) => { const option = uruOptionFor(value); return option.iconSrc ? <span key={value} title={`${option.name} ×${count}`}><Image src={option.iconSrc} alt="" width={20} height={20} unoptimized /><small>{count}</small></span> : null; })}</span>
+    </> : none)}
+    <div className={`${styles.uniformCell} ${styles.wide}`} data-open={openColumn === 'uniform' || undefined}>
+      <button type="button" className={styles.uniformCount} data-cell="uniform" aria-haspopup="dialog" aria-label={`${character.name} 유니폼 편집 · ${uniformsOwned}/${uniformCount} 보유`} onClick={() => onOpen(character.id, 'uniform')}>{uniformCount ? <><b data-max={uniformsOwned === uniformCount || undefined}>{uniformsOwned}</b><small>/{uniformCount}</small></> : none}</button>
+      {/* The icons are pointer shortcuts; the count button opens the same editor from the keyboard. */}
+      {shown.map((item) => {
+        const has = owned && Boolean(item.baseCharacter || build.ownedUniforms[item.key]);
+        const rank = has && !item.baseCharacter ? highestUniformRank(build.uniformRanks[item.key]) : undefined;
+        return <button key={item.key} type="button" tabIndex={-1} aria-hidden="true" className={styles.uniformIcon} data-owned={has} data-main={(owned && item.index === mainIndex) || undefined} data-base={item.baseCharacter || undefined} style={rank ? { '--rank': rank.color } as CSSProperties : undefined} title={`${item.name}${item.baseCharacter ? ' · 기본' : ''} · ${has ? rank?.label ?? '보유' : '미보유'}`} onClick={() => onOpen(character.id, 'uniform', item.key)}><Image src={item.imageUrl ?? character.imageUrl} data-fallback={character.imageUrl} alt="" width={30} height={30} unoptimized onError={portraitFallback} /></button>;
       })}
-    </span>)}
+      {uniforms.length > shown.length ? <button type="button" tabIndex={-1} aria-hidden="true" className={styles.moreUniforms} onClick={() => onOpen(character.id, 'uniform')}>+{uniforms.length - shown.length}</button> : null}
+    </div>
+  </li>;
+});
+
+type EditorCardProps = {
+  open: OpenEditor; character: CatalogCharacter; build: MyCharacterBuild; owned: boolean;
+  onChange: (patch: Partial<MyCharacterBuild>) => void; onClose: (refocus?: boolean) => void; onPrevious?: () => void; onNext?: () => void;
+};
+
+function EditorCard({ open, character, build, owned, onChange, onClose, onPrevious, onNext }: EditorCardProps) {
+  const done = () => onClose(true);
+  return <>
+    <header>
+      <Image src={buildUniform(character, build)?.imageUrl ?? character.imageUrl} data-fallback={character.imageUrl} alt="" width={26} height={26} unoptimized onError={portraitFallback} />
+      <strong>{character.name}</strong><small>{editorTitles[open.column]}</small>
+      <span>
+        <button type="button" aria-label="이전 캐릭터" title="이전 캐릭터" disabled={!onPrevious} onClick={onPrevious}><ChevronUp size={16} /></button>
+        <button type="button" aria-label="다음 캐릭터" title="다음 캐릭터" disabled={!onNext} onClick={onNext}><ChevronDown size={16} /></button>
+        <button type="button" aria-label="편집 닫기" title="닫기" onClick={done}><X size={16} /></button>
+      </span>
+    </header>
+    <div className={styles.popBody} key={character.id}><CharacterFieldEditor column={open.column} uniformKey={open.uniformKey} character={character} build={build} owned={owned} onChange={onChange} onDone={done} /></div>
+  </>;
+}
+
+/** Desktop editor: floats beside the pressed cell, so the table never moves. */
+function EditorPopover({ boardRef, ...props }: EditorCardProps & { boardRef: RefObject<HTMLDivElement | null> }) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState<CSSProperties>({ visibility: 'hidden' });
+  const { open, onClose } = props;
+
+  useLayoutEffect(() => {
+    const board = boardRef.current;
+    const box = boxRef.current;
+    const row = rowOf(board, open.id);
+    const cell = row?.querySelector<HTMLElement>(`[data-cell="${open.column}"]`);
+    if (!board || !box || !row || !cell) return undefined;
+    if (open.reveal) row.scrollIntoView({ block: 'center' });
+    const locate = () => {
+      const area = board.getBoundingClientRect();
+      const target = cell.getBoundingClientRect();
+      const headerBottom = board.querySelector('[data-ledger-head]')?.getBoundingClientRect().bottom ?? 0;
+      const above = target.bottom + 6 + box.offsetHeight > window.innerHeight - 8 && target.top - box.offsetHeight - 6 > headerBottom;
+      setPlace({ left: Math.max(8, Math.min(target.left - area.left, area.width - box.offsetWidth - 8)), top: above ? target.top - area.top - box.offsetHeight - 6 : target.bottom - area.top + 6 });
+    };
+    locate();
+    window.addEventListener('resize', locate);
+    return () => window.removeEventListener('resize', locate);
+  }, [boardRef, open.id, open.column, open.reveal]);
+
+  // Runs after the box is visible; a hidden element cannot take focus.
+  const placed = place.visibility !== 'hidden';
+  useEffect(() => { if (placed) boxRef.current?.focus({ preventScroll: true }); }, [placed, open.column]);
+
+  useEffect(() => {
+    const pressOutside = (event: PointerEvent) => {
+      if (event.target instanceof Element && !boxRef.current?.contains(event.target) && !event.target.closest('[data-cell], [data-ledger-status]')) onClose();
+    };
+    const pressEscape = (event: KeyboardEvent) => { if (event.key === 'Escape' && !document.querySelector('dialog[open]')) onClose(true); };
+    document.addEventListener('pointerdown', pressOutside);
+    document.addEventListener('keydown', pressEscape);
+    return () => { document.removeEventListener('pointerdown', pressOutside); document.removeEventListener('keydown', pressEscape); };
+  }, [onClose]);
+
+  return <div ref={boxRef} tabIndex={-1} className={styles.pop} data-column={open.column} style={place} role="dialog" aria-label={`${props.character.name} ${editorTitles[open.column]} 편집`} data-testid="my-character-editor"><EditorCard {...props} /></div>;
+}
+
+/** Phone editor: a modal sheet from the bottom with every field. */
+function EditorSheet(props: EditorCardProps) {
+  const dialogRef = useModalDialog({ restoreFocusPreventScroll: true });
+  const close = () => props.onClose();
+  return <dialog ref={dialogRef} className={`${styles.pop} ${styles.sheet}`} data-column="all" aria-label={`${props.character.name} 편집`} data-testid="my-character-editor"
+    onCancel={(event) => { if (event.target === event.currentTarget) { event.preventDefault(); close(); } }} onClick={(event) => { if (isDialogBackdropClick(event)) close(); }}><EditorCard {...props} /></dialog>;
+}
+
+type FilterPatch = (patch: Partial<LedgerFilters>) => void;
+
+function DetailFilters({ filters, onChange }: { filters: LedgerFilters; onChange: FilterPatch }) {
+  const toggleTrait = (group: AttributeFilterKey, value: string) => {
+    const same = (item: string) => normalizeAttributeKey(item) === normalizeAttributeKey(value);
+    const current = filters.traits[group];
+    onChange({ traits: { ...filters.traits, [group]: current.some(same) ? current.filter((item) => !same(item)) : [...current, value] } });
+  };
+  return <div id="my-ledger-more-filters" className={styles.more} data-testid="my-character-trait-filters">
+    <div><span>CTP</span><div>{ctpBaseOptions.filter((option) => option.value !== unequippedCtp).map((option) => <button key={option.value} type="button" data-testid={`my-character-filter-ctp-${option.value}`} aria-pressed={filters.ctp === option.value} aria-label={option.label} title={option.label} onClick={() => onChange({ ctp: filters.ctp === option.value ? '' : option.value })}><Image src={option.iconSrc} alt="" width={22} height={22} unoptimized /></button>)}</div></div>
+    <div><span>ISO-8</span><div>{iso8SetOptions.map((option) => <button key={option.value} type="button" data-text aria-pressed={filters.iso === option.value} aria-label={option.label} title={option.label} onClick={() => onChange({ iso: filters.iso === option.value ? '' : option.value })}><i style={{ background: iso8SetColor(option.value) }} />{option.shortLabel}</button>)}</div></div>
+    {filterIconGroups.filter((group) => group.key !== 'type').map((group) => <div key={group.key} data-wide={group.key === 'ability' || undefined}><span>{group.label}</span><div>
+      {group.options.map((option) => <button key={option.key} type="button" data-testid={`filter-${group.key}-${normalizeAttributeKey(option.key)}`} aria-pressed={filters.traits[group.key].some((item) => normalizeAttributeKey(item) === normalizeAttributeKey(option.key))} aria-label={option.label} title={option.label} onClick={() => toggleTrait(group.key, option.key)}><Image src={option.src} alt="" width={20} height={20} unoptimized /></button>)}
+    </div></div>)}
   </div>;
 }
 
-/** Every uniform as an icon: owned in colour with its rank ring, missing in grey, the representative underlined. */
-function UniformStrip({ row, fit }: { row: LedgerRow; fit: number }) {
-  const shown = row.uniforms.length > fit ? row.uniforms.slice(0, Math.max(1, fit - 1)) : row.uniforms;
-  const hidden = row.uniforms.length - shown.length;
-  return <span className={styles.uniformStrip}>
-    <span className={styles.uniformCount} data-empty={row.uniformTotal === 0 || undefined}>{row.uniformTotal ? <><strong>{row.uniformOwned}</strong>/{row.uniformTotal}</> : '기본'}</span>
-    <span className={styles.uniformIcons} role="list" aria-label={`유니폼 보유 ${row.uniformOwned}/${row.uniformTotal}`}>
-      {shown.map((uniform, index) => <span key={uniform.key} role="listitem" className={styles.uniformIcon}
-        data-state={uniform.base ? 'base' : uniform.owned ? 'owned' : 'missing'} data-selected={index === row.selectedUniformIndex || undefined}
-        style={uniform.rank ? { '--rank': uniform.rank.color } as CSSProperties : undefined}
-        title={`${uniform.name} · ${uniform.base ? '기본 외형' : uniform.owned ? uniform.rank?.label ?? '보유' : '미보유'}${index === row.selectedUniformIndex ? ' · 대표' : ''}`}>
-        {uniform.imageUrl ? <Image src={uniform.imageUrl} alt="" width={30} height={30} unoptimized /> : <i>{uniform.name.slice(0, 1)}</i>}
-      </span>)}
-      {hidden ? <span className={styles.uniformMore} title={row.uniforms.slice(shown.length).map((uniform) => uniform.name).join(' · ')}>+{hidden}</span> : null}
-    </span>
-  </span>;
-}
-
-/** Type enhancement as a six-step track tinted with the character type colour. */
-export function TypeEnhancementTrack({ value, type, compact = false }: { value: number; type: string; compact?: boolean }) {
-  const tone = typeEnhancementTone(type);
-  return <span className={styles.enhTrack} data-compact={compact || undefined} style={{ '--type-tone': tone } as CSSProperties} title={`타입 강화 ${value}/6`}>
-    <span aria-hidden="true">{[1, 2, 3, 4, 5, 6].map((step) => <i key={step} data-on={step <= value || undefined} />)}</span>
-    <b data-zero={value === 0 || undefined}>+{value}</b>
-  </span>;
-}
-
-export function MyCharactersLedger(props: Props) {
+export function MyCharactersLedger({ builds, owned, revision, saveState, onChange, onCapture, onRetrySave, onSelect, openId, openToken = 0, onOpenHandled }: Props) {
+  const [filters, setFilters] = useState(noFilters);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [mobileEditorOpen, setMobileEditorOpen] = useState(false);
-  const [narrow, setNarrow] = useState(false);
-  const [uniformFit, setUniformFit] = useState(0);
-  const filterRef = useRef<HTMLDivElement>(null);
-  const uniformHeadRef = useRef<HTMLTableCellElement>(null);
-  const editorRef = useRef<HTMLDialogElement>(null);
-  const desktopEditorRef = useRef<HTMLElement>(null);
-  const selectedRow = props.rows.find((row) => row.character.id === props.selectedId);
+  const [sort, setSort] = useState<LedgerSort>({ column: 'growth', descending: true });
+  const [open, setOpen] = useState<OpenEditor | null>(null);
+  const [undo, setUndo] = useState<{ id: string; label: string; restore: () => void; at: number } | null>(null);
+  const [uniformFit, setUniformFit] = useState(9);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const uniformHeadRef = useRef<HTMLButtonElement>(null);
+  const live = useRef({ builds, owned, onCapture, onChange, onSelect, ready: false });
+  live.current = { builds, owned, onCapture, onChange, onSelect, ready: saveState !== 'loading' };
+  const change: FilterPatch = (patch) => setFilters((current) => ({ ...current, ...patch }));
+  const deferredFilters = useDeferredValue(filters);
 
-  useEffect(() => {
-    const media = window.matchMedia('(max-width: 1279px)');
-    const update = () => setNarrow(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
+  // Order and membership are fixed until a filter, the sort or the loaded data changes, so an edited row never jumps away or disappears.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const list = useMemo(() => listLedgerCharacters(live.current.builds, live.current.owned, deferredFilters, sort), [deferredFilters, sort, revision]);
 
   useEffect(() => {
     const head = uniformHeadRef.current;
     if (!head) return undefined;
-    // The uniform column widens with the roster; fit as many icons as it holds.
-    const measure = () => {
-      const style = getComputedStyle(head);
-      const inner = head.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-      const fit = Math.floor((inner - uniformCountWidth + 4) / uniformStep);
-      setUniformFit(fit >= minUniformStrip ? fit : 0);
-    };
+    const measure = () => setUniformFit(Math.max(2, Math.floor((head.clientWidth - uniformCountWidth) / uniformStep)));
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(head);
@@ -168,155 +242,106 @@ export function MyCharactersLedger(props: Props) {
   }, []);
 
   useEffect(() => {
-    if (!filterOpen) return;
-    const dismiss = (event: PointerEvent) => {
-      if (event.target instanceof Node && !filterRef.current?.contains(event.target)) setFilterOpen(false);
+    if (!undo) return undefined;
+    const timer = window.setTimeout(() => setUndo(null), undoVisibleMs);
+    return () => window.clearTimeout(timer);
+  }, [undo]);
+
+  useEffect(() => {
+    if (!openToken || !openId || saveState === 'loading') return;
+    if (characterById.has(openId)) setOpen({ id: openId, column: 'all', sheet: isPhone(), reveal: true });
+    onOpenHandled?.();
+  }, [openId, openToken, onOpenHandled, saveState]);
+
+  const edit = useCallback((id: string, label: string, patch: Partial<MyCharacterBuild>) => {
+    if (!live.current.ready) return;
+    const restore = live.current.onCapture(id);
+    // Repeated edits of the same thing undo together, back to the first value.
+    setUndo((current) => ({ id, label, restore: current?.id === id && current.label === label ? current.restore : restore, at: Date.now() }));
+    live.current.onChange(id, patch);
+  }, []);
+  const openCell = useCallback((id: string, column: LedgerColumn, uniformKey?: string) => {
+    if (!live.current.ready) return;
+    live.current.onSelect?.(id);
+    setOpen((current) => current && current.id === id && current.column === column && current.uniformKey === uniformKey ? null : { id, column: isPhone() ? 'all' : column, uniformKey, sheet: isPhone() });
+  }, []);
+  const openRef = useRef(open);
+  openRef.current = open;
+  const close = useCallback((refocus = false) => {
+    const current = openRef.current;
+    setOpen(null);
+    if (current && refocus) rowOf(boardRef.current, current.id)?.querySelector<HTMLElement>(`[data-cell="${current.column}"]`)?.focus({ preventScroll: true });
+  }, []);
+
+  const openIndex = open ? list.findIndex((character) => character.id === open.id) : -1;
+  const moveTo = (index: number) => {
+    const target = openIndex >= 0 ? list[index] : undefined;
+    if (!open || !target) return undefined;
+    return () => {
+      rowOf(boardRef.current, target.id)?.scrollIntoView({ block: 'nearest' });
+      onSelect?.(target.id);
+      setOpen({ id: target.id, column: open.column, sheet: open.sheet });
     };
-    document.addEventListener('pointerdown', dismiss);
-    return () => document.removeEventListener('pointerdown', dismiss);
-  }, [filterOpen]);
-
-  const mobileEditorActive = narrow && mobileEditorOpen && Boolean(props.editor);
-  useEffect(() => {
-    const dialog = editorRef.current;
-    // The dialog stays mounted on narrow screens; open it only while an editor is active.
-    if (!mobileEditorActive || !dialog) return undefined;
-    return openModalDialog(dialog);
-  }, [mobileEditorActive]);
-
-  const handledOpenTokenRef = useRef(0);
-  const onEditorRequestHandledRef = useRef(props.onEditorRequestHandled);
-  onEditorRequestHandledRef.current = props.onEditorRequestHandled;
-
-  useEffect(() => {
-    if (!props.openEditorToken || props.openEditorToken === handledOpenTokenRef.current) return;
-    handledOpenTokenRef.current = props.openEditorToken;
-    const isNarrow = typeof window !== 'undefined' ? window.matchMedia('(max-width: 1279px)').matches : narrow;
-    if (isNarrow) {
-      setNarrow(true);
-      setMobileEditorOpen(true);
-    } else {
-      desktopEditorRef.current?.focus({ preventScroll: false });
-    }
-    onEditorRequestHandledRef.current?.();
-  }, [props.openEditorToken, narrow]);
-
-  const selectRow = (id: string) => {
-    props.onSelect(id);
-    if (narrow) setMobileEditorOpen(true);
   };
-  const pageNumbers = Array.from({ length: Math.min(5, props.pageCount) }, (_, index) =>
-    Math.max(0, Math.min(props.page - 2, props.pageCount - 5)) + index);
-  const { summary } = props;
+  const moveBetweenCells = (event: ReactKeyboardEvent) => {
+    const step = { ArrowDown: [1, 0], ArrowUp: [-1, 0], ArrowRight: [0, 1], ArrowLeft: [0, -1] }[event.key];
+    const cell = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-cell]') : null;
+    const row = cell?.closest('[data-character-id]');
+    if (!step || !cell || !row) return;
+    event.preventDefault();
+    const cells = [...row.querySelectorAll<HTMLElement>('[data-cell]')].filter((item) => item.offsetParent);
+    const target = step[0] ? (step[0] > 0 ? row.nextElementSibling : row.previousElementSibling)?.querySelector<HTMLElement>(`[data-cell="${cell.dataset.cell}"]`) : cells[cells.indexOf(cell) + step[1]];
+    if (!target) return;
+    target.focus({ preventScroll: true });
+    target.closest('[data-character-id]')?.scrollIntoView({ block: 'nearest' });
+  };
 
-  return (
-    <section className={styles.ledger} aria-label="나의 캐릭터" data-testid="my-character-ledger">
-      <header className={styles.heading}>
-        <div className={styles.title}>
-          <span className={styles.titleIcon}><UsersRound size={22} aria-hidden="true" /></span>
-          <div>
-            <h2>나의 캐릭터</h2>
-            <span className={styles.saveState} data-state={props.saveState} role="status">
-              {props.saveState === 'saved' ? <Check size={14} aria-hidden="true" /> : props.saveState === 'error' ? <CircleAlert size={14} aria-hidden="true" /> : null}
-              {props.saveState === 'loading' ? '불러오는 중' : props.saveState === 'error' ? '저장 실패 · 다시 시도' : '자동 저장'}
-            </span>
+  const summary = useMemo(() => {
+    const mine = catalogCharacters.filter((character) => owned.has(character.id)).map((character) => ({ character, build: builds.get(character.id)! }));
+    const count = (test: (build: MyCharacterBuild, character: CatalogCharacter) => boolean) => mine.filter(({ build, character }) => test(build, character)).length;
+    return {
+      owned: mine.length, tier4: count((build) => build.tier === 'T4'), artifactMax: count((build) => build.artifactStars === 6), uruFull: count((build) => equippedUruCount(build) === build.uruSlots.length),
+      uniforms: mine.reduce((sum, { character, build }) => sum + ownedUniformCount(character, build), 0),
+      gaps: ledgerGaps.map((gap) => ({ ...gap, count: count(gap.test) })),
+    };
+  }, [builds, owned]);
+  const total = catalogCharacters.length;
+  const detailCount = Object.values(filters.traits).flat().length + Number(Boolean(filters.ctp)) + Number(Boolean(filters.iso));
+  const openCharacter = open ? characterById.get(open.id) : undefined;
+  const editor = open && openCharacter ? {
+    open, character: openCharacter, build: builds.get(open.id)!, owned: owned.has(open.id), onClose: close, onPrevious: moveTo(openIndex - 1), onNext: moveTo(openIndex + 1),
+    onChange: (patch: Partial<MyCharacterBuild>) => edit(open.id, patch.owned === undefined ? `${editorTitles[open.column]} 변경` : patch.owned ? '보유' : '보유 해제', patch),
+  } : null;
+
+  return <section className={styles.page} aria-label="나의 캐릭터" data-testid="my-character-ledger">
+    <PageHero icon={<UsersRound />} title="나의 캐릭터" metrics={[
+      { label: '보유', value: summary.owned, unit: `/ ${total}` }, { label: 'T4', value: summary.tier4 }, { label: '아티팩트 6★', value: summary.artifactMax }, { label: '우루 20칸', value: summary.uruFull }, { label: '유니폼', value: summary.uniforms, unit: `/ ${uniformTotal}` },
+    ]} />
+    <div className={styles.board} ref={boardRef} aria-busy={saveState === 'loading'}>
+      <div className={styles.sticky} data-ledger-head>
+        <div className={styles.tools}>
+          <div className={`${styles.segment} ${styles.scope}`} role="group" aria-label="보유 여부">
+            {([['all', '전체', total], ['owned', '보유', summary.owned], ['missing', '미보유', total - summary.owned]] as const).map(([value, label, count]) => <button key={value} type="button" aria-pressed={filters.scope === value} onClick={() => change({ scope: value })}>{label}<small>{count}</small></button>)}
           </div>
+          <label className={styles.search}><Search size={16} aria-hidden="true" /><input value={filters.query} onChange={(event) => change({ query: event.currentTarget.value })} placeholder="캐릭터·유니폼 검색" aria-label="나의 캐릭터 검색" />{filters.query ? <button type="button" aria-label="검색어 지우기" onClick={() => change({ query: '' })}><X size={15} /></button> : null}</label>
+          <div className={`${styles.segment} ${styles.icons}`} data-show={filterOpen || undefined} role="group" aria-label="티어 필터"><button type="button" aria-pressed={filters.tier === 'all'} onClick={() => change({ tier: 'all' })}>전체</button>
+            {tierIconOptions.map((option) => <button key={option.value} type="button" data-testid={`my-character-filter-tier-${option.value}`} aria-label={option.value} title={option.value} aria-pressed={filters.tier === option.value} onClick={() => change({ tier: option.value })}><Image src={option.iconSrc} alt="" width={21} height={21} unoptimized /></button>)}</div>
+          <div className={`${styles.segment} ${styles.icons}`} data-show={filterOpen || undefined} role="group" aria-label="타입 필터"><button type="button" aria-pressed={filters.type === 'all'} onClick={() => change({ type: 'all' })}>전체</button>
+            {typeOptions.map((option) => <button key={option.value} type="button" data-testid={`my-character-filter-type-${option.value}`} aria-label={option.label} title={option.label} aria-pressed={filters.type === option.value} onClick={() => change({ type: option.value })}>{option.iconSrc ? <Image src={option.iconSrc} alt="" width={19} height={19} unoptimized /> : option.label}</button>)}</div>
+          <button type="button" className={styles.filterButton} aria-label="상세 필터" title="상세 필터" aria-expanded={filterOpen} aria-controls="my-ledger-more-filters" data-active={detailCount > 0 || undefined} onClick={() => setFilterOpen(!filterOpen)}><SlidersHorizontal size={17} aria-hidden="true" />{detailCount ? <b>{detailCount}</b> : null}</button>
+          <div className={styles.gaps} role="group" aria-label="보유 캐릭터 중 부족한 항목"><span>부족</span>
+            {summary.gaps.map((gap) => <button key={gap.key} type="button" aria-pressed={filters.gap === gap.key} disabled={!gap.count && filters.gap !== gap.key} onClick={() => change({ gap: filters.gap === gap.key ? '' : gap.key })}>{gap.label}<b>{gap.count}</b></button>)}</div>
+          {filterOpen ? <DetailFilters filters={filters} onChange={change} /> : null}
         </div>
-        <dl className={styles.summary}>
-          <div><dt>보유</dt><dd>{summary.owned}<small> / {summary.total}</small></dd></div>
-          <div><dt><Image src={tier4Icon} alt="" width={16} height={16} unoptimized />T4</dt><dd>{summary.tier4}</dd></div>
-          <div><dt><Image src={uruSummaryIcon} alt="" width={16} height={16} unoptimized />우루 20칸</dt><dd>{summary.uruFull}</dd></div>
-          <div><dt><Image src={artifactSixStarIconSrc} alt="" width={16} height={16} unoptimized />아티팩트 6★</dt><dd>{summary.artifactMax}</dd></div>
-          <div><dt>유니폼</dt><dd>{summary.uniforms}<small> / {summary.uniformTotal}</small></dd></div>
-        </dl>
-      </header>
-      <div className={styles.workspace}>
-        <div className={styles.roster}>
-          <div className={styles.toolbar} ref={filterRef} onKeyDown={(event) => { if (event.key === 'Escape') setFilterOpen(false); }}>
-            <label className={styles.search}>
-              <Search size={16} aria-hidden="true" />
-              <input aria-label="나의 캐릭터 검색" placeholder="캐릭터·유니폼·아티팩트" value={props.query} onChange={(event) => props.onQueryChange(event.target.value)} />
-              {props.query ? <button type="button" aria-label="검색어 지우기" onClick={() => props.onQueryChange('')}><X size={15} /></button> : null}
-            </label>
-            <div className={styles.segment} role="group" aria-label="티어 필터">
-              <button type="button" aria-pressed={props.tierFilter === 'all'} onClick={() => props.onTierFilterChange('all')}>전체</button>
-              {tierIconOptions.map((option) => <button key={option.value} type="button" data-testid={`my-character-filter-tier-${option.value}`} aria-label={option.value} title={option.value} aria-pressed={props.tierFilter === option.value} onClick={() => props.onTierFilterChange(option.value)}><Image src={option.iconSrc} alt="" width={22} height={22} unoptimized /></button>)}
-            </div>
-            <div className={styles.segment} role="group" aria-label="타입 필터">
-              <button type="button" aria-pressed={props.typeFilter === 'all'} onClick={() => props.onTypeFilterChange('all')}>전체</button>
-              {props.typeOptions.map((option) => <button key={option.value} type="button" data-testid={`my-character-filter-type-${option.value}`} aria-label={option.label} title={option.label} aria-pressed={props.typeFilter === option.value} onClick={() => props.onTypeFilterChange(option.value)}>{option.iconSrc ? <Image src={option.iconSrc} alt="" width={20} height={20} unoptimized /> : option.label}</button>)}
-            </div>
-            <button type="button" className={styles.chip} aria-pressed={props.todoOnly} title="우루 20칸 미만 · 아티팩트 6★ 미만 · CTP 미장착" onClick={() => props.onTodoOnlyChange(!props.todoOnly)}><CircleAlert size={15} aria-hidden="true" />미완성</button>
-            <span className={styles.menuSelect} data-kind="sort"><CardSelect label="정렬" value={props.sort} options={sortOptions} variant="quality" menuMinWidth={136} onChange={(value) => props.onSortChange(value as LedgerSort)} /></span>
-            <button type="button" className={styles.moreFilters} aria-label="성장·장비 필터" title="특성 · CTP · 아티팩트 · ISO-8 필터" aria-expanded={filterOpen} aria-controls="my-ledger-more-filters" data-active={props.activeMoreFilters || undefined} onClick={() => setFilterOpen((open) => !open)}><SlidersHorizontal size={16} aria-hidden="true" /></button>
-            {filterOpen ? <div id="my-ledger-more-filters" className={styles.filterPopover} data-testid="my-character-trait-filters">
-              {props.moreFilters}
-              <div className={styles.filterActions}>
-                <button type="button" onClick={props.onResetFilters}>필터 초기화</button>
-                <button type="button" onClick={() => setFilterOpen(false)}>완료</button>
-              </div>
-            </div> : null}
-          </div>
-          <div className={styles.tableScroll} tabIndex={0} aria-label="캐릭터 목록 · 좁은 화면에서는 좌우로 스크롤" data-testid="my-character-table-scroll">
-            <table className={styles.table} data-testid="my-character-ledger-table">
-              <colgroup><col className={styles.characterCol} /><col className={styles.abilityCol} /><col className={styles.instinctCol} /><col className={styles.growthCol} /><col className={styles.artifactCol} /><col className={styles.gearCol} /><col className={styles.isoCol} /><col className={styles.uruCol} /><col className={styles.uniformCol} /></colgroup>
-              <thead><tr>
-                <th scope="col">캐릭터</th><th scope="col">능력</th><th scope="col">천성</th><th scope="col">성장</th><th scope="col">아티팩트</th><th scope="col">CTP</th><th scope="col">ISO-8</th><th scope="col">우루</th><th scope="col" ref={uniformHeadRef}>유니폼</th>
-              </tr></thead>
-              <tbody>{props.rows.map((row) => {
-                const tierIcon = tierIconOptions.find((option) => option.value === row.tier)?.iconSrc;
-                const portrait = row.uniform?.imageUrl ?? row.character.imageUrl;
-                const uniformName = !row.uniform || row.uniform.baseCharacter ? '기본 외형' : row.uniform.name;
-                return <tr key={row.character.id} data-character-id={row.character.id} data-selected={row.character.id === props.selectedId} onClick={() => selectRow(row.character.id)}>
-                  <th scope="row"><button type="button" className={styles.characterButton} aria-label={`${row.character.name} 빌드 편집`} aria-pressed={row.character.id === props.selectedId} onClick={(event) => { event.stopPropagation(); selectRow(row.character.id); }}>
-                    {portrait ? <Image src={portrait} alt="" width={40} height={40} unoptimized /> : <span className={styles.portraitEmpty} />}
-                    <span className={styles.characterText}>
-                      <span className={styles.characterName}><strong title={row.character.name}>{row.character.name}</strong>{row.type.iconSrc ? <Image src={row.type.iconSrc} alt={row.type.label} title={row.type.label} width={16} height={16} unoptimized /> : null}
-                        {row.traits.map((trait) => <Image key={`${trait.group}:${trait.key}`} className={styles.nameTrait} src={trait.src} alt={trait.label} title={trait.label} width={16} height={16} unoptimized />)}</span>
-                      <small>{uniformName}</small>
-                    </span>
-                  </button></th>
-                  <td>{row.abilities.length ? <span className={styles.abilities}>{row.abilities.map((ability) => <Image key={ability.key} src={ability.src} alt={ability.label} title={ability.label} width={20} height={20} unoptimized />)}</span> : <span className={styles.instinctNone}>—</span>}</td>
-                  <td>{row.instinct ? <span className={styles.instinct} data-instinct={row.instinct.key.toLowerCase()} title={`천성 · ${row.instinct.label}`}>
-                    <Image src={row.instinct.src} alt="" width={22} height={22} unoptimized /><span>{row.instinct.label}</span>
-                  </span> : <span className={styles.instinctNone} title="천성 정보 없음">—</span>}</td>
-                  <td><span className={styles.growth}>
-                    {tierIcon ? <Image src={tierIcon} alt={row.tier} title={row.tier} width={26} height={26} unoptimized /> : <b>{row.tier}</b>}
-                    <span><strong>Lv {row.level}</strong><TypeEnhancementTrack value={row.typeEnhancement} type={row.type.key} compact /></span>
-                  </span></td>
-                  <td><span className={styles.artifact} data-owned={row.artifactOwned}>
-                    {row.character.artifact?.imageUrl ? <Image src={row.character.artifact.imageUrl} alt="" width={28} height={28} unoptimized /> : null}
-                    <span>{row.artifactOwned ? row.artifactStars ? `${row.artifactStars}★` : '보유' : '없음'}</span>
-                  </span></td>
-                  <td><span className={styles.gear} data-testid={`my-ledger-gear-${row.character.id}`} data-on={Boolean(row.ctp.iconSrc)} title={row.ctp.name}>
-                    {row.ctp.iconSrc ? <Image src={row.ctp.iconSrc} alt="" width={28} height={28} unoptimized /> : null}
-                    <span data-grade={row.ctp.grade ?? 'none'}>{row.ctp.grade ? gradeLabels[row.ctp.grade] : row.ctp.iconSrc ? row.ctp.name : '없음'}</span>
-                  </span></td>
-                  <td><abbr className={styles.iso} title={row.iso8.label}><i style={{ background: iso8SetColor(row.iso8.value) }} />{row.iso8.shortLabel}</abbr></td>
-                  <td><UruGroups slots={row.uruSlots} size="row" testId={`my-ledger-uru-${row.character.id}`} label={`우루 ${row.uru.equipped} / 20 · 오축 ${row.uru.odin}개`} /></td>
-                  <td>{uniformFit ? <UniformStrip row={row} fit={uniformFit} /> : <span className={styles.uniform}>
-                    {row.uniform?.imageUrl ? <Image src={row.uniform.imageUrl} alt="" width={30} height={30} unoptimized /> : null}
-                    <span><strong>{row.uniformOwned}/{row.uniformTotal}</strong><small style={row.uniformRank ? { color: row.uniformRank.color } : undefined}>{row.uniformRank?.label ?? (row.uniform?.baseCharacter ? '기본' : row.uniforms[row.selectedUniformIndex]?.owned ? '보유' : '미보유')}</small></span>
-                  </span>}</td>
-                </tr>;
-              })}{props.rows.length === 0 ? <tr><td colSpan={9} className={styles.empty}>검색 결과 없음<button type="button" onClick={() => { props.onQueryChange(''); props.onResetFilters(); }}>검색·필터 초기화</button></td></tr> : null}</tbody>
-            </table>
-          </div>
-          <footer className={styles.pagination} data-testid="my-character-ledger-pagination">
-            <nav aria-label="캐릭터 목록 페이지">
-              <button type="button" aria-label="이전 페이지" disabled={props.page === 0} onClick={() => props.onPageChange(props.page - 1)}><ChevronLeft size={16} /></button>
-              {pageNumbers.map((page) => <button key={page} type="button" aria-label={`${page + 1}페이지`} aria-current={page === props.page ? 'page' : undefined} onClick={() => props.onPageChange(page)}>{page + 1}</button>)}
-              <button type="button" aria-label="다음 페이지" disabled={props.page >= props.pageCount - 1} onClick={() => props.onPageChange(props.page + 1)}><ChevronRight size={16} /></button>
-            </nav>
-            <span className={styles.pageSize}>페이지당<span className={styles.menuSelect} data-kind="page-size"><CardSelect label="페이지당 캐릭터 수" value={String(props.pageSize)} options={pageSizeOptions} variant="quality" menuMinWidth={72} onChange={(value) => props.onPageSizeChange(Number(value))} /></span></span>
-          </footer>
-        </div>
-        {!narrow ? <aside ref={desktopEditorRef} tabIndex={-1} className={styles.editor} aria-label="선택한 캐릭터 편집" data-testid="my-character-ledger-editor">{props.editor ?? <div className={styles.editorEmpty}><Gem size={28} /><p>목록에서 캐릭터 선택</p></div>}</aside> : null}
+        <div className={styles.head} role="group" aria-label="정렬">
+          {columns.map((column) => { const active = sort.column === column.key; return <Fragment key={column.key}>{column.key === 'instinct' ? <span data-head="ability">능력</span> : null}<button ref={column.key === 'uniform' ? uniformHeadRef : undefined} type="button" data-head={column.key} data-wide={column.wide} aria-pressed={active} aria-label={`${column.label} 정렬${active ? sort.descending ? ' · 내림차순' : ' · 오름차순' : ''}`} title={`${column.label} 정렬`} onClick={() => setSort({ column: column.key, descending: active ? !sort.descending : true })}>{column.label}{column.key === 'all' ? <b title="표시 중인 캐릭터">{list.length}</b> : null}{active ? <ArrowDown size={12} aria-hidden="true" data-up={!sort.descending || undefined} /> : null}</button></Fragment>; })}</div>
       </div>
-      {narrow ? <dialog ref={editorRef} className={styles.mobileEditor} aria-label={`${selectedRow?.character.name ?? '선택한 캐릭터'} 빌드 편집`} onCancel={(event) => { if (event.target === event.currentTarget) setMobileEditorOpen(false); }} onClose={(event) => { if (event.target === event.currentTarget) setMobileEditorOpen(false); }}>
-        <button type="button" className={styles.closeEditor} aria-label="캐릭터 편집 닫기" onClick={() => setMobileEditorOpen(false)}><X size={19} /></button>
-        <div className={styles.editor}>{props.editor}</div>
-      </dialog> : null}
-    </section>
-  );
+      {list.length ? <ul className={styles.rows} aria-label="캐릭터 목록" data-testid="my-character-ledger-table" onKeyDown={moveBetweenCells}>
+        {list.map((character) => <LedgerRow key={character.id} character={character} build={builds.get(character.id)!} owned={owned.has(character.id)} openColumn={open?.id === character.id ? open.column : undefined} uniformFit={uniformFit} onOpen={openCell} />)}
+      </ul> : <div className={styles.empty}><strong>검색 결과 없음</strong><button type="button" onClick={() => setFilters(noFilters())}>필터 초기화</button></div>}
+      {editor ? editor.open.sheet ? <EditorSheet {...editor} /> : <EditorPopover {...editor} boardRef={boardRef} /> : null}
+    </div>
+    {saveState === 'error' ? <div className={styles.toast} data-ledger-status data-error role="alert"><CircleAlert size={15} aria-hidden="true" /><span>저장 실패</span><button type="button" onClick={onRetrySave}>다시 시도</button></div>
+      : undo ? <div className={styles.toast} data-ledger-status role="status"><Check size={15} aria-hidden="true" /><span><b>{characterById.get(undo.id)?.name}</b> {undo.label} · 저장됨</span><button type="button" onClick={() => { undo.restore(); setUndo(null); }}><RotateCcw size={13} aria-hidden="true" />되돌리기</button></div> : null}
+  </section>;
 }

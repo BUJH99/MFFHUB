@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { artifactCatalog, artifactMemoMaxLength, artifactStatuses, getArtifactMemo, getArtifactRecord, updateArtifactMemo, updateArtifactRecord } from './artifactInventory';
 import { normalizeAnalysisRow } from './characterAnalysis';
-import { createEmptyMyRosterFilters, myBuildMatchesRosterFilters, normalizeMyBuild } from './myCharacterBuild';
+import { hasMyArtifact, normalizeMyBuild } from './myCharacterBuild';
 
 describe('artifact inventory', () => {
   it.each([
@@ -33,7 +33,7 @@ describe('artifact inventory', () => {
     const owned = updateArtifactRecord({ ctp: 'Rage' }, { grade: 0, status: 'owned' });
     const reloaded = JSON.parse(JSON.stringify(owned));
     expect(getArtifactRecord(entry, reloaded)).toEqual({ grade: 0, status: 'owned' });
-    expect(myBuildMatchesRosterFilters(normalizeMyBuild(entry.character, reloaded), { ...createEmptyMyRosterFilters(), artifact: ['owned'] })).toBe(true);
+    expect(hasMyArtifact(normalizeMyBuild(entry.character, reloaded))).toBe(true);
     expect(normalizeAnalysisRow(entry.character, reloaded).build.artifactStars).toBeNull();
 
     const graded = updateArtifactRecord(owned, { grade: 4, status: 'owned' });

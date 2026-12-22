@@ -257,6 +257,8 @@ export function buildAnalysisDataset(catalog: readonly CatalogCharacter[], store
     if (!character) { skipped.push({ key, reason: 'unmatched' }); continue; }
     if (!isRecord(raw) || !Object.keys(raw).some(field => buildFields.has(field))) { skipped.push({ key, reason: 'invalid' }); continue; }
     if (matched.has(character.id)) { skipped.push({ key, reason: 'duplicate' }); continue; }
+    // Unchecked in My Characters: the build is kept for later but no longer counts as owned.
+    if (raw.owned === false) { matched.add(character.id); continue; }
     rows.push(normalizeAnalysisRow(character, raw, key));
     matched.add(character.id);
   }

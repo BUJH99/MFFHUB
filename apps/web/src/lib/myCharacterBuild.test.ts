@@ -5,6 +5,7 @@ import {
   composeCtpValue,
   countUruStats,
   ctpBaseValueFor,
+  isMyCharacterOwned,
   ctpBaseOptions,
   ctpGradeForValue,
   ctpOptionForValue,
@@ -24,6 +25,13 @@ const character: CatalogCharacter = { id: 'test-build', name: 'Test', imageUrl: 
 afterEach(() => vi.unstubAllGlobals());
 
 describe('personal character build boundary', () => {
+  it('keeps an explicit ownership choice and treats older saved builds as owned', () => {
+    expect(isMyCharacterOwned(character)).toBe(false);
+    expect(isMyCharacterOwned(character, { tier: 'T1' })).toBe(true);
+    expect(isMyCharacterOwned(character, { tier: 'T1', owned: false })).toBe(false);
+    expect(normalizeMyBuild(character, { owned: false }).owned).toBe(false);
+    expect('owned' in normalizeMyBuild(character, { tier: 'T1' })).toBe(false);
+  });
   it('normalizes all growth bounds and preserves the selected appearance', () => {
     const saved = { tier: 'Native T4', level: 900, typeEnhancement: 10, eliteGearLevel: -4, artifactStars: 9, selectedUniformKey: '1:Uniform' };
     expect(normalizeMyBuild(character, saved)).toMatchObject({ tier: 'T4', level: 90, typeEnhancement: 6, eliteGearLevel: 0, artifactStars: 6, selectedUniformKey: '1:Uniform' });

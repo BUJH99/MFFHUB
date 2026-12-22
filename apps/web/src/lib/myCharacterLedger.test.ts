@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogCharacters } from '@mff-data-hub/data';
-import { countEquippedUru, getCharacterTraitGroups, ledgerCharacterMatchesFilters, selectedBuildUniformIndex } from './myCharacterLedger';
+import { isMyCharacterOwned, normalizeMyBuild, type StoredMyCharacterBuild } from './myCharacterBuild';
+import { countEquippedUru, getCharacterTraitGroups, ledgerCharacterMatchesFilters, listLedgerCharacters, selectedBuildUniformIndex, type LedgerFilters, type LedgerSort } from './myCharacterLedger';
 import type { AttributeFilterKey } from './mffAttributeIcons';
 
 const moonKnight = catalogCharacters.find((character) => character.id === 'moonknight')!;
@@ -58,5 +59,35 @@ describe('My Character ledger appearance traits', () => {
     expect(selectedBuildUniformIndex(moonKnight, '999:Blood Moon Knight')).toBe(index);
     expect(selectedBuildUniformIndex(moonKnight, '999:removed-uniform')).toBe(0);
     expect(selectedBuildUniformIndex(moonKnight)).toBe(0);
+  });
+});
+
+describe('My Character ledger list', () => {
+  const list = (stored: Record<string, StoredMyCharacterBuild>, patch: Partial<LedgerFilters> = {}, sort: LedgerSort = { column: 'growth', descending: true }) => listLedgerCharacters(
+    new Map(catalogCharacters.map((character) => [character.id, normalizeMyBuild(character, stored[character.id])])),
+    new Set(catalogCharacters.filter((character) => isMyCharacterOwned(character, stored[character.id])).map((character) => character.id)),
+    { scope: 'all', query: '', tier: 'all', type: 'all', gap: '', ctp: '', iso: '', traits: emptyFilters(), ...patch }, sort,
+  ).map((character) => character.id);
+
+  it('splits owned and missing without losing anyone', () => {
+    const owned = list({}, { scope: 'owned' });
+    const missing = list({}, { scope: 'missing' });
+    expect(owned.length + missing.length).toBe(catalogCharacters.length);
+    expect(list({})).toEqual([...owned, ...missing]);
+    const [first] = owned;
+    expect(list({ [first]: { owned: false } }, { scope: 'owned' })).not.toContain(first);
+    expect(list({ [missing[0]]: { owned: true } }, { scope: 'owned' })).toContain(missing[0]);
+  });
+  it('looks at owned characters only for tier and gap filters', () => {
+    const owned = list({}, { scope: 'owned' });
+    expect(list({}, { gap: 'uru' })).toEqual(owned);
+    expect(list({ [owned[0]]: { uruSlots: Array<string>(20).fill('normal:hp') } }, { gap: 'uru' })).not.toContain(owned[0]);
+    expect(list({}, { tier: 'T1' }).every((id) => owned.includes(id))).toBe(true);
+  });
+  it('sorts by instinct in one block each', () => {
+    const labels = list({}, { scope: 'owned' }, { column: 'instinct', descending: true }).map((id) => getCharacterTraitGroups(catalogCharacters.find((character) => character.id === id)!)[4].icons[0].label);
+    const blocks = labels.filter((label, index) => label !== labels[index - 1]);
+    expect(new Set(blocks).size).toBe(blocks.length);
+    expect(blocks[0]).toBe('정의');
   });
 });

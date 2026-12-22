@@ -937,7 +937,7 @@ ABX / ABL 조건표와 편성 화면.
 
 #### `apps/web/src/components/MyCharactersLedger.tsx`
 
-나의 캐릭터 목록과 편집 패널 연결.
+나의 캐릭터 전체 표, 필터, 칸별 편집 창. 칸별 입력 항목은 `MyCharacterEditors.tsx`, 불러오기와 자동 저장은 `EnhancedCharacterDB.tsx`.
 
 기존 커스텀 조합 추천 화면은 제거되었습니다. 공용 계산 로직은 `packages/core/src/optimizer.ts`에서 유지합니다.
 

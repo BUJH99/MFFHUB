@@ -13,7 +13,7 @@ export const TEST_ALIASES: Record<string, string[]> = {
   ],
   analysis: ["apps/web/src/lib/characterAnalysis", "apps/web/src/lib/analysisBoards", "apps/web/src/components/analysis", "apps/web/src/components/sections/AnalysisSection.test.ts"],
   catalog: ["packages/data/src/catalog.test.ts"],
-  "character-db": ["apps/web/src/components/EnhancedCharacterDB.test.ts", "apps/web/src/components/MyCharactersSection.test.ts", "apps/web/src/lib/characterCatalog.test.ts", "apps/web/src/lib/myCharacterBuild.test.ts", "apps/web/src/lib/myCharacterLedger.test.ts", "apps/web/src/lib/seasonUniforms.test.ts", "apps/web/src/components/sections/SeasonUniformSection.test.ts"],
+  "character-db": ["apps/web/src/components/EnhancedCharacterDB.test.ts", "apps/web/src/components/MyCharactersSection.test.ts", "apps/web/src/components/MyCharactersLedger.test.ts", "apps/web/src/lib/characterCatalog.test.ts", "apps/web/src/lib/myCharacterBuild.test.ts", "apps/web/src/lib/myCharacterLedger.test.ts", "apps/web/src/lib/seasonUniforms.test.ts", "apps/web/src/components/sections/SeasonUniformSection.test.ts"],
   cli: ["scripts/cli"],
   ops: ["scripts/cli/ops"],
   "character-names": ["packages/data/src/characterNames.test.ts"],
@@ -115,6 +115,8 @@ export const MAP_TOPICS: Record<string, { title: string; files: string[]; note?:
     title: "Character DB Matrix and My Characters",
     files: [
       "apps/web/src/components/EnhancedCharacterDB.tsx",
+      "apps/web/src/components/MyCharactersLedger.tsx",
+      "apps/web/src/components/MyCharacterEditors.tsx",
       "packages/data/src/catalog.ts",
       "apps/web/src/lib/catalogCharacterPicker.ts",
       "apps/web/src/lib/myCharacterBuild.ts",

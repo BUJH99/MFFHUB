@@ -18,8 +18,6 @@ export const myCharacterStorageKey = 'mff-data-hub:my-character-builds:v1';
 export const maxMyCharacterLevel = 90;
 export const maxEliteGearLevel = 200;
 
-export const uniformOwnershipPageSize = 6;
-
 /** Ranks in game order; colours follow the in-game grade palette (grey, green, blue, purple, orange, red). */
 export const uniformRankOptions = [
   { value: 'normal', label: '일반', color: '#475569' },
@@ -34,8 +32,6 @@ export const uniformRankOptions = [
 export function highestUniformRank(ranks: readonly string[] = []) {
   return [...uniformRankOptions].reverse().find((option) => ranks.includes(option.value));
 }
-
-export const artifactSixStarIconSrc = '/mff-assets/sheets/items/selector-6-star-artifact.png';
 
 const typeEnhancementTones: Record<string, string> = { Combat: '#c8424f', Blast: '#2f74c4', Speed: '#17806b', Universal: '#7d5fb0' };
 
@@ -168,22 +164,11 @@ export const ctpGradeOptions = [
 
 export type CtpBuildGrade = (typeof ctpGradeOptions)[number]['value'];
 
-export type CtpOption = { value: string; label: string; iconSrc: string };
-
-export const myArtifactFilterOptions = [
-  { value: 'owned', label: '보유' },
-  { value: 'missing', label: '미보유' },
-] as const;
-
 export type SelectedFilters = Record<AttributeFilterKey, string[]>;
 
-export type MyRosterFilters = {
-  tiers: string[];
-  ctp: string[];
-  artifact: string[];
-};
-
 export type MyCharacterBuild = {
+  /** Base uniform ownership, which is what makes a character owned; without it, `isMyCharacterOwned` decides. */
+  owned?: boolean;
   tier: string;
   level: number;
   typeEnhancement: number;
@@ -246,6 +231,11 @@ export function normalizeRosterKey(value = '') {
 
 export function getRosterForCharacter(character: CatalogCharacter): UserCharacter | undefined {
   return rosterByCharacterKey.get(normalizeRosterKey(character.id)) ?? rosterByCharacterKey.get(normalizeRosterKey(character.name));
+}
+
+/** An explicit choice wins; otherwise any saved build or the starting roster counts as owned. */
+export function isMyCharacterOwned(character: CatalogCharacter, stored?: StoredMyCharacterBuild) {
+  return typeof stored?.owned === 'boolean' ? stored.owned : Boolean(stored || getRosterForCharacter(character)?.owned);
 }
 
 export function normalizeMyTier(value?: string) {
@@ -419,6 +409,7 @@ export function normalizeMyBuild(character: CatalogCharacter, stored?: StoredMyC
   const levelCap = getMyCharacterLevelCap(tier);
 
   return {
+    ...(typeof stored?.owned === 'boolean' ? { owned: stored.owned } : {}),
     tier,
     level: clampInteger(stored?.level, Math.min(fallback.level, levelCap), 60, levelCap),
     typeEnhancement: clampInteger(stored?.typeEnhancement, fallback.typeEnhancement, 0, 6),
@@ -474,15 +465,6 @@ export function composeCtpValue(baseValue: string, grade: CtpBuildGrade) {
   return baseValue;
 }
 
-export function ctpGradeFrameClass(grade: CtpBuildGrade) {
-  const frames = {
-    normal: 'border-slate-200 bg-slate-50 shadow-sm',
-    mighty: 'border-blue-400 bg-blue-50 shadow-md ring-2 ring-blue-200',
-    brilliant: 'border-amber-400 bg-amber-50 shadow-lg ring-2 ring-amber-200',
-  };
-  return frames[grade];
-}
-
 export function createEmptyFilters(): SelectedFilters {
   return filterIconGroups.reduce((acc, group) => {
     acc[group.key] = [];
@@ -490,35 +472,6 @@ export function createEmptyFilters(): SelectedFilters {
   }, {} as SelectedFilters);
 }
 
-export function createEmptyMyRosterFilters() {
-  return {
-    tiers: [],
-    ctp: [],
-    artifact: [],
-  } as MyRosterFilters;
-}
-
-export function countMyRosterFilters(filters: MyRosterFilters) {
-  return filters.tiers.length + filters.ctp.length + filters.artifact.length;
-}
-
 export function hasMyArtifact(build: Pick<MyCharacterBuild, 'artifactStars' | 'artifactOwned'>) {
   return build.artifactStars > 0 || build.artifactOwned === true;
-}
-
-export function myBuildMatchesRosterFilters(build: MyCharacterBuild, filters: MyRosterFilters) {
-  const selectedTier = normalizeMyTier(build.tier);
-  if (filters.tiers.length > 0 && !filters.tiers.includes(selectedTier)) return false;
-
-  const selectedCtpBase = ctpBaseValueFor(build.ctp);
-  if (filters.ctp.length > 0 && !filters.ctp.includes(selectedCtpBase)) return false;
-
-  const artifactOwned = hasMyArtifact(build);
-  if (filters.artifact.length > 0) {
-    const matchesOwned = artifactOwned && filters.artifact.includes('owned');
-    const matchesMissing = !artifactOwned && filters.artifact.includes('missing');
-    if (!matchesOwned && !matchesMissing) return false;
-  }
-
-  return true;
 }

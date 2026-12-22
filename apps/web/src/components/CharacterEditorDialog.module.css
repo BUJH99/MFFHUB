@@ -1,0 +1,7 @@
+.modal { width: min(680px, calc(100vw - 28px)); max-height: calc(100dvh - 48px); padding: 20px; overflow: auto; border: 1px solid #dfe6eb; border-radius: 12px; color: #14191f; }
+.modal::backdrop { background: #11221e66; }
+.modalHeader { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.modalHeader h3 { font-size: 17px; font-weight: 800; }
+.modalHeader button { display: grid; place-items: center; padding: 6px; }
+.modal button:focus-visible { outline: 2px solid var(--mff-accent, #08694c); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .modal * { transition: none !important; } }
