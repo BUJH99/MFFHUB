@@ -255,7 +255,7 @@ describe('SkillRotationPanel states', () => {
     const base = { name: '원본 외형 이름', portraitId: 'base-portrait', baseCharacter: true };
     const baseView = panel(createEditor(), { uniform: base });
     expect(useCharacterRotations).toHaveBeenLastCalledWith(character.id, base);
-    expect(baseView.text()).toContain('기본 외형');
+    expect(baseView.text()).toContain('원본 외형 이름 · 기본');
     expect(baseView.text()).not.toContain(uniform.name);
   });
 

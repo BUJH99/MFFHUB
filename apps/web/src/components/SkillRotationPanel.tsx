@@ -241,7 +241,7 @@ export function SkillRotationPanel({ character, uniform, active }: { character: 
   const editor = useCharacterRotations(character.id, uniform);
   const panelRef = useRef<HTMLElement>(null);
   const [lane, setLane] = useState<LaneField>('normalRotation');
-  const appearanceName = uniform.baseCharacter ? '기본 외형' : uniform.name;
+  const appearanceName = uniform.baseCharacter ? `${uniform.name} · 기본` : uniform.name;
   const { draft } = editor;
   const hasContent = Boolean(editor.entry && [editor.entry.normalRotation, editor.entry.enhancedRotation, editor.entry.timingNotes].some((value) => value.trim()));
   const startEditing = () => {
