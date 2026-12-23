@@ -148,7 +148,7 @@ export const MAP_TOPICS: Record<string, { title: string; files: string[]; note?:
       "apps/web/src/components/ui/EffectIcons.tsx",
       "apps/web/src/components/ui/EffectIconReference.tsx",
     ],
-    note: "Original attribute icons come from effectAssets.ts and are cached by scripts/sync-web-assets.ts; other effects are asset-tone SVG tiles.",
+    note: "Original attribute icons come from effectAssets.ts and are cached by scripts/sync-web-assets.ts; other effects are drawn on a CSS tile coloured by effect category.",
   },
   rotation: {
     title: "Character guide skill rotation editor",

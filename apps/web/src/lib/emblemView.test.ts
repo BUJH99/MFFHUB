@@ -1,4 +1,5 @@
 import { emblemById, emblemCatalog } from '@mff-data-hub/data';
+import { art } from './effectParse';
 import { describe, expect, it } from 'vitest';
 import {
   emblemContentLabels, emblemDedicatedContent, emblemEffectIconHtml, emblemEffectTotals, emblemFx, emblemFxCounts, emblemShortBuff,
@@ -53,9 +54,10 @@ describe('emblem view helpers', () => {
     expect(sortEmblems(emblemCatalog, {}, 'rarity')[0].rarity).toBe('Mythic');
   });
 
-  it('draws effect icons with a vs disc or a change badge', () => {
-    expect(emblemEffectIconHtml('Decreases Basic Damage Received from Villains', 24, 't1')).toMatch(/<img src="[^"]+" alt="" width="12"/);
-    expect(emblemEffectIconHtml('Basic Damage Dealt to Boss Types', 24, 't2')).toContain('viewBox="0 0 12 12"');
-    expect(emblemEffectIconHtml('Instinct Attack', 24, 't3')).toContain('<svg');
+  it('draws effect icons with a vs disc or a damage mark', () => {
+    expect(emblemEffectIconHtml('Decreases Basic Damage Received from Villains', 24)).toMatch(/<img src="[^"]+" alt="" width="12"/);
+    expect(emblemEffectIconHtml('Basic Damage Dealt to Villains', 24)).toMatch(/<img [^>]+><svg/);
+    expect(emblemEffectIconHtml('Basic Damage Dealt to Boss Types', 24)).toContain(art('boss', 24));
+    expect(emblemEffectIconHtml('Instinct Attack', 24)).toContain('<svg');
   });
 });

@@ -5,7 +5,7 @@ import { defaultAnimateLayoutChanges, rectSwappingStrategy, SortableContext, sor
 import { CSS } from '@dnd-kit/utilities';
 import { Ban, Bookmark, Check, Crown, GripVertical, Plus } from 'lucide-react';
 import { useId, useState, type CSSProperties, type ReactNode } from 'react';
-import { EffectChip, TargetTag, TriggerTag } from '@/components/ui/EffectIcons';
+import { EffectChips, TargetTag, TriggerTag } from '@/components/ui/EffectIcons';
 import Image from '@/components/ui/MffImage';
 import type { CatalogCharacterPickerOption } from '@/lib/catalogCharacterPicker';
 import { portraitFallback } from '@/lib/imageFallback';
@@ -65,7 +65,7 @@ function EffectGroups({ groups, lead }: { groups: TeamEffectGroup[]; lead?: bool
   return <>{groups.map((group) => <span key={group.key} className={styles.effect}>
     {lead ? <Crown size={12} className={styles.effectCrown} aria-label="리더 효과" /> : null}
     <TargetTag target={group.target} />{group.trigger ? <TriggerTag trigger={group.trigger} /> : null}
-    {group.effects.map((effect, index) => <EffectChip key={`${effect.key}-${index}`} effect={effect} size="sm" />)}
+    <EffectChips effects={group.effects} size="sm" />
   </span>)}</>;
 }
 

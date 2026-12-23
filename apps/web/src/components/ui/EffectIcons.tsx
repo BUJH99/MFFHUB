@@ -1,7 +1,7 @@
 'use client';
 
 import type { CatalogCharacter, CatalogSkill, CatalogUniform } from '@mff-data-hub/data';
-import { useId } from 'react';
+import { Fragment } from 'react';
 import { translateMffEffectText } from '@/lib/mffTextKorean';
 import { C, E, art, cats, chip, glyph, iconTile, parseCatalogSkill, parseSkill, targetArt, targetKey, triggerKey, type ParsedEffect, type ParsedSkill, type SkillTarget, type SkillTrigger } from '@/lib/effectParse';
 import styles from './EffectIcons.module.css';
@@ -11,8 +11,8 @@ export type ChipSize = 'sm' | 'md' | 'lg';
 
 export const effectKeys = Object.keys(E).filter((key) => key !== 'etc');
 export const effectLabel = (key: string) => E[key]?.[0] ?? key;
-export const effectCategories = Object.entries(cats).map(([key, value]) => ({
-  key, label: value.label, effects: effectKeys.filter((effect) => E[effect][1] === key),
+export const effectCategories = Object.entries(cats).map(([key, label]) => ({
+  key, label, effects: effectKeys.filter((effect) => E[effect][1] === key),
 }));
 
 const parseCache = new Map<string, ParsedSkill>();
@@ -68,22 +68,16 @@ export function characterEffectIndex(character: CatalogCharacter) {
 /** Effect keys found in any uniform's leader, passive or uniform effect. */
 export const characterEffectKeys = (character: CatalogCharacter) => new Set(characterEffectIndex(character).keys());
 
-// Each icon gets its own SVG ids (gradient, glow) so a hidden copy elsewhere on the page never blanks it.
-const useArtId = () => `mffe${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-
 export function EffectArt({ effectKey, size = 20 }: { effectKey: string; size?: number }) {
-  const id = useArtId();
-  return <span className={styles.raw} aria-hidden="true" dangerouslySetInnerHTML={{ __html: art(effectKey, size, { id }) }} />;
+  return <span className={styles.raw} aria-hidden="true" dangerouslySetInnerHTML={{ __html: art(effectKey, size) }} />;
 }
 
 export function EffectTile({ effectKey, size = 22 }: { effectKey: string; size?: number }) {
-  const id = useArtId();
-  return <span className={styles.raw} role="img" aria-label={effectLabel(effectKey)} dangerouslySetInnerHTML={{ __html: iconTile(effectKey, size, id) }} />;
+  return <span className={styles.raw} role="img" aria-label={effectLabel(effectKey)} dangerouslySetInnerHTML={{ __html: iconTile(effectKey, size) }} />;
 }
 
 export function EffectChip({ effect, size = 'md', highlight = false }: { effect: ParsedEffect; size?: ChipSize; highlight?: boolean }) {
-  const id = useArtId();
-  return <span className={styles.raw} dangerouslySetInnerHTML={{ __html: chip(effect, size, { highlight, id }) }} />;
+  return <span className={styles.raw} dangerouslySetInnerHTML={{ __html: chip(effect, size, { highlight }) }} />;
 }
 
 export function EffectTiles({ keys, size = 22, max = 6 }: { keys: string[]; size?: number; max?: number }) {
@@ -96,18 +90,24 @@ export function EffectTiles({ keys, size = 22, max = 6 }: { keys: string[]; size
 
 const conditionGlyph = (name: keyof typeof C, size = 13) => <span className={styles.raw} aria-hidden="true" dangerouslySetInnerHTML={{ __html: glyph(C[name], size, 'currentColor', 2.2) }} />;
 
-/** Who receives the effect: the attribute's game icon (블래스트, 영웅 …) or a 자신 · 전체 팀원 · 적 tile. */
+/** Who receives the effect: the attribute's game icon (블래스트, 영웅 …) or a flat 자신 · 전체 팀원 · 적 mark. */
 export function TargetIcon({ target, size = 16 }: { target: SkillTarget; size?: number }) {
-  const id = useArtId();
-  return <span className={styles.raw} aria-hidden="true" dangerouslySetInnerHTML={{ __html: targetArt(target, size, id) }} />;
+  return <span className={styles.raw} aria-hidden="true" dangerouslySetInnerHTML={{ __html: targetArt(target, size) }} />;
 }
 
 export function TargetTag({ target, size = 16, label = true }: { target: SkillTarget; size?: number; label?: boolean }) {
-  const id = useArtId();
   return <span className={styles.target} data-target={target.kind} data-compact={label ? undefined : ''} title={target.label}>
-    <span className={styles.raw} aria-hidden="true" dangerouslySetInnerHTML={{ __html: targetArt(target, size, id) }} />
+    <span className={styles.raw} aria-hidden="true" dangerouslySetInnerHTML={{ __html: targetArt(target, size) }} />
     {label ? target.label : <span className={styles.srOnly}>{target.label}</span>}
   </span>;
+}
+
+/** Temporary effects that share a line: one hourglass in front replaces the one on every chip. */
+const sharesDuration = (effects: ParsedEffect[]) => effects.length > 1 && effects.every((effect) => effect.timed && !effect.dur);
+export function EffectChips({ effects, size = 'md', highlight = [] }: { effects: ParsedEffect[]; size?: ChipSize; highlight?: string[] }) {
+  const timed = sharesDuration(effects);
+  return <>{timed ? <span className={styles.cond}>{conditionGlyph('duration')}지속</span> : null}
+    {effects.map((effect, index) => <EffectChip key={`${effect.key}-${index}`} effect={timed ? { ...effect, timed: false } : effect} size={size} highlight={highlight.includes(effect.key)} />)}</>;
 }
 
 /** Activation condition chip; the source sentence shows on hover. */
@@ -141,13 +141,18 @@ export function targetGroups(effects: ParsedEffect[], byTrigger = false) {
 export function SkillEffects({ skill, size = 'md', highlight = [] }: { skill: ParsedSkill; size?: ChipSize; highlight?: string[] }) {
   const matched = skill.effects.filter((effect) => effect.key !== 'etc');
   const rest = skill.effects.filter((effect) => effect.key === 'etc' && !/\$\w+/.test(effect.raw ?? ''));
-  const chips = (effects: ParsedEffect[]) => effects.map((effect, index) => <EffectChip key={`${effect.key}-${index}`} effect={effect} size={size} highlight={highlight.includes(effect.key)} />);
   const grouped = !skill.target || !skill.trigger && matched.some((effect) => effect.when);
+  const groups = grouped ? targetGroups(matched, !skill.trigger) : [{ target: undefined, trigger: null, effects: matched }];
   return <span className={styles.chips}>
-    {!grouped ? chips(matched) : targetGroups(matched, !skill.trigger).map((group, index) => <span key={index} className={styles.group}>
-      {!skill.target && group.target ? <TargetTag target={group.target} size={size === 'lg' ? 18 : 16} /> : null}
-      {!skill.trigger && group.trigger ? <TriggerTag trigger={group.trigger} /> : null}{chips(group.effects)}
-    </span>)}
+    {groups.map((group, index) => {
+      const target = skill.target ? undefined : group.target;
+      const trigger = skill.trigger ? null : group.trigger;
+      const chips = <EffectChips effects={group.effects} size={size} highlight={highlight} />;
+      if (!target && !trigger && !sharesDuration(group.effects)) return <Fragment key={index}>{chips}</Fragment>;
+      return <span key={index} className={styles.group}>
+        {target ? <TargetTag target={target} size={size === 'lg' ? 18 : 16} /> : null}{trigger ? <TriggerTag trigger={trigger} /> : null}{chips}
+      </span>;
+    })}
     {rest.map((effect, index) => <span key={`etc-${index}`} className={styles.text}>{translateMffEffectText(effect.raw ?? '')}</span>)}
     {!matched.length && !rest.length ? <span className={styles.none}>—</span> : null}
   </span>;

@@ -3,7 +3,7 @@
 import { Crown, Plus, Search, X } from 'lucide-react';
 import { memo, useMemo, useRef, useState } from 'react';
 import { AbilityTraits } from '@/components/ui/CharacterTraits';
-import { EffectChip, SkillCondition, SkillEffects, TargetTag, TriggerTag, skillKinds, uniformSkills, type SkillKind } from '@/components/ui/EffectIcons';
+import { EffectChips, SkillCondition, SkillEffects, TargetTag, TriggerTag, skillKinds, uniformSkills, type SkillKind } from '@/components/ui/EffectIcons';
 import Image from '@/components/ui/MffImage';
 import { SwapList, useSwapItem } from '@/components/ui/SwapList';
 import shared from '@/components/WorldBossTeamPicker.module.css';
@@ -97,7 +97,7 @@ function TeamEffectRows({ groups }: { groups: TeamEffectGroup[] }) {
   return <>{groups.map((group) => <div key={group.key} className={shared.effectRow}>
     <TargetTag target={group.target} />
     {group.trigger ? <TriggerTag trigger={group.trigger} /> : null}
-    {group.effects.map((effect, index) => <EffectChip key={`${effect.key}-${index}`} effect={effect} size="sm" />)}
+    <EffectChips effects={group.effects} size="sm" />
   </div>)}</>;
 }
 

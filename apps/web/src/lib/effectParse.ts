@@ -1,5 +1,5 @@
-// Effect icon set (drawn for MFF skill text) + parser from catalog skill lines to icon chips.
-import { FAMILY, renderArt, renderImage, type EffectArtOptions, type EffectFamily } from './effectArt';
+// Effect names and icon chips + parser from catalog skill lines to icon chips.
+import { FAMILY, renderArt, renderImage, renderTarget, type EffectArtOptions, type EffectFamily } from './effectArt';
 import { effectAssetUrl } from './effectAssets';
 import { getMffAttributeIcon, normalizeAttributeKey } from './mffAttributeIcons';
 import { resolveMffImageUrl } from '@mff-data-hub/data/images';
@@ -33,136 +33,119 @@ export type ParsedSkill = {
 };
 
 export const cats = {
-  atk: { label: '공격', ink: '#c2410c', bg: '#fff1e8' },
-  crit: { label: '치명·관통', ink: '#a16207', bg: '#fdf6e0' },
-  spd: { label: '속도·쿨타임', ink: '#0f766e', bg: '#e5f5f2' },
-  def: { label: '방어', ink: '#1d4ed8', bg: '#eaf1ff' },
-  hp: { label: '생명력', ink: '#15803d', bg: '#e7f6ec' },
-  imm: { label: '면역·해제', ink: '#0e7490', bg: '#e3f4f7' },
-  deb: { label: '상태 이상', ink: '#be123c', bg: '#fdecef' },
-  ele: { label: '속성', ink: '#334155', bg: '#f1f4f8' },
+  atk: '공격',
+  crit: '치명·관통',
+  spd: '속도·쿨타임',
+  def: '방어',
+  hp: '생명력',
+  imm: '면역·해제',
+  deb: '상태 이상',
+  ele: '속성',
 };
 
-const shield = 'M12 3l7 3v5c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V6z';
-const heart = 'M12 20.5l-7.1-7.2A4.6 4.6 0 0 1 12 7.2a4.6 4.6 0 0 1 7.1 6.1z';
-const hourglass = '<path d="M5 3h10M5 21h10"/><path d="M7 3v3.2l3 2.8 3-2.8V3M7 21v-3.2l3-2.8 3 2.8V21"/>';
-const ring = '<circle cx="12" cy="12" r="8"/>';
-
-// key: [label, category, svg inner]
-export const E: Record<string, [string, keyof typeof cats, string]> = {
-  skill: ['스킬 피해', 'atk', '<path d="M12 3l2.1 6.9L21 12l-6.9 2.1L12 21l-2.1-6.9L3 12l6.9-2.1z"/>'],
-  bonus: ['추가 피해', 'atk', '<path d="M9 3.5l1.5 4.5 4.5 1.5-4.5 1.5L9 15.5 7.5 11 3 9.5 7.5 8z"/><path d="M18 13v8M14 17h8"/>'],
-  allAtk: ['모든 공격력', 'atk', '<path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4"/><path d="M14.5 6.5L18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4M7 17l-3 3"/>'],
-  phys: ['물리 공격력', 'atk', '<path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/>'],
-  energy: ['에너지 공격력', 'atk', `${ring}<path d="M13 6.5L9.5 12.5h4L11 17.5"/>`],
-  chain: ['연타 피해', 'atk', '<path d="M4 17l5-5-5-5"/><path d="M11 17l5-5-5-5"/><path d="M20 7v10"/>'],
-  faction: ['진영 피해', 'atk', '<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>'],
-  boss: ['보스 피해', 'atk', '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>'],
-  execute: ['HP 조건 피해', 'atk', ''],
-  critRate: ['치명타율', 'crit', `${ring}<path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>`],
-  gCrit: ['확정 치명타', 'crit', `${ring}<path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/>`],
-  critDmg: ['치명타 피해', 'crit', `${ring}<path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><path d="M12 8.5l1.1 2.4 2.4 1.1-2.4 1.1-1.1 2.4-1.1-2.4-2.4-1.1 2.4-1.1z"/>`],
-  ignDef: ['방어 무시', 'crit', `<path d="${shield}"/><path d="M12.5 3.2l-1.6 5 2.8 3-2.4 4.2 1 5.4"/>`],
-  ignDodge: ['회피 무시', 'crit', '<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2v2.2M12 19.8V22"/>'],
-  pierce: ['관통 피해', 'crit', '<path d="M2.5 12H18"/><path d="M14 7.5l4.5 4.5-4.5 4.5"/><path d="M9 3.5v5M9 15.5v5"/><path d="M21.5 8v8"/>'],
-  pen: ['무적·보호막 관통', 'crit', `<path d="${shield}" opacity="0.55"/><path d="M3.5 20.5l16-16"/><path d="M14 4h6v6"/>`],
-  allSpd: ['모든 속도', 'spd', '<path d="M12 14.5l4.2-4.2"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>'],
-  atkSpd: ['공격 속도', 'spd', '<path d="M20.5 3.5L10.5 13.5"/><path d="M16 3.5h4.5V8"/><path d="M8 11l5 5M9.5 14.5L5 19"/><path d="M2.5 8h4M2.5 4.5h6"/>'],
-  cooldown: ['쿨타임 감소', 'spd', `${hourglass}<path d="M19.5 9v10M16.5 16l3 3 3-3"/>`],
-  cdReset: ['쿨타임 초기화', 'spd', '<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5"/><path d="M3.5 3.5v5h5"/><path d="M12 8v4.5l3 1.8"/>'],
-  def: ['방어력', 'def', `<path d="${shield}"/>`],
-  dmgRed: ['받는 피해 감소', 'def', `<path d="${shield}"/><path d="M8.5 12h7"/>`],
-  superArmor: ['슈퍼 아머', 'def', '<path d="M8 3.5l4 2 4-2 4.5 3-2.5 5v7.5L12 21l-6-2v-7.5L3.5 6.5z"/><path d="M12 5.5V21"/>'],
-  dodge: ['회피율', 'def', '<path d="M10 4c3.4 0 6 3.6 6 8s-2.6 8-6 8"/><path d="M15 4c3.4 0 6 3.6 6 8s-2.6 8-6 8"/><path d="M2.5 8h5M2 12h6M2.5 16h5"/>'],
-  gDodge: ['확정 회피', 'def', '<path d="M14 4c3.4 0 6.5 3.6 6.5 8s-3.1 8-6.5 8"/><path d="M3 12.2l3.4 3.4L12.5 9"/>'],
-  barrier: ['보호막', 'def', '<path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 7l4.3 2.5v5L12 17l-4.3-2.5v-5z"/>'],
-  reflect: ['반사', 'def', '<path d="M4 3v18"/><path d="M21 6.5L9 12l12 5.5"/>'],
-  invincible: ['무적', 'def', `<path d="${shield}"/><path d="M12 7.5l1.3 2.7 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z"/>`],
-  resist: ['저항', 'def', `<path d="${shield}"/><path d="M8 12.5c1.3-1.4 2.7-1.4 4 0s2.7 1.4 4 0"/>`],
-  hp: ['HP', 'hp', `<path d="${heart}"/>`],
-  heal: ['회복', 'hp', `<path d="${heart}"/><path d="M12 10v5.5M9.3 12.8h5.4"/>`],
-  revive: ['부활', 'hp', '<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5"/><path d="M3.5 3.5v5h5"/><path d="M12 16.5l-2.8-2.8a1.9 1.9 0 0 1 2.8-2.6 1.9 1.9 0 0 1 2.8 2.6z"/>'],
-  undying: ['불사', 'hp', ''],
-  immune: ['피해 면역', 'imm', `<path d="${shield}"/><path d="M8.7 12l2.3 2.3 4.3-4.6"/>`],
-  cleanse: ['디버프 해제', 'imm', '<path d="M9.5 3l1.6 4.4L15.5 9l-4.4 1.6L9.5 15l-1.6-4.4L3.5 9l4.4-1.6z"/><path d="M17.5 13l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>'],
-  debuffDur: ['디버프 지속 감소', 'imm', `${hourglass}<path d="M16.5 12h6"/>`],
-  ccImmune: ['상태 이상 면역', 'imm', '<path d="M9 17H7.5a5 5 0 0 1 0-10H9"/><path d="M15 7h1.5a5 5 0 0 1 0 10H15"/><path d="M3 3l18 18"/>'],
-  buffUp: ['버프 강화', 'imm', `${ring}<path d="M12 16V8M8.7 11.3L12 8l3.3 3.3"/>`],
-  grant: ['효과 부여 · 원문 미공개', 'imm', `${ring}<path d="M12 7v10M7 12h10"/>`],
-  invisible: ['투명', 'imm', '<path d="M2 12s3.6-6 10-6c1.6 0 3 .4 4.2 1M22 12s-3.6 6-10 6c-1.6 0-3-.4-4.2-1"/><path d="M3.5 3.5l17 17"/>'],
-  ignRed: ['피해 감소 무시', 'crit', `<path d="${shield}"/><path d="M8.5 12h7"/><path d="M4 20L20 4"/>`],
-  vsDebuff: ['상태 이상 대상 피해', 'atk', '<path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M19 2.5c1.3 1.9 2.5 3.2 2.5 4.9a2.5 2.5 0 0 1-5 0c0-1.7 1.2-3 2.5-4.9z"/>'],
-  hit: ['추가 타격', 'atk', '<path d="M12 2.5l1.8 5.2 5.2-2.2-2.2 5.2 5.2 1.8-5.2 1.8 2.2 5.2-5.2-2.2L12 21.5l-1.8-5.2-5.2 2.2 2.2-5.2L2 11.5l5.2-1.8L5 4.5l5.2 2.2z"/>'],
-  durUp: ['지속 시간 증가', 'spd', `${hourglass}<path d="M19.5 9v7M16 12.5h7"/>`],
-  burn: ['화상', 'deb', ''],
-  shock: ['감전', 'deb', '<path d="M3 12h3l3-6 4 12 3-6h5"/>'],
-  stun: ['기절·마비', 'deb', '<circle cx="12" cy="14.5" r="6"/><path d="M6 3.5l.9 1.9 1.9.6-1.9.6L6 8.5l-.9-1.9L3.2 6l1.9-.6zM18 2.5l.8 1.6 1.7.5-1.7.5-.8 1.6-.8-1.6-1.7-.5 1.7-.5z"/>'],
-  silence: ['침묵', 'deb', '<path d="M20.5 12a8.5 8.5 0 0 1-12.3 7.6L3.5 20.5l1-4.6A8.5 8.5 0 1 1 20.5 12z"/><path d="M8.5 8.5l7 7"/>'],
-  snare: ['속박', 'deb', ''],
-  bleed: ['출혈', 'deb', '<path d="M9 3c2.2 3.1 4.2 5.3 4.2 8.2a4.2 4.2 0 0 1-8.4 0C4.8 8.3 6.8 6.1 9 3z"/><path d="M17.3 11c1.4 2 2.7 3.4 2.7 5.2a2.7 2.7 0 0 1-5.4 0c0-1.8 1.3-3.2 2.7-5.2z"/>'],
-  defDown: ['방어력 감소', 'deb', `<path d="${shield}"/><path d="M12 8.5v7M9 12.5l3 3 3-3"/>`],
-  atkDown: ['공격력 감소', 'deb', ''],
-  debuffUp: ['디버프 강화', 'deb', `${ring}<path d="M12 8v8M8.7 12.7L12 16l3.3-3.3"/>`],
-  buffDown: ['버프 약화', 'deb', `${ring}<path d="M8 12h8"/>`],
-  summon: ['소환', 'imm', '<circle cx="9" cy="8" r="3.2"/><path d="M3 20.5a6 6 0 0 1 12 0"/><path d="M16 5a3.2 3.2 0 0 1 0 6.3M17.5 14.6a6 6 0 0 1 3.5 5.9" stroke-dasharray="2.2 2.2"/>'],
-  flame: ['화염', 'ele', '<path d="M12 21.5c3.9 0 7-2.9 7-6.8 0-3.1-2-5-3.2-7.2-.8 1.8-1.8 2.8-3 3 .3-3.8-1.6-6.8-4-8.5.2 3.9-4 6.5-4 12.4 0 4 3.2 7.1 7.2 7.1z"/>'],
-  cold: ['냉기', 'ele', '<path d="M12 2v20M3.4 7l17.2 10M20.6 7L3.4 17"/><path d="M9.2 3.8L12 5.6l2.8-1.8M9.2 20.2L12 18.4l2.8 1.8"/>'],
-  lightning: ['전기', 'ele', '<path d="M13.5 2L4.5 14h7l-1 8 9-12h-7z"/>'],
-  poison: ['독', 'ele', '<path d="M12 3c3.1 4 6 7 6 11a6 6 0 0 1-12 0c0-4 2.9-7 6-11z"/><circle cx="10" cy="14.5" r="1.2"/><circle cx="14" cy="17" r="0.9"/>'],
-  mind: ['정신', 'ele', '<path d="M12 12a1.6 1.6 0 1 1 1.6 1.6A3.2 3.2 0 1 1 15.2 9a4.8 4.8 0 1 1-6.4 7.1A6.4 6.4 0 1 1 18.6 7"/>'],
-  allElem: ['모든 속성', 'ele', '<path d="M12 2.5l9 9.5-9 9.5L3 12z"/><path d="M12 2.5v19M3 12h18"/>'],
-  etc: ['기타', 'ele', '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>'],
+// key: [label, category]
+export const E: Record<string, [string, keyof typeof cats]> = {
+  skill: ['스킬 피해', 'atk'],
+  bonus: ['추가 피해', 'atk'],
+  allAtk: ['모든 공격력', 'atk'],
+  phys: ['물리 공격력', 'atk'],
+  energy: ['에너지 공격력', 'atk'],
+  chain: ['연타 피해', 'atk'],
+  faction: ['진영 피해', 'atk'],
+  boss: ['보스 피해', 'atk'],
+  execute: ['HP 조건 피해', 'atk'],
+  critRate: ['치명타율', 'crit'],
+  gCrit: ['확정 치명타', 'crit'],
+  critDmg: ['치명타 피해', 'crit'],
+  ignDef: ['방어 무시', 'crit'],
+  ignDodge: ['회피 무시', 'crit'],
+  pierce: ['관통 피해', 'crit'],
+  pen: ['무적·보호막 관통', 'crit'],
+  allSpd: ['모든 속도', 'spd'],
+  atkSpd: ['공격 속도', 'spd'],
+  cooldown: ['쿨타임 감소', 'spd'],
+  cdReset: ['쿨타임 초기화', 'spd'],
+  def: ['방어력', 'def'],
+  dmgRed: ['받는 피해 감소', 'def'],
+  superArmor: ['슈퍼 아머', 'def'],
+  dodge: ['회피율', 'def'],
+  gDodge: ['확정 회피', 'def'],
+  barrier: ['보호막', 'def'],
+  reflect: ['반사', 'def'],
+  invincible: ['무적', 'def'],
+  resist: ['저항', 'def'],
+  hp: ['HP', 'hp'],
+  heal: ['회복', 'hp'],
+  revive: ['부활', 'hp'],
+  undying: ['불사', 'hp'],
+  immune: ['피해 면역', 'imm'],
+  cleanse: ['디버프 해제', 'imm'],
+  debuffDur: ['디버프 지속 감소', 'imm'],
+  ccImmune: ['상태 이상 면역', 'imm'],
+  buffUp: ['버프 강화', 'imm'],
+  grant: ['효과 부여 · 원문 미공개', 'imm'],
+  invisible: ['투명', 'imm'],
+  ignRed: ['피해 감소 무시', 'crit'],
+  vsDebuff: ['상태 이상 대상 피해', 'atk'],
+  hit: ['추가 타격', 'atk'],
+  durUp: ['지속 시간 증가', 'spd'],
+  burn: ['화상', 'deb'],
+  shock: ['감전', 'deb'],
+  stun: ['기절·마비', 'deb'],
+  silence: ['침묵', 'deb'],
+  snare: ['속박', 'deb'],
+  bleed: ['출혈', 'deb'],
+  defDown: ['방어력 감소', 'deb'],
+  atkDown: ['공격력 감소', 'deb'],
+  debuffUp: ['디버프 강화', 'deb'],
+  buffDown: ['버프 약화', 'deb'],
+  summon: ['소환', 'imm'],
+  flame: ['화염', 'ele'],
+  cold: ['냉기', 'ele'],
+  lightning: ['전기', 'ele'],
+  poison: ['독', 'ele'],
+  mind: ['정신', 'ele'],
+  allElem: ['모든 속성', 'ele'],
+  etc: ['기타', 'ele'],
 };
 
 // Condition glyphs
 export const C = {
-  self: '<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
-  allies: '<circle cx="9" cy="8" r="3.6"/><path d="M2.5 20.5a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.6 3.6 0 0 1 0 7M17.6 14.3a6.5 6.5 0 0 1 3.9 6.2"/>',
   trigger: '<circle cx="12" cy="12" r="9"/><path d="M13 6.5l-3.5 6h4l-2 5"/>',
   cooldown: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M10 2h4"/>',
-  duration: hourglass.replace('M5 3h10M5 21h10', 'M6 3h12M6 21h12').replace(/M7 3v3\.2l3 2\.8 3-2\.8V3M7 21v-3\.2l3-2\.8 3 2\.8V21/, 'M8 3v3.5l4 3.5 4-3.5V3M8 21v-3.5l4-3.5 4 3.5V21'),
+  duration: '<path d="M6 3h12M6 21h12"/><path d="M8 3v3.5l4 3.5 4-3.5V3M8 21v-3.5l4-3.5 4 3.5V21"/>',
 };
 
 export const glyph = (inner: string, size = 16, color = 'currentColor', sw = 2) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 
-const catFamily: Record<keyof typeof cats, EffectFamily> = { atk: 'red', crit: 'red', spd: 'red', def: 'red', hp: 'red', imm: 'navy', deb: 'magenta', ele: 'purple' };
-/** Tile family: the status-ailment target damage icon shares the ailment burst. */
-export const effectFamily = (key: string): EffectFamily => (key === 'vsDebuff' ? 'magenta' : catFamily[E[key]?.[1] ?? 'ele']);
-export const effectInk = (key: string) => FAMILY[effectFamily(key)].ink;
-export const effectBg = (key: string) => FAMILY[effectFamily(key)].wash;
-export const art = (key: string, size = 20, opts: EffectArtOptions = {}) => renderArt(E[key] ? key : 'etc', size, effectFamily(key), opts);
+export const effectFamily = (key: string): EffectFamily => E[key]?.[1] ?? 'ele';
+export const art = (key: string, size = 20, { mark, family = effectFamily(key) }: EffectArtOptions = {}) => renderArt(key, size, family, mark);
 
 // One icon tile (no value).
-export const iconTile = (key: string, size = 22, id?: string) => `<span title="${E[key][0]}" style="display: inline-flex; flex: 0 0 auto">${art(key, size, { id })}</span>`;
+export const iconTile = (key: string, size = 22) => `<span title="${E[key][0]}" style="display: inline-flex; flex: 0 0 auto">${art(key, size)}</span>`;
 
-const fmtValue = (e: ParsedEffect) => e.v == null ? '' : e.unit === 'x' ? `${e.v}회` : e.unit === 's' ? `${e.v}초` : `<span>${e.v}<span style="margin-left: 1px; font-size: 0.74em; font-weight: 750; opacity: 0.75">%</span></span>`;
-const small = (text: string) => `<span style="font-size: 0.78em; font-weight: 750; opacity: 0.8">${text}</span>`;
+const fmtValue = (e: ParsedEffect) => e.v == null ? '' : e.unit === 'x' ? `${e.v}회` : e.unit === 's' ? `${e.v}초` : `<span>${e.v}<span style="margin-left: 1px; font-size: 0.76em; font-weight: 700">%</span></span>`;
+const small = (text: string) => `<span style="font-size: 0.8em; font-weight: 700">${text}</span>`;
 /** Korean name of an attribute icon filename (hero → 영웅, alien → 외계인). */
 export const attrLabel = (name: string) => getMffAttributeIcon(name)?.label ?? name;
 /** Effect name including its qualifiers, as read aloud. */
 export const effectTitle = (e: ParsedEffect) => `${e.vs && e.key === 'faction' ? `${attrLabel(e.vs)} 대상 피해` : E[e.key][0]}${e.vs && e.key !== 'faction' ? ` · ${attrLabel(e.vs)}` : ''}${e.sub ? ' · ' + E[e.sub][0] : ''}${e.note ? ` · ${e.note}` : ''}`;
 // Icon + value chip. size: 'sm' | 'md' | 'lg'
-export const chip = (e: ParsedEffect, size: 'sm' | 'md' | 'lg' = 'md', { highlight = false, id = `mffe-${e.key}` }: { highlight?: boolean; id?: string } = {}) => {
-  const s = { sm: [22, 16, 12, 4], md: [26, 19, 13, 5], lg: [32, 24, 15, 6] }[size];
-  const ink = effectInk(e.key);
+export const chip = (e: ParsedEffect, size: 'sm' | 'md' | 'lg' = 'md', { highlight = false }: { highlight?: boolean } = {}) => {
+  const [height, icon, font, gap] = { sm: [22, 18, 12, 4], md: [26, 22, 13, 5], lg: [32, 28, 15, 6] }[size];
+  const { ink, wash } = FAMILY[effectFamily(e.key)];
   const label = `${effectTitle(e)}${e.v != null ? ' ' + e.v + (e.unit === 'x' ? '회' : e.unit === 's' ? '초' : '%') : ''}${e.inst ? ` · 총 천성의 ${e.inst}% 추가` : ''}${e.cap ? ` · 최대 ${e.cap}%` : ''}${e.dur ? ` · ${e.dur}초` : ''}${e.chance ? ' · 확률' : ''}${e.timed ? ' · 지속 시간 동안' : ''}${(e.times ?? 0) > 1 ? ' ×' + e.times : ''}`;
-  // Damage against an attribute: that attribute's own icon carries the damage badge.
-  const main = e.vs && e.key === 'faction' ? renderImage(effectAssetUrl(e.vs), s[1], 'dmg') : art(e.key, s[1], { id });
-  const vs = e.vs && e.key !== 'faction' ? renderImage(effectAssetUrl(e.vs), s[1] - 3) : '';
-  const sub = e.sub ? `<span style="display: inline-grid; place-items: center">${art(e.sub, s[1] - 3, { badge: null, id: `${id}s` })}</span>` : '';
-  const note = e.note ? small(e.note) : '';
-  const scale = `${e.inst ? small(`+천성×${e.inst}%`) : ''}${e.cap ? small(`최대 ${e.cap}%`) : ''}`;
-  const times = (e.times ?? 0) > 1 ? `<span style="font-size: 0.8em; font-weight: 800; opacity: 0.75">×${e.times}</span>` : '';
-  const timed = e.timed || e.dur ? `<span title="지속 시간 동안" style="display: inline-flex; align-items: center; gap: 1px; margin-left: 1px; opacity: 0.7">${glyph(C.duration, s[1] - 5, 'currentColor', 2.4)}${e.dur ? small(`${e.dur}초`) : ''}</span>` : '';
-  const padRight = e.v == null && !sub && !vs && !note && !scale && !timed ? 3 : s[3] + 3;
-  return `<span title="${label}" aria-label="${label}" style="display: inline-flex; align-items: center; gap: ${s[3]}px; height: ${s[0]}px; padding: 0 ${padRight}px 0 3px; box-sizing: border-box; border-radius: ${Math.round(s[0] * 0.3)}px; background: ${effectBg(e.key)}; color: ${ink}; font-size: ${s[2]}px; font-weight: 850; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1;${e.chance ? ` outline: 1.5px dashed color-mix(in srgb, ${ink} 55%, transparent); outline-offset: -1.5px;` : ''}${highlight ? ` box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px ${ink};` : ''}">${main}${vs}${sub}${note}${fmtValue(e)}${scale}${times}${timed}</span>`;
+  // Damage against an attribute: that attribute's own icon carries the damage mark.
+  const main = e.vs && e.key === 'faction' ? renderImage(effectAssetUrl(e.vs), icon, 'burst') : art(e.key, icon);
+  const extra = `${e.vs && e.key !== 'faction' ? renderImage(effectAssetUrl(e.vs), icon) : ''}${e.sub ? art(e.sub, icon, { mark: null }) : ''}${e.note ? small(e.note) : ''}`;
+  const time = e.timed || e.dur ? `<span style="display: inline-flex; align-items: center; gap: 1px">${glyph(C.duration, icon - 7, 'currentColor', 2.6)}${e.dur ? small(`${e.dur}초`) : ''}</span>` : '';
+  const tail = `${e.inst ? small(`+천성×${e.inst}%`) : ''}${e.cap ? small(`최대 ${e.cap}%`) : ''}${(e.times ?? 0) > 1 ? small(`×${e.times}`) : ''}${time}`;
+  const padRight = e.v == null && !extra && !tail ? 2 : gap + 3;
+  return `<span title="${label}" aria-label="${label}" style="display: inline-flex; align-items: center; gap: ${gap}px; height: ${height}px; padding: 0 ${padRight}px 0 2px; box-sizing: border-box; border-radius: ${(icon * 0.14 + 3).toFixed(1)}px; background: ${wash}; color: ${ink}; font-size: ${font}px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1;${e.chance ? ` outline: 1.5px dashed ${ink}88; outline-offset: -1.5px;` : ''}${highlight ? ` box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px ${ink};` : ''}">${main}${extra}${fmtValue(e)}${tail}</span>`;
 };
 
-// Target icon: the attribute's own icon, else a neutral tile (자신 · 전체 팀원 · 적 · 소환체 · 미확인).
-const targetGlyph: Record<SkillTarget['kind'], string> = { self: 'tSelf', all: 'tAll', attr: 'tAll', enemy: 'tEnemy', summon: 'summon', unknown: 'tUnknown' };
-export const targetArt = (target: SkillTarget, size = 16, id?: string) => target.icon
-  ? renderImage(resolveMffImageUrl(target.icon), size)
-  : renderArt(targetGlyph[target.kind], size, 'slate', { badge: null, id: id ?? `mfft-${target.kind}` });
+/** Receiver icon: the attribute's own icon, else a flat mark in the tag's ink so it never reads as an effect. */
+export const targetArt = (target: SkillTarget, size = 16) => target.icon ? renderImage(resolveMffImageUrl(target.icon), size) : renderTarget(target.kind, size - 2);
 export const targetKey = (target?: SkillTarget) => (target ? `${target.kind}:${target.label}` : '');
 
 // ---------------------------------------------------------------- parser

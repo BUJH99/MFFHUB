@@ -2,7 +2,7 @@ import { resolveMffImageUrl, thanosvibsAttributeIconUrl } from '@mff-data-hub/da
 
 /** Effect keys drawn with the game's own attribute icon (filename without extension). */
 export const EFFECT_ASSET: Partial<Record<string, string>> = {
-  phys: 'strong', energy: 'energyprojection', def: 'durability', heal: 'healing', allSpd: 'fastmovement',
+  phys: 'strong', energy: 'energyprojection',
   burn: 'buff_burn', shock: 'buff_shock', stun: 'buff_paralyze', silence: 'buff_silence', snare: 'buff_snare',
   flame: 'flame', cold: 'chill', lightning: 'shock', poison: 'poison', mind: 'mind',
 };

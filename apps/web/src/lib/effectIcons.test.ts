@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { BADGE } from './effectArt';
+import { FAMILY, MARK } from './effectArt';
 import { EFFECT_ASSET, effectAssetNames, effectAssetSource, effectAssetUrl } from './effectAssets';
 import { catalogCharacters } from '@mff-data-hub/data';
 import { resolveMffImageUrl } from '@mff-data-hub/data/images';
 import { catalogArtifactSkillLine, catalogArtifactStars, catalogTeamEffects } from './characterCatalog';
-import { E, art, chip, effectFamily, parseCatalogSkill, parseSkill, parseTargets } from './effectParse';
+import { E, art, cats, chip, effectFamily, parseCatalogSkill, parseSkill, parseTargets } from './effectParse';
 
 const cached = /^\/mff-assets\/cache\/[0-9a-f]{24}\.(?:png|webp)$/;
 const norm = (line: string) => line.replace(/\\n|\r?\n/g, ' | ');
@@ -22,24 +22,27 @@ describe('effect icons from game assets', () => {
     for (const key of Object.keys(EFFECT_ASSET)) expect(E[key], key).toBeDefined();
   });
 
-  it('draws the original icon where it exists and an asset-tone tile elsewhere', () => {
+  it('draws the original icon where it exists and a coloured tile elsewhere', () => {
     expect(art('phys', 24)).toContain(`<img src="${effectAssetUrl('strong')}"`);
-    const tile = art('critDmg', 24, { id: 'a1' });
-    expect(tile).toContain('id="a1b"');
-    expect(tile).toContain('fill="url(#a1b)"');
+    const tile = art('critDmg', 24);
+    expect(tile).toContain(FAMILY.crit.core);
     expect(tile).not.toContain('<img');
-    expect(art('skill', 24, { id: 'a2' })).toContain('#ffc861');
-    expect(art('skill', 24, { id: 'a3', badge: null })).not.toContain('#ffc861');
+    expect(art('cooldown', 24)).not.toBe(art('cooldown', 24, { mark: null }));
   });
 
-  it('groups tiles into the asset colour families', () => {
-    expect(['allAtk', 'critRate', 'atkSpd', 'dmgRed', 'revive'].map(effectFamily)).toEqual(['red', 'red', 'red', 'red', 'red']);
-    expect(effectFamily('immune')).toBe('navy');
-    expect(effectFamily('bleed')).toBe('magenta');
-    expect(effectFamily('vsDebuff')).toBe('magenta');
-    expect(effectFamily('allElem')).toBe('purple');
-    expect(BADGE.debuffDur).toBe('down');
-    expect(BADGE.buffUp).toBe('up');
+  it('gives every effect its own picture without shared SVG ids', () => {
+    const keys = Object.keys(E);
+    expect(new Set(keys.map((key) => art(key, 24))).size).toBe(keys.length);
+    // Unknown keys fall back to the 기타 picture; a known effect must never do so.
+    for (const key of keys) if (key !== 'etc') expect(art(key, 24, { family: 'ele', mark: null }), key).not.toBe(art('etc', 24, { mark: null }));
+    for (const key of keys) expect(art(key, 24), key).not.toMatch(/ id=|url\(#|NaN|undefined/);
+  });
+
+  it('colours tiles by effect category', () => {
+    expect(['allAtk', 'critRate', 'atkSpd', 'dmgRed', 'revive', 'immune', 'bleed', 'allElem', 'vsDebuff'].map(effectFamily)).toEqual(['atk', 'crit', 'spd', 'def', 'hp', 'imm', 'deb', 'ele', 'atk']);
+    expect(Object.keys(FAMILY).sort()).toEqual(Object.keys(cats).sort());
+    expect(MARK).toMatchObject({ debuffDur: 'down', durUp: 'up', gCrit: 'check' });
+    for (const key of Object.keys(MARK)) expect(E[key], key).toBeDefined();
   });
 
   it('parses burn and snare into their own effects', () => {
@@ -49,9 +52,9 @@ describe('effect icons from game assets', () => {
     expect(snare.effects).toEqual([expect.objectContaining({ key: 'snare', v: null })]);
   });
 
-  it('keeps each chip icon and its sub icon on separate SVG ids', () => {
-    const html = chip({ key: 'resist', v: 20, sub: 'cold' }, 'md', { id: 'c1' });
-    expect(html).toContain('id="c1b"');
+  it('shows the sub icon next to the main icon in a chip', () => {
+    const html = chip({ key: 'resist', v: 20, sub: 'cold' });
+    expect(html).toContain(FAMILY.def.core);
     expect(html).toContain(effectAssetUrl('chill'));
     expect(html).toContain('저항 · 냉기 20%');
   });
@@ -150,7 +153,7 @@ describe('artifact effects', () => {
       expect.objectContaining({ key: 'faction', v: 20, vs: 'hero', inst: 0.5, cap: 200 }),
       expect.objectContaining({ key: 'dmgRed', v: 10, vs: 'villain', inst: 0.2, cap: 100, dur: 5 }),
     ]);
-    const html = chip(skill.effects[0], 'md', { id: 'f1' });
+    const html = chip(skill.effects[0]);
     expect(html).toContain(effectAssetUrl('hero'));
     for (const vs of ['hero', 'villain', 'alien', 'creature']) expect(effectAssetUrl(vs), vs).toMatch(cached);
     expect(html).toContain('영웅 대상 피해 20% · 총 천성의 0.5% 추가 · 최대 200%');

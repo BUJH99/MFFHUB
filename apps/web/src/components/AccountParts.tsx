@@ -1,4 +1,4 @@
-import React, { useId, type CSSProperties, type ReactNode } from 'react';
+import React, { type CSSProperties, type ReactNode } from 'react';
 import type { AccountStatKey } from '@mff-data-hub/account';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { art } from '@/lib/effectParse';
@@ -29,10 +29,9 @@ function buffName(stat: string) {
 }
 
 export function StatIcon({ stat, buff, size = 24 }: { stat?: string; buff?: string; size?: number }) {
-  const id = useId().replace(/\W/g, '');
   const name = buff ?? (stat ? buffName(stat) : undefined);
   return <span className={styles.statIcon} aria-hidden="true"
-    dangerouslySetInnerHTML={{ __html: name ? emblemEffectIconHtml(name, size, id) : art(artNames[stat as StatId] ?? 'etc', size, { badge: null, id }) }} />;
+    dangerouslySetInnerHTML={{ __html: name ? emblemEffectIconHtml(name, size) : art(artNames[stat as StatId] ?? 'etc', size, { mark: null }) }} />;
 }
 
 export type Total = { key: string; label: string; value: string; stat?: string; buff?: string; max?: string };

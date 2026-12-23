@@ -1,6 +1,6 @@
 import { emblemCatalog, emblemCollections, type Emblem, type EmblemBuffCategory, type EmblemCollectionId, type EmblemRarity } from '@mff-data-hub/data';
 import { resolveMffImageUrl } from '@mff-data-hub/data/images';
-import { badgeSvg, renderArt, renderImage } from './effectArt';
+import { renderImage } from './effectArt';
 import { art } from './effectParse';
 import { getMffAttributeIcon } from './mffAttributeIcons';
 import { getEmblemStatValue, emblemMaxLevel, type EmblemLevels } from './emblemInventory';
@@ -70,41 +70,35 @@ const effectKeyOf: Record<string, string> = {
   'Physical Defense': 'def', 'Energy Defense': 'def', 'All Basic Defenses': 'def',
 };
 
-/** One emblem effect icon (HTML): effect art, vs-attribute disc bottom-right, change badge top-right. */
-export function emblemEffectIconHtml(buffEn: string, size: number, id: string) {
+/** One emblem effect icon (HTML): effect art, with the attribute a defence is limited to as a disc bottom-right. */
+export function emblemEffectIconHtml(buffEn: string, size: number) {
   const dealt = /^Basic Damage Dealt to (.+)$/.exec(buffEn)?.[1];
   const received = /^Decreases Basic Damage Received from (.+)$/.exec(buffEn)?.[1];
   const target = dealt ?? received;
   let main: string;
   let vs: string | undefined;
-  let badge: 'dmg' | 'down' | undefined;
   if (target && /Boss/.test(target)) {
-    main = art(dealt ? 'boss' : 'dmgRed', size, { badge: null, id });
-    if (dealt) badge = 'dmg';
-    else vs = 'boss';
+    main = art(dealt ? 'boss' : 'dmgRed', size);
+    if (received) vs = 'boss';
   } else if (target) {
     const icon = getMffAttributeIcon(attributeOf[target] ?? target);
-    if (dealt) {
-      main = icon ? renderImage(resolveMffImageUrl(icon.src), size, null) : art('faction', size, { badge: null, id });
-      badge = 'dmg';
-    } else {
-      main = art('dmgRed', size, { badge: null, id });
+    if (dealt) main = icon ? renderImage(resolveMffImageUrl(icon.src), size, 'burst') : art('faction', size);
+    else {
+      main = art('dmgRed', size);
       if (icon) vs = resolveMffImageUrl(icon.src);
     }
   } else if (buffEn === 'Instinct Attack') {
-    // 천성 공격력 has no effect key of its own: the attack tile in the magenta family reads apart from 모든 일반 공격력.
-    main = renderArt('allAtk', size, 'magenta', { badge: null, id });
+    // 천성 공격력 has no effect key of its own: the attack glyph in the purple family reads apart from 모든 일반 공격력.
+    main = art('allAtk', size, { family: 'ele' });
   } else {
-    main = art(effectKeyOf[buffEn] ?? 'etc', size, { badge: null, id });
-    if (buffEn === 'Decreases Additional Pierce Damage') badge = 'down';
+    main = art(effectKeyOf[buffEn] ?? 'etc', size, { mark: buffEn === 'Decreases Additional Pierce Damage' ? 'down' : null });
   }
   const vsSize = Math.round(size * 0.52);
   const offset = Math.max(3, Math.round(size * 0.11));
   const vsHtml = !vs ? '' : vs === 'boss'
-    ? `<span style="position: absolute; right: -${offset}px; bottom: -${offset}px; display: block; border-radius: 999px; box-shadow: 0 0 0 1.5px #fff">${art('boss', vsSize, { badge: null, id: `${id}v` })}</span>`
+    ? `<span style="position: absolute; right: -${offset}px; bottom: -${offset}px; display: block; border-radius: 999px; box-shadow: 0 0 0 1.5px #fff">${art('boss', vsSize)}</span>`
     : `<img src="${vs}" alt="" width="${vsSize}" height="${vsSize}" decoding="async" style="position: absolute; right: -${offset}px; bottom: -${offset}px; display: block; width: ${vsSize}px; height: ${vsSize}px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1.5px #fff">`;
-  const badgeHtml = badge ? badgeSvg(badge, Math.round(size * 0.46), `position: absolute; right: -${offset}px; top: -${offset}px; display: block`) : '';
-  return `<span style="position: relative; display: block; width: ${size}px; height: ${size}px; line-height: 0">${main}${vsHtml}${badgeHtml}</span>`;
+  return `<span style="position: relative; display: block; width: ${size}px; height: ${size}px; line-height: 0">${main}${vsHtml}</span>`;
 }
 
 export type EmblemEffectTotal = {

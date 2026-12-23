@@ -4,8 +4,8 @@ span.medal > img { width: 60px; height: 60px; border-radius: 50%; filter: none; 
 .medal i { position: absolute; right: -4px; bottom: -2px; border-radius: 7px; background: #fff; box-shadow: 0 0 0 2px #fff; }
 li[data-none] .medal::before { border-color: #dde3e8; }
 li[data-none] .medal i { opacity: .5; }
-li[data-none] .medal i img { opacity: 1; }
-.medal i img { width: auto; height: auto; }
+li[data-none] .medal i img { opacity: 1; filter: none; }
+.medal i img { width: auto; height: auto; filter: none; }
 .collection + .collection { margin-top: 14px; padding-top: 14px; border-top: 1px solid #edf0f3; }
 .collection > header { display: flex; align-items: center; gap: 12px; padding: 0 6px 8px; }
 .collection > header > img { width: 116px; height: 34px; object-fit: contain; object-position: 0 50%; }

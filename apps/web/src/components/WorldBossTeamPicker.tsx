@@ -2,7 +2,7 @@
 
 import Image from '@/components/ui/MffImage';
 import { AbilityTraits } from '@/components/ui/CharacterTraits';
-import { EffectChip, SkillCondition, SkillEffects, TargetTag, TriggerTag, skillKinds, uniformSkills, type SkillKind } from '@/components/ui/EffectIcons';
+import { EffectChips, SkillCondition, SkillEffects, TargetTag, TriggerTag, skillKinds, uniformSkills, type SkillKind } from '@/components/ui/EffectIcons';
 import { SwapList, swapOrder, useSwapItem } from '@/components/ui/SwapList';
 import { normalizeCatalogPickerKey } from '@/lib/catalogCharacterPicker';
 import { avatarTones, initialsAvatarUrl, portraitFallback } from '@/lib/imageFallback';
@@ -90,7 +90,7 @@ function TeamEffectRows({ groups }: { groups: TeamEffectGroup[] }) {
   return <>{groups.map((group) => <div key={group.key} className={styles.effectRow}>
     <TargetTag target={group.target} />
     {group.trigger ? <TriggerTag trigger={group.trigger} /> : null}
-    {group.effects.map((effect, index) => <EffectChip key={`${effect.key}-${index}`} effect={effect} size="sm" />)}
+    <EffectChips effects={group.effects} size="sm" />
   </div>)}</>;
 }
 
