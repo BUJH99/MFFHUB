@@ -8,7 +8,7 @@ import { deckMemberFromSelection, pvpCatalogOptions } from '@/lib/pvpDeck';
 import type { TeamBattleRow } from '@/lib/teamBattleDeck';
 import { PvpModeSection } from './PvpModeSection';
 
-type SaveMembers = (changes: Record<string, PvpDeckMember | null>) => void;
+type SaveMembers = (changes: Record<string, PvpDeckMember | null>) => boolean;
 type ArenaProps = {
   rows?: PvpDeckRow[];
   bestRows?: TeamBattleRow[];
@@ -18,10 +18,12 @@ type ArenaProps = {
   onResetRow?: (row: 0 | 1) => void;
   onResetDeck?: () => void;
   onResetBestDeck?: () => void;
-  onAddRestriction: (option: CatalogCharacterPickerOption) => boolean;
+  onEditRestrictions: () => void;
 };
 
 const mocks = vi.hoisted(() => ({
+  dialog: null as { onAdd: (option: CatalogCharacterPickerOption) => void } | null,
+  restricting: false,
   current: null as { mode: PvpScoreContent; props: ArenaProps } | null,
   overrides: {} as PvpDeckOverrides,
   setOverride: vi.fn<(key: string, member: PvpDeckMember | null) => void>(),
@@ -29,6 +31,14 @@ const mocks = vi.hoisted(() => ({
   addRestriction: vi.fn(() => true),
 }));
 
+// The first state of the section is whether its restriction dialog is open.
+vi.mock('react', async (original) => {
+  const react = await original<typeof import('react')>();
+  return { ...react, useState: (initial: unknown) => react.useState(initial === false && mocks.restricting ? true : initial) };
+});
+vi.mock('../pvp/PvpRestrictionDialog', () => ({
+  PvpRestrictionDialog: (props: { onAdd: (option: CatalogCharacterPickerOption) => void }) => { mocks.dialog = props; return null; },
+}));
 vi.mock('@/lib/usePvpDeckOverrides', () => ({
   usePvpDeckOverrides: () => mocks,
 }));
@@ -59,6 +69,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.overrides = {};
   mocks.current = null;
+  mocks.dialog = null;
+  mocks.restricting = false;
 });
 
 describe('PVP mode routing and callbacks', () => {
@@ -150,10 +162,18 @@ describe('PVP mode routing and callbacks', () => {
 
   it.each([
     ['Otherworld', 'custom-5pct'], ['Timeline Battle', 'custom-restricted'], ['Team Battle Arena', 'custom-banned'],
-  ] as const)('retains %s restriction kinds through the common callback', (content, kind) => {
-    const { props } = renderMode(content);
+  ] as const)('retains %s restriction kinds when the dialog adds a character', (content, kind) => {
+    mocks.restricting = true;
+    renderMode(content);
     const option = pvpCatalogOptions[0];
-    expect(props.onAddRestriction(option)).toBe(true);
+    mocks.dialog!.onAdd(option);
     expect(mocks.addRestriction).toHaveBeenCalledWith(expect.objectContaining({ kind, catalogId: option.catalogCharacter.id }));
+  });
+
+  it('tells the caller when a save is rejected so the editor keeps its draft', () => {
+    const { props } = renderMode('Otherworld');
+    expect(props.onSaveMembers({ 'Otherworld:0:0': null })).toBe(true);
+    mocks.updateOverrides.mockImplementationOnce(() => { throw new Error('storage full'); });
+    expect(props.onSaveMembers({ 'Otherworld:0:0': null })).toBe(false);
   });
 });

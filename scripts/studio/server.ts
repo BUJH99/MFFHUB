@@ -56,7 +56,7 @@ function object(value: unknown): Record<string, unknown> {
 }
 
 async function readBody(request: IncomingMessage, maxBytes = MAX_BODY): Promise<unknown> {
-  const tooLarge = maxBytes === MAX_BODY ? 'Request body exceeds 1 MB' : '8MB 이하의 이미지를 선택해 주세요.';
+  const tooLarge = maxBytes === MAX_BODY ? 'Request body exceeds 1 MB' : '8MB 이하의 이미지 선택 필요';
   if (Number(request.headers['content-length']) > maxBytes) {
     request.resume();
     throw new HttpError(413, tooLarge);
@@ -119,12 +119,12 @@ function overrideParams(value: unknown): ApplySheetAssetParams {
 function studioAssetChanges(value: unknown): StudioAssetChanges {
   const body = object(value);
   const { title, category, image } = body;
-  if (title !== undefined && typeof title !== 'string') throw new HttpError(400, '이름을 입력해 주세요.');
+  if (title !== undefined && typeof title !== 'string') throw new HttpError(400, '이름 입력 필요');
   if (category !== undefined && (typeof category !== 'string' || !isStudioAssetCategory(category))) {
-    throw new HttpError(400, '등록된 분류를 선택해 주세요.');
+    throw new HttpError(400, '등록된 분류 선택 필요');
   }
-  if (image !== undefined && image !== null && typeof image !== 'string') throw new HttpError(400, '이미지 파일을 선택해 주세요.');
-  if (title === undefined && category === undefined && image === undefined) throw new HttpError(400, '변경 사항이 없어요.');
+  if (image !== undefined && image !== null && typeof image !== 'string') throw new HttpError(400, '이미지 파일 선택 필요');
+  if (title === undefined && category === undefined && image === undefined) throw new HttpError(400, '변경 사항 없음');
   return { title, category, image };
 }
 
@@ -253,7 +253,7 @@ export async function createStudioServer(options: { root?: string; host?: string
           const version = body.expectedVersion === null ? null : stringField(body, 'expectedVersion');
           await mutate(async () => {
             const key = await getStudioAssetEditKey(root, id);
-            if (!key) throw new HttpError(404, '에셋을 찾을 수 없어요.');
+            if (!key) throw new HttpError(404, '에셋 찾기 실패');
             await saveStudioAsset(root, { key, expectedVersion: version }, changes);
           });
         } else {

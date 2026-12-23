@@ -6,11 +6,12 @@ import { runInNewContext } from 'node:vm';
 import * as React from 'react';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
+import { Stepper } from './ui/Controls';
 import * as inventoryHelpers from '../lib/ctpInventory';
 import * as viewHelpers from '../lib/ctpInventoryView';
 
 const source = readFileSync(new URL('./CtpInventoryPanel.tsx', import.meta.url), 'utf8');
-const output = ts.transpileModule(`${source}\nexport { CountStepper as TestCountStepper };`, {
+const output = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
 }).outputText;
 const confirmOutput = ts.transpileModule(readFileSync(new URL('./ui/ConfirmDialog.tsx', import.meta.url), 'utf8'), {
@@ -25,9 +26,10 @@ const accountPageStyles = Object.fromEntries([...source.matchAll(/accountPage\.(
 type HeaderMetric = { label: string; value: string | number; suffix?: string; testId?: string };
 // Stand-in for the shared presentational header (covered by its own render suite):
 // it keeps the caller's metric values and test ids reachable from this tree.
-function TestHeader({ headingId, title, primary, secondary }: { headingId: string; title: string; primary: HeaderMetric; secondary: HeaderMetric[] }) {
+function TestHeader({ headingId, title, primary, secondary, action }: { headingId: string; title: string; primary: HeaderMetric; secondary: HeaderMetric[]; action?: React.ReactNode }) {
   return React.createElement('header', { 'data-testid': 'account-section-header' },
     React.createElement('h1', { id: headingId }, title),
+    action,
     ...[primary, ...secondary].map((metric) => React.createElement('div', { key: metric.label },
       React.createElement('span', null, metric.label),
       React.createElement('strong', { 'data-testid': metric.testId }, metric.value),
@@ -57,8 +59,8 @@ type MemoryOptions = {
   fallbackWriteFailure?: boolean;
 };
 
-// Execute the actual panel, hook and nested stepper with memory-only storage.
-// The small renderer keeps hook scopes separate when the active cell changes;
+// Execute the actual panel, hook and steppers with memory-only storage.
+// The small renderer keeps the hook scopes of the panel and its dialog apart;
 // browser QA remains responsible for native layout and dialog focus trapping.
 function interactiveInventory(options: MemoryOptions = {}) {
   const scopes = new Map<string, Scope>();
@@ -75,14 +77,8 @@ function interactiveInventory(options: MemoryOptions = {}) {
   const cookieWrites: string[] = [];
   const listeners = new Map<string, Set<(event?: unknown) => void>>();
   const focused: string[] = [];
-  const selected: string[] = [];
   let showCalls = 0;
   let closeCalls = 0;
-  const controls = new Map<string, { focus: () => void; select: () => void }>();
-  const control = (id: string) => {
-    if (!controls.has(id)) controls.set(id, { focus: () => focused.push(id), select: () => selected.push(id) });
-    return controls.get(id)!;
-  };
   const dialog = { open: false, showModal() { this.open = true; showCalls += 1; }, close() { this.open = false; closeCalls += 1; } };
   const inScope = <T,>(key: string, render: () => T): T => {
     if (!scopes.has(key)) scopes.set(key, { states: [], refs: [], dependencies: [], cleanups: [], stateIndex: 0, refIndex: 0, effectIndex: 0 });
@@ -143,6 +139,9 @@ function interactiveInventory(options: MemoryOptions = {}) {
     },
   });
   const TestConfirmDialog = confirmExports.ConfirmDialog as (props: Record<string, unknown>) => React.ReactElement;
+  function TestResetDialog({ id, ...props }: { id: string } & Record<string, unknown>) {
+    return React.createElement(TestConfirmDialog, { ...props, titleId: `${id}-title`, descriptionId: `${id}-description`, classNames: {}, dismissOnBackdrop: true });
+  }
   const exports: Record<string, unknown> = {};
   const panelContext: Record<string, unknown> = {
     exports,
@@ -191,7 +190,8 @@ function interactiveInventory(options: MemoryOptions = {}) {
         writeAccountFallbackValue: (key: string, value: string) => { if (options.fallbackWriteFailure) return false; fallback.set(key, value); return true; },
       };
       if (request === '@/components/ui/MffImage') return () => null;
-      if (request === '@/components/ui/ConfirmDialog') return { ConfirmDialog: TestConfirmDialog };
+      if (request === '@/components/ui/Controls') return { Stepper };
+      if (request === './AccountParts') return { ResetDialog: TestResetDialog };
       if (request === '@/lib/ctpInventory') return inventoryHelpers;
       if (request === '@/lib/ctpInventoryView') return viewHelpers;
       if (request === '@mff-data-hub/data') return { thanosvibsItemIconUrl: (name: string) => `/test/${name}.png` };
@@ -203,11 +203,11 @@ function interactiveInventory(options: MemoryOptions = {}) {
   };
   runInNewContext(output, panelContext);
   const Panel = exports.CtpInventoryPanel as () => React.ReactElement;
-  const Stepper = exports.TestCountStepper as (props: Record<string, unknown>) => React.ReactElement;
   const expand = (node: unknown): React.ReactNode => {
     if (Array.isArray(node)) return node.map(expand);
     if (!React.isValidElement<Record<string, unknown>>(node)) return node as React.ReactNode;
-    if (node.type === Stepper) return inScope(`stepper:${String(node.props.label)}`, () => expand(Stepper(node.props)));
+    if (node.type === Stepper) return expand(Stepper(node.props as unknown as Parameters<typeof Stepper>[0]));
+    if (node.type === TestResetDialog) return expand(TestResetDialog(node.props as unknown as Parameters<typeof TestResetDialog>[0]));
     if (node.type === TestConfirmDialog) return inScope('confirm-dialog', () => expand(TestConfirmDialog(node.props)));
     if (node.type === TestHeader) return expand(TestHeader(node.props as unknown as Parameters<typeof TestHeader>[0]));
     return React.cloneElement(node, {}, expand(node.props.children));
@@ -224,8 +224,7 @@ function interactiveInventory(options: MemoryOptions = {}) {
         const reference = element.props.ref as { current: unknown } | undefined;
         if (!reference) continue;
         if (element.type === 'dialog') reference.current = dialog;
-        else if (element.type === 'input') reference.current = control(element.props.type === 'search' ? 'search' : String(element.props['aria-label']));
-        else if (element.type === 'button') reference.current = control('reset-button');
+        else if (element.type === 'button') reference.current = { focus: () => focused.push(String(element.props['aria-label'])) };
       }
       if (!autoFlush || !pendingEffects.length) return;
       pendingEffects.splice(0).forEach((effect) => effect());
@@ -245,36 +244,25 @@ function interactiveInventory(options: MemoryOptions = {}) {
     render();
   };
   const testId = (id: string) => find((element) => element.props['data-testid'] === id);
-  const input = () => find((element) => element.type === 'input' && element.props.type === 'number');
+  const label = (ctpId: string, grade: inventoryHelpers.CtpGrade) => `${inventoryHelpers.ctpDefinitions.find((definition) => definition.id === ctpId)!.name} ${inventoryHelpers.ctpGradeLabels[grade]} 수량`;
+  const byLabel = (name: string) => find((element) => element.props['aria-label'] === name && element.type !== Stepper);
+  const input = (ctpId = 'rage', grade: inventoryHelpers.CtpGrade = 'normal') => byLabel(label(ctpId, grade));
+  const inputs = () => elements().filter((element) => element.type === 'input');
   const rows = () => elements().filter((element) => element.type === 'li' && element.props['data-ctp-id']);
-  const activeRow = () => find((element) => element.type === 'li' && element.props['data-active'] === true);
-  const row = (ctpId: string, grade: inventoryHelpers.CtpGrade) => {
-    const column = find((element) => element.props['data-grade'] === grade);
-    const match = elementTree(column).find((element) => element.type === 'li' && element.props['data-ctp-id'] === ctpId);
-    if (!match) throw new Error(`Missing ${ctpId}/${grade} row.`);
-    return match;
-  };
   const buttonWithText = (text: string) => find((element) => element.type === 'button' && textContent(element) === text);
   render();
 
   return {
-    writes, cookieWrites, focused, selected, elements, find, invoke, testId, input, rows, activeRow, row,
+    writes, cookieWrites, focused, elements, find, invoke, testId, input, inputs, rows,
     hydrate: () => { autoFlush = true; render(); },
-    activate: (ctpId: string, grade: inventoryHelpers.CtpGrade) => {
-      const target = row(ctpId, grade);
-      if (!target.props['data-active']) invoke(elementTree(target).find((element) => element.props.className === 'rowButton')!);
-    },
-    change: (value: string) => invoke(input(), 'onChange', { target: { value } }),
-    step: (direction: '증가' | '감소') => invoke(find((element) => element.type === 'button' && element.props['aria-label'] === `${input().props['aria-label']} ${direction}`)),
-    search: (value: string) => { control('search').focus(); invoke(find((element) => element.type === 'input' && element.props.type === 'search'), 'onChange', { target: { value } }); },
-    filter: (id: string) => { control(`filter:${id}`).focus(); invoke(find((element) => element.type === 'button' && element.key === id && 'aria-pressed' in element.props)); },
+    change: (value: string, ctpId?: string, grade?: inventoryHelpers.CtpGrade) => invoke(input(ctpId, grade), 'onChange', { target: { value } }),
+    step: (direction: '증가' | '감소', ctpId = 'rage', grade: inventoryHelpers.CtpGrade = 'normal') => invoke(byLabel(`${label(ctpId, grade)} ${direction}`)),
     overallTotal: () => Number(textContent(testId('ctp-overall-total'))),
-    roleTotals: () => ['pve', 'semi-pve', 'pvp', 'semi-pvp', 'support', 'other'].map((role) => Number(textContent(testId(`ctp-role-total-${role}`)))),
     gradeTotals: () => ['normal', 'mighty', 'brilliant'].map((grade) => Number(textContent(testId(`ctp-total-${grade}`)))),
-    subtotal: (grade: string, group: string) => Number(textContent(testId(`ctp-subtotal-${grade}-${group}`))),
-    openReset: () => invoke(find((element) => element.props.className === 'resetButton')),
+    reset: () => byLabel('수량 일괄 초기화'),
+    openReset: () => invoke(byLabel('수량 일괄 초기화')),
     cancelReset: () => invoke(buttonWithText('취소')),
-    confirmReset: () => invoke(buttonWithText('전체 수량 초기화')),
+    confirmReset: () => invoke(find((element) => element.type === 'button' && textContent(element) !== '취소' && textContent(element).includes('초기화'))),
     dialogState: () => ({ open: dialog.open, showCalls, closeCalls }),
     stored: () => local.get(storageKey) ? JSON.parse(local.get(storageKey)!) as inventoryHelpers.CtpInventoryEntry[] : null,
     cookieStored: () => {
@@ -289,91 +277,40 @@ function interactiveInventory(options: MemoryOptions = {}) {
   };
 }
 
-describe('CTP inventory chapter rendering and editing with actual handlers', () => {
-  it('renders three grades with the same six chapters and fifteen rows, starting with real zero defaults', () => {
+describe('CTP inventory shelves and editing with actual handlers', () => {
+  it('shows every CTP once under its role, with all three grades editable in place', () => {
     const panel = interactiveInventory();
     expect(panel.find((element) => element.props.id === 'ctp-inventory-title').props.children).toBe('CTP');
-    expect(source).toContain('icon="ctp"');
-    expect(textContent(panel.testId('account-section-header'))).toContain('전체 보유');
-    const reset = panel.find((element) => element.props.className === 'resetButton');
-    expect(reset.props['aria-label']).toBe('수량 일괄 초기화');
-    expect(textContent(reset)).toBe('');
-    expect(panel.elements().filter((element) => element.props['data-grade']).map((element) => element.props['data-grade'])).toEqual(['normal', 'mighty', 'brilliant']);
-    expect(panel.rows()).toHaveLength(45);
-    expect(panel.elements().filter((element) => element.type === 'h3' && String(element.props.id).startsWith('ctp-group-'))).toHaveLength(18);
-    for (const grade of ['normal', 'mighty', 'brilliant']) {
-      expect(panel.elements().filter((element) => element.type === 'h3' && String(element.props.id).startsWith(`ctp-group-${grade}-`)).map(textContent)).toEqual(['PVE', 'SEMI PVE', 'PVP', 'SEMI PVP', 'Support', '기타']);
-    }
+    expect(panel.elements().filter((element) => element.type === 'h2').map(textContent)).toEqual(['PVE', 'SEMI PVE', 'PVP', 'SEMI PVP', '기타', 'SUPPORT']);
+    expect(panel.rows().map((row) => row.props['data-ctp-id']).sort()).toEqual(inventoryHelpers.ctpDefinitions.map((definition) => definition.id).sort());
+    expect(panel.inputs()).toHaveLength(45);
+    expect(panel.inputs().every((element) => element.props.value === 0 && element.props.disabled === false)).toBe(true);
     expect(panel.gradeTotals()).toEqual([0, 0, 0]);
     expect(panel.overallTotal()).toBe(0);
-    expect(panel.roleTotals()).toEqual([0, 0, 0, 0, 0, 0]);
-    expect(panel.elements().filter((element) => element.type === 'input' && element.props.type === 'number')).toHaveLength(1);
-    expect(panel.input().props).toMatchObject({ 'aria-label': 'Rage 일반 수량', value: 0, disabled: false });
-    expect(panel.elements().filter((element) => element.props.className === 'rowButton')).toHaveLength(44);
-    expect(panel.elements().filter((element) => element.props['data-active'] === true)).toHaveLength(1);
-    expect(textContent(panel.testId('ctp-inventory'))).not.toContain('예시 데이터');
     expect(panel.writes).toHaveLength(0);
     expect(panel.cookieWrites).toHaveLength(0);
   });
 
-  it('summarizes the saved inventory across all grades in the overall total and six role totals', () => {
+  it('dims only the CTPs without any copy', () => {
     const panel = interactiveInventory({ stored: JSON.stringify(sampleInventory()) });
-    expect(panel.overallTotal()).toBe(28);
-    expect(panel.roleTotals()).toEqual([12, 0, 6, 0, 10, 0]);
-    expect(panel.roleTotals().reduce((sum, total) => sum + total, 0)).toBe(panel.overallTotal());
-    expect(panel.writes).toHaveLength(0);
-    expect(panel.cookieWrites).toHaveLength(0);
+    expect(panel.rows().filter((row) => !row.props['data-none']).map((row) => row.props['data-ctp-id']).sort()).toEqual(['greed', 'insight', 'rage']);
+    panel.step('증가', 'judgement', 'brilliant');
+    expect(panel.rows().find((row) => row.props['data-ctp-id'] === 'judgement')!.props['data-none']).toBeUndefined();
   });
 
-  it('keeps semi-PVE and semi-PVP quantities separate from their main role totals without changing the inventory total', () => {
-    const inventory = sampleInventory().map((entry) => {
-      if (entry.ctpId === 'judgement') return { ...entry, normal: 2, mighty: 1, brilliant: 1 };
-      if (entry.ctpId === 'authority') return { ...entry, normal: 3, mighty: 2, brilliant: 1 };
-      if (entry.ctpId === 'transcendence') return { ...entry, normal: 4, mighty: 1, brilliant: 1 };
-      return entry;
-    });
-    const panel = interactiveInventory({ stored: JSON.stringify(inventory) });
-    expect(panel.overallTotal()).toBe(44);
-    expect(panel.roleTotals()).toEqual([12, 4, 6, 6, 10, 6]);
-    expect(panel.roleTotals().reduce((sum, total) => sum + total, 0)).toBe(panel.overallTotal());
-    expect(panel.stored()).toEqual(inventory);
-    expect(panel.writes).toHaveLength(0);
-    expect(panel.cookieWrites).toHaveLength(0);
-  });
-
-  it('updates the overall total and only the affected role total when quantities in any grade are edited', () => {
+  it('updates the total and only the edited grade', () => {
     const panel = interactiveInventory({ stored: JSON.stringify(sampleInventory()) });
-    panel.activate('greed', 'mighty');
-    panel.step('증가');
-    expect(panel.overallTotal()).toBe(29);
-    expect(panel.roleTotals()).toEqual([12, 0, 7, 0, 10, 0]);
-    panel.activate('rage', 'brilliant');
-    panel.change('2');
-    expect(panel.overallTotal()).toBe(30);
-    expect(panel.roleTotals()).toEqual([13, 0, 7, 0, 10, 0]);
-    panel.activate('insight', 'normal');
-    panel.change('9');
-    expect(panel.overallTotal()).toBe(32);
-    expect(panel.roleTotals()).toEqual([13, 0, 7, 0, 12, 0]);
-    panel.activate('patience', 'mighty');
-    panel.change('4');
-    expect(panel.overallTotal()).toBe(36);
-    expect(panel.roleTotals()).toEqual([13, 0, 7, 0, 12, 4]);
-    panel.activate('judgement', 'normal');
-    panel.change('3');
-    expect(panel.overallTotal()).toBe(39);
-    expect(panel.roleTotals()).toEqual([13, 3, 7, 0, 12, 4]);
-    panel.activate('authority', 'brilliant');
-    panel.change('2');
-    expect(panel.overallTotal()).toBe(41);
-    expect(panel.roleTotals()).toEqual([13, 3, 7, 2, 12, 4]);
+    expect([panel.overallTotal(), panel.gradeTotals()]).toEqual([28, [20, 6, 2]]);
+    panel.step('증가', 'greed', 'mighty');
+    expect([panel.overallTotal(), panel.gradeTotals()]).toEqual([29, [20, 7, 2]]);
+    panel.change('3', 'rage', 'brilliant');
+    expect([panel.overallTotal(), panel.gradeTotals()]).toEqual([31, [20, 7, 4]]);
   });
 
   it('protects existing saved values from edits and writes before hydration is ready', () => {
     const panel = interactiveInventory({ stored: JSON.stringify(sampleInventory()), hydrate: false });
-    expect(panel.input().props.disabled).toBe(true);
-    expect(panel.find((element) => element.props.className === 'resetButton').props.disabled).toBe(true);
-    expect(panel.elements().filter((element) => element.props.className === 'rowButton').every((element) => element.props.disabled === true)).toBe(true);
+    expect(panel.inputs().every((element) => element.props.disabled === true)).toBe(true);
+    expect(panel.reset().props.disabled).toBe(true);
     panel.change('99');
     expect(panel.writes).toHaveLength(0);
     expect(panel.cookieWrites).toHaveLength(0);
@@ -387,14 +324,7 @@ describe('CTP inventory chapter rendering and editing with actual handlers', () 
   it('edits only the chosen CTP and grade and persists the existing v1 storage shape', () => {
     const initial = sampleInventory();
     const panel = interactiveInventory({ stored: JSON.stringify(initial) });
-    panel.activate('greed', 'mighty');
-    expect(panel.input().props).toMatchObject({ 'aria-label': 'Greed 강력 수량', value: 1 });
-    expect(panel.focused.at(-1)).toBe('Greed 강력 수량');
-    expect(panel.selected.at(-1)).toBe('Greed 강력 수량');
-    panel.step('증가');
-    expect(panel.gradeTotals()).toEqual([20, 7, 2]);
-    expect(panel.subtotal('mighty', 'pvp')).toBe(2);
-    panel.change('4');
+    panel.change('4', 'greed', 'mighty');
     const expected = initial.map((entry) => entry.ctpId === 'greed' ? { ...entry, mighty: 4 } : entry);
     expect(panel.stored()).toEqual(expected);
     expect(panel.cookieStored()).toEqual(expected);
@@ -404,104 +334,37 @@ describe('CTP inventory chapter rendering and editing with actual handlers', () 
     expect(panel.unrelated()).toBe('preserve-me');
   });
 
-  it('keeps quantities nonnegative and integer-valued and handles direct empty or invalid input safely', () => {
+  it('keeps quantities whole and nonnegative and treats empty or invalid input as zero', () => {
     const panel = interactiveInventory();
     expect(panel.find((element) => element.props['aria-label'] === 'Rage 일반 수량 감소').props.disabled).toBe(true);
     panel.step('증가'); panel.step('감소');
     expect(panel.input().props.value).toBe(0);
-    panel.change('-5');
-    expect(panel.input().props.value).toBe(0);
-    panel.change('2.6');
-    expect(panel.input().props.value).toBe(3);
+    panel.change('12개');
+    expect(panel.input().props.value).toBe(12);
     panel.change('invalid');
-    expect(panel.input().props.value).toBe(3);
+    expect(panel.input().props.value).toBe(0);
+    panel.change('99999');
+    expect(panel.input().props.value).toBe(9999);
     panel.change('');
     expect(panel.input().props.value).toBe(0);
   });
 
-  it('filters all three columns together while retaining full-inventory grade totals and matched-row subtotals', () => {
-    const panel = interactiveInventory({ stored: JSON.stringify(sampleInventory()) });
-    panel.search('분노');
-    expect(panel.rows()).toHaveLength(3);
-    expect(panel.gradeTotals()).toEqual([20, 6, 2]);
-    expect(panel.overallTotal()).toBe(28);
-    expect(panel.roleTotals()).toEqual([12, 0, 6, 0, 10, 0]);
-    expect(['normal', 'mighty', 'brilliant'].map((grade) => panel.subtotal(grade, 'pve'))).toEqual([8, 3, 1]);
-    expect(textContent(panel.find((element) => element.props.className === 'resultStatus'))).toContain('검색 결과 1종');
-    panel.filter('pvp');
-    expect(panel.rows()).toHaveLength(0);
-    expect(panel.elements().filter((element) => element.props.className === 'empty')).toHaveLength(3);
-    expect(panel.overallTotal()).toBe(28);
-    expect(panel.roleTotals()).toEqual([12, 0, 6, 0, 10, 0]);
-    panel.invoke(panel.find((element) => element.type === 'button' && textContent(element) === '검색 및 필터 초기화'));
-    expect(panel.rows()).toHaveLength(45);
-    expect(panel.find((element) => element.key === 'all' && 'aria-pressed' in element.props).props['aria-pressed']).toBe(true);
-    expect(panel.gradeTotals()).toEqual([20, 6, 2]);
-    expect(panel.overallTotal()).toBe(28);
-    expect(panel.roleTotals()).toEqual([12, 0, 6, 0, 10, 0]);
-    expect(panel.writes).toHaveLength(0);
-  });
-
-  it.each([
-    ['심판', 'pve', 'semi-pve', 'judgement'],
-    ['권능', 'pvp', 'semi-pvp', 'authority'],
-  ] as const)('keeps the %s search within its own semi-role filter without changing saved data or header totals', (query, mainRole, semiRole, ctpId) => {
-    const inventory = sampleInventory().map((entry) => {
-      if (entry.ctpId === 'judgement') return { ...entry, normal: 2 };
-      if (entry.ctpId === 'authority') return { ...entry, mighty: 3 };
-      return entry;
-    });
-    const panel = interactiveInventory({ stored: JSON.stringify(inventory) });
-    panel.search(query);
-    panel.filter(mainRole);
-    expect(panel.rows()).toHaveLength(0);
-    expect(panel.overallTotal()).toBe(33);
-    expect(panel.roleTotals()).toEqual([12, 2, 6, 3, 10, 0]);
-    panel.filter(semiRole);
-    expect(panel.rows()).toHaveLength(3);
-    expect(panel.rows().every((row) => row.props['data-ctp-id'] === ctpId)).toBe(true);
-    expect(panel.overallTotal()).toBe(33);
-    expect(panel.roleTotals()).toEqual([12, 2, 6, 3, 10, 0]);
-    expect(panel.stored()).toEqual(inventory);
-    expect(panel.writes).toHaveLength(0);
-    expect(panel.cookieWrites).toHaveLength(0);
-  });
-
-  it('does not steal focus when a previously active cell reappears after search or filtering', () => {
-    const panel = interactiveInventory();
-    panel.activate('insight', 'mighty');
-    expect(panel.focused.at(-1)).toBe('Insight 강력 수량');
-    panel.search('분노');
-    panel.search('');
-    expect(panel.focused.at(-1)).toBe('search');
-    panel.filter('pve'); panel.filter('all');
-    expect(panel.focused.at(-1)).toBe('filter:all');
-    panel.activate('rage', 'brilliant');
-    expect(panel.focused.at(-1)).toBe('Rage 찬란 수량');
-  });
-
-  it('requires confirmation before resetting every grade, including CTPs hidden by filters', () => {
+  it('requires confirmation before resetting every grade', () => {
     const initial = sampleInventory();
     const panel = interactiveInventory({ stored: JSON.stringify(initial) });
-    panel.filter('pve'); panel.search('분노');
     panel.openReset();
     expect(panel.dialogState()).toMatchObject({ open: true, showCalls: 1 });
     expect(panel.writes).toHaveLength(0);
-    expect(panel.stored()).toEqual(initial);
     panel.cancelReset();
     expect(panel.dialogState().open).toBe(false);
-    expect(panel.focused.at(-1)).toBe('reset-button');
     expect(panel.stored()).toEqual(initial);
     expect(panel.overallTotal()).toBe(28);
-    expect(panel.roleTotals()).toEqual([12, 0, 6, 0, 10, 0]);
     panel.openReset();
     panel.confirmReset();
     expect(panel.dialogState().open).toBe(false);
     expect(panel.stored()).toEqual(inventoryHelpers.createDefaultCtpInventory());
     expect(panel.cookieStored()).toEqual(inventoryHelpers.createDefaultCtpInventory());
     expect(panel.gradeTotals()).toEqual([0, 0, 0]);
-    expect(panel.overallTotal()).toBe(0);
-    expect(panel.roleTotals()).toEqual([0, 0, 0, 0, 0, 0]);
     expect(panel.unrelated()).toBe('preserve-me');
   });
 
@@ -511,12 +374,10 @@ describe('CTP inventory chapter rendering and editing with actual handlers', () 
     const dialog = panel.find((element) => element.type === 'dialog');
     expect(dialog.props).toMatchObject({ 'aria-labelledby': 'ctp-reset-title', 'aria-describedby': 'ctp-reset-description' });
     expect(textContent(panel.find((element) => element.props.id === 'ctp-reset-description'))).toContain('되돌릴 수 없음');
-    expect(panel.find((element) => element.type === 'button' && textContent(element) === '취소').props.autoFocus).toBe(true);
     let prevented = false;
     panel.invoke(dialog, 'onCancel', { preventDefault: () => { prevented = true; } });
     expect(prevented).toBe(true);
     expect(panel.dialogState().open).toBe(false);
-    expect(panel.focused.at(-1)).toBe('reset-button');
     expect(panel.writes).toHaveLength(0);
   });
 });

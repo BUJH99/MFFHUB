@@ -1,25 +1,44 @@
 import type { ReactElement } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildCatalogCharacterOptions } from '@/lib/catalogCharacterPicker';
 import { deckMemberFromSelection } from '@/lib/pvpDeck';
-import { elementTree, textContent } from '@/test/reactTree';
+import { textContent } from '@/test/reactTree';
 import { PvpTeamPicker, type PvpPickerScope } from './PvpTeamPicker';
 
-const hooks = vi.hoisted(() => ({ index: 0, state: [] as unknown[] }));
-vi.mock('react', async (importOriginal) => ({
-  ...await importOriginal<typeof import('react')>(),
+// The component's own handlers run against in-memory hooks. Browser QA owns layout and dragging;
+// useModalDialog and SwapList have their own tests.
+const hooks = vi.hoisted(() => ({ cells: [] as unknown[], index: 0 }));
+vi.mock('react', async (original) => ({
+  ...await original<typeof import('react')>(),
+  useMemo: (factory: () => unknown) => factory(),
+  useRef: (initial: unknown) => {
+    const index = hooks.index++;
+    return hooks.cells[index] ??= { current: initial };
+  },
   useState: (initial: unknown) => {
     const index = hooks.index++;
-    if (!(index in hooks.state)) hooks.state[index] = typeof initial === 'function' ? initial() : initial;
-    return [hooks.state[index], (next: unknown) => {
-      hooks.state[index] = typeof next === 'function' ? (next as (value: unknown) => unknown)(hooks.state[index]) : next;
-    }];
+    if (!(index in hooks.cells)) hooks.cells[index] = typeof initial === 'function' ? initial() : initial;
+    return [hooks.cells[index], (next: unknown) => { hooks.cells[index] = typeof next === 'function' ? next(hooks.cells[index]) : next; }];
   },
-  useRef: (initial: unknown) => ({ current: initial }),
-  useEffect: () => {},
-  useMemo: (factory: () => unknown) => factory(),
-  useDeferredValue: (value: unknown) => value,
 }));
+vi.mock('@/lib/useModalDialog', () => ({ useModalDialog: () => ({ current: null }) }));
+vi.mock('@/components/ui/MffImage', () => ({ default: () => null }));
+vi.mock('@/components/ui/SwapList', async (original) => ({
+  ...await original<typeof import('@/components/ui/SwapList')>(),
+  SwapList: ({ ids, children }: { ids: string[]; children: (order: string[]) => unknown }) => children(ids),
+  useSwapItem: () => ({ nodeProps: {}, handleProps: {} }),
+}));
+
+type Element = ReactElement<Record<string, unknown>>;
+/** Every element of the tree with function and memo components rendered in place. */
+function renderedTree(node: unknown): Element[] {
+  if (Array.isArray(node)) return node.flatMap(renderedTree);
+  if (!node || typeof node !== 'object' || !('props' in node)) return [];
+  const element = node as Element;
+  const type = element.type as unknown as { type?: unknown } | ((props: unknown) => unknown);
+  const component = typeof type === 'function' ? type : typeof type?.type === 'function' ? type.type : null;
+  return [element, ...renderedTree(component ? component(element.props) : element.props.children)];
+}
 
 const options = buildCatalogCharacterOptions({
   catalogCharacters: ['고르', '로키', '슈리', '타노스', '헬라'].map((name, index) => ({
@@ -27,93 +46,134 @@ const options = buildCatalogCharacterOptions({
     tags: [], sourceStatus: 'manual', uniforms: [{ name: '기본' }, { name: '새 유니폼' }],
   })),
 });
-const [gorr, loki, shuri, thanos, hela] = options;
+const byName = (name: string) => options.find((option) => option.displayName === name)!;
+const [gorr, loki, shuri, thanos, hela] = ['고르', '로키', '슈리', '타노스', '헬라'].map(byName);
 const member = (option: typeof gorr, uniform = 0) => deckMemberFromSelection(option, option.uniforms[uniform]);
-const restrictedIds = new Set([hela.catalogCharacter.id]);
 const slots = (key: string, members: (ReturnType<typeof member> | null)[]) => members.map((entry, slotIndex) => ({ slotKey: `${key}:${slotIndex}`, slotIndex, member: entry }));
-const scopes: PvpPickerScope[] = [
+const boardScopes = (restrictedIds = new Set([hela.catalogCharacter.id])): PvpPickerScope[] => [
   { key: 'lineup', label: 'Lineup', unique: 'board', restrictedIds, teams: [
-    { key: 't1', label: 'Team 1', short: 'T1', slots: slots('L0', [member(gorr), null, member(loki)]) },
-    { key: 't2', label: 'Team 2', short: 'T2', slots: slots('L1', [member(thanos), null, null]) },
+    { key: 't1', label: '1팀', slots: slots('L0', [member(gorr), null, member(loki)]) },
+    { key: 't2', label: '2팀', slots: slots('L1', [member(thanos), null, null]) },
   ] },
-  { key: 'best', label: 'BEST', unique: 'board', restrictedIds, teams: [
-    { key: 't1', label: 'Team 1', short: 'T1', slots: slots('B0', [null, null, null]) },
-  ] },
+  { key: 'best', label: 'BEST', unique: 'board', restrictedIds, teams: [{ key: 't1', label: '1팀', slots: slots('B0', [null, null, null]) }] },
 ];
 
-type Element = ReactElement<Record<string, unknown>>;
-function setup(initialSlotKey = 'L0:0') {
-  const onSave = vi.fn();
+function openPicker(props: Partial<Parameters<typeof PvpTeamPicker>[0]> = {}) {
+  hooks.cells = [];
+  const onSave = vi.fn(() => true);
   const onClose = vi.fn();
+  let tree: Element[] = [];
   const render = () => {
     hooks.index = 0;
-    return elementTree(PvpTeamPicker({ mode: 'Team Battle Arena', scopes, initialScope: 'lineup', initialTeam: 't1', initialSlotKey,
-      options, restrictions: [], leader: true, onSave, onClose }));
+    tree = renderedTree(PvpTeamPicker({ mode: 'Team Battle Arena', scopes: boardScopes(), initialScope: 'lineup', initialTeam: 't1', initialSlotKey: 'L0:0', options, owned: new Set([shuri.key]), leader: true, onSave, onClose, ...props }));
   };
-  const find = (match: (element: Element) => boolean) => render().find(match);
-  const label = (element: Element) => String(element.props['aria-label'] ?? textContent(element));
+  const fire = (element: Element, handler = 'onClick', event?: unknown) => { (element.props[handler] as (event?: unknown) => void)(event); render(); };
   const button = (name: string) => {
-    const element = find((entry) => entry.type === 'button' && label(entry) === name);
+    const element = tree.find((entry) => entry.type === 'button' && (entry.props['aria-label'] ?? textContent(entry)) === name);
     if (!element) throw new Error(`Missing button: ${name}`);
     return element;
   };
-  const click = (name: string) => (button(name).props.onClick as () => void)();
-  const has = (name: string) => Boolean(find((entry) => entry.type === 'button' && label(entry) === name));
-  const applyButton = () => render().find((entry) => entry.type === 'button' && !entry.props['aria-label']
-    && /(슬롯 (교체|배치)|편성됨|^(맞교환|가져오기) · |^제한 캐릭터 · )/.test(textContent(entry)))!;
-  return { onSave, onClose, button, click, has, applyButton };
+  render();
+  return {
+    onSave, onClose, fire, button,
+    press: (...names: string[]) => names.forEach((name) => fire(button(name))),
+    characters: () => tree.filter((entry) => entry.type === 'button' && entry.props['data-character-id']).map((entry) => String(entry.props['aria-label'])),
+    slots: () => [1, 2, 3].map((place) => String(tree.find((entry) => entry.type === 'button' && String(entry.props['aria-label']).startsWith(`${place}번 `))!.props['aria-label']).slice(3)),
+    swap: (from: string, to: string) => { (tree.find((entry) => typeof entry.props.onSwap === 'function')!.props.onSwap as (a: string, b: string) => void)(from, to); render(); },
+    search: () => tree.find((entry) => entry.type === 'input')!,
+    alert: () => tree.find((entry) => entry.props.role === 'alert'),
+  };
 }
 
-beforeEach(() => { hooks.state = []; });
+beforeEach(() => vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) }));
+afterEach(() => vi.unstubAllGlobals());
 
 describe('PvP team picker', () => {
-  it('hides restricted characters, blocks a teammate, and marks a character on another team', () => {
-    const { button, has } = setup();
-    expect(has('헬라')).toBe(false);
-    expect(button('로키 · 3번 편성됨').props.disabled).toBe(true);
-    expect(button('타노스 · Team 2 편성 중').props.disabled).toBe(false);
-    expect(button('저장').props.disabled).toBe(true);
+  it('hides restricted characters and marks who already plays where', () => {
+    const picker = openPicker();
+    expect(picker.characters().sort()).toEqual(['고르 · 1번 편성됨', '로키 · 3번 편성됨', '슈리', '타노스 · 2팀과 맞교환']);
+    expect(picker.button('저장').props.disabled).toBe(true);
+  });
+
+  it('flags a saved member that has become restricted instead of dropping it', () => {
+    const picker = openPicker({ scopes: boardScopes(new Set([gorr.catalogCharacter.id])) });
+    expect(picker.slots()[0]).toBe('고르 · 제한 캐릭터');
   });
 
   it('keeps placements in a draft and saves only the changed slots once', () => {
-    const { click, button, applyButton, onSave, onClose } = setup();
-    click('Slot 2 · 빈 슬롯');
-    click('슈리');
-    expect(textContent(applyButton())).toBe('2번 슬롯 배치');
-    (applyButton().props.onClick as () => void)();
-    expect(onSave).not.toHaveBeenCalled();
-    expect(textContent(button('저장'))).toBe('저장');
-    click('저장');
-    expect(onSave).toHaveBeenCalledExactlyOnceWith({ 'L0:1': member(shuri) });
-    expect(onClose).toHaveBeenCalledOnce();
+    const picker = openPicker();
+    picker.press('2번 빈 슬롯', '슈리');
+    expect(picker.onSave).not.toHaveBeenCalled();
+    picker.press('저장');
+    expect(picker.onSave).toHaveBeenCalledExactlyOnceWith({ 'L0:1': member(shuri) });
+    expect(picker.onClose).toHaveBeenCalledOnce();
   });
 
   it('trades places with a character on another team of the same board', () => {
-    const { click, applyButton, onSave } = setup();
-    click('타노스 · Team 2 편성 중');
-    expect(textContent(applyButton())).toBe('맞교환 · Team 2');
-    (applyButton().props.onClick as () => void)();
-    click('저장');
-    expect(onSave).toHaveBeenCalledExactlyOnceWith({ 'L0:0': member(thanos), 'L1:0': member(gorr) });
+    const picker = openPicker();
+    picker.press('타노스 · 2팀과 맞교환');
+    expect(picker.slots()).toEqual(['타노스', '빈 슬롯', '로키']);
+    picker.press('저장');
+    expect(picker.onSave).toHaveBeenCalledExactlyOnceWith({ 'L0:0': member(thanos), 'L1:0': member(gorr) });
   });
 
-  it('swaps two slots of a team and reverts every change', () => {
-    const { click, button, onSave } = setup();
-    click('1번 고르 슬롯 교체');
-    click('1번과 3번 로키 교체');
-    expect(button('저장').props.disabled).toBe(false);
-    click('변경 되돌리기');
-    expect(button('저장').props.disabled).toBe(true);
-    click('1번 고르 슬롯 교체');
-    click('1번과 3번 로키 교체');
-    click('저장');
-    expect(onSave).toHaveBeenCalledExactlyOnceWith({ 'L0:0': member(loki), 'L0:2': member(gorr) });
+  it('takes a placed character out, by its tile or its slot, as an explicit empty slot', () => {
+    const picker = openPicker();
+    picker.press('로키 · 3번 편성됨', '고르 빼기');
+    expect(picker.slots()).toEqual(['빈 슬롯', '빈 슬롯', '빈 슬롯']);
+    picker.press('저장');
+    expect(picker.onSave).toHaveBeenCalledExactlyOnceWith({ 'L0:0': null, 'L0:2': null });
   });
 
-  it('switches to BEST where Lineup placements do not block characters', () => {
-    const { click, button } = setup();
-    click('BEST');
-    expect(button('고르').props.disabled).toBe(false);
-    expect(button('Slot 1 · 빈 슬롯').props['aria-pressed']).toBe(true);
+  it('has nothing to save once a swap is undone', () => {
+    const picker = openPicker();
+    picker.swap('L0:0', 'L0:2');
+    expect(picker.slots()).toEqual(['로키', '빈 슬롯', '고르']);
+    expect(picker.button('저장').props.disabled).toBe(false);
+    picker.swap('L0:0', 'L0:2');
+    expect(picker.slots()).toEqual(['고르', '빈 슬롯', '로키']);
+    expect(picker.button('저장').props.disabled).toBe(true);
+  });
+
+  it('changes only the uniform of the shown member', () => {
+    const picker = openPicker();
+    picker.press('새 유니폼', '저장');
+    expect(picker.onSave).toHaveBeenCalledExactlyOnceWith({ 'L0:0': member(gorr, 1) });
+  });
+
+  it('switches to BEST, where Lineup placements do not block characters, and saves both together', () => {
+    const picker = openPicker();
+    picker.press('슈리', 'BEST');
+    expect(picker.characters()).toContain('타노스');
+    picker.press('타노스', '저장');
+    expect(picker.onSave).toHaveBeenCalledExactlyOnceWith({ 'L0:0': member(shuri), 'B0:0': member(thanos) });
+  });
+
+  it('lets separate teams of one mode field the same character', () => {
+    const picker = openPicker({ scopes: boardScopes().map((scope) => ({ ...scope, unique: 'team' as const })) });
+    expect(picker.characters()).toContain('타노스');
+  });
+
+  it('narrows by ownership and search, and places the first result on Enter', () => {
+    const picker = openPicker({ initialSlotKey: 'L0:1' });
+    picker.press('보유만');
+    expect(picker.characters()).toEqual(['슈리']);
+    picker.press('보유만');
+    picker.fire(picker.search(), 'onChange', { target: { value: '타노스' } });
+    const enter = (isComposing: boolean) => ({ key: 'Enter', preventDefault: () => undefined, nativeEvent: { isComposing } });
+    picker.fire(picker.search(), 'onKeyDown', enter(true));
+    expect(picker.slots()[1]).toBe('빈 슬롯');
+    picker.fire(picker.search(), 'onKeyDown', enter(false));
+    expect(picker.slots()[1]).toBe('타노스');
+    expect(picker.search().props.value).toBe('');
+  });
+
+  it('keeps the draft open when saving fails', () => {
+    const onSave = vi.fn(() => false);
+    const picker = openPicker({ onSave });
+    picker.press('슈리', '저장');
+    expect(picker.onClose).not.toHaveBeenCalled();
+    expect(textContent(picker.alert())).toContain('저장 실패');
+    expect(picker.slots()[0]).toBe('슈리');
   });
 });

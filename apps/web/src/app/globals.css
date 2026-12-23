@@ -209,7 +209,7 @@ svg tspan,
   }
 }
 
-img {
+img:where(:not([data-glyph])) {
   background: #f1f5f9;
 }
 

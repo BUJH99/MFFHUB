@@ -9,10 +9,17 @@ import { ctpIconSrc } from './allianceBattleSheet';
 
 export type AllianceUsageSource = { content: ScheduleContent; entities: ContentEntity[] };
 export type AllianceUsageEquipment = { id: string; value: string; label: string; count: number };
+export type AllianceUsagePartner = {
+  id: string; name: string; portraitUrl: string; count: number;
+  /** Rounds the pair shares, with whoever fills the third slot. */
+  rounds: Array<{ content: ScheduleContent; round: number; third: { name: string; portraitUrl: string } | null }>;
+};
 export type AllianceUsageRow = {
   id: string; member: SheetMember; count: number; rank: number;
   types: Array<{ type: UsageCombatType; count: number }>;
   equipment: AllianceUsageEquipment[];
+  /** Characters fielded in the same team, most frequent first; row filters never drop a partner. */
+  partners: AllianceUsagePartner[];
 };
 export type AllianceUsageNeed = { id: string; value: string; label: string; count: number; characters: string[] };
 export type AllianceUsageSummary = { dealers: AllianceUsageRow[]; buffers: AllianceUsageRow[]; equipment: AllianceUsageNeed[]; slots: number };
@@ -73,11 +80,13 @@ export function summarizeAllianceUsage(sources: AllianceUsageSource[], filters: 
     seenSources.add(source.content);
     for (const entity of shareUnrestrictedAllianceTeams(source.entities)) {
       if (entity.deleted || entity.payload.type !== 'battle-team' || entity.payload.teamKind !== filters.teamKind || !Array.isArray(entity.payload.members)) continue;
-      for (const value of entity.payload.members.slice(0, 3)) {
-        if (!value || typeof value !== 'object' || typeof value.characterId !== 'string' || !value.characterId) continue;
+      const team = entity.payload.members.slice(0, 3).flatMap((value) => {
+        if (!value || typeof value !== 'object' || typeof value.characterId !== 'string' || !value.characterId) return [];
         const payload = value as BattleMemberPayload;
         const member = battlePayloadMember(payload);
-        if (!member) continue;
+        return member ? [{ payload, member }] : [];
+      });
+      for (const { payload, member } of team) {
         const id = equipmentId(member.ctp);
         if (selectedEquipment && selectedEquipment !== id) continue;
         const character = charactersById.get(member.id);
@@ -87,7 +96,7 @@ export function summarizeAllianceUsage(sources: AllianceUsageSource[], filters: 
         if (filters.type && filters.type !== 'all' && filters.type !== type) continue;
         if (query && !normalizeSearch(`${member.name} ${member.id}`).includes(query)) continue;
         const role = payload.role === 'dealer' ? 'dealer' : 'buffer';
-        const current = buckets[role].get(member.id) ?? { id: member.id, member, count: 0, rank: 0, types: [], equipment: [] };
+        const current = buckets[role].get(member.id) ?? { id: member.id, member, count: 0, rank: 0, types: [], equipment: [], partners: [] };
         current.count += 1;
         slots += 1;
         const typeUsage = current.types.find((entry) => entry.type === type);
@@ -96,6 +105,14 @@ export function summarizeAllianceUsage(sources: AllianceUsageSource[], filters: 
         const equipment = current.equipment.find((entry) => entry.value === member.ctp);
         if (equipment) equipment.count += 1;
         else current.equipment.push({ id, value: member.ctp, label: allianceUsageEquipmentLabel(member.ctp), count: 1 });
+        for (const { member: mate } of team) {
+          if (mate.id === member.id) continue;
+          const partner = current.partners.find((entry) => entry.id === mate.id);
+          const third = team.find((entry) => entry.member.id !== member.id && entry.member.id !== mate.id)?.member;
+          const shared = { content: source.content, round: Number(entity.payload.roundNo), third: third ? { name: third.name, portraitUrl: third.portraitUrl } : null };
+          if (partner) { partner.count += 1; partner.rounds.push(shared); }
+          else current.partners.push({ id: mate.id, name: mate.name, portraitUrl: mate.portraitUrl, count: 1, rounds: [shared] });
+        }
         buckets[role].set(member.id, current);
         if (id === allianceNoCtpId) continue;
         const need = needs.get(id) ?? { value: equipmentById.get(id)?.name ?? member.ctp.replace(/^(Mighty|Brilliant)\s+/i, ''), members: new Map<string, string>() };
@@ -104,9 +121,10 @@ export function summarizeAllianceUsage(sources: AllianceUsageSource[], filters: 
       }
     }
   }
+  // Equal counts share a rank (1, 1, 3).
   const ranked = (role: UsageRoleGroup) => [...buckets[role].values()]
     .sort((left, right) => right.count - left.count || left.member.name.localeCompare(right.member.name, 'ko'))
-    .map((row, index) => ({ ...row, rank: index + 1, types: row.types.sort((a, b) => b.count - a.count || a.type.localeCompare(b.type)), equipment: row.equipment.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'ko')) }));
+    .map((row, _index, rows) => ({ ...row, rank: rows.findIndex((other) => other.count === row.count) + 1, types: row.types.sort((a, b) => b.count - a.count || a.type.localeCompare(b.type)), equipment: row.equipment.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'ko')), partners: row.partners.map((partner) => ({ ...partner, rounds: partner.rounds.sort((a, b) => b.content.localeCompare(a.content) || a.round - b.round) })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ko')) }));
   const ids = selectedEquipment
     ? [selectedEquipment].filter((id) => id !== allianceNoCtpId)
     : [...coreEquipment, ...[...needs.keys()].filter((id) => !coreEquipment.includes(id))];

@@ -40,3 +40,14 @@ export function resolvePvpDeckMember<T>(
 ): T | null {
   return Object.prototype.hasOwnProperty.call(overrides, slotKey) ? overrides[slotKey] ?? null : fallback;
 }
+
+/** Undo one write: only the slots it changed go back, later edits elsewhere stay. */
+export function revertPvpDeckChanges(current: PvpDeckOverrides, before: PvpDeckOverrides, after: PvpDeckOverrides): PvpDeckOverrides {
+  const next = { ...current };
+  for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    if (key in before) {
+      if (before[key] !== after[key]) next[key] = before[key];
+    } else delete next[key];
+  }
+  return next;
+}

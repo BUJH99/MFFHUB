@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildCatalogCharacterOptions } from './catalogCharacterPicker';
 import { deckMemberFromSelection } from './pvpDeck';
-import { createPvpTeamDraft, findPvpTeamDraftSlot, getPvpTeamDraftChanges, isSamePvpMember, placePvpTeamDraftMember, swapPvpTeamDraft } from './pvpTeamDraft';
+import { copyPvpTeam, createPvpTeamDraft, findPvpTeamDraftSlot, getPvpTeamDraftChanges, hasPvpMember, isSamePvpMember, isSamePvpTeam, placePvpTeamDraftMember, swapPvpTeamDraft } from './pvpTeamDraft';
 
 const [gorr, loki, shuri] = buildCatalogCharacterOptions({
   catalogCharacters: ['고르', '로키', '슈리'].map((name, index) => ({
@@ -22,6 +22,22 @@ describe('PvP team draft', () => {
     expect(isSamePvpMember(member(gorr), member(gorr, 1))).toBe(false);
     expect(isSamePvpMember(null, undefined)).toBe(true);
     expect(isSamePvpMember(member(gorr), null)).toBe(false);
+  });
+
+  it('compares whole teams place by place, and a member wherever it stands', () => {
+    const team = (...members: (ReturnType<typeof member> | null)[]) => members.map((entry) => ({ member: entry }));
+    expect(isSamePvpTeam(team(member(gorr), null), team(member(gorr), null))).toBe(true);
+    expect(isSamePvpTeam(team(member(gorr), member(loki)), team(member(loki), member(gorr)))).toBe(false);
+    expect(isSamePvpTeam(team(member(gorr)), team(member(gorr), null))).toBe(false);
+    expect(hasPvpMember(team(member(loki), member(gorr)), member(gorr))).toBe(true);
+    expect(hasPvpMember(team(member(gorr)), member(gorr, 1))).toBe(false);
+    expect(hasPvpMember(team(null), null)).toBe(false);
+  });
+
+  it('copies a team into the slots of another one, empty places included', () => {
+    const slots = (prefix: string, members: (ReturnType<typeof member> | null)[]) => members.map((entry, slotIndex) => ({ slotKey: `${prefix}:${slotIndex}`, slotIndex, member: entry }));
+    expect(copyPvpTeam(slots('main', [member(gorr), null]), slots('best', [null, member(shuri), member(loki)])))
+      .toEqual({ 'best:0': member(gorr), 'best:1': null, 'best:2': null });
   });
 
   it('reports only changed slots, with emptied slots as null', () => {

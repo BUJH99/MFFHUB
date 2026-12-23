@@ -36,6 +36,33 @@ it('counts a slot with no CTP in character usage without requiring a CTP', () =>
   expect(result.equipment.find(({ id }) => id === 'insight')?.count).toBe(1);
 });
 
+it('counts the characters fielded in the same team, whatever the row filters are', () => {
+  const sources = [{ content: 'ABX' as const, entities: [team('a', [strange, valkyrie]), team('b', [strange, storm, valkyrie]), team('c', [strange, valkyrie], 'soloDeal')] }];
+  const names = (rows: ReturnType<typeof summarizeAllianceUsage>['dealers'], id: string) => rows.find((row) => row.id === id)?.partners.map((partner) => [partner.id, partner.count]);
+  const all = summarizeAllianceUsage(sources, { teamKind: 'tagPlay' });
+  expect(names(all.dealers, 'doctorstrange')).toEqual([['valkyrie', 2], ['storm', 1]]);
+  expect(names(all.buffers, 'valkyrie')).toEqual([['doctorstrange', 2], ['storm', 1]]);
+  const filtered = summarizeAllianceUsage(sources, { teamKind: 'tagPlay', equipment: 'rage' });
+  expect(filtered.dealers.map((row) => row.id)).toEqual(['doctorstrange']);
+  expect(names(filtered.dealers, 'doctorstrange')).toEqual([['valkyrie', 2], ['storm', 1]]);
+});
+
+it('lists the rounds a pair shares, ABX first, with the third teammate', () => {
+  const at = (entity: ContentEntity, roundNo: number) => ({ ...entity, payload: { ...entity.payload, roundNo } });
+  const result = summarizeAllianceUsage([
+    { content: 'ABL', entities: [at(team('l', [strange, valkyrie]), 4)] },
+    { content: 'ABX', entities: [at(team('b', [strange, storm, valkyrie]), 12), at(team('a', [valkyrie, strange]), 5)] },
+  ], { teamKind: 'tagPlay' });
+  const pair = result.dealers.find((row) => row.id === 'doctorstrange')?.partners.find((partner) => partner.id === 'valkyrie');
+  expect(pair?.rounds.map((entry) => [entry.content, entry.round, Boolean(entry.third)])).toEqual([['ABX', 5, false], ['ABX', 12, true], ['ABL', 4, false]]);
+});
+
+it('gives characters with the same count the same rank and skips the ranks they fill', () => {
+  const buffers = [strange, storm, valkyrie].map((entry) => ({ ...entry, role: 'buffer' as const }));
+  const result = summarizeAllianceUsage([{ content: 'ABX', entities: [team('a', [buffers[0], buffers[2]]), team('b', buffers)] }], { teamKind: 'tagPlay' });
+  expect(result.buffers.map((row) => [row.id, row.count, row.rank])).toEqual([['doctorstrange', 2, 1], ['valkyrie', 2, 1], ['storm', 1, 3]]);
+});
+
 describe('alliance usage source with an unavailable server', () => {
   const unavailable = new TypeError('Failed to fetch');
   beforeEach(() => {

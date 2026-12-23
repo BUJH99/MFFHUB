@@ -2,12 +2,14 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { worldBosses, type WorldBossStageRule } from '@mff-data-hub/data';
+import { catalogCharacters, worldBosses, type WorldBossStageRule } from '@mff-data-hub/data';
 import {
   findWorldBossStage,
+  getWorldBossName,
   getWorldBossRestrictionLabel,
   getWorldBossStageUnlocks,
   getWorldBossUnlockPortrait,
+  uniformMatchesWorldBossStage,
 } from './worldBossView';
 
 const stage = (range: string): WorldBossStageRule => ({ range, restrictions: [], candidateCount: 0, candidates: [] });
@@ -129,5 +131,38 @@ describe('World Boss readable restriction labels', () => {
     for (const label of labels) {
       expect(getWorldBossRestrictionLabel(label), label).toMatch(/[가-힣]/);
     }
+  });
+});
+
+describe('World Boss Korean names', () => {
+  it('covers every current boss and falls back to the source name', () => {
+    for (const boss of worldBosses) expect(getWorldBossName(boss), boss.id).toMatch(/[가-힣]/);
+    expect(getWorldBossName({ id: 'new-boss', name: 'New Boss' })).toBe('New Boss');
+  });
+});
+
+describe('World Boss entry conditions', () => {
+  const uniforms = catalogCharacters.flatMap((character) => character.uniforms.map((uniform) => ({ character, uniform })));
+
+  it('allows as many uniforms as the source lists for every stage', () => {
+    const differences = worldBosses.flatMap((boss) => boss.stages.map((rule) => ({
+      stage: `${boss.id} ${rule.range}`, source: rule.candidateCount,
+      ours: uniforms.filter(({ character, uniform }) => uniformMatchesWorldBossStage(character, uniform, rule)).length,
+    }))).filter(({ source, ours }) => source !== ours);
+    expect(differences).toEqual([]);
+  });
+
+  it('judges the worn uniform, not the character', () => {
+    const hero = { ...stage('20-24'), restrictions: [{ label: 'Hero', iconUrl: '' }] };
+    const villain = { ...stage('25-29'), restrictions: [{ label: 'Villain', iconUrl: '' }] };
+    const turned = uniforms.find(({ character, uniform }) => character.side === 'Hero' && uniform.side === 'Villain')!;
+    expect(uniformMatchesWorldBossStage(turned.character, turned.uniform, hero)).toBe(false);
+    expect(uniformMatchesWorldBossStage(turned.character, turned.uniform, villain)).toBe(true);
+  });
+
+  it('falls back to the character for details a uniform leaves out', () => {
+    const { character } = uniforms.find((entry) => entry.character.side === 'Hero' && entry.character.tags.includes('Gender:Male'))!;
+    const rule = { ...stage('1-10'), restrictions: [{ label: 'Hero', iconUrl: '' }, { label: 'Male', iconUrl: '' }] };
+    expect(uniformMatchesWorldBossStage(character, { name: 'Bare' }, rule)).toBe(true);
   });
 });

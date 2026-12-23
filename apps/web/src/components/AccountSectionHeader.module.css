@@ -66,6 +66,9 @@
 }
 
 .action {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
   margin-left: auto;
 }
 
@@ -215,4 +218,11 @@
   .header[data-density='compact'] .metric:first-child { padding-left: 0; }
   .header[data-density='compact'] .metric strong { font-size: 1.125rem; }
   .header[data-density='compact'] .metric[data-emphasis='true'] strong { font-size: 1.25rem; }
+}
+
+/* On a phone the compact numbers share one line at their natural widths. */
+@container account-section-header (max-width: 26rem) {
+  .header[data-density='compact'] .metrics { display: flex; flex-wrap: wrap; row-gap: 0.5rem; }
+  .header[data-density='compact'] .metric { flex: 1 1 auto; padding: 0.125rem 0.625rem; }
+  .header[data-density='compact'] .metric:nth-child(odd):not(:first-child) { border-left: 1px solid var(--header-line); padding-left: 0.625rem; }
 }

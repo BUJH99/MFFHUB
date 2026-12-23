@@ -1,242 +1,73 @@
 'use client';
 
+import React, { useState, type CSSProperties } from 'react';
+import { round1, type XSwordElement, type XSwordElementId } from '@mff-data-hub/account';
+import { formatNumber } from '@/lib/accountStatDisplay';
+import { getXSwordOptionDefinition, xSwordOptionDefinitions, type EditableXSwordOption, type EditableXSwordSlot, type XSwordOptionId } from '@/lib/xSwordEditor';
 import Image from '@/components/ui/MffImage';
-import { useId, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { Minus, Plus } from 'lucide-react';
-import type { XSwordElement, XSwordElementId } from '@mff-data-hub/account';
-import {
-  getXSwordOptionDefinition,
-  xSwordOptionDefinitions,
-  type EditableXSwordOption,
-  type EditableXSwordSlot,
-  type XSwordOptionId,
-} from '@/lib/xSwordEditor';
-import { CardSelect } from './ui/CardSelect';
+import { CardSelect } from '@/components/ui/CardSelect';
+import { Pips } from '@/components/ui/Controls';
+import { Rack, rackRow, rackRows, StatIcon, Totals, type Total } from './AccountParts';
 import { AccountSectionHeader } from './AccountSectionHeader';
 import accountPage from './AccountPage.module.css';
 import styles from './XSwordFolio.module.css';
 
-export type XSwordFolioRow = {
-  slotIndex: number;
-  slot: EditableXSwordSlot;
-  element: XSwordElement;
+export type XSwordFolioRow = { slotIndex: number; slot: EditableXSwordSlot; element: XSwordElement };
+
+const MAX_MASTERY = 6;
+const swordVisuals: Record<XSwordElementId, { name: string; tone: string; effect: string }> = {
+  strength: { name: '힘', tone: '#e8762d', effect: '물리 공격력' },
+  intelligence: { name: '지능', tone: '#c99a10', effect: '에너지 피해 감소' },
+  stamina: { name: '스태미나', tone: '#1f9d55', effect: '물리 피해 감소' },
+  judgement: { name: '판단력', tone: '#d64545', effect: '관통 피해 감소' },
+  dexterity: { name: '기술', tone: '#2f86d6', effect: '천성 공격력' },
+  psionic: { name: '사이오닉', tone: '#8a4fd6', effect: '에너지 공격력' },
 };
+const isFlat = (id: string) => id === 'instinctAttack';
+const isGuard = (id: string) => /Received|Resist|Defense$|^maxHp$|^dodge$|crowd|debuff|recovery|Reduction/i.test(id) && id !== 'ignoreDefense';
+const shortLabel = (label: string) => label.replace('에게 주는 일반 피해량 증가', ' 피해').replace('에게 받는 일반 피해량 감소', ' 피해 ↓').replace('스킬 재사용 시간 감소', '쿨타임')
+  .replace('상태 이상 지속시간 감소', '상태 이상 ↓').replace(' 천성 피해', ' 천성').replace(/ (증가|상승)$/, '').replace('피해량', '피해').replace('저항력', '저항');
+const optionChoices = xSwordOptionDefinitions.map(({ id, label }) => ({ value: id, label: shortLabel(label) }));
 
-export type XSwordFolioProps = {
-  rows: XSwordFolioRow[];
-  selectedSlotIndex: number;
-  totalMastery: number;
-  masteryAllAttack: number;
-  onSelect: (slotIndex: number) => void;
-  onMasteryChange: (slotIndex: number, level: number) => void;
-  onOptionChange: (slotIndex: number, optionIndex: number, patch: Partial<EditableXSwordOption>) => void;
-};
-
-const swordVisuals: Record<XSwordElementId, { name: string; color: string; effect: string }> = {
-  strength: { name: '힘', color: '#e8762d', effect: '물리 공격력' },
-  intelligence: { name: '지능', color: '#c99a10', effect: '에너지 피해 감소' },
-  stamina: { name: '스태미나', color: '#1f9d55', effect: '물리 피해 감소' },
-  judgement: { name: '판단력', color: '#d64545', effect: '관통 피해 감소' },
-  dexterity: { name: '기술', color: '#2f86d6', effect: '천성 공격력' },
-  psionic: { name: '사이오닉', color: '#8a4fd6', effect: '에너지 공격력' },
-};
-
-const optionChoices = xSwordOptionDefinitions.map((option) => ({ value: option.id, label: option.label }));
-const masterySegments = [0, 1, 2, 3, 4, 5];
-const formatNumber = (value: number) => value.toLocaleString('ko-KR', { maximumFractionDigits: 1 });
-const normalizeMastery = (value: number) => Number.isFinite(value) ? Math.min(6, Math.max(0, Math.round(value))) : 0;
-const swordStyle = (elementId: XSwordElementId) => ({ '--sword-color': swordVisuals[elementId].color } as CSSProperties);
-
-function SwordArtwork({ element }: { element: XSwordElement }) {
-  const [failedSource, setFailedSource] = useState<string | null>(null);
-  const asset = `/brand/xswords/folio/${element.id}.png`;
-  const source = failedSource === asset ? element.sourceImageUrl : asset;
-
-  return <Image
-    src={source}
-    alt=""
-    fill
-    unoptimized
-    sizes="80px"
-    className={styles.swordImage}
-    onError={() => { if (source === asset) setFailedSource(asset); }}
-    draggable={false}
-  />;
+function SwordArt({ element }: { element: XSwordElement }) {
+  const [failed, setFailed] = useState(false);
+  return <Image src={failed ? element.sourceImageUrl : `/brand/xswords/folio/${element.id}.png`} alt="" width={241} height={724} unoptimized draggable={false} onError={() => setFailed(true)} />;
 }
 
-function MasteryTrack({ level }: { level: number }) {
-  return <span className={styles.masteryTrack} aria-hidden="true">
-    {masterySegments.map((segment) => <span key={segment} data-filled={segment < level} />)}
-  </span>;
-}
+export function XSwordFolio({ rows, totalMastery, masteryAllAttack, onMasteryChange, onOptionChange }: {
+  rows: XSwordFolioRow[]; totalMastery: number; masteryAllAttack: number;
+  onMasteryChange: (slotIndex: number, level: number) => void; onOptionChange: (slotIndex: number, optionIndex: number, patch: Partial<EditableXSwordOption>) => void;
+}) {
+  const [picked, setPicked] = useState<string | null>(null);
+  const [open, setOpen] = useState(0);
+  const sums = new Map<XSwordOptionId, number>();
+  for (const { slot } of rows) for (const option of slot.options) sums.set(option.optionId, round1((sums.get(option.optionId) ?? 0) + option.value));
+  const totals = (guard: boolean): Total[] => xSwordOptionDefinitions.flatMap(({ id, label }) => {
+    const sum = sums.get(id);
+    return sum && isGuard(id) === guard ? [{ key: id, stat: id, label: shortLabel(label), value: `${id === 'cooldownDuration' ? '' : '+'}${formatNumber(sum)}${isFlat(id) ? '' : '%'}` }] : [];
+  });
 
-function OptionEditor({ row, onOptionChange }: Pick<XSwordFolioProps, 'onOptionChange'> & { row: XSwordFolioRow }) {
-  const name = swordVisuals[row.element.id].name;
-
-  return <div className={styles.optionEditor} data-testid="x-sword-inline-option-editor">
-    <div className={styles.optionsHeading}>
-      <h3>추가 옵션</h3>
-      <span className={accountPage.badge} data-tone="accent">{row.slot.options.length} / 6</span>
-    </div>
-    <ol className={styles.optionRows}>
-      {row.slot.options.map((option, optionIndex) => {
-        const definition = getXSwordOptionDefinition(option.optionId);
-        const isInteger = definition.statKey === 'instinctAttack';
-
-        return <li className={styles.optionRow} key={optionIndex}>
-          <span className={styles.optionNumber} aria-hidden="true">{optionIndex + 1}</span>
-          <div className={styles.optionSelect}>
-            <CardSelect
-              label={`${name} X-소드 옵션 ${optionIndex + 1}`}
-              value={option.optionId}
-              options={optionChoices}
-              searchable
-              menuTitle={`추가 옵션 ${optionIndex + 1}`}
-              onChange={(value) => {
-                const optionId = value as XSwordOptionId;
-                onOptionChange(row.slotIndex, optionIndex, {
-                  optionId,
-                  value: getXSwordOptionDefinition(optionId).defaultValue,
-                });
-              }}
-            />
-          </div>
-          <label className={styles.optionValue}>
-            <input
-              type="number"
-              min={0}
-              step={definition.step}
-              inputMode={isInteger ? 'numeric' : 'decimal'}
-              value={option.value}
-              aria-label={`${name} X-소드 옵션 ${optionIndex + 1} 값`}
-              onChange={(event) => {
-                const next = event.target.valueAsNumber;
-                if (Number.isFinite(next)) {
-                  onOptionChange(row.slotIndex, optionIndex, { value: Math.max(0, isInteger ? Math.round(next) : next) });
-                } else if (event.target.value === '') {
-                  onOptionChange(row.slotIndex, optionIndex, { value: 0 });
-                }
-              }}
-            />
-            {!isInteger ? <span aria-hidden="true">%</span> : null}
-          </label>
-        </li>;
-      })}
-    </ol>
-  </div>;
-}
-
-export function XSwordFolio({
-  rows,
-  selectedSlotIndex,
-  totalMastery,
-  masteryAllAttack,
-  onSelect,
-  onMasteryChange,
-  onOptionChange,
-}: XSwordFolioProps) {
-  const id = useId();
-  const selected = rows.find((row) => row.slotIndex === selectedSlotIndex) ?? rows[0];
-  const panelId = `${id}-panel`;
-
-  const navigateSwords = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    let nextIndex: number;
-    if (event.key === 'ArrowRight') nextIndex = (index + 1) % rows.length;
-    else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + rows.length) % rows.length;
-    else if (event.key === 'ArrowDown') nextIndex = Math.min(rows.length - 1, index + 2);
-    else if (event.key === 'ArrowUp') nextIndex = Math.max(0, index - 2);
-    else if (event.key === 'Home') nextIndex = 0;
-    else if (event.key === 'End') nextIndex = rows.length - 1;
-    else return;
-    event.preventDefault();
-    const next = rows[nextIndex];
-    if (!next) return;
-    onSelect(next.slotIndex);
-    document.getElementById(`${id}-sword-${next.slotIndex}`)?.focus({ preventScroll: true });
-  };
-
-  const selectedVisual = selected ? swordVisuals[selected.element.id] : undefined;
-  const selectedLevel = selected ? normalizeMastery(selected.slot.masteryLevel) : 0;
-  const effectValue = selected && selectedLevel > 0 ? selected.element.levelValues[selectedLevel - 1] ?? 0 : 0;
-
-  return <section className={`${accountPage.surface} ${styles.root}`} aria-labelledby={`${id}-heading`} data-testid="account-x-sword-page">
-    <AccountSectionHeader
-      headingId={`${id}-heading`}
-      headingLevel={1}
-      icon="swords"
-      title="X-소드"
+  return <section className={accountPage.surface} aria-labelledby="x-sword-title" data-testid="account-x-sword-page">
+    <AccountSectionHeader headingId="x-sword-title" headingLevel={1} icon="swords" title="X-소드"
       primary={{ label: '모든 일반 공격력', value: `+${formatNumber(masteryAllAttack)}%`, testId: 'x-sword-mastery-attack' }}
-      secondary={[
-        { label: '속성 마스터리', value: totalMastery, suffix: '/ 36', testId: 'x-sword-total-mastery' },
-      ]}
-    />
-
-    <div className={styles.layout}>
-      <section className={accountPage.panel} aria-labelledby={`${id}-swords`}>
-        <div className={accountPage.panelHeading}><h2 id={`${id}-swords`}>소드</h2></div>
-        <ol className={styles.swordGrid} data-testid="x-sword-folio">
-          {rows.map((row, index) => {
-            const active = row.slotIndex === selected?.slotIndex;
-            const visual = swordVisuals[row.element.id];
-            const level = normalizeMastery(row.slot.masteryLevel);
-            return <li key={row.slot.id}>
-              <button
-                type="button"
-                id={`${id}-sword-${row.slotIndex}`}
-                className={styles.swordTile}
-                style={swordStyle(row.element.id)}
-                data-element={row.element.id}
-                aria-pressed={active}
-                aria-controls={panelId}
-                aria-label={`${String(index + 1).padStart(2, '0')} ${visual.name} X-소드 · 마스터리 ${level}/6`}
-                onClick={() => onSelect(row.slotIndex)}
-                onKeyDown={(event) => navigateSwords(event, index)}
-              >
-                <span className={styles.swordArt}><SwordArtwork element={row.element} /></span>
-                <span className={styles.swordCopy}>
-                  <span className={styles.swordIndex}><span className={styles.dot} aria-hidden="true" />{String(index + 1).padStart(2, '0')}</span>
-                  <strong>{visual.name}</strong>
-                  <span className={styles.swordEnglish}>{row.element.name} Sword</span>
-                  <span className={styles.swordLevel}>
-                    <span className={styles.levelChip}>Lv.{level}</span>
-                    <MasteryTrack level={level} />
-                  </span>
-                </span>
-              </button>
-            </li>;
-          })}
-        </ol>
-      </section>
-
-      {selected && selectedVisual ? <section
-        id={panelId}
-        className={`${accountPage.panel} ${styles.detail}`}
-        style={swordStyle(selected.element.id)}
-        role="region"
-        aria-labelledby={`${id}-detail`}
-      >
-        <div className={accountPage.panelHeading}>
-          <span className={styles.dot} aria-hidden="true" />
-          <h2 id={`${id}-detail`}>{selectedVisual.name}</h2>
-          <span className={styles.detailEnglish}>{selected.element.name} Sword</span>
-          <span className={styles.detailLevel}>Lv.{selectedLevel}</span>
-        </div>
-        <div className={styles.detailStats}>
-          <div className={styles.masteryBox}>
-            <label htmlFor={`${id}-mastery`}>마스터리 레벨</label>
-            <div className={styles.masteryStepper}>
-              <button type="button" className={accountPage.iconButton} disabled={selectedLevel <= 0} aria-label={`${selectedVisual.name} X-소드 마스터리 감소`} onClick={() => onMasteryChange(selected.slotIndex, selectedLevel - 1)}><Minus size={15} strokeWidth={2.2} aria-hidden="true" /></button>
-              <input id={`${id}-mastery`} type="number" min={0} max={6} step={1} value={selectedLevel} inputMode="numeric" onChange={(event) => onMasteryChange(selected.slotIndex, normalizeMastery(event.target.valueAsNumber))} />
-              <button type="button" className={accountPage.iconButton} disabled={selectedLevel >= 6} aria-label={`${selectedVisual.name} X-소드 마스터리 증가`} onClick={() => onMasteryChange(selected.slotIndex, selectedLevel + 1)}><Plus size={15} strokeWidth={2.2} aria-hidden="true" /></button>
-            </div>
-          </div>
-          <div className={styles.effectBox}>
-            <span>속성 효과</span>
-            <p>{selectedVisual.effect} <strong>+{formatNumber(effectValue)}{selected.element.statKey === 'instinctAttack' ? '' : '%'}</strong></p>
-          </div>
-        </div>
-        <OptionEditor row={selected} onOptionChange={onOptionChange} />
-      </section> : null}
-    </div>
+      secondary={[{ label: '속성 마스터리', value: totalMastery, suffix: `/ ${rows.length * MAX_MASTERY}`, testId: 'x-sword-total-mastery' }]} />
+    <Totals title="옵션 합계" picked={picked} onPick={setPicked} groups={[{ label: '공격', items: totals(false) }, { label: '방어', items: totals(true) }]} />
+    <Rack wide label="X-소드" picked={open} onPick={setOpen} items={rows.map(({ slotIndex, slot, element }) => {
+      const { name, tone, effect } = swordVisuals[element.id], level = Math.min(MAX_MASTERY, Math.max(0, Math.round(slot.masteryLevel) || 0));
+      const value = level ? element.levelValues[level - 1] ?? 0 : 0;
+      return { key: slot.id, name: `${name} X-소드`, style: { '--tone': tone } as CSSProperties, thumb: <span className={styles.thumb}><SwordArt element={element} /></span>, node: <article className={styles.sword}>
+        <div className={styles.blade}><SwordArt element={element} /></div>
+        <h2>{name}</h2><p>{effect} <b>+{formatNumber(value)}{element.statKey === 'instinctAttack' ? '' : '%'}</b></p>
+        <div className={styles.mastery}><Pips label={`${name} 마스터리`} value={level} max={MAX_MASTERY} onChange={(next) => onMasteryChange(slotIndex, next)} /><b>Lv.{level}</b></div>
+        <div className={rackRows}>{slot.options.map((option, at) => {
+          const flat = isFlat(option.optionId), label = `${name} 옵션 ${at + 1}`;
+          return <div key={at} {...rackRow(picked, picked === option.optionId)}><StatIcon stat={option.optionId} size={22} />
+            <CardSelect label={label} searchable menuMinWidth={250} value={option.optionId} options={optionChoices}
+              onChange={(id) => onOptionChange(slotIndex, at, { optionId: id as XSwordOptionId, value: getXSwordOptionDefinition(id as XSwordOptionId).defaultValue })} />
+            <label className={styles.amount}><input aria-label={`${label} 값`} type="number" min={0} step={getXSwordOptionDefinition(option.optionId).step} inputMode={flat ? 'numeric' : 'decimal'} value={option.value} onFocus={(event) => event.target.select()}
+              onChange={(event) => { const next = Math.max(0, event.target.valueAsNumber || 0); onOptionChange(slotIndex, at, { value: flat ? Math.round(next) : next }); }} />{flat ? null : <i aria-hidden="true">%</i>}</label></div>;
+        })}</div>
+      </article> };
+    })} />
   </section>;
 }

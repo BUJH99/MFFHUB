@@ -3,22 +3,23 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { catalogCharacters, catalogSourceSummary, catalogStats } from '@mff-data-hub/data';
 import imageAssets from '@mff-data-hub/data/image-assets';
+import type { StudioJob } from '@mff-data-hub/data/studio';
 import overrides from '@mff-data-hub/data/overrides';
 import sheetSummary from '@mff-data-hub/data/studio-sheet-summary';
 import {
-  buildReadOnlyFallbackAsset, buildReadOnlyFallbackAssets, buildReadOnlyFallbackOverview, formatBytes, makeApplyParams, resolveStudioMediaUrl,
+  buildReadOnlyFallbackAsset, buildReadOnlyFallbackAssets, bundledStudioAssets, buildReadOnlyFallbackOverview, formatBytes, makeApplyParams, resolveStudioMediaUrl,
 } from '@/lib/syncStudioClient';
 import SyncStudio from './SyncStudio';
 import SyncStudioGate from './SyncStudioGate';
 import { adminAccessMessages } from '@/lib/useAdminAccess';
-import AssetHubTab from './AssetHubTab';
-import AssetInspectorDrawer from './AssetInspectorDrawer';
+import AssetsTab from './AssetsTab';
+import SyncTab, { stepState } from './SyncTab';
 
 describe('Sync Studio access gate', () => {
   it('renders only the permission check until admin access is confirmed', () => {
     const html = renderToStaticMarkup(createElement(SyncStudioGate));
     expect(html).toContain('관리자 권한 확인 중');
-    expect(html).not.toContain('오버뷰');
+    expect(html).not.toContain('전체 동기화');
     expect(Object.values(adminAccessMessages)).toContain('현재 계정은 관리자 권한 없음');
   });
 });
@@ -224,49 +225,45 @@ describe('Sync Studio client', () => {
   });
 });
 
-describe('Sync Studio static export', () => {
-  it('renders without browser APIs and includes all four tabs and real counts', () => {
+describe('Sync Studio screens', () => {
+  const noop = () => {};
+  const overview = buildReadOnlyFallbackOverview();
+  const assets = bundledStudioAssets();
+  const library = { assets, byId: new Map(assets.map((asset) => [asset.id, asset])), ready: true, error: '', put: noop };
+  const job = (value: Partial<StudioJob>): StudioJob => ({ id: 'job', name: 'all', label: '', status: 'running', startedAt: '2026-12-01T00:00:00Z', totalSteps: 5, logs: [], ...value });
+
+  it('renders the sync steps read-only with real counts and no server-only cards', () => {
     const html = renderToStaticMarkup(createElement(SyncStudio));
-    expect(html.match(/role="tab"/g)).toHaveLength(4);
-    for (const label of ['오버뷰', '통합 에셋', '데이터 파이프라인', '진단 · 로그', '읽기 전용 모드', '우루 · 오딘의 축복', '.\\mff.bat studio']) {
-      expect(html).toContain(label);
-    }
-    const { counts } = buildReadOnlyFallbackOverview();
-    for (const count of [counts.characters, counts.uniforms, counts.sheetsImages, counts.sheetsCells, counts.cachedImages]) {
-      expect(html).toContain(count.toLocaleString('ko-KR'));
-    }
+    for (const label of ['동기화', '에셋', 'THANO$VIB$', '월드보스', 'Google 시트', '앱 데이터 생성', '웹 이미지 생성', '읽기 전용', '.\\mff.bat studio']) expect(html).toContain(label);
+    for (const count of [overview.counts.characters, overview.counts.uniforms, overview.counts.sheetsImages, overview.counts.cachedImages, assets.length]) expect(html).toContain(count.toLocaleString('ko-KR'));
+    expect(html).not.toContain('실행 환경');
+    expect(html).not.toContain('바뀐 데이터');
   });
 
-  it('renders the character and uniform cards, their navigation and their linked source specifications', () => {
-    const characterQuery = { category: 'characters', q: '/mff-assets/characters/gamora5.webp' } as const;
-    const uniformQuery = { category: 'uniforms', q: '/mff-assets/uniforms/gamora2.webp' } as const;
-    const noop = () => {};
-    const hub = (query: typeof characterQuery | typeof uniformQuery) => renderToStaticMarkup(createElement(AssetHubTab, {
-      client: null, revision: 0, busy: false, query, onQuery: noop, onInspect: noop, onAdd: noop, onNavigate: noop, onUpdated: noop, notify: noop,
+  it('places every step of a job', () => {
+    const states = (value: StudioJob) => (['thanosvibs', 'worldboss', 'sheets', 'runtime', 'assets'] as const).map((id) => stepState(value, id));
+    expect(states(job({ stepIndex: 3 }))).toEqual(['done', 'done', 'run', 'wait', 'wait']);
+    expect(states(job({ stepIndex: 2, status: 'failed' }))).toEqual(['done', 'failed', undefined, undefined, undefined]);
+    expect(states(job({ name: 'sheets', totalSteps: 1, status: 'succeeded' }))).toEqual([undefined, undefined, 'done', undefined, undefined]);
+  });
+
+  it('shows the log of the running job with its place in the full sync', () => {
+    const active = job({ stepIndex: 3, currentStep: 'sheets', logs: ['line one', 'line two'] });
+    const html = renderToStaticMarkup(createElement(SyncTab, {
+      client: null, overview, activeJob: active, recentJobs: [], revision: 0, busy: true, library, onRun: noop, onUpdated: noop, onAsset: noop, onState: noop, notify: noop,
     }));
-    const characterCard = hub(characterQuery);
-    expect(characterCard).toContain('Gamora');
-    expect(characterCard).toContain('유니폼 6종');
-    const uniformCard = hub(uniformQuery);
-    expect(uniformCard.match(/<article/g)).toHaveLength(1);
-    expect(uniformCard).toContain('Thanos + 로컬');
-    expect(uniformCard).toContain('256×256 PNG');
-    expect(uniformCard).toContain('가모라 캐릭터 상세 열기');
-    const inspector = (query: typeof characterQuery | typeof uniformQuery) => renderToStaticMarkup(createElement(AssetInspectorDrawer, {
-      asset: buildReadOnlyFallbackAssets(query).items[0], client: null, sheetSource: buildReadOnlyFallbackOverview().sheetSource, revision: 0, busy: false,
-      onClose: noop, onNavigate: noop, onViewCategory: noop, onUpdated: noop, onRevert: async () => {}, notify: noop,
+    expect(html).toContain('3 / 5');
+    expect(html).toContain('line one\nline two');
+    expect(html).toContain('진행 중');
+  });
+
+  it('lists every category with an asset and keeps editing controls out of read-only mode', () => {
+    const html = renderToStaticMarkup(createElement(AssetsTab, {
+      client: null, library, busy: false, sheetSource: overview.sheetSource, state: 'all', onState: noop, selected: 'catalog:uniform:gamora:gamora2', onSelect: noop, onUpdated: noop, onRevert: async () => {}, notify: noop,
     }));
-    const uniformInspector = inspector(uniformQuery);
-    for (const text of ['가모라 캐릭터로 돌아가기', '연결된 원본', '대표 이미지', '로컬 유니폼', '128×128 WEBP', '256×256 PNG',
-      'https://thanosvibs.money/images-thumbnails/portraits/md/gamora2.png', uniformQuery.q]) {
-      expect(uniformInspector).toContain(text);
-    }
-    const characterInspector = inspector(characterQuery);
-    expect(characterInspector).toContain('로컬 캐릭터 초상화');
-    expect(characterInspector).toContain('기본 외형');
-    const character = buildReadOnlyFallbackAssets(characterQuery).items[0];
-    for (const { title } of [...character.relatedAssets!.uniforms, ...character.relatedAssets!.artifacts]) {
-      expect(characterInspector).toContain(title.replaceAll("'", '&#x27;'));
-    }
+    for (const label of ['우루 · 오딘의 축복', '연결 안 됨', '시트와 다름', '256×256 PNG', '앱 유니폼', 'THANO$VIB$ 원본', '/images-thumbnails/portraits/md/gamora2.png']) expect(html).toContain(label);
+    for (const label of ['에셋 추가', '원본 복원', '앱에 적용']) expect(html).not.toContain(label);
+    const gamora = library.byId.get('catalog:character:gamora')!;
+    for (const { title } of [...gamora.relatedAssets!.uniforms, ...gamora.relatedAssets!.artifacts]) expect(html).toContain(title.replaceAll("'", '&#x27;'));
   });
 });

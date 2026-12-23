@@ -18,6 +18,23 @@ export function isSamePvpMember(a: PvpDeckMember | null | undefined, b: PvpDeckM
     && normalizeCatalogPickerKey(a.uniformName ?? '') === normalizeCatalogPickerKey(b.uniformName ?? '');
 }
 
+type MemberSlot = { member: PvpDeckMember | null };
+
+/** Every slot holds the same member in the same uniform. */
+export function isSamePvpTeam(a: readonly MemberSlot[], b: readonly MemberSlot[]): boolean {
+  return a.length === b.length && a.every((slot, index) => isSamePvpMember(slot.member, b[index].member));
+}
+
+/** The team fields this member in the same uniform, whatever the slot. */
+export function hasPvpMember(team: readonly MemberSlot[], member: PvpDeckMember | null): boolean {
+  return Boolean(member && team.some((slot) => isSamePvpMember(slot.member, member)));
+}
+
+/** Slot changes that give `target` the members of `source`, place by place. */
+export function copyPvpTeam(source: readonly PvpDeckSlot[], target: readonly PvpDeckSlot[]): Record<string, PvpDeckMember | null> {
+  return Object.fromEntries(target.map((slot, index) => [slot.slotKey, source[index]?.member ?? null]));
+}
+
 /** Only the slots whose member differs from the opened state; an emptied slot is an explicit null. */
 export function getPvpTeamDraftChanges(original: PvpTeamDraft, draft: PvpTeamDraft): Record<string, PvpDeckMember | null> {
   return Object.fromEntries(Object.keys(draft)

@@ -1,5 +1,4 @@
-/* The app gives every image a grey backing; these icons sit on the row itself. */
-:is(.basics, .abilities, .instinct) img { flex: none; background: none; }
+:is(.basics, .abilities, .instinct) img { flex: none; }
 .identity { display: block; min-width: 0; }
 /* Pretendard ships whole hundreds only, so a weight in between is drawn one step heavier. */
 .identity strong { display: block; overflow: hidden; font-size: 14px; font-weight: 600; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }

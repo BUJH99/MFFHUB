@@ -1,20 +1,17 @@
 'use client';
 
-import { Minus, Plus } from 'lucide-react';
 import { useId, useState } from 'react';
 import { adjustPvpScore, formatPvpScore, parsePvpScoreInput } from '@/lib/pvpScoreInput';
 import styles from './PvpWorkspace.module.css';
 
 type Props = {
   score: number | null;
-  label?: string;
-  /** The surrounding header metric shows the label; keep it for the input's accessible name only. */
-  hideLabel?: boolean;
   disabled?: boolean;
   onChange: (score: number | null) => boolean | void;
 };
 
-export function PvpScoreField({ score, label = '현재 점수', hideLabel = false, disabled, onChange }: Props) {
+/** Saves on Enter or when the field loses focus; ↑↓ step by one. */
+export function PvpScoreField({ score, disabled, onChange }: Props) {
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
   const [showError, setShowError] = useState(false);
@@ -37,31 +34,24 @@ export function PvpScoreField({ score, label = '현재 점수', hideLabel = fals
   };
 
   return <>
-    <div className={styles.score}>
-      <label htmlFor={id} className={hideLabel ? 'sr-only' : undefined}>{label}</label>
-      <button type="button" aria-label="현재 점수 1 감소" disabled={disabled || invalid || (parsed ?? 0) === 0} onClick={() => step(-1)}><Minus size={16} aria-hidden="true" /></button>
-      <input id={id} type="text" inputMode="numeric" autoComplete="off" spellCheck={false}
-        value={displayedValue} placeholder="미입력" disabled={disabled} aria-invalid={showError && invalid}
-        aria-describedby={showError && invalid ? `${id}-help ${id}-error` : `${id}-help`}
-        onChange={(event) => { setDraft(event.target.value); setShowError(false); }}
-        onBlur={() => { if (draft !== null) commit(parsed); }}
-        onKeyDown={(event) => {
-          if (event.nativeEvent.isComposing) return;
-          if (event.key === 'Enter') {
-            event.preventDefault();
-            event.currentTarget.blur();
-          } else if (event.key === 'Escape') {
-            event.preventDefault();
-            setDraft(null);
-            setShowError(false);
-          } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-            event.preventDefault();
-            step(event.key === 'ArrowUp' ? 1 : -1);
-          }
-        }} />
-      <button type="button" aria-label="현재 점수 1 증가" disabled={disabled || invalid || parsed === Number.MAX_SAFE_INTEGER} onClick={() => step(1)}><Plus size={16} aria-hidden="true" /></button>
-      <span id={`${id}-help`} className="sr-only">Enter 또는 입력칸 벗어나면 저장 · 빈 값 = 미입력</span>
-    </div>
-    {showError && invalid && <p id={`${id}-error`} className={`${styles.error} ${styles.controlError}`} role="alert">0 이상의 정수 입력 필요</p>}
+    <input className={styles.score} type="text" inputMode="numeric" autoComplete="off" spellCheck={false} aria-label="점수"
+      value={displayedValue} placeholder="미입력" disabled={disabled} aria-invalid={showError && invalid} aria-describedby={showError && invalid ? `${id}-error` : undefined}
+      onChange={(event) => { setDraft(event.target.value); setShowError(false); }}
+      onBlur={() => { if (draft !== null) commit(parsed); }}
+      onKeyDown={(event) => {
+        if (event.nativeEvent.isComposing) return;
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          event.currentTarget.blur();
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          setDraft(null);
+          setShowError(false);
+        } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+          event.preventDefault();
+          step(event.key === 'ArrowUp' ? 1 : -1);
+        }
+      }} />
+    {showError && invalid ? <span id={`${id}-error`} className={styles.error} role="alert">0 이상의 정수</span> : null}
   </>;
 }

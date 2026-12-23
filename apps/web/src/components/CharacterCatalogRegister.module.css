@@ -24,7 +24,6 @@
 .filterCount { color: var(--catalog-accent); font-weight: 750; }
 .filterOptions { display: flex; align-items: center; gap: 5px; }
 .filterOption { display: grid; flex: 0 0 28px; place-items: center; width: 28px; height: 29px; border: 1px solid #e4eaf1; border-radius: 5px; background: #fff; position: relative; }
-.filterOption img, .dbSegment img { background: none; }
 .filterOption img { width: 22px; height: 22px; object-fit: contain; }
 .filterOption:hover { background: var(--catalog-soft); border-color: #9ac4b5; }
 .filterOption[aria-pressed=true] { border-color: var(--catalog-accent); background: var(--catalog-soft); box-shadow: 0 0 0 1px var(--catalog-accent); }

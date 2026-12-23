@@ -31,7 +31,7 @@ export function RoundCondition({ day, content, compact = false }: { day?: Allian
   return <>
     <span className={styles.condIcons} data-compact={compact || undefined}>{getRestrictionIcons(condition).map((icon) => <Image key={`${icon.kind}-${icon.key}`} src={icon.src} alt={icon.label} title={icon.label} width={compact ? 16 : 19} height={compact ? 16 : 19} unoptimized />)}</span>
     {!compact && cancels.length ? <span className={styles.cancelChip} title={`해제 효과: ${cancels.map((icon) => icon.label).join(' · ')}`} aria-label={`해제 효과: ${cancels.map((icon) => icon.label).join(' · ')}`}>
-      {cancels.map((icon) => <Image key={icon.key} src={icon.src} alt="" width={12} height={12} unoptimized />)}
+      {cancels.map((icon) => <Image key={icon.key} src={icon.src} alt="" width={16} height={16} unoptimized />)}
     </span> : null}
   </>;
 }
@@ -62,11 +62,11 @@ function BoardMember({ member, slotKey, role, label, readOnly, issues, swappable
   return <li className={styles.member} data-alliance-member-slot={slotKey} data-swappable={swappable || undefined} {...nodeProps}>
     <span className={styles.memberArt}>
       <button type="button" className={styles.portrait} data-warn={issues.length > 0 || undefined} disabled={readOnly} onClick={onCharacter} aria-label={`${member.name} 캐릭터 교체`}>
-        <Image src={member.portraitUrl} alt="" width={36} height={36} unoptimized />
+        <Image src={member.portraitUrl} alt="" width={40} height={40} unoptimized />
       </button>
       <button type="button" className={styles.roleBadge} data-role={role} data-testid={`alliance-battle-toggle-role-${slotKey}`} aria-pressed={role === 'dealer'} disabled={readOnly} onClick={onToggleRole}
         title={roleName} aria-label={`${member.name} ${roleName} · ${role === 'dealer' ? '버퍼로 변경' : '딜러로 변경'}`}><RoleIcon role={role} size={9} /></button>
-      <button type="button" className={styles.ctpBadge} disabled={readOnly} onClick={onCtp} title={ctpName} aria-label={`${member.name} CTP 교체 · ${ctpName}`}><CtpIcon ctp={member.ctp} size={14} /></button>
+      <button type="button" className={styles.ctpBadge} disabled={readOnly} onClick={onCtp} title={ctpName} aria-label={`${member.name} CTP 교체 · ${ctpName}`}><CtpIcon ctp={member.ctp} size={17} /></button>
     </span>
     {issues.length
       ? <span className={styles.warnChip} title={issues.map((issue) => issue.detail).join('\n')} aria-label={`${member.name}: ${issues.map((issue) => issue.label).join(', ')}`} data-slot-warning={slotKey} {...handleProps}><AlertTriangle size={12} aria-hidden="true" />조건 확인</span>
@@ -122,8 +122,8 @@ export function AllianceBattleBoard({ calendar, onTeamKindChange, actions, expor
   const legend = <ul className={styles.legend} aria-label="표시 안내">
     <li><span className={styles.legendDot} data-role="dealer"><RoleIcon role="dealer" size={10} /></span>딜러</li>
     <li><span className={styles.legendDot} data-role="buffer"><RoleIcon role="buffer" size={10} /></span>버퍼</li>
-    <li><span className={styles.legendDot} data-kind="ctp"><CtpIcon ctp="Rage" size={14} /></span>CTP</li>
-    <li><span className={styles.legendCancel}><Image src={cancelEffectIconSrc.silence} alt="" width={12} height={12} unoptimized /></span>해제 효과</li>
+    <li><CtpIcon ctp="Rage" />CTP</li>
+    <li><Image src={cancelEffectIconSrc.silence} alt="" width={16} height={16} unoptimized />해제 효과</li>
   </ul>;
   return <section className={styles.board} aria-labelledby={titleId} data-export={exportDate ? '' : undefined}>
     {exportDate ? <AllianceBattleSheetHeader title={content} titleId={titleId} date={exportDate} teamKind={teamKind}>{legend}</AllianceBattleSheetHeader> : <header className={styles.boardHead}>

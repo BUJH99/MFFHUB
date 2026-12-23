@@ -36,5 +36,5 @@ export function withCharacterCtp(builds: Readonly<Record<string, StoredMyCharact
 
 /** Picker rows: PvP roles first, the rest in the game's usual order. */
 export const pvpCtpRoleGroups: { role: CtpRole; label: string; pvp: boolean; ctps: typeof ctpDefinitions }[] = ([
-  ['PVP', 'PVP'], ['SEMI PVP', 'SEMI PVP'], ['PVE', 'PVE'], ['SEMI PVE', 'SEMI PVE'], ['Support', '서포트'], ['WASTE', '기타'],
+  ['PVP', 'PVP'], ['SEMI PVP', 'SEMI PVP'], ['PVE', 'PVE'], ['SEMI PVE', 'SEMI PVE'], ['Support', 'SUPPORT'], ['WASTE', '기타'],
 ] as const).map(([role, label]) => ({ role, label, pvp: role.includes('PVP'), ctps: ctpDefinitions.filter((ctp) => ctp.role === role) }));

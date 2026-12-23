@@ -2,63 +2,52 @@
 
 import { accountStorage, getAccountScope, isCurrentAccountScope, subscribeAccountData, type AccountScope } from '@/lib/accountStorage';
 
-import Image from '@/components/ui/MffImage';
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { initialsAvatarFallback } from '@/lib/imageFallback';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { readStoredJson } from '@/lib/browserStorage';
 import { isRecord } from '@/lib/valueGuards';
-import { ChevronLeft, ChevronRight, Minus, MoreVertical, Plus, Trash2, Users } from 'lucide-react';
-import { catalogCharacters, thanosvibsAttributeIconUrl, worldBosses, type WorldBoss, type WorldBossStageRule } from '@mff-data-hub/data';
+import { isMyCharacterOwned, readStoredMyBuilds } from '@/lib/myCharacterBuild';
+import { RotateCcw, Trash2 } from 'lucide-react';
+import { catalogCharacters, worldBosses, type WorldBoss, type WorldBossStageRule } from '@mff-data-hub/data';
 import {
   createWorldBossStageTeam,
   hasWorldBossStageTeams,
   migrateLegacyWorldBossStagePicks,
   normalizeWorldBossStageTeamStore,
+  restoreWorldBossStageTeam,
+  swapWorldBossStageTeams,
   updateWorldBossStageTeamMembers,
-  WORLD_BOSS_TEAM_SIZE,
   type WorldBossStagePick,
   type WorldBossStageTeam,
   type WorldBossStageTeamStore,
 } from '@/lib/worldBossTeams';
-import { findWorldBossStage, getWorldBossRestrictionLabel, getWorldBossStageUnlocks, getWorldBossUnlockPortrait, uniformMatchesWorldBossStage } from '@/lib/worldBossView';
+import { findWorldBossStage, getWorldBossStageUnlocks, uniformMatchesWorldBossStage } from '@/lib/worldBossView';
 import { getWorldBossConquestSummary } from '@/lib/worldBossAccountStats';
 import { WorldBossAccountHeader } from '../WorldBossAccountHeader';
 import { WorldBossTeamPicker, type WorldBossPickerCharacter } from '../WorldBossTeamPicker';
-import { CardSelect } from '../ui/CardSelect';
+import { emptyBossProgress, WorldBossBar, type BossProgress, type BossProgressField } from '../WorldBossBar';
+import { StageConditions, StageUnlocks, teamLabel, WorldBossStageBoard } from '../WorldBossStageBoard';
 import styles from './WorldBossSection.module.css';
 
-const noRestrictionIcon = thanosvibsAttributeIconUrl('nores');
 const stageTeamsStorageKey = 'mff-data-hub:world-boss-stage-teams:v3';
 const legacyPicksStorageKey = 'mff-data-hub:world-boss-stage-picks:v2';
 const worldBossProgressStorageKey = 'mff-data-hub:world-boss-progress:v1';
 const worldBossIds = worldBosses.map((boss) => boss.id);
-const bossGroups = (['Legend', 'Legend+', 'Mythic'] as const).map((mode) => ({
-  mode, bosses: worldBosses.filter((boss) => boss.mode === mode),
-})).filter(({ bosses }) => bosses.length > 0);
 
-type BossProgress = {
-  currentStage: string;
-  conquestLevel: string;
-};
 type BossProgressStore = Record<string, BossProgress>;
-type BossProgressField = keyof BossProgress;
 /** A new team (no `team`) or a saved team opened at one slot. */
 type PickerState = {
   stageKey: string;
-  bossName: string;
+  boss: WorldBoss;
   stage: WorldBossStageRule;
-  teamNumber: number;
+  teamIndex: number;
   team?: WorldBossStageTeam;
   slot?: number;
   owner?: AccountScope;
 } | null;
+type RemovedTeam = { stageKey: string; team: WorldBossStageTeam; index: number; owner: AccountScope } | null;
 
 function makeStageKey(bossId: string, stageRange: string) {
   return `${bossId}:${stageRange}`;
-}
-
-function displayRestrictionLabel(label: string) {
-  return getWorldBossRestrictionLabel(label);
 }
 
 function getCharacterOptions(stage: WorldBossStageRule): WorldBossPickerCharacter[] {
@@ -111,12 +100,8 @@ function parseStageRange(range: string) {
   return { start, end: Number.isFinite(end) ? end : start };
 }
 
-function createEmptyBossProgress(): BossProgress {
-  return { currentStage: '', conquestLevel: '' };
-}
-
 function normalizeBossProgress(value: unknown): BossProgress {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return createEmptyBossProgress();
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return emptyBossProgress;
   const progress = value as Partial<Record<BossProgressField, unknown>>;
 
   return {
@@ -136,336 +121,22 @@ function readStoredProgress(): BossProgressStore {
 }
 
 
-function BossButton({
-  boss,
-  active,
-  progress,
-  onClick,
-}: {
-  boss: WorldBoss;
-  active: boolean;
-  progress: BossProgress;
-  onClick: () => void;
-}) {
-  const currentStageLabel = progress.currentStage ? `도전 ${progress.currentStage}층` : '도전 미입력';
-  const conquestLevelLabel = progress.conquestLevel ? `정복 Lv.${progress.conquestLevel}` : '정복 -';
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      role="radio"
-      aria-checked={active}
-      tabIndex={active ? 0 : -1}
-      aria-label={`${boss.name} · ${currentStageLabel}`}
-      title={`${boss.name} · ${currentStageLabel} · ${conquestLevelLabel}`}
-      className={`${styles.bossButton} ${active ? styles.bossActive : ''}`}
-    >
-      <Image src={boss.portraitUrl} alt="" width={48} height={48} unoptimized className={styles.bossThumbnail} />
-      {progress.currentStage ? <span className={styles.bossCurrentStage} aria-label={currentStageLabel} data-testid={`world-boss-current-stage-${boss.id}`}>{progress.currentStage}</span> : null}
-    </button>
-  );
-}
-
-function adjustProgressValue(value: string, delta: number) {
-  const current = numericProgressValue(value) ?? 0;
-  return sanitizeNumericInput(current + delta);
-}
-
-function stageRestrictions(stage: WorldBossStageRule) {
-  return stage.restrictions.length
-    ? stage.restrictions
-    : [{ label: 'No Restrictions', iconUrl: noRestrictionIcon }];
-}
-
-function RestrictionIcons({ stage, iconsOnly = false }: { stage: WorldBossStageRule; iconsOnly?: boolean }) {
-  return (
-    <span className={styles.restrictions}>
-      {stageRestrictions(stage).map((restriction) => {
-        const label = displayRestrictionLabel(restriction.label);
-        return (
-          <span key={restriction.label} className={styles.restriction} title={iconsOnly ? label : undefined}>
-            <Image src={restriction.iconUrl} alt="" width={24} height={24} unoptimized />
-            {iconsOnly ? null : label}
-          </span>
-        );
-      })}
-    </span>
-  );
-}
-
-function StageUnlockIcons({ boss, stage, variant = 'picker' }: { boss: WorldBoss; stage: WorldBossStageRule; variant?: 'picker' | 'compact' | 'detail' }) {
-  const unlocks = getWorldBossStageUnlocks(boss.unlocks, stage.range);
-
-  if (!unlocks.length && variant === 'compact') return null;
-  return (
-    <span className={styles.unlockPortraits} data-testid="world-boss-unlock-portraits">
-      {!unlocks.length && <span aria-label="해금 캐릭터 없음">—</span>}
-      {unlocks.map((unlock) => (
-        <span className={variant === 'detail' ? styles.unlockChip : undefined}
-          key={`${boss.id}-${stage.range}-${unlock.stage}`}
-          title={`${stage.range}층 · ${unlock.character}`}>
-          <Image src={getWorldBossUnlockPortrait(unlock.portraitUrl)} alt={variant === 'detail' ? '' : unlock.character}
-            width={24} height={24} unoptimized className={styles.unlockPortrait} />
-          {variant === 'detail' ? unlock.character : null}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-function StageTeamMember({ pick, slot, onReplace }: {
-  pick?: WorldBossStagePick;
-  slot: number;
-  onReplace: () => void;
-}) {
-  if (!pick) {
-    return (
-      <button type="button" aria-haspopup="dialog" onClick={onReplace}
-        data-testid="world-boss-set-slot"
-        className={styles.emptyTeamSlot}
-        aria-label={`${slot}번 빈 슬롯 편성`}
-      >
-        <Plus size={18} aria-hidden="true" />빈 슬롯
-      </button>
-    );
-  }
-
-  return (
-    <div
-      data-testid="world-boss-set-slot"
-      className={styles.teamMember}
-    >
-      <button type="button" className={styles.teamPortraitFrame} aria-haspopup="dialog" aria-label={`${slot}번 ${pick.characterName} 캐릭터 교체`} title="캐릭터·유니폼 교체" onClick={onReplace}>
-      <Image
-        src={pick.uniformImageUrl ?? pick.characterImageUrl}
-        alt=""
-        fill
-        sizes="(max-width: 650px) 30vw, 160px"
-        unoptimized
-        onError={(event) => initialsAvatarFallback(event, pick.characterName)}
-        className={styles.teamPortrait}
-      />
-        <span className={styles.slotNumber} aria-hidden="true">{slot}</span>
-      </button>
-      <span className={styles.teamCharacterName} title={pick.characterName}>{pick.characterName}</span>
-      <span className={styles.teamUniformName} title={pick.uniformName}>{pick.uniformName}</span>
-    </div>
-  );
-}
-
-function StageTeamCard({
-  bossName,
-  stageRange,
-  team,
-  teamNumber,
-  onRemove,
-  onReplace,
-}: {
-  bossName: string;
-  stageRange: string;
-  team: WorldBossStageTeam;
-  teamNumber: number;
-  onRemove: () => void;
-  onReplace: (slot: number) => void;
-}) {
-  const complete = team.members.length === WORLD_BOSS_TEAM_SIZE;
-
-  return (
-    <div
-      data-testid="world-boss-character-set"
-      role="group"
-      aria-label={`${bossName} ${stageRange}층 Team${teamNumber}`}
-      className={`${styles.teamCard} ${!complete ? styles.incompleteTeam : ''}`}
-    >
-      <div className={styles.teamTop}>
-      <strong className={styles.teamName}>Team {teamNumber}</strong>
-      <span className={styles.teamState} data-complete={complete}>{team.members.length}/{WORLD_BOSS_TEAM_SIZE}</span>
-      <details className={styles.teamMenu}>
-        <summary aria-label={`${bossName} ${stageRange}층 Team${teamNumber} 메뉴`}><MoreVertical size={18} aria-hidden="true" /></summary>
-        <button type="button" onClick={onRemove} aria-label={`${bossName} ${stageRange}층 Team${teamNumber} 삭제`} title="Team 삭제" className={styles.deleteTeam}>
-          <Trash2 size={15} aria-hidden="true" /> 삭제
-        </button>
-      </details>
-      </div>
-      <div className={styles.teamMembers}>
-        {Array.from({ length: WORLD_BOSS_TEAM_SIZE }, (_, index) => (
-          <StageTeamMember key={`${team.id}:slot:${index + 1}`} pick={team.members[index]} slot={index + 1} onReplace={() => onReplace(index)} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function StagePickerPanel({
-  picker,
-  onClose,
-  onSave,
-}: {
-  picker: PickerState;
-  onClose: () => void;
-  onSave: (members: WorldBossStagePick[]) => void;
-}) {
-  const options = useMemo(() => picker ? getCharacterOptions(picker.stage) : [], [picker]);
-  if (!picker) return null;
-  const boss = worldBosses.find((item) => item.name === picker.bossName);
-  if (!boss) return null;
-  const hasUnlocks = getWorldBossStageUnlocks(boss.unlocks, picker.stage.range).length > 0;
-  return (
-    <WorldBossTeamPicker
-      key={`${picker.stageKey}:${picker.team?.id ?? 'new'}:${picker.slot ?? ''}`}
-      boss={boss}
-      stage={picker.stage}
-      options={options}
-      restrictions={<RestrictionIcons stage={picker.stage} iconsOnly />}
-      unlocks={hasUnlocks ? <StageUnlockIcons boss={boss} stage={picker.stage} variant="detail" /> : null}
-      teamLabel={`Team ${picker.teamNumber}`}
-      initialMembers={picker.team?.members}
-      initialSlot={picker.slot}
-      onClose={onClose}
-      onSave={onSave}
-    />
-  );
-}
-
-function StageRuleList({
-  boss,
-  selectedStage,
-  challengeRange,
-  onSelect,
-  teamCount,
-}: {
-  boss: WorldBoss;
-  selectedStage: WorldBossStageRule;
-  challengeRange?: string;
-  onSelect: (range: string) => void;
-  teamCount?: (range: string) => number;
-}) {
-  const stageOptions = useMemo(() => boss.stages.map((stage) => ({
-    value: stage.range,
-    label: `${stage.range}층`,
-    trailingIcons: stageRestrictions(stage).map(({ iconUrl, label }) => ({ src: iconUrl, label: displayRestrictionLabel(label) })),
-  })), [boss.stages]);
-  return (
-    <section className={styles.stageColumn} aria-labelledby="world-boss-stage-heading">
-      <h2 id="world-boss-stage-heading" className={styles.columnHeading}>난이도 <span>{boss.stages.length}구간</span></h2>
-      <div className={styles.mobileStageSelect} data-testid="world-boss-mobile-stage-select">
-        <CardSelect label="난이도 선택" value={selectedStage.range} options={stageOptions} onChange={onSelect} variant="portrait" />
-      </div>
-      <ol className={styles.stageTable} style={{ '--stage-row-count': Math.ceil(boss.stages.length / 2) } as CSSProperties}>
-        {boss.stages.map((stage) => {
-          const active = stage.range === selectedStage.range;
-          const restrictionText = stage.restrictions.map((restriction) => displayRestrictionLabel(restriction.label)).join(' · ') || '제한 없음';
-          const unlockNames = getWorldBossStageUnlocks(boss.unlocks, stage.range).map((unlock) => unlock.character).join(', ');
-          const count = teamCount?.(stage.range) ?? 0;
-          return (
-            <li key={`${boss.id}-${stage.range}`}><button
-              type="button"
-              data-testid="world-boss-stage-row"
-              data-stage-range={stage.range}
-              aria-label={`${boss.name} ${stage.range}층 · ${restrictionText} · 해금 ${unlockNames || '없음'}${challengeRange === stage.range ? ' · 현재 도전 구간' : ''}`}
-              aria-pressed={active}
-              aria-controls="world-boss-stage-detail"
-              onClick={() => onSelect(stage.range)}
-              className={`${styles.stageRow} ${active ? styles.stageActive : ''}`}
-            >
-              <span className={styles.stageRange}>{stage.range}{challengeRange === stage.range && <span className={styles.challengeMarker} title="현재 도전 구간" aria-label="현재 도전 구간" />}</span>
-              <RestrictionIcons stage={stage} iconsOnly />
-              <span className={styles.stageExtras}><StageUnlockIcons boss={boss} stage={stage} variant="compact" />
-                {count ? <span className={styles.stageTeams} title={`저장한 조합 ${count}개`}>{count}</span> : null}
-              </span>
-            </button></li>
-          );
-        })}
-      </ol>
-    </section>
-  );
-}
-
-function BossHero({
-  boss,
-  progress,
-  onProgressChange,
-}: {
-  boss: WorldBoss;
-  progress: BossProgress;
-  onProgressChange: (bossId: string, field: BossProgressField, value: string) => void;
-}) {
-  const updateProgress = (field: BossProgressField, value: string) => onProgressChange(boss.id, field, value);
-
-  return (
-    <section className={styles.bossSummary} aria-label="선택한 보스">
-      <div className={styles.bossIdentity}>
-        <div className={styles.selectedBossName}>
-          <span className={`${styles.modeBadge} ${boss.mode === 'Mythic' ? styles.mythic : boss.mode === 'Legend+' ? styles.legendPlus : ''}`}>{boss.mode}</span>
-          <h3>{boss.name}</h3>
-        </div>
-      </div>
-      <div className={styles.progressControls}>
-        <BossProgressControl
-          label="도전 층"
-          value={progress.currentStage}
-          ariaLabel={`${boss.name} 현재 난이도`}
-          onChange={(value) => updateProgress('currentStage', value)}
-        />
-        <BossProgressControl
-          label="정복 Lv"
-          value={progress.conquestLevel}
-          ariaLabel={`${boss.name} 현재 정복 레벨`}
-          onChange={(value) => updateProgress('conquestLevel', value)}
-        />
-      </div>
-    </section>
-  );
-}
-
-function BossProgressControl({
-  label,
-  value,
-  ariaLabel,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  ariaLabel: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <div className={styles.progressControl}>
-      <span className={styles.progressLabel}>{label}</span>
-      <span className={styles.stepper}>
-        <button
-          type="button"
-          aria-label={`${label} 감소`}
-          onClick={() => onChange(adjustProgressValue(value, -1))}
-        >
-          <Minus size={13} aria-hidden="true" />
-        </button>
-        <input
-          type="number"
-          min={0}
-          max={999}
-          inputMode="numeric"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          aria-label={ariaLabel}
-          placeholder="—"
-        />
-        <button
-          type="button"
-          aria-label={`${label} 증가`}
-          onClick={() => onChange(adjustProgressValue(value, 1))}
-        >
-          <Plus size={13} aria-hidden="true" />
-        </button>
-      </span>
-    </div>
-  );
+function StagePicker({ picker, onClose, onSave }: { picker: NonNullable<PickerState>; onClose: () => void; onSave: (members: WorldBossStagePick[]) => void }) {
+  const { boss, stage } = picker;
+  const options = useMemo(() => getCharacterOptions(stage), [stage]);
+  const owned = useMemo(() => {
+    const builds = readStoredMyBuilds();
+    return new Set(options.filter(({ character }) => isMyCharacterOwned(character, builds[character.id])).map(({ key }) => key));
+  }, [options]);
+  return <WorldBossTeamPicker boss={boss} stage={stage} options={options} owned={owned} teamLabel={teamLabel(picker.teamIndex)}
+    restrictions={<StageConditions stage={stage} />}
+    unlocks={getWorldBossStageUnlocks(boss.unlocks, stage.range).length ? <StageUnlocks boss={boss} stage={stage} /> : null}
+    initialMembers={picker.team?.members} initialSlot={picker.slot} onClose={onClose} onSave={onSave} />;
 }
 
 export function WorldBossSection() {
   const [selectedId, setSelectedId] = useState(worldBosses[0]?.id ?? '');
-  const [selectedRangeByBoss, setSelectedRangeByBoss] = useState<Record<string, string>>({});
+  const [openRange, setOpenRange] = useState<string | null>(null);
   const [stageTeams, setStageTeams] = useState<WorldBossStageTeamStore>({});
   const [bossProgress, setBossProgress] = useState<BossProgressStore>({});
   const [teamsReady, setTeamsReady] = useState(false);
@@ -473,23 +144,16 @@ export function WorldBossSection() {
   const lastPersistedTeams = useRef<string | null>(null);
   const lastPersistedProgress = useRef<string | null>(null);
   const [picker, setPicker] = useState<PickerState>(null);
+  const [removed, setRemoved] = useState<RemovedTeam>(null);
   const selectedBoss = useMemo(
     () => worldBosses.find((boss) => boss.id === selectedId) ?? worldBosses[0],
     [selectedId],
   );
-  const bossOptions = useMemo(() => worldBosses.map((boss) => ({
-    value: boss.id,
-    label: boss.name,
-    description: boss.mode,
-    iconSrc: boss.portraitUrl,
-    meta: bossProgress[boss.id]?.currentStage ? `${bossProgress[boss.id].currentStage}층` : undefined,
-  })), [bossProgress]);
-  const selectedBossProgress = selectedBoss ? bossProgress[selectedBoss.id] ?? createEmptyBossProgress() : createEmptyBossProgress();
-  const selectedCurrentStage = numericProgressValue(selectedBossProgress.currentStage);
-  const challengeStage = selectedBoss ? findWorldBossStage(selectedBoss.stages, selectedCurrentStage) : undefined;
+  const challengeFloor = numericProgressValue(selectedBoss ? bossProgress[selectedBoss.id]?.currentStage ?? '' : '');
+  const challengeStage = selectedBoss && challengeFloor !== undefined ? findWorldBossStage(selectedBoss.stages, challengeFloor) : undefined;
   const challengeBounds = challengeStage ? parseStageRange(challengeStage.range) : undefined;
-  const challengeRange = selectedCurrentStage !== undefined && challengeBounds && selectedCurrentStage >= challengeBounds.start && selectedCurrentStage <= challengeBounds.end ? challengeStage?.range : undefined;
-  const selectedStage = selectedBoss?.stages.find((stage) => stage.range === selectedRangeByBoss[selectedBoss.id]) ?? challengeStage;
+  const challenge = challengeStage && challengeBounds && challengeFloor !== undefined && challengeFloor >= challengeBounds.start && challengeFloor <= challengeBounds.end
+    ? { range: challengeStage.range, floor: challengeFloor } : undefined;
 
   useEffect(() => {
     const hydratePersonalData = () => {
@@ -499,6 +163,7 @@ export function WorldBossSection() {
       lastPersistedProgress.current = JSON.stringify(progress);
       setStageTeams(teams);
       setBossProgress(progress);
+      setRemoved(null);
       setTeamsReady(true);
       setProgressReady(true);
     };
@@ -532,9 +197,15 @@ export function WorldBossSection() {
     }
   }, [bossProgress, progressReady]);
 
-  if (!selectedBoss || !selectedStage) return null;
-  const selectedStageKey = makeStageKey(selectedBoss.id, selectedStage.range);
-  const selectedTeams = stageTeams[selectedStageKey] ?? [];
+  useEffect(() => {
+    if (!removed) return;
+    const timer = window.setTimeout(() => setRemoved(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [removed]);
+
+  if (!selectedBoss) return null;
+  const stageKeyOf = (range: string) => makeStageKey(selectedBoss.id, range);
+  const teamsOf = (range: string) => stageTeams[stageKeyOf(range)] ?? [];
 
   const saveTeam = (members: WorldBossStagePick[]) => {
     if (!picker) return;
@@ -553,28 +224,32 @@ export function WorldBossSection() {
     setPicker(null);
   };
 
-  const removeTeam = (stageKey: string, teamId: string) => {
+  const removeTeam = (stage: WorldBossStageRule, teamId: string) => {
+    const stageKey = stageKeyOf(stage.range);
+    const index = teamsOf(stage.range).findIndex((team) => team.id === teamId);
+    if (index < 0) return;
+    setRemoved({ stageKey, team: teamsOf(stage.range)[index], index, owner: getAccountScope() });
     setStageTeams((current) => ({
       ...current,
       [stageKey]: (current[stageKey] ?? []).filter((team) => team.id !== teamId),
     }));
   };
 
-  const openTeamEditor = (team: WorldBossStageTeam, slot: number, teamNumber: number) => {
-    setPicker({ stageKey: selectedStageKey, stage: selectedStage, bossName: selectedBoss.name, teamNumber, team, slot: Math.min(slot, team.members.length), owner: getAccountScope() });
+  const restoreTeam = () => {
+    if (removed && isCurrentAccountScope(removed.owner)) setStageTeams((current) => restoreWorldBossStageTeam(current, removed.stageKey, removed.team, removed.index));
+    setRemoved(null);
+  };
+
+  const openTeamEditor = (stage: WorldBossStageRule, teamIndex: number, slot?: number) => {
+    const team = teamsOf(stage.range)[teamIndex];
+    setPicker({ stageKey: stageKeyOf(stage.range), boss: selectedBoss, stage, teamIndex, ...(team ? { team, slot, owner: getAccountScope() } : {}) });
   };
 
   const updateBossProgress = (bossId: string, field: BossProgressField, value: string) => {
     const nextValue = sanitizeNumericInput(value);
-    if (field === 'currentStage') {
-      const boss = worldBosses.find((item) => item.id === bossId);
-      const stage = boss ? findWorldBossStage(boss.stages, numericProgressValue(nextValue)) : undefined;
-      if (stage) setSelectedRangeByBoss((current) => ({ ...current, [bossId]: stage.range }));
-    }
-
     setBossProgress((current) => {
       const nextProgress = {
-        ...(current[bossId] ?? createEmptyBossProgress()),
+        ...(current[bossId] ?? emptyBossProgress),
         [field]: nextValue,
       };
 
@@ -588,62 +263,13 @@ export function WorldBossSection() {
   return (
     <section className={styles.worldBoss} data-testid="world-boss-workbench">
       <WorldBossAccountHeader conquest={getWorldBossConquestSummary(worldBossIds, bossProgress)} progressReady={progressReady} />
-      <section className={styles.bossBar} aria-labelledby="world-boss-list-heading">
-        <h2 id="world-boss-list-heading" className="sr-only">보스 선택 ({worldBosses.length})</h2>
-        <div className={styles.mobileBossSelect} data-testid="world-boss-mobile-select">
-          <CardSelect label="보스 선택" value={selectedBoss.id} options={bossOptions} onChange={setSelectedId} variant="portrait" />
-        </div>
-        <div className={styles.bossList} role="radiogroup" aria-label="보스" onKeyDown={(event) => {
-          const direction = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
-          if (!direction) return;
-          const items = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button[role="radio"]'));
-          const index = items.indexOf(event.target as HTMLButtonElement);
-          if (index < 0) return;
-          event.preventDefault();
-          const next = items[(index + direction + items.length) % items.length];
-          next.focus();
-          next.click();
-        }}>
-          {bossGroups.map(({ mode, bosses }) => <div key={mode} className={styles.bossGroup} role="group" aria-label={mode}>
-            {bosses.map((boss) => <BossButton key={boss.id} boss={boss} active={boss.id === selectedBoss.id} progress={bossProgress[boss.id] ?? createEmptyBossProgress()} onClick={() => setSelectedId(boss.id)} />)}
-          </div>)}
-        </div>
-        <BossHero boss={selectedBoss} progress={selectedBossProgress} onProgressChange={updateBossProgress} />
-      </section>
-      <div className={styles.workspace}>
-        <StageRuleList boss={selectedBoss} selectedStage={selectedStage} challengeRange={challengeRange} teamCount={(range) => stageTeams[makeStageKey(selectedBoss.id, range)]?.length ?? 0}
-          onSelect={(range) => setSelectedRangeByBoss((current) => ({ ...current, [selectedBoss.id]: range }))} />
-        <section id="world-boss-stage-detail" className={styles.detailColumn} aria-labelledby="world-boss-detail-heading">
-          {(() => {
-            const index = selectedBoss.stages.findIndex((stage) => stage.range === selectedStage.range);
-            const go = (offset: number) => { const next = selectedBoss.stages[index + offset]; if (next) setSelectedRangeByBoss((current) => ({ ...current, [selectedBoss.id]: next.range })); };
-            return <header className={styles.detailHeader}>
-              <h2 id="world-boss-detail-heading">{selectedStage.range}층{challengeRange === selectedStage.range ? <small>도전 중{selectedBossProgress.currentStage ? ` · ${selectedBossProgress.currentStage}층` : ''}</small> : null}</h2>
-              <div className={styles.stageNav}>
-                <button type="button" aria-label="이전 구간" disabled={index <= 0} onClick={() => go(-1)}><ChevronLeft size={16} /></button>
-                <button type="button" aria-label="다음 구간" disabled={index >= selectedBoss.stages.length - 1} onClick={() => go(1)}><ChevronRight size={16} /></button>
-              </div>
-            </header>;
-          })()}
-          <div className={styles.conditionSummary}>
-            <div><span className={styles.detailLabel}>입장 조건</span><RestrictionIcons stage={selectedStage} /></div>
-            <div><span className={styles.detailLabel}>해금</span><StageUnlockIcons boss={selectedBoss} stage={selectedStage} variant="detail" /></div>
-          </div>
-          <section className={styles.savedTeams} aria-labelledby="world-boss-teams-heading">
-            <div className={styles.teamsHeading}>
-              <h3 id="world-boss-teams-heading" className={styles.columnHeading}>조합 <span>{selectedTeams.length}</span></h3>
-              <button type="button" className={styles.addTeam} title="팀 추가" aria-label={`${selectedBoss.name} ${selectedStage.range}층 캐릭터 Team 추가`} onClick={() => setPicker({ stageKey: selectedStageKey, bossName: selectedBoss.name, stage: selectedStage, teamNumber: selectedTeams.length + 1 })}><Plus size={16} aria-hidden="true" />팀 추가</button>
-            </div>
-            <div data-testid="world-boss-set-list" data-stage-key={selectedStageKey} className={styles.teamList}>
-              {selectedTeams.map((team, index) => (
-                <StageTeamCard key={team.id} bossName={selectedBoss.name} stageRange={selectedStage.range} team={team} teamNumber={index + 1} onRemove={() => removeTeam(selectedStageKey, team.id)} onReplace={(slot) => openTeamEditor(team, slot, index + 1)} />
-              ))}
-              {!selectedTeams.length && <div className={styles.emptyTeams}><Users size={26} aria-hidden="true" /><p>저장한 팀 없음</p><span>조건 맞는 캐릭터 3명 → 팀 구성</span></div>}
-            </div>
-          </section>
-        </section>
-      </div>
-      <StagePickerPanel picker={picker} onClose={() => setPicker(null)} onSave={saveTeam} />
+      <WorldBossBar bosses={worldBosses} selected={selectedBoss} progress={bossProgress} onProgressChange={updateBossProgress}
+        onSelect={(bossId) => { setSelectedId(bossId); setOpenRange(null); }} />
+      <WorldBossStageBoard boss={selectedBoss} teamsOf={teamsOf} challenge={challenge} openRange={openRange} onOpenRange={setOpenRange}
+        onEdit={openTeamEditor} onRemove={removeTeam}
+        onSwap={(stage, from, to) => setStageTeams((current) => swapWorldBossStageTeams(current, stageKeyOf(stage.range), from, to))} />
+      {picker ? <StagePicker key={`${picker.stageKey}:${picker.team?.id ?? 'new'}:${picker.slot ?? ''}`} picker={picker} onClose={() => setPicker(null)} onSave={saveTeam} /> : null}
+      {removed ? <div className={styles.toast} role="status"><Trash2 size={15} aria-hidden="true" /><span>{teamLabel(removed.index)} 삭제됨</span><button type="button" onClick={restoreTeam}><RotateCcw size={13} aria-hidden="true" />되돌리기</button></div> : null}
     </section>
   );
 }

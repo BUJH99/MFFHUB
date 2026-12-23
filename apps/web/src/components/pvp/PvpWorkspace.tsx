@@ -1,119 +1,70 @@
-import { Ban, Hourglass, Info, Orbit, Plus, RotateCcw, Swords, X } from 'lucide-react';
+'use client';
+
+import { Hourglass, Orbit, Plus, Swords, X } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { thanosvibsAttributeIconUrl } from '@mff-data-hub/data';
 import { CardSelect } from '@/components/ui/CardSelect';
 import Image from '@/components/ui/MffImage';
 import type { CatalogCharacterPickerOption } from '@/lib/catalogCharacterPicker';
 import { portraitFallback } from '@/lib/imageFallback';
-import type { PvpDeckSlot } from '@/lib/pvpDeckState';
+import type { PvpDeckMember, PvpDeckSlot } from '@/lib/pvpDeckState';
 import type { PvpRestrictionCharacter } from '@/lib/pvpRestrictions';
-import { getPvpRestrictionPortrait, type PvpCombatType } from '@/lib/pvpSelection';
+import { getPvpRestrictionPortrait, isPvpMemberRestricted } from '@/lib/pvpSelection';
 import { pvpTierIconUrl, pvpTiers, type PvpTierId } from '@/lib/pvpTiers';
 import type { PvpScoreContent } from '@/lib/scoreDisplay';
 import styles from './PvpWorkspace.module.css';
 
-export const pvpConfirmStyles = {
-  dialog: styles.confirm,
-  actions: styles.confirmActions,
-  cancel: styles.action,
-  confirm: styles.primary,
-  error: styles.error,
-};
-
-export const pvpModeIcons = {
-  'Team Battle Arena': Swords,
-  Otherworld: Orbit,
-  'Timeline Battle': Hourglass,
-};
-
-const combatTypeLabels: Record<PvpCombatType, string> = {
-  Combat: '컴뱃',
-  Blast: '블래스트',
-  Speed: '스피드',
-  Universal: '유니버셜',
-};
-
-/** Mode header card: icon, title, and the mode's summary metrics as a description list. */
-export function PvpModeHeading({ title, children }: { title: PvpScoreContent; children?: ReactNode }) {
-  const Icon = pvpModeIcons[title];
-  return <header className={styles.heading}>
-    <h1><span className={styles.headingIcon} aria-hidden="true"><Icon size={26} strokeWidth={1.9} focusable="false" /></span><span>{title}</span></h1>
-    {children && <dl className={styles.metrics}>{children}</dl>}
-  </header>;
-}
-
-/** One summary cell in the mode header. A hidden label still names the value for assistive technology. */
-export function PvpHeaderMetric({ label, hideLabel = false, children }: { label: string; hideLabel?: boolean; children: ReactNode }) {
-  return <div className={styles.metric} data-label-hidden={hideLabel || undefined}>
-    <dt className={hideLabel ? 'sr-only' : undefined}>{label}</dt>
-    <dd>{children}</dd>
-  </div>;
-}
-
+const modeIcons = { 'Team Battle Arena': Swords, Otherworld: Orbit, 'Timeline Battle': Hourglass };
 const tierOptions = pvpTiers.map(({ id, label }) => ({ value: id, label, iconSrc: pvpTierIconUrl(id) }));
 const disabledTierOptions = tierOptions.map((option) => ({ ...option, disabled: true }));
 
-export function PvpTierSelect({ label, value, disabled, onChange }: {
-  label: string;
-  value: PvpTierId;
-  disabled?: boolean;
-  onChange: (value: PvpTierId) => void;
-}) {
-  return <div className={styles.tierSelect}>
-    <CardSelect label={label} value={value} options={disabled ? disabledTierOptions : tierOptions} variant="quality"
-      menuClassName={`${styles.tierMenu} ${styles[`tier-${value}`]}`} onChange={(value) => {
-        const tier = pvpTiers.find((item) => item.id === value);
-        if (tier) onChange(tier.id);
-      }} />
-  </div>;
-}
-
-export function PvpResetButton({ label, disabled, onClick }: { label: string; disabled?: boolean; onClick: () => void }) {
-  return <button type="button" className={styles.iconButton} aria-label={label} title={label} disabled={disabled} onClick={onClick}><RotateCcw size={16} aria-hidden="true" /></button>;
-}
-
-export function PvpRestrictionBar({ restrictions, options, addId, label = '제한 캐릭터', onAdd, onRemove, onReset }: {
-  restrictions: readonly PvpRestrictionCharacter[];
+/** What every arena page gets from the mode section. */
+export type PvpArenaProps = {
   options: readonly CatalogCharacterPickerOption[];
-  addId?: string;
-  label?: string;
-  onAdd: () => void;
-  onRemove: (restriction: PvpRestrictionCharacter) => void;
-  onReset?: () => void;
-}) {
-  return <section className={styles.restrictions} aria-label={label}>
-    <h2><Ban size={18} aria-hidden="true" />{label}</h2>
-    <div className={styles.restrictionItems}>
-      {restrictions.map((restriction) => {
-        const portrait = getPvpRestrictionPortrait(restriction, options);
-        return <span key={restriction.id} className={styles.restriction} title={restriction.name}>
-          <span className={styles.restrictionPortrait}>
-            {portrait.imageUrl
-              ? <Image src={portrait.imageUrl} data-fallback={portrait.fallbackUrl} alt={restriction.name} width={44} height={44} unoptimized onError={portraitFallback} />
-              : <Info size={17} role="img" aria-label={restriction.name} />}
-          </span>
-          <button type="button" aria-label={`${restriction.name} 제한 해제`} onClick={() => onRemove(restriction)}><X size={12} strokeWidth={2.5} aria-hidden="true" /></button>
-        </span>;
-      })}
-      <button id={addId} type="button" className={styles.addRestriction} aria-label="제한 캐릭터 추가" title="제한 캐릭터 추가" onClick={onAdd}><Plus size={18} aria-hidden="true" /></button>
-    </div>
-    {onReset && restrictions.length > 0 && <PvpResetButton label="제한 목록 초기화" onClick={onReset} />}
-  </section>;
+  restrictions: readonly PvpRestrictionCharacter[];
+  restrictedIds: ReadonlySet<string>;
+  /** Changed slots only; an emptied slot is an explicit null. `notice` offers an undo. False when nothing was saved. */
+  onSaveMembers: (changes: Record<string, PvpDeckMember | null>, notice?: string) => boolean;
+  onEditRestrictions: () => void;
+  onRemoveRestriction: (id: string) => void;
+};
+
+/** One header card: mode, tier, score and the restricted characters. */
+export function PvpHeader({ mode, detail, tier, ready = true, onTierChange, score, restrictions, options, fielded, onEditRestrictions, onRemoveRestriction }: {
+  mode: PvpScoreContent;
+  detail?: ReactNode;
+  tier: PvpTierId;
+  ready?: boolean;
+  onTierChange: (tier: PvpTierId) => void;
+  score?: ReactNode;
+  /** Slots the restrictions apply to; a restricted character among them is outlined. */
+  fielded: readonly PvpDeckSlot[];
+} & Pick<PvpArenaProps, 'restrictions' | 'options' | 'onEditRestrictions' | 'onRemoveRestriction'>) {
+  const Icon = modeIcons[mode];
+  return <header className={styles.head}>
+    <h1><i aria-hidden="true"><Icon size={22} /></i><span>{mode}{detail}</span></h1>
+    <dl>
+      <div className={styles.tier}><dt>티어</dt><dd><CardSelect label="티어" value={tier} options={ready ? tierOptions : disabledTierOptions} variant="quality" onChange={(value) => {
+        const next = pvpTiers.find((item) => item.id === value);
+        if (next) onTierChange(next.id);
+      }} /></dd></div>
+      {score ? <div><dt>점수</dt><dd>{score}</dd></div> : null}
+      <div className={styles.restrict}><dt>제한 캐릭터</dt><dd>
+        {restrictions.map((restriction) => {
+          const portrait = getPvpRestrictionPortrait(restriction, options);
+          const ids = new Set([restriction.id, ...(restriction.catalogId ? [restriction.catalogId] : [])]);
+          const used = fielded.some((slot) => isPvpMemberRestricted(slot.member, ids));
+          const title = `${restriction.name}${used ? ' · 편성 중' : ''}`;
+          return <span key={restriction.id} data-used={used || undefined} title={title}>
+            {portrait.imageUrl ? <Image src={portrait.imageUrl} data-fallback={portrait.fallbackUrl} alt={title} width={36} height={36} unoptimized onError={portraitFallback} /> : <em>{restriction.name.slice(0, 2)}</em>}
+            <button type="button" aria-label={`${restriction.name} 제한 해제`} onClick={() => onRemoveRestriction(restriction.id)}><X size={10} strokeWidth={3} aria-hidden="true" /></button>
+          </span>;
+        })}
+        <button type="button" className={styles.addBan} aria-label="제한 캐릭터 추가" title="제한 캐릭터 추가" aria-haspopup="dialog" onClick={onEditRestrictions}><Plus size={16} aria-hidden="true" /></button>
+      </dd></div>
+    </dl>
+  </header>;
 }
 
-export function PvpTypeIcon({ type, size = 18 }: { type?: PvpCombatType; size?: number }) {
-  if (!type) return null;
-  const label = combatTypeLabels[type];
-  return <Image className={styles.typeIcon} src={thanosvibsAttributeIconUrl(type.toLowerCase())} alt={label} title={label} width={size} height={size} unoptimized />;
-}
-
-export function PvpMemberPortrait({ member, fallbackUrl, size }: {
-  member: PvpDeckSlot['member'];
-  fallbackUrl?: string;
-  size: number;
-}) {
-  const source = member?.uniformImageUrl ?? member?.portraitUrl;
-  return source
-    ? <Image src={source} data-fallback={fallbackUrl ?? member?.portraitUrl} alt="" width={size} height={size} unoptimized draggable={false} onError={portraitFallback} />
-    : <Plus size={size > 72 ? 25 : 16} aria-hidden="true" />;
+export function PvpIconButton({ label, disabled, onClick, children }: { label: string; disabled?: boolean; onClick: () => void; children: ReactNode }) {
+  return <button type="button" className={styles.icon} aria-label={label} title={label} disabled={disabled} onClick={onClick}>{children}</button>;
 }

@@ -167,3 +167,21 @@ export function updateWorldBossStageTeamMembers(
     [stageKey]: teams.map((entry) => entry === team ? { ...team, members: [...members] } : entry),
   };
 }
+
+/** Trade two saved teams of one stage; the first team is the one the board shows. */
+export function swapWorldBossStageTeams(store: WorldBossStageTeamStore, stageKey: string, fromId: string, toId: string): WorldBossStageTeamStore {
+  const teams = store[stageKey] ?? [];
+  const from = teams.findIndex((team) => team.id === fromId);
+  const to = teams.findIndex((team) => team.id === toId);
+  if (from < 0 || to < 0 || from === to) return store;
+  const next = [...teams];
+  [next[from], next[to]] = [next[to], next[from]];
+  return { ...store, [stageKey]: next };
+}
+
+/** Put a just-deleted team back where it was; does nothing when it is already there. */
+export function restoreWorldBossStageTeam(store: WorldBossStageTeamStore, stageKey: string, team: WorldBossStageTeam, index: number): WorldBossStageTeamStore {
+  const teams = store[stageKey] ?? [];
+  if (teams.some((entry) => entry.id === team.id)) return store;
+  return { ...store, [stageKey]: [...teams.slice(0, index), team, ...teams.slice(index)] };
+}

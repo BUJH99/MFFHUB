@@ -1,0 +1,29 @@
+.segment { display: inline-flex; flex: none; padding: 3px; border-radius: 10px; background: #eef2f6; }
+.segment button { display: flex; height: 32px; align-items: center; justify-content: center; gap: 6px; padding: 0 13px; border-radius: 8px; color: #5f6b78; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.segment button[aria-pressed='true'] { background: #fff; box-shadow: 0 1px 2px rgb(20 25 31 / 14%); color: #14191f; }
+
+.search { display: flex; min-width: 0; height: 40px; flex: 1 1 220px; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid #cfd7de; border-radius: 10px; background: #fff; color: #7a8591; }
+.search:focus-within { border-color: var(--mff-accent); box-shadow: 0 0 0 3px var(--mff-accent-soft); }
+.search svg { flex: none; }
+.search input { width: 100%; min-width: 0; flex: 1; border: 0; background: none; color: #14191f; font-size: 14px; font-weight: 600; outline: none; appearance: none; }
+.search input::-webkit-search-cancel-button { display: none; }
+.search input::placeholder { color: #7a8591; font-weight: 500; }
+.search button { display: grid; width: 26px; height: 26px; flex: none; place-items: center; border-radius: 7px; }
+.search button:hover { background: #f1f4f6; }
+.search kbd { flex: none; padding: 1px 7px; border-radius: 5px; background: #eef2f6; font: 600 12px ui-monospace, Consolas, monospace; }
+
+.stepper { display: inline-flex; align-items: center; border-radius: 8px; background: #f3f6f8; }
+.stepper button { display: grid; width: 26px; height: 28px; flex: none; place-items: center; border-radius: 8px; color: #5f6b78; }
+.stepper button:hover:enabled { background: #e3e9ed; color: #14191f; }
+.stepper button:disabled { opacity: .3; }
+.stepper input { width: 26px; height: 28px; border: 0; background: none; font-size: 14px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; outline: none; }
+.stepper input:focus { border-radius: 6px; background: #fff; box-shadow: 0 0 0 2px var(--mff-accent); }
+.stepper[data-zero] input { color: #8a94a1; font-weight: 600; }
+
+.pips { display: flex; gap: 3px; }
+.pips button { position: relative; width: 100%; max-width: 26px; height: 24px; flex: 1; }
+.pips button::before { position: absolute; inset: 9px 0; border-radius: 3px; background: #e0e6ea; content: ''; transition: background .15s; }
+.pips button[data-on]::before { background: var(--tone, var(--mff-accent)); }
+.pips button:hover:enabled::before { inset: 7px 0; }
+@media (max-width: 760px) { .pips button { max-width: none; } }
+@media (prefers-reduced-motion: reduce) { .pips button::before { transition: none; } }

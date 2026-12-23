@@ -35,20 +35,18 @@ describe('shared card-screen typography', () => {
     expect(globals).not.toMatch(/(?:^|\n)\s*svg\s*\{[^}]*font-family/);
   });
 
-  it('shares the stack with account, CTP, PVP and team-up views', () => {
+  it('shares the stack with the account and PVP pages', () => {
     expect(readSource('../components/AuthButton.module.css')).toMatch(/font-family:\s*var\(--mff-font-sans(?:,[^)]+)?\)/);
-    expect(readSource('../components/CtpInventoryPanel.module.css')).toContain('font-family: var(--mff-font-sans)');
     expect(readSource('../components/pvp/PvpWorkspace.module.css')).toContain('font-family: var(--mff-font-sans)');
-    expect(readSource('../components/TeamUpCollectionPanel.module.css')).toContain('font-family: var(--mff-font-sans)');
+    expect(readSource('../components/AccountPage.module.css')).toContain('font-family: var(--mff-font-sans)');
   });
 
   it('preserves the selected card screen typography and saved large-text option', () => {
-    const cardCss = readSource('../components/AccountInsights.module.css');
+    const cardCss = readSource('../components/ComicCardPage.module.css');
     const headerCss = readSource('../components/AccountSectionHeader.module.css');
     expect(headerCss).toMatch(/\.identity :is\(h1, h2\)\s*\{[^}]*font-size:\s*1\.875rem;[^}]*font-weight:\s*800;/);
     expect(headerCss).toContain('font-family: var(--mff-font-sans)');
     expect(headerCss).not.toMatch(/font-size:[^;]*\dpx/);
-    expect(cardCss).toMatch(/\.cardName\s*\{[^}]*font-size:\s*0\.9375rem;[^}]*font-weight:\s*800;/);
     expect(cardCss).not.toMatch(/font-size:[^;]*\dpx/);
     expect(globals).toContain("html[data-mff-text-scale='large'] {\n  font-size: 17px;");
   });

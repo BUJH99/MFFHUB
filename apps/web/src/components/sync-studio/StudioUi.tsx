@@ -1,46 +1,38 @@
-import type { ReactNode } from 'react';
-import type { StudioJob, StudioJobName, UnifiedAsset } from '@mff-data-hub/data/studio';
-import { ORIGIN_LABELS, type StudioJobOptions } from '@/lib/syncStudioClient';
-import styles from './SyncStudio.module.css';
+import { Check, EqualNot, Link2Off, Pencil, Plus } from 'lucide-react';
+import type { StudioJob, StudioJobName } from '@mff-data-hub/data/studio';
+import { assetStates, type AssetState } from '@/lib/studioAssets';
+import { initialsAvatarFallback, initialsAvatarUrl } from '@/lib/imageFallback';
+import type { StudioJobOptions } from '@/lib/syncStudioClient';
+import styles from './StudioUi.module.css';
 
-type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'teal' | 'indigo' | 'blue';
-export type Notify = (message: string, tone?: 'success' | 'danger') => void;
+/** `undo` puts a 되돌리기 button on the message. */
+export type Notify = (message: string, tone?: 'success' | 'danger', undo?: () => void) => void;
 export type RunJob = (target: StudioJobName, options?: StudioJobOptions) => void;
 export const STUDIO_COMMAND = '.\\mff.bat studio';
 
 export const JOB_LABELS: Record<StudioJobName, string> = {
-  all: '전체 동기화', thanosvibs: 'THANO$VIB$', worldboss: 'World Boss',
-  sheets: 'Google Sheets', runtime: '런타임 카탈로그', assets: '웹 캐시',
+  all: '전체 동기화', thanosvibs: 'THANO$VIB$', worldboss: '월드보스',
+  sheets: 'Google 시트', runtime: '앱 데이터 생성', assets: '웹 이미지 생성',
 };
+export const JOB_STATUS: Record<StudioJob['status'], string> = { running: '실행 중', succeeded: '완료', failed: '실패', cancelled: '중단됨' };
 
-const jobStatuses = {
-  running: { text: '실행 중', tone: 'blue' },
-  succeeded: { text: '완료', tone: 'success' },
-  failed: { text: '실패', tone: 'danger' },
-  cancelled: { text: '중단됨', tone: 'warning' },
-} as const;
+const markIcons = { new: Plus, diff: EqualNot, applied: Check, edit: Pencil, loose: Link2Off };
 
-export function Badge({ children, tone = 'neutral', dot = false }: { children: ReactNode; tone?: Tone; dot?: boolean }) {
-  return <span className={styles.badge} data-tone={tone}>{dot && <i aria-hidden="true" />}{children}</span>;
+export function StateMark({ state }: { state: AssetState }) {
+  const Icon = markIcons[state];
+  return <i className={styles.mark} style={{ background: assetStates[state].tone }} aria-hidden="true"><Icon size={10} strokeWidth={3} /></i>;
 }
 
-export function JobStatus({ status }: { status: StudioJob['status'] }) {
-  return <Badge tone={jobStatuses[status].tone} dot>{jobStatuses[status].text}</Badge>;
-}
-
-export function AssetOriginBadge({ asset }: {
-  asset: Pick<UnifiedAsset, 'origin' | 'catalogSources' | 'appliedOverride' | 'promotedRecord'>;
-}) {
-  if (asset.appliedOverride || asset.promotedRecord) return <Badge tone="success">적용됨</Badge>;
-  if (asset.catalogSources?.length === 2) return <Badge tone="blue">Thanos + 로컬</Badge>;
-  if (asset.catalogSources?.length === 0) return <Badge tone="warning">이미지 없음</Badge>;
-  return <Badge tone={asset.origin === 'both' ? 'indigo' : asset.origin === 'sheets' ? 'teal' : 'neutral'}>{ORIGIN_LABELS[asset.origin]}</Badge>;
-}
-
-const unlinkedLabels = { banner: '배너', unlinked: '카탈로그 미연결', ambiguous: '연결 확인 필요' };
-
-export function UnlinkedAssetBadge({ reason }: { reason?: UnifiedAsset['catalogUnlinked'] }) {
-  return reason ? <Badge>{unlinkedLabels[reason]}</Badge> : null;
+export function Thumb({ src, fallback, label, cover, eager }: { src?: string; fallback?: string; label: string; cover?: boolean; eager?: boolean }) {
+  return <span className={styles.thumb} data-cover={cover || undefined}>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img key={src} src={src || fallback || initialsAvatarUrl(label)} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false}
+      onError={(event) => {
+        const image = event.currentTarget, current = image.getAttribute('src');
+        if (fallback && current !== fallback && !current?.startsWith('data:')) image.src = fallback;
+        else initialsAvatarFallback(event, label);
+      }} />
+  </span>;
 }
 
 export function number(value: number) {

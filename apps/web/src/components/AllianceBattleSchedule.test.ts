@@ -21,6 +21,10 @@ describe('alliance battle sheet rendering', () => {
     expect(html.includes('data-testid="alliance-battle-round-chunk-15–28회"')).toBe(true);
     expect(html.includes('조건 · 해제</span>')).toBe(true);
     expect(html).toContain('>상태</span>');
+    expect(html).toMatch(/role="switch" aria-checked="true"[^>]*><span aria-hidden="true"><\/span>조합</);
+    expect(html).toMatch(/aria-expanded="false"[^>]*aria-label="[^"]+ \d+회 · 회차 보기"/);
+    expect(html).toMatch(/<h3[^>]*>필요 CTP <span>\d+개<\/span><\/h3><ul><li><button type="button"[^>]*aria-pressed="false"/);
+    expect(html).toMatch(/role="img" aria-label="CTP [^"]+ · \d+회"/);
     expect(html.includes('1회차 태그플 팀')).toBe(true);
     expect(html.includes('aria-label="조합 조건 완료"')).toBe(true);
     expect(html.includes('>오늘</span>')).toBe(true);

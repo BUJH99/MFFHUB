@@ -1,0 +1,4 @@
+.mark { display: grid; width: 18px; height: 18px; flex: none; place-items: center; border-radius: 6px; color: #fff; }
+.thumb { display: block; overflow: hidden; line-height: 0; }
+.thumb img { width: 100%; height: 100%; background: none; object-fit: contain; }
+.thumb[data-cover] img { object-fit: cover; object-position: 50% 0; }

@@ -1,98 +1,45 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+import { xSwordElements } from '@mff-data-hub/account';
 import { createDefaultXSwordSlots, getXSwordOptionDefinition, xSwordOptionDefinitions } from '../lib/xSwordEditor';
+import { XSwordFolio, type XSwordFolioRow } from './XSwordFolio';
 
-const source = readFileSync(fileURLToPath(new URL('./XSwordFolio.tsx', import.meta.url)), 'utf8');
-const css = readFileSync(fileURLToPath(new URL('./XSwordFolio.module.css', import.meta.url)), 'utf8');
+const rows: XSwordFolioRow[] = createDefaultXSwordSlots().map((slot, slotIndex) => ({ slotIndex, slot, element: xSwordElements.find((element) => element.id === slot.elementId)! }));
+const props = { totalMastery: 28, masteryAllAttack: 34.5, onMasteryChange: vi.fn(), onOptionChange: vi.fn() };
+const render = (list = rows) => renderToStaticMarkup(createElement(XSwordFolio, { ...props, rows: list }));
 
-describe('XSwordFolio interaction contract', () => {
-  it('uses the common focus header with live mastery totals and all stored slots', () => {
-    expect(source).toContain('<AccountSectionHeader');
-    expect(source).toContain('headingId={`${id}-heading`}');
-    expect(source).toContain('icon="swords"');
-    expect(source).toContain('headingLevel={1}');
-    expect(source).toContain('formatNumber(masteryAllAttack)');
-    expect(source).toContain("value: totalMastery, suffix: '/ 36', testId: 'x-sword-total-mastery'");
-    expect(source).toContain("testId: 'x-sword-mastery-attack'");
-    // Every sword is always equipped, so the removed equipped count must not return.
-    expect(source).not.toContain('`${rows.length}/6`');
-    expect(source).not.toContain('장착');
-    expect(source).not.toContain('styles.summary');
+describe('X-sword page', () => {
+  it('shows live mastery totals and never an equipped count, since every sword is always equipped', () => {
+    const html = render();
+    expect(html).toContain('data-testid="account-x-sword-page"');
+    expect(html).toContain('<strong data-testid="x-sword-mastery-attack">+34.5%</strong>');
+    expect(html).toMatch(/data-testid="x-sword-total-mastery">28<\/strong><span[^>]*>\/ 36</);
+    expect(html).not.toContain('장착');
   });
-  it('preserves the account page hook and uses all six real swords and six options', () => {
-    expect(source).toContain('data-testid="account-x-sword-page"');
-    expect(source).toContain('rows.map((row, index)');
-    expect(source).toContain('row.slot.options.map((option, optionIndex)');
-    expect(createDefaultXSwordSlots()).toHaveLength(6);
-    expect(createDefaultXSwordSlots().every((slot) => slot.options.length === 6)).toBe(true);
+
+  it('lays out all six swords with six mastery steps and six options each', () => {
+    const html = render();
+    expect(rows).toHaveLength(6);
+    expect(html.match(/<article/g)).toHaveLength(6);
+    expect(html.match(/aria-label="[^"]+ 옵션 \d 값"/g)).toHaveLength(36);
+    expect(html.match(/ 마스터리 \d"/g)).toHaveLength(36);
     expect(xSwordOptionDefinitions).toHaveLength(29);
-    expect(source).toContain('xSwordOptionDefinitions.map');
-    expect(source).not.toContain('localStorage');
   });
 
-  it('keeps mastery bounded and invokes parent callbacks with original slot indices', () => {
-    expect(source).toContain('Math.min(6, Math.max(0, Math.round(value)))');
-    expect(source).toContain('disabled={selectedLevel <= 0}');
-    expect(source).toContain('disabled={selectedLevel >= 6}');
-    expect(source).toContain('max={6}');
-    expect(source).toContain('onMasteryChange(selected.slotIndex, selectedLevel - 1)');
-    expect(source).toContain('onMasteryChange(selected.slotIndex, selectedLevel + 1)');
-    expect(source).toContain('onMasteryChange(selected.slotIndex, normalizeMastery(event.target.valueAsNumber))');
-    expect(source).toContain('onOptionChange(row.slotIndex, optionIndex,');
+  it('uses the generated blade art and gives every image a size', () => {
+    const images = render().match(/<img[^>]*>/g)!;
+    expect(images.filter((image) => image.includes('/brand/xswords/folio/')).length).toBeGreaterThanOrEqual(12);
+    expect(images.every((image) => /width="\d+"/.test(image) && /height="\d+"/.test(image))).toBe(true);
   });
 
-  it('omits the removed default reset and reference link without retaining an empty action group', () => {
-    expect(source).not.toContain('onReset');
-    expect(source).not.toContain('summaryActions');
-    expect(source).not.toContain('기본값');
-    expect(source).not.toContain('참고 링크');
-    expect(source).not.toContain('https://thanosvibs.money/dailybuggle/script_guide_swords');
-  });
-
-  it('uses the shared keyboard-accessible select and keeps full labels and actual numeric units', () => {
-    expect(source).toContain('<CardSelect');
-    expect(source).toContain('searchable');
-    expect(source).toContain('step={definition.step}');
-    expect(source).toContain("definition.statKey === 'instinctAttack'");
-    expect(source).toContain("Math.round(next) : next");
-    expect(source).toContain("{!isInteger ? <span aria-hidden=\"true\">%</span> : null}");
+  it('keeps instinct attack a whole number and the rest percentages', () => {
+    const options = [{ optionId: 'instinctAttack' as const, value: 600 }, ...Array.from({ length: 5 }, () => ({ optionId: 'cooldownDuration' as const, value: 5 }))];
+    const html = render([{ ...rows[0], slot: { ...rows[0].slot, options } }]);
     expect(getXSwordOptionDefinition('instinctAttack').step).toBe(100);
-    expect(source).not.toContain('line-clamp');
-    expect(css).not.toContain('text-overflow: ellipsis');
-  });
-
-  it('connects each selection to an accessible editor and supports directional navigation', () => {
-    expect(source).toContain('aria-pressed={active}');
-    expect(source).toContain('aria-controls={panelId}');
-    expect(source).toContain('id={panelId}');
-    expect(source).toContain('role="region"');
-    expect(source).toContain("event.key === 'ArrowDown'");
-    expect(source).toContain("event.key === 'ArrowUp'");
-    expect(source).toContain("event.key === 'ArrowRight'");
-    expect(source).toContain("event.key === 'ArrowLeft'");
-    expect(source).toContain("event.key === 'Home'");
-    expect(source).toContain("event.key === 'End'");
-    expect(source).toContain('focus({ preventScroll: true })');
-  });
-
-  it('uses generated image assets with the catalog image as a fallback and no layout animation', () => {
-    expect(source).toContain('`/brand/xswords/folio/${element.id}.png`');
-    expect(source).toContain('element.sourceImageUrl : asset');
-    expect(source).not.toContain("from 'motion/react'");
-    expect(css).toContain('object-fit: contain');
-    expect(css).toMatch(/\.swordImage\s*\{[^}]*background:\s*transparent/);
-    expect(css).not.toContain('transition');
-  });
-
-  it('splits the row equally between swords and the editor, then stacks on small containers', () => {
-    expect(css).toContain('container: xsword-folio / inline-size');
-    expect(css).toMatch(/\.layout\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
-    expect(css).toMatch(/\.swordGrid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
-    expect(css).toContain('@container xsword-folio (max-width: 900px)');
-    expect(css).toContain('.layout { grid-template-columns: minmax(0, 1fr); }');
-    expect(css).toContain('@container xsword-folio (max-width: 520px)');
-    expect(css).toContain('.detailStats { grid-template-columns: minmax(0, 1fr); }');
-    expect(css).not.toMatch(/font-size:[^;]*\dpx/);
+    expect(html).toMatch(/step="100" inputMode="numeric"[^>]*value="600"/);
+    expect(html.match(/<i aria-hidden="true">%<\/i>/g)).toHaveLength(5);
+    // Five cooldown options add up in the totals.
+    expect(html).toContain('<small>쿨타임</small><b>25%</b>');
   });
 });

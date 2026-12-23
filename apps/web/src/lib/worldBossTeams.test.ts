@@ -5,6 +5,8 @@ import {
   migrateLegacyWorldBossStagePicks,
   normalizeWorldBossStageTeamStore,
   replaceWorldBossStageTeamMember,
+  restoreWorldBossStageTeam,
+  swapWorldBossStageTeams,
   updateWorldBossStageTeamMembers,
   WORLD_BOSS_TEAM_SIZE,
   type WorldBossStagePick,
@@ -85,5 +87,31 @@ describe('updateWorldBossStageTeamMembers', () => {
     expect(updateWorldBossStageTeamMembers(store, 'boss:45-49', 'team-1', team.members, [pick('a'), pick('a')])).toBe(store);
     expect(updateWorldBossStageTeamMembers(store, 'boss:45-49', 'team-1', team.members, [])).toBe(store);
     expect(updateWorldBossStageTeamMembers(store, 'boss:45-49', 'missing', team.members, [pick('a')])).toBe(store);
+  });
+});
+
+describe('team order within a stage', () => {
+  const team = (id: string) => ({ id, members: [] });
+  const [a, b, c] = ['a', 'b', 'c'].map(team);
+  const store = { 'boss:1-9': [a, b, c], 'boss:10-14': [a] };
+
+  it('swaps two teams so another one leads', () => {
+    const swapped = swapWorldBossStageTeams(store, 'boss:1-9', 'c', 'a');
+    expect(swapped['boss:1-9']).toEqual([c, b, a]);
+    expect(swapped['boss:10-14']).toBe(store['boss:10-14']);
+    expect(store['boss:1-9']).toEqual([a, b, c]);
+  });
+
+  it('ignores a swap with a missing or the same team', () => {
+    expect(swapWorldBossStageTeams(store, 'boss:1-9', 'a', 'x')).toBe(store);
+    expect(swapWorldBossStageTeams(store, 'boss:1-9', 'a', 'a')).toBe(store);
+    expect(swapWorldBossStageTeams(store, 'boss:none', 'a', 'b')).toBe(store);
+  });
+
+  it('puts a deleted team back in its place once', () => {
+    const restored = restoreWorldBossStageTeam({ 'boss:1-9': [a, c] }, 'boss:1-9', b, 1);
+    expect(restored['boss:1-9']).toEqual([a, b, c]);
+    expect(restoreWorldBossStageTeam(restored, 'boss:1-9', b, 0)).toBe(restored);
+    expect(restoreWorldBossStageTeam({}, 'boss:1-9', b, 2)['boss:1-9']).toEqual([b]);
   });
 });

@@ -12,7 +12,7 @@ import {
 export type EditableTeamUpCollection = UserTeamUpCollection;
 
 const teamUpMaxLevel = teamUpLevelEffects[teamUpLevelEffects.length - 1]?.level ?? 18;
-const teamUpMaxOptionLevel = 10;
+export const teamUpMaxOptionLevel = 10;
 const teamUpEffectLabel = '모든 공격력 / 추가 관통 피해';
 const teamUpOptionIds = new Set<TeamUpOptionId>(teamUpOptionDefinitions.map((option) => option.id));
 

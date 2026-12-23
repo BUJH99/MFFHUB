@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { PvpCtpPicker } from '@/components/pvp/PvpDeckCard';
+import { PvpCtpPicker } from '@/components/pvp/PvpCtpPicker';
 import { ctpDefinitions } from './ctpInventory';
 import { deckMemberFromSelection, pvpCatalogOptions } from './pvpDeck';
 import { ctpForCharacter, pvpCtpRoleGroups, pvpMemberCharacterId, withCharacterCtp } from './pvpCtp';
@@ -30,7 +30,7 @@ describe('PvP deck CTP badges', () => {
   });
 
   it('lists every CTP once, PvP roles first', () => {
-    expect(pvpCtpRoleGroups.map((group) => group.label)).toEqual(['PVP', 'SEMI PVP', 'PVE', 'SEMI PVE', '서포트', '기타']);
+    expect(pvpCtpRoleGroups.map((group) => group.label)).toEqual(['PVP', 'SEMI PVP', 'PVE', 'SEMI PVE', 'SUPPORT', '기타']);
     expect(pvpCtpRoleGroups.flatMap((group) => group.ctps.map((ctp) => ctp.id)).sort()).toEqual(ctpDefinitions.map((ctp) => ctp.id).sort());
   });
 

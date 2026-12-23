@@ -74,24 +74,24 @@ function normalizedTitle(title: string | undefined) {
   if (title === undefined) return undefined;
   const value = title.trim();
   if (!value || value.length > STUDIO_ASSET_TITLE_MAX_LENGTH || /[\r\n\0]/.test(value)) {
-    throw new AssetInputError(`이름을 ${STUDIO_ASSET_TITLE_MAX_LENGTH}자 이내로 입력해 주세요.`);
+    throw new AssetInputError(`이름 ${STUDIO_ASSET_TITLE_MAX_LENGTH}자 이내로 입력 필요`);
   }
   return value;
 }
 
 async function uploadedImage(encoded: string): Promise<{ image: StoredImage; bytes: Buffer }> {
   if (!imageBase64.test(encoded) || encoded.length % 4 !== 0 || encoded.length > Math.ceil(STUDIO_IMAGE_MAX_BYTES / 3) * 4) {
-    throw new AssetInputError('8MB 이하의 PNG, JPEG 또는 WebP 이미지를 선택해 주세요.');
+    throw new AssetInputError('8MB 이하의 PNG, JPEG 또는 WebP 이미지 선택 필요');
   }
   const bytes = Buffer.from(encoded, 'base64');
-  if (bytes.length > STUDIO_IMAGE_MAX_BYTES) throw new AssetInputError('8MB 이하의 이미지를 선택해 주세요.');
+  if (bytes.length > STUDIO_IMAGE_MAX_BYTES) throw new AssetInputError('8MB 이하의 이미지 선택 필요');
   const input = sharp(bytes, { limitInputPixels: maxPixels, failOn: 'error' });
   const metadata = await input.metadata().catch(() => undefined);
   const { format, width, height, pages, orientation } = metadata ?? {};
   if ((format !== 'png' && format !== 'jpeg' && format !== 'webp') || !width || !height || (pages ?? 1) > 1) {
-    throw new AssetInputError('PNG, JPEG 또는 단일 프레임 WebP 이미지를 선택해 주세요.');
+    throw new AssetInputError('PNG, JPEG 또는 단일 프레임 WebP 이미지 선택 필요');
   }
-  await input.stats().catch(() => { throw new AssetInputError('이미지 파일을 읽을 수 없어요.'); });
+  await input.stats().catch(() => { throw new AssetInputError('이미지 파일 읽기 불가'); });
   const hash = sha256(bytes);
   const rotated = (orientation ?? 1) >= 5;
   const file = `${hash}.${format === 'jpeg' ? 'jpg' : format}`;
@@ -100,17 +100,17 @@ async function uploadedImage(encoded: string): Promise<{ image: StoredImage; byt
 
 export async function saveStudioAsset(root: string, target: { key: string; expectedVersion: string | null } | { createId: string }, changes: StudioAssetChanges) {
   const creation = 'createId' in target;
-  if (creation && !uuid.test(target.createId)) throw new AssetInputError('잘못된 등록 요청이에요.');
+  if (creation && !uuid.test(target.createId)) throw new AssetInputError('잘못된 등록 요청');
   const key = creation ? `manual:${target.createId}` : target.key;
   const manifest = await readStudioAssetEdits(root);
   const existing = manifest.assets.find((asset) => asset.key === key);
   if (creation && existing?.created) return key;
   if (!creation && (existing?.version ?? null) !== target.expectedVersion) {
-    throw new StudioAssetConflict('다른 창에서 에셋이 변경됐어요. 최신 내용을 불러온 뒤 다시 저장해 주세요.');
+    throw new StudioAssetConflict('다른 창에서 먼저 변경됨 · 최신 내용을 불러온 뒤 다시 저장');
   }
   const title = normalizedTitle(changes.title);
-  if (creation && (!title || !changes.category || !changes.image)) throw new AssetInputError('이름, 분류, 이미지를 입력해 주세요.');
-  if (existing?.created && changes.image === null) throw new AssetInputError('직접 추가한 항목에는 이미지가 필요해요.');
+  if (creation && (!title || !changes.category || !changes.image)) throw new AssetInputError('이름, 분류, 이미지 입력 필요');
+  if (existing?.created && changes.image === null) throw new AssetInputError('직접 추가한 항목은 이미지 필수');
   const upload = typeof changes.image === 'string' ? await uploadedImage(changes.image) : undefined;
   const image = changes.image === null ? undefined : upload?.image ?? existing?.image;
   const edit: Edit = {

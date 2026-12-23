@@ -1,115 +1,47 @@
 'use client';
 
+import { ArchiveRestore, RotateCcw, Save } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { accountStorage, subscribeAccountData } from '@/lib/accountStorage';
-
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { closestCenter, DndContext, KeyboardSensor, MeasuringStrategy, MouseSensor, pointerWithin, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
-import { defaultAnimateLayoutChanges, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import { ArrowDown, ArrowUp, Bookmark, Check, GripVertical, X } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { CatalogCharacterPickerOption } from '@/lib/catalogCharacterPicker';
-import type { PvpRestrictionCharacter } from '@/lib/pvpRestrictions';
-import { isPvpMemberRestricted } from '@/lib/pvpSelection';
-import type { PvpDeckMember, PvpDeckSlot } from '@/lib/pvpDeckState';
+import { getTeamBattleRows, moveTeamBattleRow, normalizeTeamBattlePreferences, teamBattlePreferenceKey, type TeamBattlePreferences, type TeamBattleRow } from '@/lib/teamBattleDeck';
+import { copyPvpTeam, isSamePvpTeam } from '@/lib/pvpTeamDraft';
+import { useOwnedPvpOptions } from '@/lib/useOwnedPvpOptions';
 import { usePvpCtp } from '@/lib/usePvpCtp';
-import { getTeamBattleBestDiff, getTeamBattleRows, moveTeamBattleRow, normalizeTeamBattlePreferences, teamBattlePreferenceKey, type TeamBattlePreferences, type TeamBattleRow } from '@/lib/teamBattleDeck';
-
-import { PvpCharacterPicker } from './PvpCharacterPicker';
-import { PvpDeckCard, PvpDeckColumn, pvpDeckStyles as deck } from './PvpDeckCard';
+import { PvpDeckBoard, type PvpBoardTeam } from './PvpDeckBoard';
 import { PvpScoreField } from './PvpScoreField';
 import { PvpTeamPicker, type PvpPickerScope } from './PvpTeamPicker';
-import { PvpHeaderMetric, PvpModeHeading, PvpResetButton, PvpRestrictionBar, PvpTierSelect, pvpConfirmStyles } from './PvpWorkspace';
+import { PvpHeader, PvpIconButton, type PvpArenaProps } from './PvpWorkspace';
 import styles from './PvpWorkspace.module.css';
 
-type Props = {
+type Props = PvpArenaProps & {
   rows: readonly TeamBattleRow[];
   bestRows: readonly TeamBattleRow[];
-  options: readonly CatalogCharacterPickerOption[];
-  restrictions: readonly PvpRestrictionCharacter[];
-  restrictedIds: ReadonlySet<string>;
-  /** Changed slots of either board; an emptied slot is an explicit null. */
-  onSaveMembers: (changes: Record<string, PvpDeckMember | null>) => void;
   onResetDeck: () => void;
-  onAddRestriction: (option: CatalogCharacterPickerOption) => boolean;
-  onRemoveRestriction: (id: string) => void;
-  onClearRestrictions: () => void;
 };
-type Board = 'lineup' | 'best';
-type Picker = { mode: 'deck'; board: Board; teamKey: string; slotKey: string } | { mode: 'restriction' };
-type TeamRenameDraft = { board: Board; teamKey: string; name: string };
+type Picker = { board: 'lineup' | 'best'; teamKey: string; slotKey: string };
 
-function TeamReorderBoard({ order, onReorder, children }: {
-  order: string[];
-  onReorder: (source: string, target: string) => void;
-  children: ReactNode;
-}) {
-  const id = useId();
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
-  return <DndContext id={id} sensors={sensors} measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
-    collisionDetection={(args) => args.pointerCoordinates ? pointerWithin(args) : closestCenter(args)}
-    onDragEnd={({ active, over }) => {
-      if (over) onReorder(String(active.id), String(over.id));
-    }}>
-    <SortableContext items={order} strategy={verticalListSortingStrategy}>{children}</SortableContext>
-  </DndContext>;
-}
-
-function TeamSortableRow({ teamKey, name, index, count, onMove, children }: {
-  teamKey: string;
-  name: string;
-  index: number;
-  count: number;
-  onMove: (step: -1 | 1) => void;
-  /** Receives the drag handle and the ↑↓ buttons separately so each board can place them. */
-  children: (handle: ReactNode, arrows: ReactNode) => ReactNode;
-}) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging, isSorting } = useSortable({
-    id: teamKey,
-    // Use the same layout transition for arrow buttons when no drag is active.
-    animateLayoutChanges: (args) => defaultAnimateLayoutChanges({ ...args, wasDragging: true }),
-  });
-  const handle = <button type="button" ref={setActivatorNodeRef} {...attributes} {...listeners} className={styles.dragHandle} title="드래그 또는 ↑↓ 키로 순서 변경"
-    aria-label={`${name} 순서 변경, 위아래 방향키 사용`}
+/** Position in the row order, with the player's own name under it; pressing it renames. */
+function TeamName({ position, name, onRename }: { position: string; name?: string; onRename: (name: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const cancelled = useRef(false);
+  if (draft === null) return <button type="button" className={styles.teamName} aria-label={`${position}${name ? ` ${name}` : ''} 이름 변경`} title="이름 변경" onClick={() => { cancelled.current = false; setDraft(name ?? ''); }}><b>{position}</b>{name ? <small>{name}</small> : null}</button>;
+  return <input className={styles.rename} autoFocus maxLength={20} value={draft} placeholder={position} aria-label={`${position} 이름`} onChange={(event) => setDraft(event.target.value)}
+    onBlur={() => { if (!cancelled.current && draft.trim() !== (name ?? '')) onRename(draft.trim()); setDraft(null); }}
     onKeyDown={(event) => {
-      if (!isSorting && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
-        event.preventDefault();
-        onMove(event.key === 'ArrowUp' ? -1 : 1);
-      } else {
-        listeners?.onKeyDown?.(event);
-      }
-    }}><GripVertical size={18} aria-hidden="true" /></button>;
-  const arrows = <div className={styles.reorder}>
-    <button type="button" aria-label={`${name} 위로 이동`} disabled={index === 0} onClick={() => onMove(-1)}><ArrowUp size={14} aria-hidden="true" /></button>
-    <button type="button" aria-label={`${name} 아래로 이동`} disabled={index === count - 1} onClick={() => onMove(1)}><ArrowDown size={14} aria-hidden="true" /></button>
-  </div>;
-  return <div ref={setNodeRef} className={styles.sortable} data-row-key={teamKey} data-dragging={isDragging || undefined}
-    style={{ transform: CSS.Translate.toString(transform && { ...transform, x: 0 }), transition }}>
-    {children(handle, arrows)}
-  </div>;
+      if (event.nativeEvent.isComposing) return;
+      if (event.key === 'Escape') cancelled.current = true;
+      if (event.key === 'Enter' || event.key === 'Escape') event.currentTarget.blur();
+    }} />;
 }
 
-function ResetDialog({ kind, onConfirm, onClose }: { kind: 'deck' | 'restrictions'; onConfirm: () => void; onClose: () => void }) {
-  return <ConfirmDialog titleId="tba-reset-title"
-    title={kind === 'deck' ? 'Lineup 초기화' : '제한 목록 비우기'}
-    description={kind === 'deck' ? 'Lineup의 5개 팀 캐릭터·유니폼 → 기본 편성 복원' : '직접 등록한 팀배아 제한 캐릭터만 모두 해제 · 편성된 캐릭터 유지'}
-    classNames={pvpConfirmStyles}
-    onConfirm={onConfirm} onClose={onClose} />;
-}
-
-export function TeamBattleArena({ rows, bestRows, options, restrictions, restrictedIds, onSaveMembers, onResetDeck, onAddRestriction, onRemoveRestriction, onClearRestrictions }: Props) {
+export function TeamBattleArena({ rows, bestRows, options, restrictions, restrictedIds, onSaveMembers, onResetDeck, onEditRestrictions, onRemoveRestriction }: Props) {
   const teams = useMemo(() => getTeamBattleRows(rows), [rows]);
   const [preferences, setPreferences] = useState(() => normalizeTeamBattlePreferences(null));
   const preferencesRef = useRef(preferences);
   const [picker, setPicker] = useState<Picker | null>(null);
-  const [confirm, setConfirm] = useState<'deck' | 'restrictions' | null>(null);
-  const [renameDraft, setRenameDraft] = useState<TeamRenameDraft | null>(null);
-  const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const ctp = usePvpCtp(options);
+  const owned = useOwnedPvpOptions(options);
 
   useEffect(() => {
     const sync = () => {
@@ -132,120 +64,45 @@ export function TeamBattleArena({ rows, bestRows, options, restrictions, restric
     setError('');
     return true;
   };
-  const orderedTeams = preferences.order.map((key) => teams.find((team) => team.rowKey === key)!).filter(Boolean);
-  const orderedBestTeams = preferences.bestOrder.map((key) => bestRows.find((team) => team.rowKey === key)!).filter(Boolean);
-  const teamNumber = (key: string) => teams.findIndex((team) => team.rowKey === key) + 1;
-  const teamName = (board: Board, key: string) => (board === 'best' ? preferences.bestNames : preferences.names)[key] ?? `${teamNumber(key)}팀`;
-  const openSlot = (board: Board, team: TeamBattleRow, slot: PvpDeckSlot) => { setError(''); setPicker({ mode: 'deck', board, teamKey: team.rowKey, slotKey: slot.slotKey }); };
-  const orderFor = (board: Board) => board === 'best' ? preferencesRef.current.bestOrder : preferencesRef.current.order;
-  const reorder = (board: Board, source: string, target: string) => {
-    const current = orderFor(board);
-    if (source === target || !current.includes(source) || !current.includes(target)) return;
-    const order = moveTeamBattleRow(current, source, target);
-    if (updatePreferences(board === 'best' ? { bestOrder: order } : { order })) setNotice(`${board === 'best' ? 'BEST' : 'Lineup'} ${teamName(board, source)} 순서 변경 완료`);
-  };
-  const moveByStep = (board: Board, source: string, step: -1 | 1) => {
-    const order = orderFor(board);
-    const target = order[order.indexOf(source) + step];
-    if (target) reorder(board, source, target);
-  };
-  const beginRename = (board: Board, key: string) => setRenameDraft({ board, teamKey: key, name: teamName(board, key) });
-  const renderRename = (draft: TeamRenameDraft) => <form className={styles.rename} onSubmit={(event) => {
-    event.preventDefault();
-    const field = draft.board === 'best' ? 'bestNames' : 'names';
-    if (updatePreferences({ [field]: { ...preferencesRef.current[field], [draft.teamKey]: draft.name } })) setRenameDraft(null);
-  }}>
-    <input aria-label="팀 이름" maxLength={20} value={draft.name} onChange={(event) => setRenameDraft({ ...draft, name: event.target.value })} autoFocus onKeyDown={(event) => { if (event.key === 'Escape') setRenameDraft(null); }} />
-    <button type="submit" className={styles.iconButton} aria-label="팀 이름 저장"><Check size={16} /></button>
-    <button type="button" className={styles.iconButton} aria-label="팀 이름 변경 취소" onClick={() => setRenameDraft(null)}><X size={16} /></button>
-  </form>;
-  const pickerScopes: PvpPickerScope[] = (['lineup', 'best'] as const).map((board) => ({
-    key: board,
-    label: board === 'best' ? 'BEST' : 'Lineup',
-    unique: 'board',
-    restrictedIds,
-    teams: (board === 'best' ? orderedBestTeams : orderedTeams).map((team) => ({
-      key: team.rowKey,
-      label: (board === 'best' ? preferences.bestNames : preferences.names)[team.rowKey] ?? `Team ${teamNumber(team.rowKey)}`,
-      short: `T${teamNumber(team.rowKey)}`,
-      slots: team.members,
-    })),
+  const rename = (key: string, name: string) => updatePreferences({ names: { ...preferencesRef.current.names, [key]: name } });
+
+  /** Lineup rows in the player's order, each paired with the BEST team of the same identity. */
+  const pairs = preferences.order.flatMap((key, index) => {
+    const lineup = teams.find((team) => team.rowKey === key);
+    const best = bestRows.find((team) => team.rowKey === key);
+    return lineup && best ? [{ key, name: `${index + 1}팀`, lineup: lineup.members, best: best.members }] : [];
+  });
+  const same = pairs.every(({ lineup, best }) => isSamePvpTeam(lineup, best));
+  const copyAll = (from: 'lineup' | 'best', to: 'lineup' | 'best', notice: string) =>
+    onSaveMembers(Object.assign({}, ...pairs.map((pair) => copyPvpTeam(pair[from], pair[to]))), notice);
+  const boardTeams: PvpBoardTeam[] = pairs.map(({ key, name, lineup, best }) => ({
+    key, name, slots: lineup, best, restrictedIds, strongest: key === preferences.strongestTeam,
+    label: <TeamName position={name} name={preferences.names[key]} onRename={(next) => rename(key, next)} />,
   }));
-  const saveMembers = (changes: Record<string, PvpDeckMember | null>) => {
-    onSaveMembers(changes);
-    setNotice(`${Object.keys(changes).length}개 슬롯 편성 변경 완료`);
-  };
-  const ctp = usePvpCtp(options);
-  const isRestricted = (slot: PvpDeckSlot) => isPvpMemberRestricted(slot.member, restrictedIds);
-  const teamHeading = (board: Board, key: string, name: string) => renameDraft?.board === board && renameDraft.teamKey === key
-    ? renderRename(renameDraft)
-    : <button type="button" className={styles.teamName} title={`${name} 이름 변경`} onClick={() => beginRename(board, key)}>{name}</button>;
-  return <section aria-label="팀배아 팀 편성" data-testid="tba-arena" data-pvp-tier={preferences.tier}>
-    <PvpModeHeading title="Team Battle Arena">
-      <PvpHeaderMetric label="티어">
-        <PvpTierSelect label="팀배아 티어 선택" value={preferences.tier} onChange={(tier) => updatePreferences({ tier })} />
-      </PvpHeaderMetric>
-      <PvpHeaderMetric label="점수">
-        <PvpScoreField label="점수" hideLabel score={preferences.score} onChange={(score) => updatePreferences({ score })} />
-      </PvpHeaderMetric>
-    </PvpModeHeading>
-    {error && <p className={styles.error} role="alert">{error}</p>}
-    <PvpRestrictionBar restrictions={restrictions} options={options} onAdd={() => setPicker({ mode: 'restriction' })}
-      onRemove={(restriction) => {
-        try { onRemoveRestriction(restriction.id); setError(''); }
-        catch { setError('제한 목록 저장 실패'); }
-      }}
-      onReset={() => setConfirm('restrictions')} />
-    <div className={deck.columns}>
-      <PvpDeckColumn titleId="tba-composition-heading" title="Lineup" actions={<PvpResetButton label="Lineup 초기화" onClick={() => setConfirm('deck')} />}>
-        <TeamReorderBoard order={preferences.order} onReorder={(source, target) => reorder('lineup', source, target)}>
-          {orderedTeams.map((team, index) => {
-            const name = teamName('lineup', team.rowKey);
-            return <TeamSortableRow key={team.rowKey} teamKey={team.rowKey} name={name} index={index} count={orderedTeams.length}
-              onMove={(step) => moveByStep('lineup', team.rowKey, step)}>
-              {(handle, arrows) => <PvpDeckCard cardKey={`lineup:${team.rowKey}`} label={name} heading={teamHeading('lineup', team.rowKey, name)}
-                start={handle} end={arrows} slots={team.members} options={options} ctp={ctp} leader isRestricted={isRestricted}
-                onOpenSlot={(slot) => openSlot('lineup', team, slot)} />}
-            </TeamSortableRow>;
-          })}
-        </TeamReorderBoard>
-      </PvpDeckColumn>
-      <PvpDeckColumn titleId="tba-best-title" title="BEST">
-        <TeamReorderBoard order={preferences.bestOrder} onReorder={(source, target) => reorder('best', source, target)}>
-          {orderedBestTeams.map((team, index) => {
-            const name = teamName('best', team.rowKey);
-            const strongest = team.rowKey === preferences.strongestTeam;
-            const diff = getTeamBattleBestDiff(teams.find((lineupTeam) => lineupTeam.rowKey === team.rowKey), team);
-            return <TeamSortableRow key={team.rowKey} teamKey={team.rowKey} name={name} index={index} count={orderedBestTeams.length}
-              onMove={(step) => moveByStep('best', team.rowKey, step)}>
-              {(handle, arrows) => <PvpDeckCard cardKey={`best:${team.rowKey}`} label={`BEST ${name}`} heading={teamHeading('best', team.rowKey, name)}
-                active={strongest} start={handle} slots={team.members} options={options} ctp={ctp} leader isRestricted={isRestricted}
-                changedSlotKeys={diff.changedSlotKeys} onOpenSlot={(slot) => openSlot('best', team, slot)}
-                end={<>
-                  <span className={styles.bestStatus} data-same={diff.changedCount === 0}>
-                    {diff.changedCount === 0 ? <><Check size={13} strokeWidth={2.5} aria-hidden="true" />동일</> : `${diff.changedCount}명 다름`}
-                  </span>
-                  {arrows}
-                  <button type="button" className={styles.bookmark} aria-label={`${name} 가장 강한 팀 지정`} title="가장 강한 팀 지정"
-                    aria-pressed={strongest} onClick={() => {
-                      if (updatePreferences({ strongestTeam: team.rowKey })) setNotice(`${name}을 가장 강한 팀으로 지정 완료`);
-                    }}><Bookmark size={17} fill={strongest ? 'currentColor' : 'none'} /></button>
-                </>} />}
-            </TeamSortableRow>;
-          })}
-        </TeamReorderBoard>
-      </PvpDeckColumn>
+  const scopes: PvpPickerScope[] = (['lineup', 'best'] as const).map((board) => ({
+    key: board, label: board === 'best' ? 'BEST' : 'Lineup', unique: 'board', restrictedIds,
+    teams: pairs.map((pair) => ({ key: pair.key, label: pair.name, slots: pair[board] })),
+  }));
+
+  return <section aria-label="Team Battle Arena" data-testid="tba-arena">
+    <PvpHeader mode="Team Battle Arena" tier={preferences.tier} onTierChange={(tier) => updatePreferences({ tier })}
+      score={<PvpScoreField score={preferences.score} onChange={(score) => updatePreferences({ score })} />}
+      restrictions={restrictions} options={options} fielded={teams.flatMap((team) => team.members)} onEditRestrictions={onEditRestrictions} onRemoveRestriction={onRemoveRestriction} />
+    {error ? <p className={styles.error} role="alert">{error}</p> : null}
+    <div className={styles.board}>
+      <header><h2>Lineup</h2><span>
+        <button type="button" disabled={same} onClick={() => copyAll('best', 'lineup', 'BEST 불러옴')}><ArchiveRestore size={15} aria-hidden="true" />BEST 불러오기</button>
+        <button type="button" disabled={same} onClick={() => copyAll('lineup', 'best', 'BEST 저장됨')}><Save size={15} aria-hidden="true" />BEST로 저장</button>
+        <PvpIconButton label="Lineup 초기화" onClick={onResetDeck}><RotateCcw size={15} aria-hidden="true" /></PvpIconButton>
+      </span></header>
+      <PvpDeckBoard label="Lineup" teams={boardTeams} options={options} ctp={ctp} size="compact" leader swap="board"
+        onSwap={(from, to) => onSaveMembers({ [from.slotKey]: to.member, [to.slotKey]: from.member })}
+        onReorder={(source, target) => updatePreferences({ order: moveTeamBattleRow(preferencesRef.current.order, source, target) })}
+        onStrongest={(strongestTeam) => updatePreferences({ strongestTeam })}
+        onOpen={(team, slot) => setPicker({ board: 'lineup', teamKey: team.key, slotKey: slot.slotKey })}
+        onOpenBest={(team, slot) => setPicker({ board: 'best', teamKey: team.key, slotKey: slot.slotKey })} />
     </div>
-    <p className="sr-only" role="status" aria-live="polite">{notice}</p>
-    {picker?.mode === 'deck' && <PvpTeamPicker key={`${picker.board}:${picker.slotKey}`} mode="Team Battle Arena" scopes={pickerScopes}
-      initialScope={picker.board} initialTeam={picker.teamKey} initialSlotKey={picker.slotKey} options={options} restrictions={restrictions} leader
-      onSave={saveMembers} onClose={() => setPicker(null)} />}
-    {picker?.mode === 'restriction' && <PvpCharacterPicker mode="restriction" context="Team Battle Arena" options={options}
-      restrictedIds={restrictedIds} confirmSelection typeFilter onAdd={(option) => {
-        const added = onAddRestriction(option);
-        if (added) setNotice(`${option.displayName}을 제한 목록에 추가 완료`);
-        return added;
-      }} onClose={() => setPicker(null)} />}
-    {confirm && <ResetDialog kind={confirm} onConfirm={confirm === 'deck' ? onResetDeck : onClearRestrictions} onClose={() => setConfirm(null)} />}
+    {picker ? <PvpTeamPicker key={picker.slotKey} mode="Team Battle Arena" scopes={scopes} initialScope={picker.board} initialTeam={picker.teamKey} initialSlotKey={picker.slotKey}
+      options={options} owned={owned} leader onSave={(changes) => onSaveMembers(changes)} onClose={() => setPicker(null)} /> : null}
   </section>;
 }

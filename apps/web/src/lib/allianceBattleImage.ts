@@ -8,7 +8,7 @@ const captureStyles = [
   'border-collapse', 'border-spacing', 'table-layout', 'vertical-align', 'outline', 'box-shadow',
   'background-color', 'color', 'opacity', 'appearance', 'object-fit', 'object-position', 'overflow',
   'font-family', 'font-size', 'font-style', 'font-weight', 'font-variant-numeric', 'letter-spacing', 'line-height', 'text-align', 'text-transform',
-  'list-style', 'text-overflow', 'white-space', 'overflow-wrap', '-webkit-box-orient', '-webkit-line-clamp',
+  'list-style', 'text-overflow', 'white-space', 'overflow-wrap', 'word-break', '-webkit-box-orient', '-webkit-line-clamp',
 ];
 
 export async function renderAllianceBattleImage(sheet: HTMLElement) {

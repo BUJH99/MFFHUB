@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parsePvpDeckOverrideStore, pvpDeckStorageKey, resolvePvpDeckMember } from './pvpDeckState';
+import { parsePvpDeckOverrideStore, pvpDeckStorageKey, resolvePvpDeckMember, revertPvpDeckChanges } from './pvpDeckState';
 
 describe('PVP deck slot overrides', () => {
   const preset = { id: 'jean-grey' };
@@ -39,5 +39,21 @@ describe('PVP deck slot overrides', () => {
   it('restores the preset when the override is removed and supports absent presets', () => {
     expect(resolvePvpDeckMember({}, slotKey, preset)).toBe(preset);
     expect(resolvePvpDeckMember({}, slotKey, null)).toBeNull();
+  });
+});
+
+describe('undoing one deck write', () => {
+  const member = (id: string) => ({ id, name: id, portraitUrl: `/${id}.webp` });
+
+  it('puts back changed slots, drops added ones and keeps later edits elsewhere', () => {
+    const before = { a: member('jean'), b: null };
+    const after = { ...before, a: member('thor'), c: member('loki') };
+    const current = { ...after, b: member('later'), d: member('other') };
+    expect(revertPvpDeckChanges(current, before, after)).toEqual({ a: member('jean'), b: member('later'), d: member('other') });
+  });
+
+  it('restores slots a reset removed', () => {
+    const before = { a: member('jean'), b: null };
+    expect(revertPvpDeckChanges({}, before, {})).toEqual(before);
   });
 });

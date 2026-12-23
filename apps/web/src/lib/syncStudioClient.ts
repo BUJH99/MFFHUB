@@ -309,6 +309,11 @@ function getSnapshot() {
   return snapshot;
 }
 
+/** Every asset the static bundle knows about, for use without the local Studio server. */
+export function bundledStudioAssets(): readonly UnifiedAsset[] {
+  return getSnapshot().assets;
+}
+
 export function buildReadOnlyFallbackAsset(id: string): UnifiedAsset | undefined {
   return getSnapshot().byId.get(id);
 }

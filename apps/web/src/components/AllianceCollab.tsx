@@ -32,7 +32,7 @@ const dateText = (value?: string, time = false) => {
 
 function MiniTeam({ members }: { members: Array<SheetMember | null> }) {
   return <span className={styles.miniTeam}>{members.map((member, index) => <span key={index} className={styles.mini} title={member ? `${member.name} · ${member.ctp}` : '빈 칸'}>
-    {member ? <><Image src={member.portraitUrl} alt={member.name} width={26} height={26} unoptimized /><span className={styles.miniCtp}><CtpIcon ctp={member.ctp} size={12} /></span></> : null}
+    {member ? <><Image src={member.portraitUrl} alt={member.name} width={26} height={26} unoptimized /><span className={styles.miniCtp}><CtpIcon ctp={member.ctp} size={15} /></span></> : null}
   </span>)}</span>;
 }
 

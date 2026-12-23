@@ -3,15 +3,15 @@
 import Image from '@/components/ui/MffImage';
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
-import { CircleOff, Search, ShieldCheck, Swords, RefreshCw, X, ImageDown, LoaderCircle } from 'lucide-react';
+import { Search, ShieldCheck, Swords, RefreshCw, X, ImageDown, LoaderCircle } from 'lucide-react';
 import { getAccountScope, isCurrentAccountScope, type AccountScope } from '@/lib/accountStorage';
 import { downloadBlob } from '@/lib/analysisDownload';
-import { allianceNoCtpId } from '@/lib/collabAlliance';
 import { contentError } from '@/lib/collaboration';
 import type { ContentEntity, ContentMode } from '@/lib/collaborationTypes';
 import { usageTeamLabels, usageTypeLabels, type ScheduleContent, type SheetCustomizations, type TeamKind, type UsageCombatType } from '@/lib/allianceBattleSheet';
 import { getAllianceAttributeIcon } from '@/lib/allianceBattle';
-import { allianceUsageEquipmentIcon, allianceUsageEquipmentLabel, readAllianceUsageSource, summarizeAllianceUsage, type AllianceUsageRow, type AllianceUsageSource, type AllianceUsageSummary } from '@/lib/allianceUsage';
+import { allianceUsageEquipmentIcon, allianceUsageEquipmentLabel, readAllianceUsageSource, summarizeAllianceUsage, type AllianceUsageNeed, type AllianceUsagePartner, type AllianceUsageRow, type AllianceUsageSource, type AllianceUsageSummary } from '@/lib/allianceUsage';
+import { CtpIcon } from './AllianceBattleBoard';
 import { AllianceBattleSheetHeader } from './AllianceBattleSheetHeader';
 import { CardSelect } from '@/components/ui/CardSelect';
 import styles from './AllianceBattleUsage.module.css';
@@ -22,56 +22,94 @@ type Props = {
   teamKind: TeamKind; onTeamKindChange?: (kind: TeamKind) => void; onRefresh: () => Promise<unknown>; active: boolean; offline: boolean;
   exportTarget: HTMLElement | null; exportDisabled: boolean;
 };
-type UsageCapture = { scopeLabel: string; date: string; teamKind: TeamKind; filters: string[]; summary: AllianceUsageSummary };
+type UsageCapture = { scopeLabel: string; date: string; teamKind: TeamKind; filters: string[]; summary: AllianceUsageSummary; showPartners: boolean };
 const types: Array<UsageCombatType | 'all'> = ['all', 'Combat', 'Blast', 'Speed', 'Universal', 'Unknown'];
 const modeLabels: Record<ContentMode, string> = { published: '공용 추천', personal: '나의 편집', draft: '공동 초안' };
 
-function UsageTable({ rows, role, maxCount }: { rows: AllianceUsageRow[]; role: 'dealer' | 'buffer'; maxCount: number }) {
+type OpenPartner = { rowId: string; partnerId: string } | null;
+
+/** As many partners as one line fits. With `onOpen` each one opens the rounds it shares with the row's character. */
+function UsagePartners({ row, openId, panelId, onOpen }: { row: AllianceUsageRow; openId?: string; panelId: string; onOpen?: (partnerId: string) => void }) {
+  return <span className={styles.partners} data-open={openId ? true : undefined} role="group" aria-label={row.partners.length ? `${row.member.name} 조합` : '조합 없음'}>
+    {row.partners.map((partner) => {
+      const body = <><Image src={partner.portraitUrl} alt="" width={24} height={24} unoptimized />{partner.count}</>;
+      return onOpen
+        ? <button key={partner.id} type="button" aria-expanded={openId === partner.id} aria-controls={openId === partner.id ? panelId : undefined}
+          title={partner.name} aria-label={`${partner.name} ${partner.count}회 · 회차 보기`} onClick={() => onOpen(partner.id)}>{body}</button>
+        : <span key={partner.id}>{body}</span>;
+    })}
+  </span>;
+}
+
+function SharedRounds({ id, row, partner }: { id: string; row: AllianceUsageRow; partner: AllianceUsagePartner }) {
+  return <div id={id} className={styles.shared}>
+    <p><strong>{row.member.name} + {partner.name}</strong><span>{partner.count}회</span></p>
+    <ul>{partner.rounds.map(({ content, round, third }) => <li key={`${content}-${round}`}>
+      <span data-content={content}>{content}</span><strong>{round}회차</strong>
+      {third ? <span className={styles.third}><Image src={third.portraitUrl} alt="" width={20} height={20} unoptimized />{third.name}</span> : null}
+    </li>)}</ul>
+  </div>;
+}
+
+/** Portrait with the most used CTP on its corner, then the name, types and any further CTPs. */
+function UsageCharacter({ row }: { row: AllianceUsageRow }) {
+  const [main, ...others] = row.equipment;
+  const ctpText = (item: AllianceUsageRow['equipment'][number]) => `CTP ${item.label} · ${item.count}회`;
+  return <span className={styles.character}>
+    <span className={styles.art}>
+      <Image src={row.member.portraitUrl} alt="" width={32} height={32} unoptimized />
+      <span className={styles.ctpBadge} role="img" aria-label={ctpText(main)} title={ctpText(main)}><CtpIcon ctp={main.value} size={15} /></span>
+    </span>
+    <strong title={row.member.name}>{row.member.name}</strong>
+    <span className={styles.traits}>
+      {row.types.map(({ type }) => { const icon = getAllianceAttributeIcon(type); return icon
+        ? <Image key={type} src={icon.src} alt={usageTypeLabels[type]} title={usageTypeLabels[type]} width={18} height={18} unoptimized />
+        : <small key={type}>{usageTypeLabels[type]}</small>; })}
+      {others.map((item) => <span key={item.value} role="img" aria-label={ctpText(item)} title={ctpText(item)}><CtpIcon ctp={item.value} size={18} /></span>)}
+    </span>
+  </span>;
+}
+
+function UsageTable({ rows, role, maxCount, showPartners, interactive }: { rows: AllianceUsageRow[]; role: 'dealer' | 'buffer'; maxCount: number; showPartners: boolean; interactive?: boolean }) {
   const title = role === 'dealer' ? '딜러 순위' : '버퍼 순위';
   const Icon = role === 'dealer' ? Swords : ShieldCheck;
   const headingId = useId();
-  return <section className={styles.rolePanel} data-role={role} aria-labelledby={headingId} data-testid={`alliance-usage-${role}`}>
+  const [open, setOpen] = useState<OpenPartner>(null);
+  return <section className={styles.rolePanel} data-role={role} data-partners={showPartners || undefined} aria-labelledby={headingId} data-testid={`alliance-usage-${role}`}>
     <header className={styles.roleHeader}><span className={styles.roleIcon} aria-hidden="true"><Icon size={15} /></span><h3 id={headingId}>{title}</h3><small>{rows.length}명</small></header>
-    <div className={styles.rowHead} aria-hidden="true"><span>순위</span><span>캐릭터</span><span>타입</span><span>CTP</span><span>사용</span></div>
-    <ol className={styles.rows} aria-label={title}>{rows.map((row) => <li key={row.id} data-character-id={row.id}>
+    <div className={styles.rowHead} aria-hidden="true"><span>순위</span><span>캐릭터</span><span>{showPartners ? '조합' : null}</span><span>사용</span></div>
+    <ol className={styles.rows} aria-label={title}>{rows.map((row) => { const partner = showPartners && open?.rowId === row.id ? row.partners.find((entry) => entry.id === open.partnerId) : undefined; const panelId = `${headingId}-${row.id}`; return <li key={row.id} data-character-id={row.id}>
       <span className={styles.rank} data-rank={row.rank <= 3 ? row.rank : undefined}>{row.rank}</span>
-      <span className={styles.character} title={row.member.name}><Image src={row.member.portraitUrl} alt="" width={28} height={28} unoptimized /><strong>{row.member.name}</strong></span>
-      <span className={styles.types}>{row.types.map(({ type }) => { const icon = getAllianceAttributeIcon(type); return icon
-        ? <Image key={type} src={icon.src} alt={usageTypeLabels[type]} title={usageTypeLabels[type]} width={19} height={19} unoptimized />
-        : <small key={type}>{usageTypeLabels[type]}</small>; })}</span>
-      <span className={styles.equipment} data-multiple={row.equipment.length > 1}>
-        {row.equipment.map((item) => <span key={item.value} title={`${item.label} · ${item.count}회`}>
-          {item.id === allianceNoCtpId ? <CircleOff size={16} aria-hidden="true" /> : <Image src={allianceUsageEquipmentIcon(item.value)} alt="" width={19} height={19} unoptimized />}
-          <span>{item.label}</span>
-        </span>)}
-      </span>
-      <span className={styles.count}>
-        <span className={styles.countTrack} aria-hidden="true"><span style={{ width: `${row.count / maxCount * 100}%` }} /></span>
-        <span className={styles.countLabel}><strong>{row.count}</strong>회</span>
-      </span>
-    </li>)}</ol>
+      <UsageCharacter row={row} />
+      {showPartners ? <UsagePartners row={row} openId={partner?.id} panelId={panelId} onOpen={interactive ? (partnerId) => setOpen(partner?.id === partnerId ? null : { rowId: row.id, partnerId }) : undefined} /> : <span className={styles.countTrack} aria-hidden="true"><span style={{ width: `${row.count / maxCount * 100}%` }} /></span>}
+      <span className={styles.count}><strong>{row.count}</strong>회</span>
+      {partner ? <SharedRounds id={panelId} row={row} partner={partner} /> : null}
+    </li>; })}</ol>
     {!rows.length ? <p className={styles.empty}>조건에 맞는 {role === 'dealer' ? '딜러' : '버퍼'} 없음</p> : null}
   </section>;
 }
 
-function UsageNeeds({ summary }: { summary: AllianceUsageSummary }) {
+/** Characters needing each CTP. With `onSelect` every chip also filters the ranking; pressing it again clears the filter. */
+function UsageNeeds({ items, selected, onSelect }: { items: AllianceUsageNeed[]; selected?: string; onSelect?: (id: string) => void }) {
   const headingId = useId();
-  const items = summary.equipment.filter((item) => item.count > 0);
+  const shown = items.filter((item) => item.count > 0 || item.id === selected);
   const total = items.reduce((sum, item) => sum + item.count, 0);
   return <section className={styles.needs} aria-labelledby={headingId}>
-    <div className={styles.needsHeading}><h3 id={headingId}>필요 CTP</h3><span>{total}개</span></div>
-    {items.length ? <ul>{items.map((item) => <li key={item.id} title={item.characters.join(', ') || '해당 캐릭터 없음'}>
-      <Image src={allianceUsageEquipmentIcon(item.value)} alt="" width={24} height={24} unoptimized />
-      <span>{item.label}</span><strong>{item.count}</strong>
-    </li>)}</ul> : <p className={styles.empty}>필요 CTP 없음</p>}
+    <h3 id={headingId}>필요 CTP <span>{total}개</span></h3>
+    {shown.length ? <ul>{shown.map((item) => {
+      const body = <><Image src={allianceUsageEquipmentIcon(item.value)} alt="" width={22} height={22} unoptimized /><span>{item.label}</span><strong>{item.count}</strong></>;
+      return <li key={item.id}>{onSelect
+        ? <button type="button" className={styles.need} aria-pressed={selected === item.id} title={item.characters.join(', ') || undefined} onClick={() => onSelect(selected === item.id ? 'all' : item.id)}>{body}</button>
+        : <span className={styles.need}>{body}</span>}</li>;
+    })}</ul> : <p className={styles.empty}>필요 CTP 없음</p>}
   </section>;
 }
 
-function UsageTables({ summary }: { summary: AllianceUsageSummary }) {
+function UsageTables({ summary, showPartners, interactive }: { summary: AllianceUsageSummary; showPartners: boolean; interactive?: boolean }) {
   const maxCount = Math.max(1, summary.dealers[0]?.count ?? 0, summary.buffers[0]?.count ?? 0);
   return <div className={styles.tables} data-testid="alliance-battle-usage-ranking-lists">
-    <UsageTable rows={summary.dealers} role="dealer" maxCount={maxCount} />
-    <UsageTable rows={summary.buffers} role="buffer" maxCount={maxCount} />
+    <UsageTable rows={summary.dealers} role="dealer" maxCount={maxCount} showPartners={showPartners} interactive={interactive} />
+    <UsageTable rows={summary.buffers} role="buffer" maxCount={maxCount} showPartners={showPartners} interactive={interactive} />
   </div>;
 }
 
@@ -82,6 +120,7 @@ export function AllianceBattleUsage({ content, today, entities, mode, stored, te
   const deferredQuery = useDeferredValue(query);
   const [type, setType] = useState<UsageCombatType | 'all'>('all');
   const [equipment, setEquipment] = useState('all');
+  const [showPartners, setShowPartners] = useState(true);
   const [companionResult, setCompanion] = useState<{ owner: AccountScope; source: AllianceUsageSource } | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -127,15 +166,11 @@ export function AllianceBattleUsage({ content, today, entities, mode, stored, te
       meta: `${new Set(rows.filter((row) => value === 'all' || row.types.some((entry) => entry.type === value)).map((row) => row.id)).size}명`,
     }));
   }, [summary, sources, teamKind, type, equipment, deferredQuery]);
-  const equipmentOptions = useMemo(() => {
-    const items = baseSummary.equipment.filter((item) => item.count || item.id === equipment);
-    if (equipment !== 'all' && !items.some((item) => item.id === equipment)) {
-      items.push({ id: equipment, value: equipment, label: allianceUsageEquipmentLabel(equipment), count: 0, characters: [] });
-    }
-    return [{ value: 'all', label: '전체 CTP' }, ...items.map((item) => ({
-      value: item.id, label: item.label, iconSrc: allianceUsageEquipmentIcon(item.value), meta: `${item.count}명`,
-    }))];
-  }, [baseSummary, equipment]);
+  // The chips keep every CTP on offer while one of them filters the ranking.
+  const needs = useMemo(() => {
+    const items = (equipment === 'all' ? summary : summarizeAllianceUsage(sources, { teamKind, type, query: deferredQuery })).equipment;
+    return equipment === 'all' || items.some((item) => item.id === equipment) ? items : [...items, ...summary.equipment];
+  }, [summary, sources, teamKind, type, equipment, deferredQuery]);
   const refresh = useCallback(() => { setRefreshCount((value) => value + 1); void onRefresh(); }, [onRefresh]);
   const reset = () => { setQuery(''); setType('all'); setEquipment('all'); };
   const scopeLabel = effectiveScope === 'all' ? 'ABL + ABX' : effectiveScope;
@@ -152,7 +187,7 @@ export function AllianceBattleUsage({ content, today, entities, mode, stored, te
       deferredQuery.trim() ? `“${deferredQuery.trim()}”` : null,
     ].filter((item): item is string => Boolean(item));
     setExportError('');
-    flushSync(() => setCapture({ scopeLabel, date: today, teamKind, filters, summary }));
+    flushSync(() => setCapture({ scopeLabel, date: today, teamKind, filters, summary, showPartners }));
     try {
       const { renderAllianceBattleImage } = await import('@/lib/allianceBattleImage');
       if (!captureRef.current) throw new Error('추출할 사용 순위표 준비 실패');
@@ -175,7 +210,7 @@ export function AllianceBattleUsage({ content, today, entities, mode, stored, te
         {onTeamKindChange ? <div className={styles.segment} role="group" aria-label="조합 방식">{(['tagPlay', 'soloDeal'] as const).map((kind) => <button type="button" key={kind} data-testid={`alliance-usage-team-${kind}`} aria-pressed={teamKind === kind} onClick={() => onTeamKindChange(kind)}>{usageTeamLabels[kind]}</button>)}</div> : null}
         <div className={styles.segment} role="group" aria-label="집계 범위">{(['all', 'ABX', 'ABL'] as const).map((value) => <button type="button" key={value} aria-pressed={effectiveScope === value} disabled={value !== content && !companion} title={value !== content && !companion ? `${companionContent} 불러오는 중` : undefined} onClick={() => setScope(value)}>{value === 'all' ? '전체' : value}</button>)}</div>
         <div className={styles.filterControl}><CardSelect label="타입 필터" value={type} options={typeOptions} onChange={(value) => setType(value as typeof type)} variant="quality" /></div>
-        <div className={styles.filterControl}><CardSelect label="CTP 필터" value={equipment} options={equipmentOptions} onChange={setEquipment} variant="quality" /></div>
+        <button type="button" role="switch" aria-checked={showPartners} className={styles.switch} title="같은 팀에 쓰인 캐릭터와 횟수" onClick={() => setShowPartners((value) => !value)}><span aria-hidden="true" />조합</button>
         <div className={styles.searchActions}>
           {query || type !== 'all' || equipment !== 'all' ? <button type="button" className={styles.reset} onClick={reset}>초기화</button> : null}
           <div className={styles.search}><Search size={16} aria-hidden="true" /><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="사용 순위 캐릭터 검색" placeholder="캐릭터 검색" />{query ? <button type="button" aria-label="검색어 지우기" onClick={() => setQuery('')}><X size={14} aria-hidden="true" /></button> : null}</div>
@@ -185,9 +220,9 @@ export function AllianceBattleUsage({ content, today, entities, mode, stored, te
       {error ? <p className={styles.error} role="status">{error} · 현재 {scopeLabel} 자료 표시</p> : null}
       {exportError ? <p className={styles.error} role="alert">{exportError}</p> : null}
       <span className="sr-only" role="status">{capture ? '사용 순위 이미지 생성 중' : ''}</span>
-      <UsageNeeds summary={summary} />
+      <UsageNeeds items={needs} selected={equipment} onSelect={setEquipment} />
     </div>
-    <UsageTables summary={summary} />
+    <UsageTables summary={summary} showPartners={showPartners} interactive />
     {capture ? createPortal(<div className={scheduleStyles.exportStage} aria-hidden="true" inert>
       <div ref={captureRef} className={`${styles.workspace} ${styles.exportSheet}`}>
         <div className={styles.card}>
@@ -202,9 +237,9 @@ export function AllianceBattleUsage({ content, today, entities, mode, stored, te
               { label: '필요 CTP', value: String(capture.summary.equipment.reduce((sum, item) => sum + item.count, 0)), unit: '개', tone: 'accent' },
             ]}
           />
-          <UsageNeeds summary={capture.summary} />
+          <UsageNeeds items={capture.summary.equipment} />
         </div>
-        <UsageTables summary={capture.summary} />
+        <UsageTables summary={capture.summary} showPartners={capture.showPartners} />
       </div>
     </div>, document.body) : null}
   </section>;

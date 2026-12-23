@@ -92,39 +92,41 @@ function normalizeText(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9가-힣]+/g, '');
 }
 
-function characterMatchesRestriction(character: CatalogCharacter, label: string) {
-  const normalizedLabel = normalizeText(label);
-  if (!normalizedLabel) return true;
-  const acceptedLabels = normalizedLabel === 'weaponsmaster' ? [normalizedLabel, 'weaponmaster'] : [normalizedLabel];
-
-  if (acceptedLabels.includes(normalizeText(character.type))) return true;
-  if (acceptedLabels.includes(normalizeText(character.side))) return true;
-  return character.tags.some((tag) => acceptedLabels.includes(normalizeText(tag.replace(/^Gender:/, '').replace(/^Species:/, ''))));
+/** What the character counts as while wearing the uniform; the character only fills in what the uniform leaves out. */
+function wornLabels(character: CatalogCharacter, uniform: CatalogUniform) {
+  const tags = uniform.tags?.length ? uniform.tags : character.tags;
+  const tagValue = (prefix: string) => [...tags, ...character.tags].find((tag) => tag.startsWith(prefix))?.slice(prefix.length);
+  return new Set([
+    uniform.type ?? character.type,
+    uniform.side ?? character.side,
+    uniform.gender ?? tagValue('Gender:') ?? '',
+    uniform.species ?? tagValue('Species:') ?? '',
+    ...tags.filter((tag) => !tag.includes(':')),
+  ].map(normalizeText));
 }
 
-function uniformMatchesRestriction(character: CatalogCharacter, uniform: CatalogUniform, label: string) {
-  if (characterMatchesRestriction(character, label)) return true;
-
-  const normalizedLabel = normalizeText(label);
-  const acceptedLabels = normalizedLabel === 'weaponsmaster' ? [normalizedLabel, 'weaponmaster'] : [normalizedLabel];
-  const uniformWithTags = uniform as CatalogUniform & {
-    gender?: string;
-    side?: string;
-    species?: string;
-    tags?: string[];
-    type?: string;
-  };
-  const uniformLabels = [
-    uniformWithTags.type,
-    uniformWithTags.side,
-    uniformWithTags.gender,
-    uniformWithTags.species,
-    ...(uniformWithTags.tags ?? []),
-  ];
-
-  return uniformLabels.some((value) => value ? acceptedLabels.includes(normalizeText(value.replace(/^Gender:/, '').replace(/^Species:/, ''))) : false);
-}
-
+/** Entry conditions look at the worn uniform: a hero in a villain uniform cannot enter a hero stage. */
 export function uniformMatchesWorldBossStage(character: CatalogCharacter, uniform: CatalogUniform, stage: WorldBossStageRule) {
-  return stage.restrictions.every((restriction) => uniformMatchesRestriction(character, uniform, restriction.label));
+  const labels = wornLabels(character, uniform);
+  return stage.restrictions.every(({ label }) => {
+    const wanted = normalizeText(label);
+    return !wanted || labels.has(wanted) || (wanted === 'weaponsmaster' && labels.has('weaponmaster'));
+  });
 }
+
+const worldBossKoreanNames: Record<string, string> = {
+  knull: '널',
+  mephisto: '메피스토',
+  'infinity-ultron': '인피니티 울트론',
+  gorr: '고르',
+  'dark-phoenix': '다크 피닉스',
+  'kang-the-conqueror': '정복자 캉',
+  'black-swan': '블랙 스완',
+  'corvus-and-proxima': '콜버스 & 프록시마',
+  'black-dwarf-and-ebony-maw': '블랙 드워프 & 에보니 모',
+  'thanos-and-the-black-order': '타노스 & 블랙 오더',
+  annihilus: '어나일러스',
+};
+
+/** Korean boss name for labels; a boss added by a later sync keeps its source name. */
+export const getWorldBossName = (boss: { id: string; name: string }) => worldBossKoreanNames[boss.id] ?? boss.name;
