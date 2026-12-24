@@ -13,13 +13,18 @@
 .metrics strong[data-tone='accent'] { color: var(--accent); }
 .metrics strong[data-tone='danger'] { color: #be123c; }
 .metrics dd > span { font-size: 15px; font-weight: 700; color: #8a94a1; white-space: nowrap; }
+.hero[data-dense] { gap: 10px 26px; padding: 14px 20px; }
+.hero[data-dense] .title { flex-basis: 210px; }
+.hero[data-dense] .icon { width: 44px; height: 44px; }
+.hero[data-dense] .title h2 { font-size: 26px; }
 @media (max-width: 1100px) { .metrics > div { padding-inline: 14px; } .metrics strong { font-size: 22px; } }
 @media (max-width: 767px) {
   .hero { padding: 0; border: 0; background: transparent; }
-  .title { flex-basis: 100%; gap: 10px; }
-  .icon { width: 40px; height: 40px; border-radius: 10px; }
+  .hero[data-dense] { padding: 0; }
+  .title, .hero[data-dense] .title { flex-basis: 100%; gap: 10px; }
+  .icon, .hero[data-dense] .icon { width: 40px; height: 40px; border-radius: 10px; }
   .icon svg { width: 20px; height: 20px; }
-  .title h2 { font-size: 22px; }
+  .title h2, .hero[data-dense] .title h2 { font-size: 22px; }
   .mobileMetric { display: grid; justify-items: end; margin-left: auto; font-size: 12px; font-weight: 700; line-height: 1.3; color: #5f6b78; text-align: right; }
   .mobileMetric strong { font-size: 16px; font-weight: 850; color: #14191f; font-variant-numeric: tabular-nums; }
   .mobileMetric small { margin-left: 2px; font-size: 12px; color: #8a94a1; }

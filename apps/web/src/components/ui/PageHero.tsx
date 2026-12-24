@@ -8,7 +8,7 @@ export function PageHero({ icon, title, titleId, metrics = [], primary = 0, acti
   icon: ReactNode; title: string; titleId?: string; metrics?: PageHeroMetric[]; primary?: number; actions?: ReactNode; testId?: string; children?: ReactNode;
 }) {
   const main = metrics[primary];
-  return <section className={styles.hero} aria-labelledby={titleId} data-testid={testId}>
+  return <section className={styles.hero} data-dense={children ? true : undefined} aria-labelledby={titleId} data-testid={testId}>
     <div className={styles.title}>
       <span className={styles.icon} aria-hidden="true">{icon}</span>
       <h2 id={titleId}>{title}</h2>
