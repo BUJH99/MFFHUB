@@ -26,6 +26,7 @@
 .gaps button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: #fff; }
 .gaps button[aria-pressed='true'] b { color: #fff; }
 .gaps button:disabled, .gaps button:disabled b { color: #b4bdc7; }
+.gaps .clear { border-color: transparent; background: none; color: var(--muted); }
 .empty { display: grid; justify-items: center; gap: 12px; padding: 48px 16px; color: var(--muted); }
 .empty button { height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; color: var(--accent); font-size: 13px; font-weight: 750; }
 .textButton { height: 30px; padding: 0 8px; border-radius: 8px; color: var(--accent); font-size: 13px; font-weight: 750; }

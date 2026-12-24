@@ -56,7 +56,7 @@ export function AccountSectionHeader({ headingId, title, icon, primary, secondar
         <Heading id={headingId}>{title}</Heading>
         {action ? <div className={styles.action}>{action}</div> : null}
       </div>
-      <dl className={styles.metrics} style={{ '--metric-count': metrics.length } as CSSProperties} aria-live="polite" aria-atomic="true">
+      <dl className={styles.metrics} data-many={metrics.length > 5 || undefined} style={{ '--metric-count': metrics.length } as CSSProperties} aria-live="polite" aria-atomic="true">
         {metrics.map((metric, index) => (
           <div className={styles.metric} key={metric.label} data-emphasis={layout === 'focus' && index === 0 ? 'true' : undefined}>
             <dt>{metric.iconSrc ? <Image src={metric.iconSrc} alt="" width={18} height={18} unoptimized /> : null}{metric.label}</dt>

@@ -1,4 +1,3 @@
-import type { UserCharacter } from '@mff-data-hub/types';
 import { thanosvibsItemIconUrl } from '@mff-data-hub/data/images';
 
 export type CtpGrade = 'normal' | 'mighty' | 'brilliant';
@@ -131,7 +130,7 @@ export function createEmptyCtpInventory(): CtpInventoryEntry[] {
   }));
 }
 
-export function equippedCtpCounts(roster: UserCharacter[] = []) {
+export function equippedCtpCounts(roster: ReadonlyArray<{ ctp?: string }> = []) {
   const equipped = createEmptyCtpInventory();
   const byId = new Map(equipped.map((entry) => [entry.ctpId, entry]));
 
@@ -179,6 +178,15 @@ export function updateCtpInventoryCount(
       entry.ctpId === ctpId ? { ...entry, [grade]: normalizeCount(value) } : entry
     )),
   );
+}
+
+/** Everything owned: the saved counts hold only unequipped CTPs, the equipped ones come from the builds. */
+export function combineCtpInventories(unequipped: CtpInventoryEntry[], equipped: CtpInventoryEntry[]): CtpInventoryEntry[] {
+  const equippedById = new Map(equipped.map((entry) => [entry.ctpId, entry]));
+  return normalizeCtpInventory(unequipped).map((entry) => {
+    const worn = equippedById.get(entry.ctpId);
+    return worn ? { ctpId: entry.ctpId, normal: entry.normal + worn.normal, mighty: entry.mighty + worn.mighty, brilliant: entry.brilliant + worn.brilliant } : entry;
+  });
 }
 
 function sumEntry(entry: Pick<CtpInventoryEntry, CtpGrade>) {

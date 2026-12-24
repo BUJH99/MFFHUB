@@ -8,13 +8,16 @@
 .group h3 small { font-size: 12px; font-weight: 700; color: #8a94a1; }
 .group ul { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 2px 0 0; padding: 0; list-style: none; }
 .group[data-wide] ul { margin: 0; }
-.group li { display: inline-flex; align-items: center; gap: 3px; height: 28px; }
-.group li > b { font-size: 14px; font-weight: 800; color: #14191f; font-variant-numeric: tabular-nums; }
+.group li button { display: inline-flex; align-items: center; gap: 3px; height: 28px; margin: 0 -4px; padding: 0 4px; border-radius: 7px; cursor: pointer; }
+.group li button:hover:enabled { background: #eef2f5; }
+.group li button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.group li button[aria-pressed='true'] { background: color-mix(in srgb, var(--accent) 12%, #fff); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.group li button:disabled { opacity: .4; cursor: default; }
+.group li b { font-size: 14px; font-weight: 800; color: #14191f; font-variant-numeric: tabular-nums; }
 .group li em { font-size: 12px; font-style: normal; font-weight: 700; color: #5f6b78; }
-.group li[data-empty] { opacity: .4; }
 .group :where(img) { object-fit: contain; background: none; }
 .group .grades { flex: none; flex-wrap: nowrap; gap: 12px; padding-right: 12px; border-right: 1px solid #e0e5e9; }
-.grades li { gap: 6px; }
+.group .grades button { gap: 6px; }
 .star { position: relative; display: grid; place-items: center; width: 26px; height: 26px; }
 .star b { position: absolute; top: 8px; font-size: 11px; font-weight: 900; line-height: 13px; color: #3b2600; }
 .toggle { display: none; }
@@ -24,6 +27,7 @@
   .toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
   .summary { display: none; }
   .summary[data-open] { display: grid; gap: 8px; flex: 1 1 100%; min-width: 0; padding: 10px 12px; border: 1px solid #e0e5e9; border-radius: 12px; background: #fff; }
+  .group li button { height: 34px; }
   .group[data-wide] { flex-wrap: wrap; }
   .group[data-wide] h3 { flex: 0 0 auto; }
   .group[data-wide] ul:not(.grades) { flex: 1 0 100%; }

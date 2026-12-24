@@ -88,13 +88,13 @@ describe('my characters ledger', () => {
 
   it('keeps an edited row in place while a gap filter is on, and restores it', () => {
     const view = ledger();
-    view.press(/^우루\d/);
+    view.press(/^오축\d/);
     const before = view.rows().map((row) => row.character.id);
     view.act(() => view.rows()[1].onOpen(before[1], 'uru'));
-    view.act(() => view.editor()!.onChange({ uruSlots: Array(20).fill('normal:hp') }));
+    view.act(() => view.editor()!.onChange({ uruSlots: ['odin:heal', ...Array(19).fill('none')] }));
     expect(view.rows().map((row) => row.character.id)).toEqual(before);
     expect(view.editor()!.open.id).toBe(before[1]);
-    expect(view.rows()[1].build.uruSlots[0]).toBe('normal:hp');
+    expect(view.rows()[1].build.uruSlots[0]).toBe('odin:heal');
     expect(view.text()).toContain('우루 변경 · 저장됨');
     view.press(/^되돌리기/);
     expect(view.rows()[1].build.uruSlots[0]).toBe('none');

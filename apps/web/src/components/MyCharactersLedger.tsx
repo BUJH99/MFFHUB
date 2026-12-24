@@ -50,7 +50,7 @@ const editorTitles: Record<LedgerColumn, string> = { all: '전체 편집', insti
 const typeOptions = ['Combat', 'Blast', 'Speed', 'Universal'].map((value) => { const icon = getMffAttributeIcon(value, 'type'); return { value, label: icon?.label ?? value, iconSrc: icon?.src }; });
 const characterById = new Map(catalogCharacters.map((character) => [character.id, character]));
 const uniformTotal = catalogCharacters.reduce((sum, character) => sum + character.uniforms.filter((uniform) => !uniform.baseCharacter).length, 0);
-const noFilters = (): LedgerFilters => ({ scope: 'all', query: '', tier: 'all', type: 'all', gap: '', ctp: '', iso: '', traits: createEmptyFilters() });
+const noFilters = (): LedgerFilters => ({ scope: 'all', query: '', tier: 'all', type: 'all', gap: '', ctp: '', ctpGrade: '', artifact: '', uniform: '', blessing: '', iso: '', traits: createEmptyFilters() });
 const undoVisibleMs = 8000;
 /** Uniform strip: 30px icons on a 34px step after the count and the divider behind the last owned one. */
 const uniformStep = 34;
@@ -318,6 +318,7 @@ export function MyCharactersLedger({ builds, owned, revision, saveState, onChang
   }, [builds, owned]);
   const total = catalogCharacters.length;
   const detailCount = Object.values(filters.traits).flat().length + Number(Boolean(filters.ctp)) + Number(Boolean(filters.iso));
+  const filtered = filters.tier !== 'all' || filters.type !== 'all' || Boolean(filters.gap || filters.ctpGrade || filters.artifact || filters.uniform || filters.blessing) || detailCount > 0;
   const openCharacter = open ? characterById.get(open.id) : undefined;
   const editor = open && openCharacter ? {
     open, character: openCharacter, build: builds.get(open.id)!, owned: owned.has(open.id), onClose: close, onPrevious: moveTo(openIndex - 1), onNext: moveTo(openIndex + 1),
@@ -327,7 +328,7 @@ export function MyCharactersLedger({ builds, owned, revision, saveState, onChang
   return <section className={styles.page} aria-label="나의 캐릭터" data-testid="my-character-ledger">
     <PageHero icon={<UsersRound />} title="나의 캐릭터" metrics={[{ label: '보유', value: summary.owned, unit: `/ ${total}` }]}
       actions={<button type="button" className={summaryStyles.toggle} aria-label="종류별 개수" title="종류별 개수" aria-expanded={summaryOpen} aria-controls="my-ledger-summary" onClick={() => setSummaryOpen(!summaryOpen)}><ChevronDown size={18} aria-hidden="true" /></button>}>
-      <MyCharactersSummary id="my-ledger-summary" owned={summary.owned} total={total} uniformTotal={uniformTotal} tally={summary.tally} open={summaryOpen} />
+      <MyCharactersSummary id="my-ledger-summary" owned={summary.owned} total={total} uniformTotal={uniformTotal} tally={summary.tally} open={summaryOpen} filters={filters} onFilter={change} />
     </PageHero>
     <div className={styles.board} ref={boardRef} aria-busy={saveState === 'loading'}>
       <div className={styles.sticky} data-ledger-head>
@@ -342,7 +343,8 @@ export function MyCharactersLedger({ builds, owned, revision, saveState, onChang
             {typeOptions.map((option) => <button key={option.value} type="button" data-testid={`my-character-filter-type-${option.value}`} aria-label={option.label} title={option.label} aria-pressed={filters.type === option.value} onClick={() => change({ type: option.value })}>{option.iconSrc ? <Image src={option.iconSrc} alt="" width={19} height={19} unoptimized /> : option.label}</button>)}</div>
           <button type="button" className={styles.filterButton} aria-label="상세 필터" title="상세 필터" aria-expanded={filterOpen} aria-controls="my-ledger-more-filters" data-active={detailCount > 0 || undefined} onClick={() => setFilterOpen(!filterOpen)}><SlidersHorizontal size={17} aria-hidden="true" />{detailCount ? <b>{detailCount}</b> : null}</button>
           <div className={styles.gaps} role="group" aria-label="보유 캐릭터 중 부족한 항목"><span>부족</span>
-            {summary.gaps.map((gap) => <button key={gap.key} type="button" aria-pressed={filters.gap === gap.key} disabled={!gap.count && filters.gap !== gap.key} onClick={() => change({ gap: filters.gap === gap.key ? '' : gap.key })}>{gap.label}<b>{gap.count}</b></button>)}</div>
+            {summary.gaps.map((gap) => <button key={gap.key} type="button" data-testid={`my-character-gap-${gap.key}`} aria-label={`${gap.title} ${gap.count}`} title={gap.title} aria-pressed={filters.gap === gap.key} disabled={!gap.count && filters.gap !== gap.key} onClick={() => change({ gap: filters.gap === gap.key ? '' : gap.key })}>{gap.label}<b>{gap.count}</b></button>)}
+            {filtered ? <button type="button" className={styles.clear} data-testid="my-character-filter-clear" aria-label="필터 초기화" title="필터 초기화" onClick={() => setFilters(noFilters())}><RotateCcw size={13} aria-hidden="true" />초기화</button> : null}</div>
           {filterOpen ? <DetailFilters filters={filters} onChange={change} /> : null}
         </div>
         <div className={styles.head} role="group" aria-label="정렬">

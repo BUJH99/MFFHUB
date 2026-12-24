@@ -1,5 +1,5 @@
 import type { CatalogCharacter, CatalogUniform } from '@mff-data-hub/data';
-import { catalogSearchIndex, ctpBaseValueFor, ctpGradeForValue, getMyCharacterLevelCap, highestUniformRank, iso8SetOptions, uniformOwnershipKey, type MyCharacterBuild } from './myCharacterBuild';
+import { catalogSearchIndex, ctpBaseValueFor, ctpGradeForValue, hasMyArtifact, highestUniformRank, iso8SetOptions, uniformOwnershipKey, type MyCharacterBuild } from './myCharacterBuild';
 import { filterIconGroups, getMffAbilityIcons, getMffAttributeIcon, normalizeAttributeKey, type AttributeFilterKey, type MffAttributeIcon } from './mffAttributeIcons';
 
 export type UruSlotCounts = { equipped: number; normal: number; odin: number; empty: number; total: number };
@@ -64,6 +64,13 @@ export const buildUniform = (character: CatalogCharacter, build: MyCharacterBuil
   character.uniforms[selectedBuildUniformIndex(character, build.selectedUniformKey)];
 export const buildType = (character: CatalogCharacter, build: MyCharacterBuild) => buildUniform(character, build)?.type ?? character.type;
 
+/** The highest rank of every owned uniform; one without a saved rank is normal. */
+const ownedUniformRanks = (character: CatalogCharacter, build: MyCharacterBuild) => character.uniforms.flatMap((uniform, index) => {
+  const key = uniformOwnershipKey(uniform, index);
+  return !uniform.baseCharacter && build.ownedUniforms[key] ? [highestUniformRank(build.uniformRanks[key])?.value ?? 'normal'] : [];
+});
+const hasBlessing = (build: MyCharacterBuild) => countEquippedUru(build.uruSlots).odin > 0;
+
 type LedgerEntry = { character: CatalogCharacter; build: MyCharacterBuild };
 export type LedgerTally = Record<string, number>;
 
@@ -79,11 +86,8 @@ export function tallyLedger(entries: readonly LedgerEntry[]) {
   for (const { character, build } of entries) {
     add(tiers, build.tier);
     // 0 is an owned artifact whose stars were never entered.
-    if (build.artifactStars || build.artifactOwned) add(artifacts, build.artifactStars);
-    character.uniforms.forEach((uniform, index) => {
-      const key = uniformOwnershipKey(uniform, index);
-      if (!uniform.baseCharacter && build.ownedUniforms[key]) add(uniforms, highestUniformRank(build.uniformRanks[key])?.value ?? 'normal');
-    });
+    if (hasMyArtifact(build)) add(artifacts, build.artifactStars);
+    for (const rank of ownedUniformRanks(character, build)) add(uniforms, rank);
     for (const slot of build.uruSlots) if (slot.startsWith('odin:') && slot !== 'odin:none') add(blessings, slot);
     const ctp = ctpBaseValueFor(build.ctp);
     if (ctp !== unequippedCtp) { add(ctps, ctp); add(ctpGrades, ctpGradeForValue(build.ctp)); }
@@ -94,11 +98,11 @@ export const tallyTotal = (tally: LedgerTally) => Object.values(tally).reduce((s
 
 /** What an owned character can still raise. */
 export const ledgerGaps = [
-  { key: 'level', label: '레벨', test: (build: MyCharacterBuild) => build.level < getMyCharacterLevelCap(build.tier) },
-  { key: 'type', label: '타입 강화', test: (build: MyCharacterBuild) => build.typeEnhancement < 6 },
-  { key: 'artifact', label: '아티팩트', test: (build: MyCharacterBuild, character: CatalogCharacter) => Boolean(character.artifact) && build.artifactStars < 6 },
-  { key: 'ctp', label: 'CTP', test: (build: MyCharacterBuild) => ctpBaseValueFor(build.ctp) === unequippedCtp },
-  { key: 'uru', label: '우루', test: (build: MyCharacterBuild) => equippedUruCount(build) < build.uruSlots.length },
+  { key: 'tier', label: 'T4', title: 'T4 아님', test: (build: MyCharacterBuild) => build.tier !== 'T4' },
+  { key: 'type', label: '6타입강화', title: '타입 강화 6 미달', test: (build: MyCharacterBuild) => build.typeEnhancement < 6 },
+  { key: 'artifact', label: '아티팩트', title: '아티팩트 미보유', test: (build: MyCharacterBuild, character: CatalogCharacter) => Boolean(character.artifact) && !hasMyArtifact(build) },
+  { key: 'ctp', label: 'CTP', title: 'CTP 미장착', test: (build: MyCharacterBuild) => ctpBaseValueFor(build.ctp) === unequippedCtp },
+  { key: 'blessing', label: '오축', title: '오축 미보유', test: (build: MyCharacterBuild) => !hasBlessing(build) },
 ] as const;
 export type LedgerGap = (typeof ledgerGaps)[number]['key'];
 
@@ -111,6 +115,13 @@ export type LedgerFilters = {
   type: string;
   gap: LedgerGap | '';
   ctp: string;
+  ctpGrade: string;
+  /** Artifact stars as text; '0' is an owned artifact without stars. */
+  artifact: string;
+  /** A uniform rank, or `middle` for every rank between normal and mythic. */
+  uniform: string;
+  /** An uru slot value such as `odin:magic`. */
+  blessing: string;
   iso: string;
   traits: Record<AttributeFilterKey, string[]>;
 };
@@ -143,6 +154,10 @@ export function listLedgerCharacters(builds: ReadonlyMap<string, MyCharacterBuil
     if (filters.type !== 'all' && buildType(character, build) !== filters.type) return false;
     if (filters.tier !== 'all' && !(has && build.tier === filters.tier)) return false;
     if (filters.ctp && !(has && ctpBaseValueFor(build.ctp) === filters.ctp)) return false;
+    if (filters.ctpGrade && !(has && ctpBaseValueFor(build.ctp) !== unequippedCtp && ctpGradeForValue(build.ctp) === filters.ctpGrade)) return false;
+    if (filters.artifact && !(has && hasMyArtifact(build) && String(build.artifactStars) === filters.artifact)) return false;
+    if (filters.uniform && !(has && ownedUniformRanks(character, build).some((rank) => filters.uniform === 'middle' ? rank !== 'normal' && rank !== 'mythic' : rank === filters.uniform))) return false;
+    if (filters.blessing && !(has && build.uruSlots.some((slot) => slot === filters.blessing))) return false;
     if (filters.iso && !(has && build.iso8Set === filters.iso)) return false;
     if (gap && !(has && gap.test(build, character))) return false;
     return ledgerCharacterMatchesFilters(character, buildUniform(character, build), filters.traits);

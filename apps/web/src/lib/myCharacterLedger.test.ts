@@ -66,7 +66,7 @@ describe('My Character ledger list', () => {
   const list = (stored: Record<string, StoredMyCharacterBuild>, patch: Partial<LedgerFilters> = {}, sort: LedgerSort = { column: 'growth', descending: true }) => listLedgerCharacters(
     new Map(catalogCharacters.map((character) => [character.id, normalizeMyBuild(character, stored[character.id])])),
     new Set(catalogCharacters.filter((character) => isMyCharacterOwned(character, stored[character.id])).map((character) => character.id)),
-    { scope: 'all', query: '', tier: 'all', type: 'all', gap: '', ctp: '', iso: '', traits: emptyFilters(), ...patch }, sort,
+    { scope: 'all', query: '', tier: 'all', type: 'all', gap: '', ctp: '', ctpGrade: '', artifact: '', uniform: '', blessing: '', iso: '', traits: emptyFilters(), ...patch }, sort,
   ).map((character) => character.id);
 
   it('splits owned and missing without losing anyone', () => {
@@ -80,9 +80,32 @@ describe('My Character ledger list', () => {
   });
   it('looks at owned characters only for tier and gap filters', () => {
     const owned = list({}, { scope: 'owned' });
-    expect(list({}, { gap: 'uru' })).toEqual(owned);
-    expect(list({ [owned[0]]: { uruSlots: Array<string>(20).fill('normal:hp') } }, { gap: 'uru' })).not.toContain(owned[0]);
+    expect(list({}, { gap: 'blessing' })).toEqual(owned);
+    expect(list({ [owned[0]]: { uruSlots: ['odin:heal'] } }, { gap: 'blessing' })).not.toContain(owned[0]);
     expect(list({}, { tier: 'T1' }).every((id) => owned.includes(id))).toBe(true);
+  });
+  it('lists exactly the characters behind a summary count', () => {
+    const [plain, best, none] = list({}, { scope: 'owned' });
+    const character = catalogCharacters.find(({ id }) => id === best)!;
+    const index = character.uniforms.findIndex((uniform) => !uniform.baseCharacter);
+    const key = uniformOwnershipKey(character.uniforms[index], index);
+    const nobody = Object.fromEntries(catalogCharacters.map(({ id }) => [id, { owned: false }]));
+    const empty = { owned: true, tier: 'T1', artifactStars: 0, ctp: '미장착', uruSlots: [] };
+    const stored = {
+      ...nobody, [none]: empty, [plain]: { ...empty, tier: 'T4', artifactStars: 4, typeEnhancement: 6, ctp: 'Mighty Rage', uruSlots: ['odin:heal'] },
+      [best]: { ...empty, artifactStars: 6, ctp: 'Ultimate Obelisk (Damage)', uruSlots: ['odin:magic', 'normal:hp'], ownedUniforms: { [key]: true }, uniformRanks: { [key]: ['rare'] } },
+    };
+    expect(list(stored, { artifact: '6' })).toEqual([best]);
+    expect(list(stored, { blessing: 'odin:heal' })).toEqual([plain]);
+    expect(list(stored, { ctpGrade: 'mighty' })).toEqual([plain]);
+    expect(list(stored, { ctpGrade: 'normal' })).toEqual([best]);
+    expect(list(stored, { uniform: 'middle' })).toEqual([best]);
+    expect(list(stored, { uniform: 'mythic' })).toEqual([]);
+    expect(list(stored, { artifact: '6', blessing: 'odin:heal' })).toEqual([]);
+    expect(list(stored, { gap: 'tier' }).sort()).toEqual([best, none].sort());
+    expect(list(stored, { gap: 'artifact' })).toEqual([none]);
+    expect(list(stored, { gap: 'blessing' })).toEqual([none]);
+    expect(list(stored, { gap: 'type' })).not.toContain(plain);
   });
   it('sorts by instinct in one block each', () => {
     const labels = list({}, { scope: 'owned' }, { column: 'instinct', descending: true }).map((id) => getCharacterTraitGroups(catalogCharacters.find((character) => character.id === id)!)[4].icons[0].label);

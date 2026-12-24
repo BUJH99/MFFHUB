@@ -57,8 +57,9 @@ describe('analysis board builders', () => {
 
   it('summarizes CTP inventory, artifacts, uru and type enhancement', () => {
     const gear = buildGearBoard(rows, [{ ctpId: 'rage', normal: 1, mighty: 0, brilliant: 2 }]);
-    expect(gear.ctpTotal).toBe(3);
-    expect(gear.ctpGrades).toEqual({ normal: 1, mighty: 0, brilliant: 2 });
+    // Three unequipped plus the one a character wears.
+    expect(gear.ctpTotal).toBe(4);
+    expect(gear.ctpGrades).toEqual({ normal: 2, mighty: 0, brilliant: 2 });
     expect(gear.equippedCtp).toBe(1);
     expect(gear.artifact6).toBe(1);
     expect(gear.t4).toBe(1);

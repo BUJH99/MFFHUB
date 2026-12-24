@@ -37,6 +37,7 @@ function TestHeader({ headingId, title, primary, secondary, action }: { headingI
 }
 const storageKey = 'mff-data-hub:ctp-inventory:v1';
 const cookieKey = 'mff_ctp_inventory_v1';
+const buildsKey = 'mff-data-hub:my-character-builds:v1';
 type Element = React.ReactElement<Record<string, unknown>>;
 type Effect = () => void | (() => void);
 type Scope = { states: unknown[]; refs: Array<{ current: unknown }>; dependencies: unknown[][]; cleanups: Array<(() => void) | undefined>; stateIndex: number; refIndex: number; effectIndex: number };
@@ -49,6 +50,8 @@ function sampleInventory() {
   });
 }
 type MemoryOptions = {
+  /** Builds the panel counts as equipped; replace it before emitting an event. */
+  equipped?: { ctp: string }[];
   stored?: string | null;
   cookie?: string;
   hydrate?: boolean;
@@ -192,6 +195,8 @@ function interactiveInventory(options: MemoryOptions = {}) {
       if (request === '@/components/ui/MffImage') return () => null;
       if (request === '@/components/ui/Controls') return { Stepper };
       if (request === './AccountParts') return { ResetDialog: TestResetDialog };
+      if (request === '@/lib/ctpEquipped') return { readEquippedCtps: () => inventoryHelpers.equippedCtpCounts(options.equipped) };
+      if (request === '@/lib/myCharacterBuild') return { myCharacterStorageKey: buildsKey };
       if (request === '@/lib/ctpInventory') return inventoryHelpers;
       if (request === '@/lib/ctpInventoryView') return viewHelpers;
       if (request === '@mff-data-hub/data') return { thanosvibsItemIconUrl: (name: string) => `/test/${name}.png` };
@@ -244,7 +249,7 @@ function interactiveInventory(options: MemoryOptions = {}) {
     render();
   };
   const testId = (id: string) => find((element) => element.props['data-testid'] === id);
-  const label = (ctpId: string, grade: inventoryHelpers.CtpGrade) => `${inventoryHelpers.ctpDefinitions.find((definition) => definition.id === ctpId)!.name} ${inventoryHelpers.ctpGradeLabels[grade]} 수량`;
+  const label = (ctpId: string, grade: inventoryHelpers.CtpGrade) => `${inventoryHelpers.ctpDefinitions.find((definition) => definition.id === ctpId)!.name} ${inventoryHelpers.ctpGradeLabels[grade]} 미장착 수량`;
   const byLabel = (name: string) => find((element) => element.props['aria-label'] === name && element.type !== Stepper);
   const input = (ctpId = 'rage', grade: inventoryHelpers.CtpGrade = 'normal') => byLabel(label(ctpId, grade));
   const inputs = () => elements().filter((element) => element.type === 'input');
@@ -259,8 +264,8 @@ function interactiveInventory(options: MemoryOptions = {}) {
     step: (direction: '증가' | '감소', ctpId = 'rage', grade: inventoryHelpers.CtpGrade = 'normal') => invoke(byLabel(`${label(ctpId, grade)} ${direction}`)),
     overallTotal: () => Number(textContent(testId('ctp-overall-total'))),
     gradeTotals: () => ['normal', 'mighty', 'brilliant'].map((grade) => Number(textContent(testId(`ctp-total-${grade}`)))),
-    reset: () => byLabel('수량 일괄 초기화'),
-    openReset: () => invoke(byLabel('수량 일괄 초기화')),
+    reset: () => byLabel('미장착 수량 초기화'),
+    openReset: () => invoke(byLabel('미장착 수량 초기화')),
     cancelReset: () => invoke(buttonWithText('취소')),
     confirmReset: () => invoke(find((element) => element.type === 'button' && textContent(element) !== '취소' && textContent(element).includes('초기화'))),
     dialogState: () => ({ open: dialog.open, showCalls, closeCalls }),
@@ -307,6 +312,30 @@ describe('CTP inventory shelves and editing with actual handlers', () => {
     expect([panel.overallTotal(), panel.gradeTotals()]).toEqual([31, [20, 7, 4]]);
   });
 
+  it('adds the CTPs worn by characters to the typed unequipped counts', () => {
+    const equipped = [{ ctp: 'Rage' }, { ctp: 'Rage' }, { ctp: 'Brilliant Judgement' }, { ctp: 'Ultimate Obelisk (Damage)' }, { ctp: '미장착' }];
+    const options = { stored: JSON.stringify(sampleInventory()), equipped };
+    const panel = interactiveInventory(options);
+    const number = (id: string) => Number(textContent(panel.testId(id)));
+    const totals = () => ['ctp-overall-total', 'ctp-equipped-total', 'ctp-unequipped-total'].map(number);
+    expect(totals()).toEqual([31, 3, 28]);
+    expect(panel.gradeTotals()).toEqual([22, 6, 3]);
+    expect([number('ctp-equipped-rage-normal'), panel.input().props.value, number('ctp-owned-rage')]).toEqual([2, 8, 14]);
+    expect(panel.rows().find((row) => row.props['data-ctp-id'] === 'judgement')!.props['data-none']).toBeUndefined();
+
+    panel.step('증가');
+    expect(totals()).toEqual([32, 3, 29]);
+    expect(panel.stored()!.find((entry) => entry.ctpId === 'rage')).toMatchObject({ normal: 9 });
+
+    options.equipped = [{ ctp: 'Rage' }];
+    panel.emit('storage', { key: buildsKey });
+    expect(totals()).toEqual([30, 1, 29]);
+
+    panel.openReset();
+    panel.confirmReset();
+    expect(totals()).toEqual([1, 1, 0]);
+  });
+
   it('protects existing saved values from edits and writes before hydration is ready', () => {
     const panel = interactiveInventory({ stored: JSON.stringify(sampleInventory()), hydrate: false });
     expect(panel.inputs().every((element) => element.props.disabled === true)).toBe(true);
@@ -336,7 +365,7 @@ describe('CTP inventory shelves and editing with actual handlers', () => {
 
   it('keeps quantities whole and nonnegative and treats empty or invalid input as zero', () => {
     const panel = interactiveInventory();
-    expect(panel.find((element) => element.props['aria-label'] === 'Rage 일반 수량 감소').props.disabled).toBe(true);
+    expect(panel.find((element) => element.props['aria-label'] === 'Rage 일반 미장착 수량 감소').props.disabled).toBe(true);
     panel.step('증가'); panel.step('감소');
     expect(panel.input().props.value).toBe(0);
     panel.change('12개');

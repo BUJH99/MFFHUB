@@ -20,6 +20,8 @@ import {
   ctpGradeLabels,
   getCtpIconSrc,
   getCtpSelectorIconSrc,
+  combineCtpInventories,
+  equippedCtpCounts,
   normalizeCtpInventory,
   parseCtpName,
   type CtpGrade,
@@ -653,7 +655,7 @@ export type GearBoard = {
 };
 
 export function buildGearBoard(rows: readonly AnalysisRow[], inventory: unknown): GearBoard {
-  const entries = normalizeCtpInventory(inventory);
+  const entries = combineCtpInventories(normalizeCtpInventory(inventory), equippedCtpCounts(rows.map((row) => ({ ctp: row.gear.kind === 'ctp' ? row.gear.raw : undefined }))));
   const ctpGrades: Record<CtpGrade, number> = { normal: 0, mighty: 0, brilliant: 0 };
   const groupFor = (role: CtpRole): CtpRoleGroup => {
     const list = ctpDefinitions.filter((definition) => definition.role === role).map((definition) => {
