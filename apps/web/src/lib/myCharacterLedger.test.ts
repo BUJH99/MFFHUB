@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogCharacters } from '@mff-data-hub/data';
-import { isMyCharacterOwned, normalizeMyBuild, type StoredMyCharacterBuild } from './myCharacterBuild';
-import { countEquippedUru, getCharacterTraitGroups, ledgerCharacterMatchesFilters, listLedgerCharacters, selectedBuildUniformIndex, type LedgerFilters, type LedgerSort } from './myCharacterLedger';
+import { isMyCharacterOwned, normalizeMyBuild, uniformOwnershipKey, type StoredMyCharacterBuild } from './myCharacterBuild';
+import { countEquippedUru, getCharacterTraitGroups, ledgerCharacterMatchesFilters, listLedgerCharacters, selectedBuildUniformIndex, tallyLedger, tallyTotal, type LedgerFilters, type LedgerSort } from './myCharacterLedger';
 import type { AttributeFilterKey } from './mffAttributeIcons';
 
 const moonKnight = catalogCharacters.find((character) => character.id === 'moonknight')!;
@@ -89,5 +89,26 @@ describe('My Character ledger list', () => {
     const blocks = labels.filter((label, index) => label !== labels[index - 1]);
     expect(new Set(blocks).size).toBe(blocks.length);
     expect(blocks[0]).toBe('정의');
+  });
+});
+
+describe('My Character ledger summary', () => {
+  const tally = (stored: StoredMyCharacterBuild) => tallyLedger([{ character: moonKnight, build: normalizeMyBuild(moonKnight, stored) }]);
+  it('counts blessings per kind and skips normal uru and empty slots', () => {
+    const { blessings } = tally({ uruSlots: ['odin:magic', 'odin:magic', 'odin:heal', 'normal:hp', 'none'] });
+    expect(blessings).toEqual({ 'odin:magic': 2, 'odin:heal': 1 });
+    expect(tallyTotal(blessings)).toBe(3);
+  });
+  it('merges the grades of one CTP and leaves the unequipped out', () => {
+    expect(tally({ ctp: 'Brilliant Rage' })).toMatchObject({ ctps: { Rage: 1 }, ctpGrades: { brilliant: 1 } });
+    expect(tally({ ctp: '미장착' })).toMatchObject({ ctps: {}, ctpGrades: {} });
+  });
+  it('counts owned uniforms once by their highest rank, unranked as normal', () => {
+    const keys = moonKnight.uniforms.flatMap((uniform, index) => uniform.baseCharacter ? [] : [uniformOwnershipKey(uniform, index)]);
+    expect(tally({ ownedUniforms: { [keys[0]]: true, [keys[1]]: true }, uniformRanks: { [keys[0]]: ['normal', 'mythic'] } }).uniforms).toMatchObject({ mythic: 1, normal: 1 });
+  });
+  it('keeps tiers apart and an artifact without stars in the total', () => {
+    expect(tally({ tier: 'Awakened', artifactStars: 5 })).toMatchObject({ tiers: { Awakened: 1 }, artifacts: { 5: 1 } });
+    expect(tally({ artifactStars: 0, artifactOwned: true }).artifacts).toEqual({ 0: 1 });
   });
 });

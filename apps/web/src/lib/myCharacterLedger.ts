@@ -1,5 +1,5 @@
 import type { CatalogCharacter, CatalogUniform } from '@mff-data-hub/data';
-import { catalogSearchIndex, ctpBaseValueFor, ctpGradeForValue, getMyCharacterLevelCap, iso8SetOptions, uniformOwnershipKey, type MyCharacterBuild } from './myCharacterBuild';
+import { catalogSearchIndex, ctpBaseValueFor, ctpGradeForValue, getMyCharacterLevelCap, highestUniformRank, iso8SetOptions, uniformOwnershipKey, type MyCharacterBuild } from './myCharacterBuild';
 import { filterIconGroups, getMffAbilityIcons, getMffAttributeIcon, normalizeAttributeKey, type AttributeFilterKey, type MffAttributeIcon } from './mffAttributeIcons';
 
 export type UruSlotCounts = { equipped: number; normal: number; odin: number; empty: number; total: number };
@@ -63,6 +63,34 @@ export const ownedUniformCount = (character: CatalogCharacter, build: MyCharacte
 export const buildUniform = (character: CatalogCharacter, build: MyCharacterBuild): CatalogUniform | undefined =>
   character.uniforms[selectedBuildUniformIndex(character, build.selectedUniformKey)];
 export const buildType = (character: CatalogCharacter, build: MyCharacterBuild) => buildUniform(character, build)?.type ?? character.type;
+
+type LedgerEntry = { character: CatalogCharacter; build: MyCharacterBuild };
+export type LedgerTally = Record<string, number>;
+
+/** Counts per kind over the owned characters; a kind nobody has is absent. */
+export function tallyLedger(entries: readonly LedgerEntry[]) {
+  const tiers: LedgerTally = {};
+  const artifacts: LedgerTally = {};
+  const uniforms: LedgerTally = {};
+  const blessings: LedgerTally = {};
+  const ctps: LedgerTally = {};
+  const ctpGrades: LedgerTally = {};
+  const add = (tally: LedgerTally, key: string | number) => { tally[key] = (tally[key] ?? 0) + 1; };
+  for (const { character, build } of entries) {
+    add(tiers, build.tier);
+    // 0 is an owned artifact whose stars were never entered.
+    if (build.artifactStars || build.artifactOwned) add(artifacts, build.artifactStars);
+    character.uniforms.forEach((uniform, index) => {
+      const key = uniformOwnershipKey(uniform, index);
+      if (!uniform.baseCharacter && build.ownedUniforms[key]) add(uniforms, highestUniformRank(build.uniformRanks[key])?.value ?? 'normal');
+    });
+    for (const slot of build.uruSlots) if (slot.startsWith('odin:') && slot !== 'odin:none') add(blessings, slot);
+    const ctp = ctpBaseValueFor(build.ctp);
+    if (ctp !== unequippedCtp) { add(ctps, ctp); add(ctpGrades, ctpGradeForValue(build.ctp)); }
+  }
+  return { tiers, artifacts, uniforms, blessings, ctps, ctpGrades };
+}
+export const tallyTotal = (tally: LedgerTally) => Object.values(tally).reduce((sum, count) => sum + count, 0);
 
 /** What an owned character can still raise. */
 export const ledgerGaps = [

@@ -16,12 +16,14 @@ import {
   maxEliteGearLevel, tierIconOptions, typeEnhancementTone, uruOptionFor, type MyCharacterBuild,
 } from '@/lib/myCharacterBuild';
 import {
-  buildType, buildUniform, equippedUruCount, getCharacterTraits, ledgerGaps, listLedgerCharacters, ownedUniformCount, selectedBuildUniformIndex, unequippedCtp,
+  buildType, buildUniform, equippedUruCount, getCharacterTraits, ledgerGaps, listLedgerCharacters, ownedUniformCount, selectedBuildUniformIndex, tallyLedger, unequippedCtp,
   type LedgerColumn, type LedgerFilters, type LedgerSort,
 } from '@/lib/myCharacterLedger';
 import { isDialogBackdropClick, useModalDialog } from '@/lib/useModalDialog';
 import { uruPresetParts } from '@/lib/uruPresets';
 import { CharacterFieldEditor, ledgerUniforms } from './MyCharacterEditors';
+import { MyCharactersSummary } from './MyCharactersSummary';
+import summaryStyles from './MyCharactersSummary.module.css';
 import styles from './MyCharactersLedger.module.css';
 
 type Props = {
@@ -225,6 +227,7 @@ function DetailFilters({ filters, onChange }: { filters: LedgerFilters; onChange
 export function MyCharactersLedger({ builds, owned, revision, saveState, onChange, onCapture, onRetrySave, onSelect, openId, openToken = 0, onOpenHandled }: Props) {
   const [filters, setFilters] = useState(noFilters);
   const [filterOpen, setFilterOpen] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
   const [sort, setSort] = useState<LedgerSort>({ column: 'growth', descending: true });
   const [open, setOpen] = useState<OpenEditor | null>(null);
   const [undo, setUndo] = useState<{ id: string; label: string; restore: () => void; at: number } | null>(null);
@@ -309,8 +312,7 @@ export function MyCharactersLedger({ builds, owned, revision, saveState, onChang
     const mine = catalogCharacters.filter((character) => owned.has(character.id)).map((character) => ({ character, build: builds.get(character.id)! }));
     const count = (test: (build: MyCharacterBuild, character: CatalogCharacter) => boolean) => mine.filter(({ build, character }) => test(build, character)).length;
     return {
-      owned: mine.length, tier4: count((build) => build.tier === 'T4'), artifactMax: count((build) => build.artifactStars === 6), uruFull: count((build) => equippedUruCount(build) === build.uruSlots.length),
-      uniforms: mine.reduce((sum, { character, build }) => sum + ownedUniformCount(character, build), 0),
+      owned: mine.length, tally: tallyLedger(mine),
       gaps: ledgerGaps.map((gap) => ({ ...gap, count: count(gap.test) })),
     };
   }, [builds, owned]);
@@ -323,9 +325,10 @@ export function MyCharactersLedger({ builds, owned, revision, saveState, onChang
   } : null;
 
   return <section className={styles.page} aria-label="나의 캐릭터" data-testid="my-character-ledger">
-    <PageHero icon={<UsersRound />} title="나의 캐릭터" metrics={[
-      { label: '보유', value: summary.owned, unit: `/ ${total}` }, { label: 'T4', value: summary.tier4 }, { label: '아티팩트 6★', value: summary.artifactMax }, { label: '우루 20칸', value: summary.uruFull }, { label: '유니폼', value: summary.uniforms, unit: `/ ${uniformTotal}` },
-    ]} />
+    <PageHero icon={<UsersRound />} title="나의 캐릭터" metrics={[{ label: '보유', value: summary.owned, unit: `/ ${total}` }]}
+      actions={<button type="button" className={summaryStyles.toggle} aria-label="종류별 개수" title="종류별 개수" aria-expanded={summaryOpen} aria-controls="my-ledger-summary" onClick={() => setSummaryOpen(!summaryOpen)}><ChevronDown size={18} aria-hidden="true" /></button>}>
+      <MyCharactersSummary id="my-ledger-summary" owned={summary.owned} total={total} uniformTotal={uniformTotal} tally={summary.tally} open={summaryOpen} />
+    </PageHero>
     <div className={styles.board} ref={boardRef} aria-busy={saveState === 'loading'}>
       <div className={styles.sticky} data-ledger-head>
         <div className={styles.tools}>

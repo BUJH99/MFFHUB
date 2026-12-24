@@ -1,0 +1,27 @@
+.summary { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px 24px; flex: 1 1 100%; min-width: 0; padding-top: 14px; border-top: 1px solid #eef1f4; }
+.group { min-width: 0; }
+.group[data-wide] { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: start; gap: 10px; grid-column: 1 / -1; padding-top: 10px; border-top: 1px solid #eef1f4; }
+.group h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin: 0; font-size: 13px; font-weight: 700; color: #5f6b78; }
+.group h3 strong { font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: #14191f; font-variant-numeric: tabular-nums; }
+.group h3 small { font-size: 12px; font-weight: 700; color: #8a94a1; }
+.group h3 .note { flex: 1 0 100%; white-space: nowrap; }
+.group ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
+.group[data-wide] ul { margin: 0; }
+.group li { display: inline-flex; align-items: center; gap: 3px; height: 32px; padding: 0 6px 0 4px; border-radius: 8px; background: #f5f7f9; }
+.group li > b { font-size: 14px; font-weight: 800; color: #14191f; font-variant-numeric: tabular-nums; }
+.group li em { font-size: 12px; font-style: normal; font-weight: 700; color: #5f6b78; }
+.group li[data-empty] { opacity: .45; }
+.group :where(img) { object-fit: contain; background: none; }
+.star { position: relative; display: grid; place-items: center; width: 28px; height: 28px; }
+.star b { position: absolute; top: 9px; font-size: 11px; font-weight: 900; line-height: 13px; color: #3b2600; }
+.toggle { display: none; }
+
+@media (max-width: 767px) {
+  .toggle { display: grid; place-items: center; border: 1px solid #e0e5e9; border-radius: 10px; background: #fff; color: #5f6b78; cursor: pointer; }
+  .toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+  .summary { display: none; }
+  .summary[data-open] { display: grid; grid-template-columns: minmax(0, 1fr); padding: 14px; border: 1px solid #e0e5e9; border-radius: 12px; background: #fff; }
+  .group[data-wide] { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .group h3 .note { flex: none; }
+  .group li { height: 34px; padding: 0 7px 0 5px; }
+}
