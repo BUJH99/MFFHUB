@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import type { TeamKind } from '@/lib/allianceBattleSheet';
-import { analysisIcons, gapKeys, gapLabels, pct, type AllianceBoard as AllianceBoardData, type AllianceRound, type GapKey } from '@/lib/analysisBoards';
+import { allianceGapLabels, analysisIcons, gapKeys, pct, type AllianceBoard as AllianceBoardData, type AllianceRound, type GapKey } from '@/lib/analysisBoards';
 import { CtpStatusPanel, GapLegend, GapRows, Img, MemberPortrait, MemberTile, Panel, readyRamp, Segmented, StackBar, StatePill, vars, width, boardStyles as b } from './BoardParts';
 import s from './AllianceBoard.module.css';
 
@@ -12,7 +12,7 @@ export const contentTone = {
 } as const;
 
 type GapFilter = 'all' | GapKey;
-const gapFilterLabels: Record<GapKey, string> = { t4: 'T4 미달', ctp: 'CTP 미달', art: '아티팩트 미달' };
+const gapFilterLabels: Record<GapKey, string> = { t4: '티어 미달', ctp: 'CTP 미달', art: '아티팩트 미달' };
 const hasGap = (round: AllianceRound, key: GapKey) => round.battle && round.members.some((member) => member?.gaps.includes(key));
 
 function RoundRow({ round, focus }: { round: AllianceRound; focus: GapFilter }) {
@@ -76,13 +76,13 @@ export function AllianceBoard({ board, nav, teamKind, onTeamKind }: {
       <section className={`${b.panel} ${s.rosterCard}`} aria-labelledby="al-roster">
         <div className={s.rosterTop}>
           <div className={s.readyMain}>
-            <h2 id="al-roster" className={b.statLabel}>주자 T4</h2>
-            <span className={b.bigStat}><strong>{board.rosterT4}</strong><span>/ {rosterN}명</span>
-              <span className={b.bigPct}>{pct(board.rosterT4, rosterN)}%</span></span>
-            <div className={b.track}><span style={vars({ '--w': width(board.rosterT4, rosterN) })} /></div>
+            <h2 id="al-roster" className={b.statLabel}>주자 티어 · 딜러 T4 · 버퍼 T3</h2>
+            <span className={b.bigStat}><strong>{board.rosterTierOk}</strong><span>/ {rosterN}명</span>
+              <span className={b.bigPct}>{pct(board.rosterTierOk, rosterN)}%</span></span>
+            <div className={b.track}><span style={vars({ '--w': width(board.rosterTierOk, rosterN) })} /></div>
           </div>
           <div className={s.types}>
-            {board.types.map((type) => <div key={type.type} title={`${type.label} T4 ${type.n}/${type.total}`}>
+            {board.types.map((type) => <div key={type.type} title={`${type.label} 티어 충족 ${type.n}/${type.total}`}>
               <Img src={type.icon} size={22} alt={type.label} />
               <span className={`${b.track} ${b.trackThin}`}><span style={vars({ '--w': width(type.n, type.total) })} /></span>
               <span>{type.n}<small>/{type.total}</small></span>
@@ -90,7 +90,7 @@ export function AllianceBoard({ board, nav, teamKind, onTeamKind }: {
           </div>
         </div>
         <div className={s.lagging}>
-          <span className={b.subLabel}>T4 미달</span>
+          <span className={b.subLabel}>티어 미달</span>
           {board.lagging.length ? board.lagging.map((member) => <MemberPortrait key={member.id} member={member} size={34} tierBadge />)
             : <span className={s.none}>없음</span>}
         </div>
@@ -100,9 +100,9 @@ export function AllianceBoard({ board, nav, teamKind, onTeamKind }: {
     <Panel id="al-cal" title={`${board.content} 점검`} end={<>
       <Segmented label="점검 필터" small value={gapFilter} onChange={setGapFilter} items={[
         { key: 'all', label: '전체', count: board.battleRounds },
-        ...gapKeys.map((key) => ({ key, label: gapFilterLabels[key], icon: <Img src={analysisIcons[key]} size={18} />, count: board.rounds.filter((round) => hasGap(round, key)).length, title: `${gapLabels[key]} 주자가 있는 회차만` })),
+        ...gapKeys.map((key) => ({ key, label: gapFilterLabels[key], icon: <Img src={analysisIcons[key]} size={18} />, count: board.rounds.filter((round) => hasGap(round, key)).length, title: `${allianceGapLabels[key]} 주자가 있는 회차만` })),
       ]} />
-      <GapLegend />
+      <GapLegend tierLabel={allianceGapLabels.t4} />
     </>}>
       {gapFilter !== 'all' && shownRounds === 0 ? <p className={b.empty}>{gapFilterLabels[gapFilter]} 회차 없음</p> : <div className={s.chunks}>
         {chunks.filter((chunk) => gapFilter === 'all' || chunk.rows.length).map((chunk) => <div key={chunk.label} className={s.chunk}>

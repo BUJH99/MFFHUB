@@ -3,7 +3,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Check, Crown } from 'lucide-react';
 import Image from '@/components/ui/MffImage';
-import { analysisIcons, type BoardMember, type CtpStatusRow, type GapCount } from '@/lib/analysisBoards';
+import { analysisIcons, gapLabels, type BoardMember, type CtpStatusRow, type GapCount } from '@/lib/analysisBoards';
 import s from './Board.module.css';
 
 export const growthRamp = [
@@ -152,13 +152,13 @@ export function CtpStatusPanel({ id, rows, columns = 2, title = 'CTP 현황' }: 
   </Panel>;
 }
 
-export function GapLegend() {
+export function GapLegend({ tierLabel = gapLabels.t4 }: { tierLabel?: string }) {
   return <ul className={s.legend}>
     <li><span className={s.legendBadge}><Img src="/mff-assets/sheets/character-types/combat.png" size={14} /></span>타입</li>
     <li><span className={s.legendBadge}><Img src={analysisIcons.ctp} size={14} /></span>CTP</li>
     <li><span className={s.legendBadge} data-shape="square"><Img src={analysisIcons.art} size={18} /></span>아티팩트</li>
     <li><span className={s.legendDash} />미장착·미달</li>
-    <li><span className={s.legendFrame} />T4 미달</li>
+    <li><span className={s.legendFrame} />{tierLabel}</li>
   </ul>;
 }
 

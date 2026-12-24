@@ -5,7 +5,7 @@ import { ChevronRight } from 'lucide-react';
 import type { TierListMode } from '@mff-data-hub/data';
 import { formatNumber } from '@/lib/characterAnalysis';
 import type { OverviewUniformSummary, UniformScope } from '@/lib/characterAnalysisContent';
-import { analysisIcons, gapKeys, gapLabels, pct, type GapCount, type OverviewGrowth, type TierBoard } from '@/lib/analysisBoards';
+import { allianceGapLabels, analysisIcons, gapKeys, pct, type GapCount, type OverviewGrowth, type TierBoard } from '@/lib/analysisBoards';
 import { growthRamp, Img, Panel, Ring, Segmented, StackBar, vars, width, boardStyles as b } from './BoardParts';
 import s from './OverviewBoard.module.css';
 
@@ -57,7 +57,7 @@ export function OverviewBoard({ tier, tierMode, onTierMode, onOpenTier, cards, g
 
   return <div className={`${b.board} ${s.overview}`}>
     <Panel id="an-ready" title="콘텐츠 준비도" end={<ul className={b.legend}>
-      {gapKeys.map((key) => <li key={key}><Img src={analysisIcons[key]} size={20} />{gapLabels[key]}</li>)}
+      {gapKeys.map((key) => <li key={key}><Img src={analysisIcons[key]} size={20} />{allianceGapLabels[key]}</li>)}
     </ul>}>
       <div className={s.readyGrid}>
         <div className={s.tierCard}>

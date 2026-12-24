@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CatalogCharacter } from '@mff-data-hub/data';
 import { buildAnalysisDataset } from './characterAnalysis';
-import { boardMember, buildGearBoard, buildRecordsBoard, countGaps, rankCombos, type RecordRound } from './analysisBoards';
+import { boardMember, buildAllianceBoard, buildGearBoard, buildRecordsBoard, countGaps, rankCombos, type RecordRound } from './analysisBoards';
 
 const character = (id: string, type: CatalogCharacter['type']): CatalogCharacter => ({
   id, name: id, imageUrl: `/${id}.webp`, type, side: 'Hero', tags: [], sourceStatus: 'manual', uniforms: [{ name: 'Modern', baseCharacter: true }],
@@ -28,6 +28,28 @@ describe('analysis board builders', () => {
     expect(missing.owned).toBe(false);
     expect(missing.warn).toBe('미보유');
     expect(countGaps([ready, low, missing]).map((gap) => gap.n)).toEqual([2, 2, 2]);
+  });
+
+  it('needs T4 on ABX/ABL dealers but only T3 or 초월 on buffers', () => {
+    const build = { ctp: 'Rage', artifactStars: 6 };
+    const { rows: owned } = buildAnalysisDataset(['t3', 'trans', 't2', 'both'].map((id) => character(id, 'Blast')), {
+      t3: { ...build, tier: 'T3' }, trans: { ...build, tier: 'Awakened' }, t2: { ...build, tier: 'T2' }, both: { ...build, tier: 'T3' },
+    });
+    const slot = (characterId: string, role: 'dealer' | 'buffer') => ({ characterId, appearanceId: '', ctpId: 'rage', role });
+    const team = (roundNo: number, members: ReturnType<typeof slot>[]) => ({
+      id: `team-${roundNo}`, version: 1, deleted: false, payload: { type: 'battle-team', roundNo, rotationId: 'test', teamKind: 'tagPlay', members },
+    });
+    const board = buildAllianceBoard('ABX', [
+      team(1, [slot('t3', 'buffer'), slot('trans', 'buffer'), slot('both', 'buffer')]),
+      team(2, [slot('both', 'dealer'), slot('t2', 'buffer'), slot('t3', 'buffer')]),
+    ], owned, 'tagPlay', '2026-12-15');
+    const round = (no: number) => board.rounds.find((item) => item.round === no)!;
+    expect(round(1).members.map((member) => member?.gaps)).toEqual([[], [], []]);
+    expect(round(1).okCount).toBe(3);
+    expect(round(2).members.map((member) => member?.warn)).toEqual(['T3', 'T2', '']);
+    expect(board.rosterTierOk).toBe(2);
+    expect(board.lagging.map((member) => member.id)).toEqual(['both', 't2']);
+    expect(board.gaps[0]).toMatchObject({ key: 't4', label: '티어 미달', n: 2 });
   });
 
   it('ranks rounds that share a condition as one combo with the best score', () => {

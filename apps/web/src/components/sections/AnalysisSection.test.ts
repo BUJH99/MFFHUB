@@ -46,7 +46,7 @@ describe('통계 / 분석 boards', () => {
     for (const label of ['티어별 육성 분포', '캐릭터 완성도', '보완 대상', '보완 필요', '권장 CTP', '우루 20개']) expect(tier).toContain(label);
 
     const abx = render({ view: 'pve', pveMode: 'ABX' });
-    for (const label of ['ABX 점검', '주자 완성도 3/3', '주자 T4', '부족 요소 · 인원', '1–14회', '15–28회', 'CTP 현황', '태그', '솔로']) expect(abx).toContain(label);
+    for (const label of ['ABX 점검', '주자 완성도 3/3', '주자 티어 · 딜러 T4 · 버퍼 T3', '티어 미달', '부족 요소 · 인원', '1–14회', '15–28회', 'CTP 현황', '태그', '솔로']) expect(abx).toContain(label);
     expect(render({ view: 'pve', pveMode: 'ABL' })).toContain('ABL 점검');
 
     const boss = render({ view: 'pve', pveMode: 'boss' });

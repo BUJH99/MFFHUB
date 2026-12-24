@@ -9,7 +9,7 @@ import {
   type AllianceBattleIcon,
 } from './allianceBattle';
 import { pvpMemberCharacterId } from './pvpCtp';
-import { allianceCatalogId, buildRotationSheetCalendar, type ScheduleContent, type TeamKind } from './allianceBattleSheet';
+import { allianceCatalogId, buildRotationSheetCalendar, getSlotRole, type ScheduleContent, type TeamKind, type UsageRoleGroup } from './allianceBattleSheet';
 import { allianceEntitiesToView, allianceTeamKey } from './collabAlliance';
 import type { ContentEntity } from './collaborationTypes';
 import { combatTypeLabels, type AnalysisRow, type AnalysisTier } from './characterAnalysis';
@@ -56,6 +56,8 @@ export const analysisIcons = {
 export type GapKey = 't4' | 'ctp' | 'art';
 export const gapKeys: readonly GapKey[] = ['t4', 'ctp', 'art'];
 export const gapLabels: Record<GapKey, string> = { t4: 'T4 미달', ctp: 'CTP 미장착', art: '아티팩트 3★ 미만' };
+/** ABX/ABL need T4 on dealers only, so their tier gap is not always a T4 gap. */
+export const allianceGapLabels: Record<GapKey, string> = { ...gapLabels, t4: '티어 미달' };
 
 export type TypeIcon = { type: string; label: string; icon?: string };
 export function typeIconOf(type: string): TypeIcon {
@@ -81,23 +83,29 @@ export type BoardMember = {
   title: string;
 };
 
-/** One character's T4 · CTP · artifact state; the same three checks feed every board. */
-export function boardMember(characterId: string, row: AnalysisRow | undefined, fallback: { name?: string; imageUrl?: string } = {}): BoardMember {
+/** Dealers need T4; ABX/ABL buffers are ready from T3 (or 초월, which some characters reach instead). */
+function meetsTier(tier: AnalysisTier | null, role: UsageRoleGroup) {
+  return tier === 'T4' || (role === 'buffer' && (tier === 'T3' || tier === '초월'));
+}
+
+/** One character's tier · CTP · artifact state; the same three checks feed every board. Only ABX/ABL pass a buffer role. */
+export function boardMember(characterId: string, row: AnalysisRow | undefined, fallback: { name?: string; imageUrl?: string } = {}, role: UsageRoleGroup = 'dealer'): BoardMember {
   const catalog = catalogById.get(characterId) ?? row?.character;
   const name = catalog?.name ?? fallback.name ?? characterId;
   const imageUrl = fallback.imageUrl || row?.imageUrl || catalog?.imageUrl || '/icon.svg';
   const type = typeIconOf(row?.type ?? catalog?.type ?? 'Unknown');
   const tier = row?.build.tier ?? null;
+  const tierOk = meetsTier(tier, role);
   const gear = row?.gear;
   const ctpEquipped = gear?.kind === 'ctp' || gear?.kind === 'obelisk';
   const ctpIcon = gear?.kind === 'ctp' ? getCtpIconSrc(gear.ctpId) : gear?.kind === 'obelisk' ? gear.iconSrc : undefined;
   const ctpLabel = gear?.kind === 'ctp' ? `${ctpGradeLabels[gear.grade]} ${gear.label}` : gear?.kind === 'obelisk' ? gear.label : 'CTP 없음';
   const artStars = row?.build.artifactStars ?? 0;
   const gaps: GapKey[] = [];
-  if (tier !== 'T4') gaps.push('t4');
+  if (!tierOk) gaps.push('t4');
   if (!ctpEquipped) gaps.push('ctp');
   if (artStars < 3) gaps.push('art');
-  const warn = !row ? '미보유' : [tier !== 'T4' ? tier ?? '티어 없음' : '', !ctpEquipped ? 'CTP 없음' : '', artStars < 3 ? `${artStars}★` : ''].filter(Boolean).join(' · ');
+  const warn = !row ? '미보유' : [!tierOk ? tier ?? '티어 없음' : '', !ctpEquipped ? 'CTP 없음' : '', artStars < 3 ? `${artStars}★` : ''].filter(Boolean).join(' · ');
   return {
     id: characterId,
     name,
@@ -118,15 +126,15 @@ export function boardMember(characterId: string, row: AnalysisRow | undefined, f
 }
 
 export type GapCount = { key: GapKey; label: string; icon: string; n: number };
-export function countGaps(members: readonly BoardMember[]): GapCount[] {
-  return gapKeys.map((key) => ({ key, label: gapLabels[key], icon: analysisIcons[key], n: members.filter((member) => member.gaps.includes(key)).length }));
+export function countGaps(members: readonly BoardMember[], labels = gapLabels): GapCount[] {
+  return gapKeys.map((key) => ({ key, label: labels[key], icon: analysisIcons[key], n: members.filter((member) => member.gaps.includes(key)).length }));
 }
 
 export type TypeCount = TypeIcon & { n: number; total: number };
-export function countTypes(members: readonly BoardMember[], t4Only = false): TypeCount[] {
+export function countTypes(members: readonly BoardMember[], tierOkOnly = false): TypeCount[] {
   return combatTypeIcons.map((type) => {
     const list = members.filter((member) => member.type.type === type.type);
-    return { ...type, total: list.length, n: t4Only ? list.filter((member) => member.tier === 'T4').length : list.length };
+    return { ...type, total: list.length, n: tierOkOnly ? list.filter((member) => !member.gaps.includes('t4')).length : list.length };
   });
 }
 
@@ -172,7 +180,8 @@ export type AllianceBoard = {
   readyDist: number[];
   gaps: GapCount[];
   roster: BoardMember[];
-  rosterT4: number;
+  /** Runners at the tier their role needs: dealers T4, buffers T3 or 초월. */
+  rosterTierOk: number;
   types: TypeCount[];
   lagging: BoardMember[];
   rounds: AllianceRound[];
@@ -202,8 +211,10 @@ export function buildAllianceBoard(
       const slot = team[index];
       if (!slot?.id) return null;
       const id = allianceCatalogId(slot.id);
-      const member = boardMember(id, rowById.get(id), { name: slot.name, imageUrl: slot.portraitUrl });
-      if (!roster.has(id)) roster.set(id, member);
+      const role = getSlotRole(content, day.round, teamKind, index, view.roleOverrides, slot);
+      const member = boardMember(id, rowById.get(id), { name: slot.name, imageUrl: slot.portraitUrl }, role);
+      // A character fielded in both roles is counted by the dealer requirement.
+      if (!roster.has(id) || role === 'dealer') roster.set(id, member);
       const assigned = parseCtpName(slot.ctp);
       if (assigned && !needs.has(id)) needs.set(id, { needId: assigned.ctpId, member });
       return member;
@@ -228,11 +239,11 @@ export function buildAllianceBoard(
     battleRounds: battles.length,
     readyFull: battles.filter((round) => round.okCount === 3).length,
     readyDist: [3, 2, 1, 0].map((count) => battles.filter((round) => round.okCount === count).length),
-    gaps: countGaps(members),
+    gaps: countGaps(members, allianceGapLabels),
     roster: members,
-    rosterT4: members.filter((member) => member.tier === 'T4').length,
+    rosterTierOk: members.filter((member) => !member.gaps.includes('t4')).length,
     types: countTypes(members, true),
-    lagging: members.filter((member) => member.owned && member.tier !== 'T4').sort(sortByTier),
+    lagging: members.filter((member) => member.owned && member.gaps.includes('t4')).sort(sortByTier),
     rounds,
     ctp: ctpStatus(needs),
   };
