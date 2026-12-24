@@ -30,7 +30,7 @@
 .moreFilters { display: grid; flex: 0 0 23px; place-items: center; height: 29px; margin-left: auto; color: #53637a; }
 .tooltip { display: none; position: absolute; left: 50%; bottom: calc(100% + 7px); transform: translateX(-50%); z-index: 8; white-space: nowrap; width: max-content; max-width: 190px; border-radius: 4px; padding: 4px 7px; background: #263247; color: #fff; font-size: 11px; line-height: 1.5; font-weight: 500; pointer-events: none; }
 .filterOption:is(:hover,:focus-visible) > .tooltip { display: block; }
-.filterPopover { position: absolute; right: 0; top: calc(100% + 7px); z-index: 20; width: 420px; max-width: calc(100vw - 32px); max-height: min(480px, 65dvh); overflow: auto; padding: 14px; border: 1px solid #d7e3dd; border-radius: 9px; background: #fff; box-shadow: 0 12px 28px #0c34201c; }
+.filterPopover { position: absolute; right: 0; top: calc(100% + 7px); z-index: 20; width: 420px; max-width: calc(100vw - 32px); max-height: min(480px, 65dvh); overflow: auto; padding: 14px; border: 1px solid var(--mff-menu-line); border-radius: var(--mff-menu-radius); background: #fff; box-shadow: var(--mff-menu-shadow); }
 .popoverHeading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 13px; }
 .popoverHeading button { display: grid; place-items: center; padding: 4px; }
 .allAbilities { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 5px; }

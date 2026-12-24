@@ -138,7 +138,7 @@ export function SettingsPanel({ activeTab, onClose, onTabChange, onUpdatePrefere
       {activeTab === 'appearance' ? <div className={styles.stack}>
         <section className={styles.section}>
           <h4>시작 화면</h4>
-          <span className={styles.select}><CardSelect label="시작 화면" value={preferences.startSection} options={startSectionOptions} variant="quality" portalContainer={bodyRef} menuMinWidth={220}
+          <span className={styles.select}><CardSelect label="시작 화면" value={preferences.startSection} options={startSectionOptions} variant="box" portalContainer={bodyRef} menuMinWidth={220}
             onChange={(value) => update({ ...preferences, startSection: value as UiPreferences['startSection'] }, '다음 실행부터 적용')} /></span>
         </section>
         <section className={styles.section}>

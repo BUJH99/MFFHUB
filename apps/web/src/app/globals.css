@@ -16,6 +16,11 @@
   --mff-accent-soft: #edf5f1;
   --mff-dossier-accent: var(--mff-accent);
   --mff-dossier-active: var(--mff-accent-soft);
+  /* Every floating menu (CardSelect, action menus, pickers) shares this surface. */
+  --mff-menu-line: #dfe4e9;
+  --mff-menu-radius: 12px;
+  --mff-menu-item-radius: 8px;
+  --mff-menu-shadow: 0 14px 36px rgb(20 25 31 / 16%);
 }
 
 html[data-mff-text-scale='large'] {
@@ -96,26 +101,6 @@ body {
 
 :where(button, input, optgroup, select, textarea) {
   font-family: inherit;
-}
-
-@supports selector(::picker(select)) {
-  @supports (width: anchor-size(width)) {
-    select:not([multiple]):is(:not([size]), [size='1']),
-    select:not([multiple]):is(:not([size]), [size='1'])::picker(select) {
-      appearance: base-select;
-    }
-
-    select:not([multiple]):is(:not([size]), [size='1'])::picker(select) {
-      box-sizing: border-box;
-      width: anchor-size(width);
-      min-width: 0;
-    }
-
-    select:not([multiple]):is(:not([size]), [size='1']) option {
-      white-space: normal;
-      overflow-wrap: anywhere;
-    }
-  }
 }
 
 /* Chart labels and tooltip text share the UI family; SVG icon paths are untouched. */

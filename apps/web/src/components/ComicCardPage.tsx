@@ -62,7 +62,7 @@ function CardColumn({ row: { slot, card, calculated }, index, picked, onReplace,
       {image ? <Image src={image} alt={card?.name ?? ''} width={337} height={512} loading={index === 0 ? 'eager' : undefined} unoptimized /> : <Plus size={28} aria-hidden="true" />}
       <span><ArrowLeftRight size={14} aria-hidden="true" />{card ? '교체' : '카드 선택'}</span></button>
     <div className={styles.meta}>
-      <CardSelect variant="quality" label={`${name} 품질`} value={String(slot.quality)} options={qualityOptions} onChange={(value) => onQuality(Number(value))} />
+      <CardSelect variant="box" label={`${name} 품질`} value={String(slot.quality)} options={qualityOptions} onChange={(value) => onQuality(Number(value))} />
       <em>관통 {formatNumber(calculated.pierce)}%</em>
     </div>
     <div className={rackRows}>{card?.fixedStats.map((stat, at) => <div key={at} {...rackRow(picked, feeds(getCardOptionStat(stat, slot.quality, 'fixed', at)?.key, picked))}><span>{optionLabel(stat)}</span><b>{getCardOptionDisplayValue(stat, slot.quality, 'fixed', at)}</b></div>)}</div>

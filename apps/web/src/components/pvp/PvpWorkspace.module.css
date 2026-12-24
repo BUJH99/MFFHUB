@@ -18,7 +18,8 @@
 .tier { width: 190px; }
 .tier dd > div { width: 100%; }
 .tier dd button[aria-haspopup] { min-height: 38px; gap: 7px; padding: 0 6px; margin-left: -6px; border-color: transparent; font-size: 17px; font-weight: 800; box-shadow: none; }
-.tier dd button[aria-haspopup]:is(:hover, [aria-expanded='true']) { border-color: #e0e5e9; }
+.tier dd button[aria-haspopup]:hover { border-color: #e0e5e9; }
+.tier dd button[aria-haspopup][aria-expanded='true'] { border-color: var(--mff-accent); }
 .tier dd button[aria-haspopup] img { width: 26px; height: 26px; }
 .score { width: 104px; height: 34px; margin-left: -8px; padding: 0 8px; border-radius: 8px; color: #14191f; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .score:hover { background: #f3f6f8; }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { CardSelect } from '@/components/ui/CardSelect';
 import { Check, ChevronDown, FileClock, History, Layers3, Plus, RefreshCw, RotateCcw, Upload, X } from 'lucide-react';
 import { catalogCharacters } from '@mff-data-hub/data';
 import { getAccountScope, isCurrentAccountScope } from '@/lib/accountStorage';
@@ -366,13 +367,10 @@ export function CollaborationManager({ workspace, onClose, inline = false, initi
                   event.preventDefault();
                   if (!blocked && selectedUser) void action('권한 저장', () => workspaceRef.current.execute('member', { userId: selectedUser, role: memberRole }), () => setSelectedUser(''));
                 }}>
-                  <label className={styles.field}><span>회원</span><select required value={selectedUser} onChange={(event) => setSelectedUser(event.target.value)} disabled={blocked}>
-                    <option value="">회원 선택</option>
-                    {profiles.filter((profile) => profile.role !== 'admin').map((profile) => <option key={profile.userId} value={profile.userId}>{profile.nickname} · {profile.loginId}</option>)}
-                  </select></label>
-                  <label className={styles.field}><span>권한</span><select value={memberRole} onChange={(event) => setMemberRole(event.target.value as 'editor' | 'publisher')} disabled={blocked}>
-                    <option value="editor">편집자</option><option value="publisher">발행자</option>
-                  </select></label>
+                  <div className={styles.field}><span>회원</span><CardSelect variant="box" searchable label="회원" placeholder="회원 선택" value={selectedUser} disabled={blocked} onChange={setSelectedUser}
+                    options={profiles.filter((profile) => profile.role !== 'admin').map((profile) => ({ value: profile.userId, label: profile.nickname, meta: profile.loginId }))} /></div>
+                  <div className={styles.field}><span>권한</span><CardSelect variant="box" label="권한" value={memberRole} disabled={blocked} onChange={(value) => setMemberRole(value as 'editor' | 'publisher')}
+                    options={[{ value: 'editor', label: '편집자' }, { value: 'publisher', label: '발행자' }]} /></div>
                   <div className={styles.actions}><button className={styles.primary} type="submit" disabled={blocked || !selectedUser}>권한 저장</button></div>
                 </form>
               </details>

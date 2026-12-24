@@ -14,7 +14,6 @@
 .segment button[aria-pressed=true] { background:#fff; box-shadow:0 1px 2px rgb(20 25 31 / 12%); color:#14191f; font-weight:800; }
 .segment button:disabled,.refresh:disabled { opacity:.45; cursor:not-allowed; }
 .filterControl { display:grid; width:124px; min-width:0; }
-.filterControl>button { min-height:32px; border-color:var(--usage-line); border-radius:8px; background:#fff; color:#14191f; font-size:12px; font-weight:700; }
 .switch { display:inline-flex; align-items:center; gap:7px; height:32px; padding:0 10px; border:1px solid var(--usage-line); border-radius:8px; background:#fff; color:#3f4b59; font-size:12px; font-weight:700; white-space:nowrap; }
 .switch>span { position:relative; width:28px; height:16px; border-radius:8px; background:#cfd6dd; transition:background .15s; }
 .switch>span::after { position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:#fff; content:''; transition:transform .15s; }

@@ -1,8 +1,9 @@
 'use client';
 
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
-import { BookmarkPlus, Check, ChevronDown, CircleAlert, Copy, Eraser, LayoutGrid, Pencil, Plus, RefreshCw, RotateCcw, Save, SquarePlus, Trash2 } from 'lucide-react';
+import { BookmarkPlus, Check, CircleAlert, Copy, Eraser, LayoutGrid, Pencil, Plus, RefreshCw, RotateCcw, Save, SquarePlus, Trash2 } from 'lucide-react';
 import { catalogCharacters, type CatalogCharacter } from '@mff-data-hub/data';
+import { CardSelect } from '@/components/ui/CardSelect';
 import Image from '@/components/ui/MffImage';
 import { initialsAvatarFallback } from '@/lib/imageFallback';
 import { getMffAttributeIcon } from '@/lib/mffAttributeIcons';
@@ -233,14 +234,8 @@ function UruDialog({ character, portraitUrl, type, initialSlot, slots, onClose, 
             <button type="button" data-tone="danger" disabled={!count.equipped} onClick={() => place(work.map(() => 'none'))}><Trash2 size={15} aria-hidden="true" />전체 비우기</button>
           </span>
           <span className={styles.copyGroup} role="group" aria-label="다른 캐릭터에서 복사">
-            <label className={styles.copy} data-disabled={!otherBuilds.length || undefined}>
-              <Copy size={15} aria-hidden="true" />
-              <select aria-label="다른 캐릭터에서 복사" value={copyId} onChange={(event) => setCopyId(event.target.value)} disabled={!otherBuilds.length}>
-                <option value="">{otherBuilds.length ? '복사할 캐릭터' : '복사할 캐릭터 없음'}</option>
-                {otherBuilds.map(({ character: entry }) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
-              </select>
-              <ChevronDown size={15} className={styles.copyChevron} aria-hidden="true" />
-            </label>
+            <span className={styles.copy}><CardSelect variant="box" searchable menuMinWidth={220} label="다른 캐릭터에서 복사" leadingIcon={<Copy size={15} aria-hidden="true" />}
+              placeholder={otherBuilds.length ? '복사할 캐릭터' : '복사할 캐릭터 없음'} value={copyId} options={otherBuilds.map(({ character: entry }) => ({ value: entry.id, label: entry.name }))} onChange={setCopyId} /></span>
             <button type="button" className={styles.copyButton} disabled={!copyId} onClick={() => { const source = otherBuilds.find((item) => item.character.id === copyId); if (source) place([...source.slots]); }}>복사</button>
           </span>
         </div>

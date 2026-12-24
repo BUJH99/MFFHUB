@@ -17,7 +17,7 @@
 .error { font-size: 12px; color: #b33a43; line-height: 1.6; padding: 9px 0; }.error button { margin-left: 8px; text-decoration: underline; }
 .secondaryButton,.dangerButton { min-height: 36px; padding: 0 12px; border: 1px solid #e2e8ed; border-radius: 5px; font-size: 12px; background: white; color: #60738b; }.dangerButton { color: white; background: #b43d45; border-color: #b43d45; }
 .confirm,.detailDialog { border: 1px solid #e3e9ee; border-radius: 10px; padding: 22px; background: white; color: #263c53; width: min(520px,calc(100vw - 32px)); max-height: calc(100dvh - 32px); }.confirm::backdrop,.detailDialog::backdrop { background: #14293c66; backdrop-filter: blur(2px); }.confirm h2 { font-size: 18px; font-weight: 700; }.confirm > p { margin-top: 10px; font-size: 13px; line-height: 1.7; color: #78879b; }.confirmActions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; }
-.page button:disabled { opacity: .45; cursor: not-allowed; }.page button:focus-visible,.page input:focus-visible,.page select:focus-visible,.page textarea:focus-visible,.tableScroll:focus-visible { outline: 2px solid #17876a; outline-offset: 2px; }
+.page button:disabled { opacity: .45; cursor: not-allowed; }.page button:focus-visible,.page input:focus-visible,.page textarea:focus-visible,.tableScroll:focus-visible { outline: 2px solid #17876a; outline-offset: 2px; }
 
 @media(min-width:1280px) { .workspace { grid-template-columns: minmax(0,1fr) 328px; gap: 26px; }.editor { padding: 18px; }.editorDate { font-size: 11px; }.periodTabs button { padding-inline: 13px; }.rangeInputs input { width: 135px; font-size: 12px; } }
 @media(max-width:1200px) { .workspace { grid-template-columns: minmax(0,1fr) 280px; gap: 16px; }.filterRow { gap: 8px; flex-wrap: wrap; }.importButton { flex-basis: 100%; min-height: 46px; }.importButton > span { display: flex; gap: 9px; align-items: baseline; font-size: 13px; }.modeTabs { width: 100%; }.modeTabs button { flex: 1; padding-inline: 8px; }.heading h2 { font-size: 23px; }.periodTabs { margin-top: 4px; }.editor { padding: 13px; } }
@@ -51,7 +51,7 @@
 .periodMove > button { display: grid; place-items: center; height: 100%; min-width: 36px; color: #5f6b78; }
 .periodMove > button:hover { color: #14191f; }
 .periodLabel { padding: 0 6px; border-inline: 1px solid #eef1f4 !important; color: #14191f !important; font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.periodPicker { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; display: flex; align-items: center; gap: 6px; padding: 10px; border: 1px solid #e0e5e9; border-radius: 12px; background: #fff; box-shadow: 0 10px 28px rgb(20 25 31 / 14%); }
+.periodPicker { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; display: flex; align-items: center; gap: 6px; padding: 10px; border: 1px solid var(--mff-menu-line); border-radius: var(--mff-menu-radius); background: #fff; box-shadow: var(--mff-menu-shadow); }
 .periodPicker input { height: 36px; padding: 0 8px; border: 1px solid #e0e5e9; border-radius: 8px; color: #14191f; font-size: 13px; }
 .periodPicker span { color: #8a94a1; }
 .textButton { min-height: 34px; padding: 0 6px; color: var(--accent); font-size: 13px; font-weight: 800; }
@@ -134,7 +134,7 @@
 
 /* Ranking detail — mockup UserRankDay aside */
 .conditionSelect { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; padding: 8px 12px; border: 1px solid #e0e5e9; border-radius: 10px; background: #fff; color: #5f6b78; font-size: 12.5px; font-weight: 750; }
-.conditionSelect select { flex: 1; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid #e0e5e9; border-radius: 8px; background: #fff; color: #14191f; font-size: 13px; }
+.conditionSelect > button { flex: 1 1 200px; width: auto; }
 .dayDetail { position: sticky; top: 84px; min-width: 0; padding: 18px; border: 1px solid #e0e5e9; border-radius: 12px; background: #fff; color: #14191f; }
 .dayDetail:focus { outline: none; }
 .detailHead { display: flex; align-items: center; gap: 12px; }

@@ -1,5 +1,6 @@
 'use client';
 
+import { CardSelect } from '@/components/ui/CardSelect';
 import Image from '@/components/ui/MffImage';
 import { CtpIcon } from '@/components/ui/CtpIcon';
 import { Check, ChevronDown, Star, X } from 'lucide-react';
@@ -111,13 +112,10 @@ function CtpRollEditor({ character, build, onChange }: CtpProps) {
         <input type="number" inputMode="decimal" min={0} max={999} step="any" aria-label={`${name} ${label}`} value={roll?.[field] ?? ''} placeholder="–"
           onChange={(event) => id && save(index, { ...roll, id, [field]: event.target.value === '' ? undefined : Number(event.target.value) })} /><small>{unit}</small></label>;
       return <div key={index}>
-        {ids.length === 1 ? <span title={name}>{name}</span> : <select aria-label={`옵션 ${index + 1}`} value={id ?? ''} onChange={(event) => save(index, event.target.value ? { id: event.target.value as CtpRollId } : null)}>
-          <option value="">{choice} 선택</option>
-          {rollGroups.map(([group, label]) => {
-            const options = ids.filter((item) => ctpRollKind(item).group === group);
-            return options.length ? <optgroup key={group} label={label}>{options.map((item) => <option key={item} value={item}>{ctpRollKind(item).label}</option>)}</optgroup> : null;
-          })}
-        </select>}
+        {ids.length === 1 ? <span title={name}>{name}</span> : <CardSelect label={`옵션 ${index + 1}`} menuMinWidth={210} value={id ?? ''} placeholder={`${choice} 선택`} onChange={(value) => save(index, value ? { id: value as CtpRollId } : null)} options={[
+          ...rollGroups.flatMap(([group, label]) => ids.filter((item) => ctpRollKind(item).group === group).map((item) => ({ value: item as string, label: ctpRollKind(item).label, group: label as string }))),
+          ...(id ? [{ value: '', label: '선택 해제' }] : []),
+        ]} />}
         {kind?.extra ? number('extra', kind.extra, '%') : null}
         {kind?.unit ? number('value', '수치', kind.unit) : null}
       </div>;

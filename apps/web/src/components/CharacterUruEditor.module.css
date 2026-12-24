@@ -86,17 +86,9 @@
 .toolGroup button:disabled img { opacity: .45; }
 .copyGroup { margin-left: auto; }
 .copyGroup:hover { border-color: #b9c2cb; }
-.copy { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 100%; padding: 0 30px 0 11px; color: #5f6b78; }
-.copy[data-disabled] { color: #a3acb6; }
-.copy select { min-width: 0; max-width: 168px; height: 100%; padding: 0; border: 0; appearance: none; background: transparent; color: #14191f; font-size: 13px; font-weight: 800; text-overflow: ellipsis; cursor: pointer; }
-.copy[data-disabled] select { color: #8a94a1; }
-.copy select:disabled { cursor: default; }
-/* The app opts every select into the customizable picker; keep it, but use this box's own chevron. */
-@supports selector(::picker(select)) {
-  .copy select { display: inline-flex; align-items: center; min-height: 0; line-height: 1; }
-  .copy select::picker-icon { display: none; }
-}
-.copyChevron { position: absolute; right: 9px; pointer-events: none; }
+.copy { display: flex; width: 184px; min-width: 0; }
+.copy > button { height: 100%; min-height: 0; border: 0; border-radius: 0; font-weight: 750; }
+.copy > button[aria-expanded] { box-shadow: none; }
 .copyButton { border-inline-start: 1px solid #e3e8ec; }
 .copyButton:not(:disabled) { background: var(--mff-accent, #08694c); color: #fff; }
 .copyButton:not(:disabled):hover { background: color-mix(in srgb, var(--mff-accent, #08694c) 88%, #000); }
@@ -166,10 +158,9 @@ button.presetCard:hover { border-color: #9aa6b2; box-shadow: 0 2px 6px rgb(20 25
 .footer { position: sticky; bottom: 0; z-index: 1; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid #e0e5e9; background: #fff; }
 .footerHint { margin-right: auto; color: #c62a2f; font-size: 12px; font-weight: 800; }
 .footer button:last-child { min-width: 72px; border-color: var(--mff-accent, #08694c); background: var(--mff-accent, #08694c); color: #fff; }
-.dialog button:focus-visible, .inline button:focus-visible, .dialog select:focus-visible { outline: 2px solid var(--mff-accent, #08694c); outline-offset: 2px; }
+.dialog button:focus-visible, .inline button:focus-visible { outline: 2px solid var(--mff-accent, #08694c); outline-offset: 2px; }
 .copyGroup:focus-within { border-color: var(--mff-accent, #08694c); box-shadow: 0 0 0 1px var(--mff-accent, #08694c); }
 .toolGroup button:focus-visible, .copyButton:focus-visible { outline-offset: -2px; }
-.copy select:focus-visible { outline: 0; }
 @media (max-width: 860px) {
   .columns { grid-template-columns: minmax(0, 1fr); }
   .palette { border-inline-start: 0; border-top: 1px solid #e0e5e9; }
@@ -189,6 +180,5 @@ button.presetCard:hover { border-color: #9aa6b2; box-shadow: 0 2px 6px rgb(20 25
   .toolGroup button { flex: 1 1 0; justify-content: center; }
   .copyGroup { flex: 1 1 100%; margin-left: 0; }
   .copy { flex: 1 1 auto; }
-  .copy select { max-width: none; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .slot { transition: none; } }

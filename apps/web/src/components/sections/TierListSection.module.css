@@ -104,7 +104,7 @@
 .detailReset { display: grid; width: 32px; height: 32px; flex: none; place-items: center; border: 1px solid #d9e3df; border-radius: 6px; color: #51645f; }
 .detailReset:hover:not(:disabled) { border-color: #9abcb0; background: #edf6f1; color: #16634d; }
 .detailReset:disabled { color: #84928e; opacity: .74; }
-.workspace button:focus-visible, .workspace select:focus-visible, .boardScroll:focus-visible, .details button:focus-visible, .details select:focus-visible { outline: 2px solid #194a98; outline-offset: 2px; }
+.workspace button:focus-visible, .boardScroll:focus-visible, .details button:focus-visible { outline: 2px solid #194a98; outline-offset: 2px; }
 @keyframes detailIn { from { opacity: 0; } to { opacity: 1; } }
 
 @media (max-width: 1100px) {
@@ -311,6 +311,9 @@
 .detailEmptyUniforms { margin: 0; color: #8a94a1; font-size: 12px; font-weight: 650; }
 .recommendedGear { display: inline-flex; align-items: center; gap: 6px; justify-self: start; height: 34px; padding: 0 10px 0 6px; border: 1px solid #e0e5e9; border-radius: 9px; background: #fff; font-size: 13px; font-weight: 750; }
 .recommendedGear img { object-fit: contain; }
+.newEntrySelect { width: 200px; max-width: 100%; }
+.newEntrySelect[data-short] { width: 130px; }
+.newEntrySelect > button { min-height: 40px; }
 .detailGear > button { height: 38px; }
 .detailEdit { display: grid; gap: 8px; }
 .detailEdit > button { height: 40px; }

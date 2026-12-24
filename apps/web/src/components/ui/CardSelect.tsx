@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import Image from '@/components/ui/MffImage';
 import { Check, ChevronDown, Circle, Search } from 'lucide-react';
@@ -21,11 +21,18 @@ export type CardSelectProps = {
   value: string;
   options: CardSelectOption[];
   onChange: (value: string) => void;
-  variant?: 'inline' | 'quality' | 'color' | 'filter' | 'portrait' | 'icon';
+  /** `box` is the standard field; `inline` is bare text inside a dense card. */
+  variant?: 'inline' | 'box' | 'color' | 'portrait' | 'icon';
+  disabled?: boolean;
+  /** Muted trigger text while no option matches the value. */
+  placeholder?: string;
+  /** Decorative icon in front of the trigger text. */
+  leadingIcon?: ReactNode;
   fallbackIcon?: ReactNode;
   searchable?: boolean;
   menuTitle?: string;
   triggerText?: string;
+  /** Defaults to the modal dialog around the trigger, then the page body. */
   portalContainer?: RefObject<HTMLElement | null>;
   menuClassName?: string;
   /** Lets the menu grow wider than a narrow trigger so option labels stay on one line. */
@@ -43,7 +50,7 @@ function OptionIcons({ icons }: { icons: CardSelectOption['trailingIcons'] }) {
   </span>;
 }
 
-export function CardSelect({ label, value, options, onChange, variant = 'inline', fallbackIcon, searchable = false, menuTitle, triggerText, portalContainer, menuClassName, menuMinWidth, renderOptionIcon, renderOptionLabel }: CardSelectProps) {
+export function CardSelect({ label, value, options, onChange, variant = 'inline', disabled = false, placeholder = '선택', leadingIcon, fallbackIcon, searchable = false, menuTitle, triggerText, portalContainer, menuClassName, menuMinWidth, renderOptionIcon, renderOptionLabel }: CardSelectProps) {
   const id = useId();
   const listId = `${id}-listbox`;
   const titleId = `${id}-title`;
@@ -64,7 +71,7 @@ export function CardSelect({ label, value, options, onChange, variant = 'inline'
   const compactPortrait = portrait && Boolean(triggerText);
   const optionIconSize = compactPortrait ? 30 : portrait ? 36 : iconTrigger ? 22 : 18;
   const selected = options.find((option) => option.value === value);
-  const selectedLabel = selected ? renderOptionLabel?.(selected) ?? selected.label : '선택';
+  const selectedLabel = selected ? renderOptionLabel?.(selected) ?? selected.label : placeholder;
   const iconDescription = triggerText ? undefined : selected?.trailingIcons?.map(({ label: iconLabel }) => iconLabel).join(', ');
   const filtered = useMemo(() => filterCardSelectOptions(options, query), [options, query]);
   const positioned = position !== null;
@@ -72,7 +79,8 @@ export function CardSelect({ label, value, options, onChange, variant = 'inline'
   const matchedIndex = filtered.findIndex((option) => option.value === activeValue && !option.disabled);
   const activeIndex = matchedIndex >= 0 ? matchedIndex : enabledIndex;
   const activeId = activeIndex >= 0 ? `${listId}-option-${activeIndex}` : undefined;
-  const allDisabled = options.every((option) => option.disabled);
+  const allDisabled = disabled || options.every((option) => option.disabled);
+  const groupHeadings = filtered.filter((option, index) => option.group && option.group !== filtered[index - 1]?.group).length;
 
   const closeMenu = useCallback((restoreFocus = false) => {
     setOpen(false);
@@ -99,6 +107,8 @@ export function CardSelect({ label, value, options, onChange, variant = 'inline'
     closeMenu(true);
   };
 
+  useEffect(() => { if (disabled) closeMenu(); }, [disabled, closeMenu]);
+
   useLayoutEffect(() => {
     if (!open) return undefined;
     let frame = 0;
@@ -113,7 +123,7 @@ export function CardSelect({ label, value, options, onChange, variant = 'inline'
         return;
       }
       const optionsHeight = portrait ? filtered.length * (compactPortrait ? 44 : 52) : filtered.reduce((sum, option) => sum + (option.description ? 54 : iconTrigger ? 42 : 38), 0);
-      const desiredHeight = Math.min(400, 16 + (menuTitle ? 32 : 0) + (searchable ? 46 : 0) + Math.max(38, optionsHeight));
+      const desiredHeight = Math.min(400, 14 + (menuTitle ? 32 : 0) + (searchable ? 44 : 0) + groupHeadings * 28 + Math.max(38, optionsHeight));
       const next = getCardMenuPosition(anchor, {
         width: viewport?.width ?? document.documentElement.clientWidth,
         height: viewportHeight,
@@ -143,7 +153,7 @@ export function CardSelect({ label, value, options, onChange, variant = 'inline'
       window.visualViewport?.removeEventListener('resize', schedulePosition);
       window.visualViewport?.removeEventListener('scroll', schedulePosition);
     };
-  }, [open, filtered, menuTitle, searchable, portrait, compactPortrait, iconTrigger, menuMinWidth, closeMenu]);
+  }, [open, filtered, groupHeadings, menuTitle, searchable, portrait, compactPortrait, iconTrigger, menuMinWidth, closeMenu]);
 
   useLayoutEffect(() => {
     if (!open || !positioned) return;
@@ -249,14 +259,15 @@ export function CardSelect({ label, value, options, onChange, variant = 'inline'
         ref={triggerRef}
         type="button"
         className={`${styles.trigger} ${styles[variant]} ${triggerText ? styles.labelOnlyTrigger : ''} ${open ? styles.triggerOpen : ''}`}
-        aria-label={triggerText ?? `${label}: ${selected?.label ?? '선택'}`}
+        aria-label={triggerText ?? `${label}: ${selected?.label ?? placeholder}`}
         aria-describedby={iconDescription ? descriptionId : undefined}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
         disabled={allDisabled}
         data-icon-selected={iconTrigger && selected?.iconSrc ? true : undefined}
-        title={triggerText ?? (iconTrigger ? `${label}: ${selected?.label ?? '선택'}` : selected?.label ?? label)}
+        data-placeholder={selected ? undefined : true}
+        title={triggerText ?? (iconTrigger ? `${label}: ${selected?.label ?? placeholder}` : selected?.label ?? label)}
         onClick={() => open ? closeMenu(true) : openMenu()}
         onKeyDown={onTriggerKeyDown}
       >
@@ -267,6 +278,7 @@ export function CardSelect({ label, value, options, onChange, variant = 'inline'
           <Circle aria-hidden="true" className={`${styles.colorDot} ${selected?.color ? styles[selected.color] : styles.unknownColor}`} fill="currentColor" strokeWidth={0} />
         ) : (
           <>
+            {leadingIcon}
             {selected?.iconSrc ? <Image className={styles.optionIcon} src={selected.iconSrc} alt="" width={triggerIconSize} height={triggerIconSize} unoptimized />
               : (selected && renderOptionIcon?.(selected)) ?? (iconTrigger ? fallbackIcon : null)}
             {portrait ? <span className={styles.optionCopy}>
@@ -275,7 +287,7 @@ export function CardSelect({ label, value, options, onChange, variant = 'inline'
             </span> : !iconTrigger ? <span className={styles.triggerLabel}>{selectedLabel}</span> : null}
             <OptionIcons icons={selected?.trailingIcons} />
             {portrait && selected?.meta ? <span className={styles.meta}>{selected.meta}</span> : null}
-            <ChevronDown aria-hidden="true" className={styles.triggerChevron} size={portrait ? 17 : 12} />
+            <ChevronDown aria-hidden="true" className={styles.triggerChevron} size={portrait ? 17 : variant === 'box' ? 15 : 12} />
           </>
         )}
       </button>
@@ -283,7 +295,7 @@ export function CardSelect({ label, value, options, onChange, variant = 'inline'
       {open ? createPortal(
         <div
           ref={panelRef}
-          className={`${styles.menu} ${variant === 'filter' ? styles.filterMenu : ''} ${portrait ? styles.portraitMenu : ''} ${iconTrigger ? styles.iconMenu : ''} ${colorTrigger ? styles.colorMenu : ''} ${triggerText ? styles.labelOnlyMenu : ''} ${menuClassName ?? ''}`}
+          className={`${styles.menu} ${portrait ? styles.portraitMenu : ''} ${iconTrigger ? styles.iconMenu : ''} ${colorTrigger ? styles.colorMenu : ''} ${triggerText ? styles.labelOnlyMenu : ''} ${menuClassName ?? ''}`}
           data-card-select-menu={id}
           data-placement={position?.placement}
           style={position ? { left: position.left, top: position.top, width: position.width, maxHeight: position.maxHeight } : { visibility: 'hidden' }}
@@ -324,8 +336,9 @@ export function CardSelect({ label, value, options, onChange, variant = 'inline'
             className={styles.optionList}
           >
             {filtered.map((option, index) => (
+              <Fragment key={option.value}>
+              {option.group && option.group !== filtered[index - 1]?.group ? <div className={styles.groupTitle} role="presentation">{option.group}</div> : null}
               <div
-                key={option.value}
                 id={`${listId}-option-${index}`}
                 role="option"
                 aria-label={iconTrigger || colorTrigger || renderOptionLabel ? option.label : undefined}
@@ -347,12 +360,13 @@ export function CardSelect({ label, value, options, onChange, variant = 'inline'
                 </span>
                 <OptionIcons icons={option.trailingIcons} />
                 {option.meta ? <span className={styles.meta}>{option.meta}</span> : null}
-                <span className={styles.checkSlot}>{option.value === value ? <Check size={15} strokeWidth={2.1} aria-hidden="true" /> : null}</span>
+                <span className={styles.checkSlot}>{option.value === value ? <Check size={15} strokeWidth={2.6} aria-hidden="true" /> : null}</span>
               </div>
+              </Fragment>
             ))}
             {filtered.length === 0 ? <div className={styles.empty} role="status">일치하는 옵션 없음</div> : null}
           </div>
-        </div>, portalContainer?.current ?? document.body,
+        </div>, portalContainer?.current ?? triggerRef.current?.closest('dialog') ?? document.body,
       ) : null}
     </>
   );

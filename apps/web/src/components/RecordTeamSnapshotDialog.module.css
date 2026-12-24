@@ -99,19 +99,12 @@
 .settingText { display: grid; min-width: 0; gap: 2px; line-height: 1.2; }
 .settingText strong { font-size: 13px; font-weight: 750; }
 .settingText > span { color: var(--record-muted); font-size: 12px; word-break: keep-all; overflow-wrap: anywhere; }
-.properties { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--record-line); background: #f5f7fa; }
-.property { position: relative; display: flex; align-items: center; min-width: 0; color: #3b5878; }
-.property + .property { border-left: 1px solid var(--record-line); }
-.property > svg { position: absolute; left: 8px; pointer-events: none; }
-.property > svg:nth-child(2) { right: 6px; left: auto; }
-.property select { width: 100%; min-width: 0; min-height: 39px; appearance: none; padding: 0 23px 0 30px; background: transparent; color: var(--record-ink); font-size: 13px; font-weight: 650; text-overflow: ellipsis; cursor: pointer; }
-.property[data-disabled='true'] { opacity: .58; }
-.property[data-disabled='true'] select { cursor: not-allowed; }
+.properties { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .footer { position: sticky; bottom: 0; z-index: 1; display: flex; justify-content: flex-end; padding: 9px 18px; border-top: 1px solid var(--record-line); background: #fff; }
 .footer button { min-height: 44px; padding: 0 16px; background: var(--record-blue); color: #fff; }
 .footer button:hover { background: #153d7b; }
 .dialog button:disabled { opacity: .56; cursor: not-allowed; }
-.dialog :is(button, select):focus-visible, .optionDialog button:focus-visible { outline: 2px solid var(--record-blue); outline-offset: -2px; }
+.dialog button:focus-visible, .optionDialog button:focus-visible { outline: 2px solid var(--record-blue); outline-offset: -2px; }
 .optionDialog { width: min(500px, calc(100vw - 32px)); max-height: min(590px, calc(100dvh - 48px)); }
 .optionHeader { position: sticky; top: 0; z-index: 1; align-items: center; padding: 10px 14px 10px 18px; background: #fff; }
 .optionHeader h3 { font-size: 18px; font-weight: 760; }

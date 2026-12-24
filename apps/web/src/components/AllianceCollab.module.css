@@ -163,7 +163,7 @@
 .search input { width: 100%; min-width: 0; background: transparent; }
 .textarea { margin-top: 8px; resize: vertical; }
 .uniformChoice { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; font-weight: 700; }
-.uniformChoice select { flex: 1; min-width: 0; padding: 4px 8px; border: 1px solid #e0e5e9; border-radius: 7px; }
+.uniformChoice > span { flex: none; }
 .ctpRadios, .roleToggle, .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .ctpRadios button, .roleToggle button {
   display: grid;

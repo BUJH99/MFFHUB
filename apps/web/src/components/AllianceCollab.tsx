@@ -1,5 +1,6 @@
 'use client';
 
+import { CardSelect } from '@/components/ui/CardSelect';
 import Image from '@/components/ui/MffImage';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, ArrowRight, Check, ChevronDown, Database, FilePen, History, Inbox, Search, Send, Sparkles, Undo2, UsersRound, X } from 'lucide-react';
@@ -189,14 +190,12 @@ export function AllianceRequestWorkspace({ content, baseCalendar, teamKind, onTe
           {!candidates.length ? <li className={styles.empty}>검색 결과 없음</li> : null}
         </ul>
         {current && currentUniforms.length > 0 && (currentUniforms.length > 1 || currentUniforms[0].portraitId !== current.appearanceId)
-          ? <label className={styles.uniformChoice}>유니폼
-            <select value={current.appearanceId ?? ''} onChange={(event) => {
-              const appearance = currentUniforms.find((entry) => entry.portraitId === event.target.value);
-              if (appearance) update(allianceMemberPayload({ ...applyUniformToMember(current, appearance), ctp: current.ctp }, role));
-            }}>
-              {!currentUniforms.some((entry) => entry.portraitId === current.appearanceId) ? <option value={current.appearanceId ?? ''}>{current.uniformName ?? '현재 유니폼'}</option> : null}
-              {currentUniforms.map((entry) => <option key={entry.portraitId} value={entry.portraitId}>{entry.name}</option>)}
-            </select></label> : null}
+          ? <div className={styles.uniformChoice}><span>유니폼</span>
+            <CardSelect variant="box" label="유니폼" value={current.appearanceId ?? ''} placeholder={current.uniformName ?? '현재 유니폼'}
+              options={currentUniforms.map((entry) => ({ value: entry.portraitId ?? '', label: entry.name }))} onChange={(value) => {
+                const appearance = currentUniforms.find((entry) => (entry.portraitId ?? '') === value);
+                if (appearance) update(allianceMemberPayload({ ...applyUniformToMember(current, appearance), ctp: current.ctp }, role));
+              }} /></div> : null}
         <div className={styles.panelRow}>
           <div className={styles.ctpRadios} role="radiogroup" aria-label="CTP">
             {[...ctpChoices.map((ctp) => ({ id: ctp.id, value: ctp.name, label: ctp.koreanName })), { id: allianceNoCtpId, value: allianceNoCtpId, label: 'CTP 없음' }].map((option) => <button key={option.id} type="button" role="radio" aria-checked={currentCtpId === option.id} disabled={!current} aria-label={option.label} title={option.label} onClick={() => pickCtp(option.value)}><CtpIcon ctp={option.value} size={22} /></button>)}

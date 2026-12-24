@@ -3,6 +3,8 @@ export type CardSelectOption = {
   label: string;
   meta?: string;
   description?: string;
+  /** Heading shown above the first option of each run with the same group. */
+  group?: string;
   color?: 'blue' | 'red' | 'green';
   iconSrc?: string;
   trailingIcons?: ReadonlyArray<{ src: string; label: string }>;

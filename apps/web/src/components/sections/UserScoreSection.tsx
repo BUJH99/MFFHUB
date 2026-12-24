@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ArrowDownToLine, ChevronLeft, ChevronRight, FilePenLine, MessageSquareText, RefreshCw, Search, Trophy, X } from 'lucide-react';
+import { CardSelect } from '@/components/ui/CardSelect';
 import Image from '@/components/ui/MffImage';
 import { getAccountScope, isCurrentAccountScope, accountStorage } from '@/lib/accountStorage';
 import { getKstDateKey, getRestrictionIcons } from '@/lib/allianceBattle';
@@ -282,7 +283,7 @@ export function UserScoreSection({ compareDate, onCompareHandled, onTeamApplied 
           <button type="button" className={styles.linkButton} disabled={Boolean(invalidRange)} onClick={() => importRecords()}><ArrowDownToLine size={15} aria-hidden="true" />내 기록 불러오기</button>
           <button type="button" className={styles.ghostIcon} onClick={data.refresh} disabled={data.loading} aria-label="랭킹 새로고침" title="새로고침"><RefreshCw size={15} aria-hidden="true" /></button>
         </div>
-        {view === 'condition' ? <label className={styles.conditionSelect}><span>같은 조건의 개인 최고점</span><select aria-label="랭킹 참가 조건" value={selectedConditionKey} onChange={(event) => { setConditionKey(event.target.value); setPage(1); }}>{conditionOptions.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label> : null}
+        {view === 'condition' ? <div className={styles.conditionSelect}><span>같은 조건의 개인 최고점</span><CardSelect variant="box" label="랭킹 참가 조건" placeholder="조건 없음" value={selectedConditionKey ?? ''} options={conditionOptions.map((item) => ({ value: item.value, label: item.label }))} onChange={(value) => { setConditionKey(value); setPage(1); }} /></div> : null}
         <div className={styles.rankingBody} data-detail={dayLayout && Boolean(activeDetail) || undefined}>
         <div className={styles.rankingRows}>
         {data.error ? <p role="alert" className={styles.error}>{friendlyError(data.error)}<button type="button" onClick={data.refresh}>다시 시도</button></p> : null}

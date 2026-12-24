@@ -104,7 +104,7 @@ export function EmblemInventorySection() {
         { label: '패시브 레벨', value: count(summary.totalPassiveLevel), suffix: `/ ${summary.maxPassiveLevel}`, testId: 'emblem-passive-total' },
       ]} />
     <Totals title="적용 효과" picked={lit} onPick={setLit} groups={[{ label: '공격', items: totalsOf(effects.offensive) }, { label: '방어', items: totalsOf(effects.defensive) }]}
-      action={<span className={styles.contentSelect}><CardSelect variant="quality" label="적용 콘텐츠" value={content} options={contentOptions} menuMinWidth={180} onChange={(value) => { setLit(null); setContent(value as EmblemContent); }} /></span>} />
+      action={<span className={styles.contentSelect}><CardSelect variant="box" label="적용 콘텐츠" value={content} options={contentOptions} menuMinWidth={180} onChange={(value) => { setLit(null); setContent(value as EmblemContent); }} /></span>} />
     {saveError ? <p className={accountPage.error} role="alert">엠블럼 레벨 저장 실패 · 다시 시도</p> : null}
     <InventoryGallery label="엠블럼" open={open} onClose={() => setOpen(false)} empty={!shown.length} detailTitleId="emblem-detail-title"
       tools={<><SearchBox value={query} label="엠블럼 검색" placeholder="이름 · 효과 · 콘텐츠 검색" onChange={filterBy(setQuery)} />

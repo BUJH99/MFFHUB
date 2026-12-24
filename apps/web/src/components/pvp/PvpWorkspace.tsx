@@ -43,7 +43,7 @@ export function PvpHeader({ mode, detail, tier, ready = true, onTierChange, scor
   return <header className={styles.head}>
     <h1><i aria-hidden="true"><Icon size={22} /></i><span>{mode}{detail}</span></h1>
     <dl>
-      <div className={styles.tier}><dt>티어</dt><dd><CardSelect label="티어" value={tier} options={ready ? tierOptions : disabledTierOptions} variant="quality" onChange={(value) => {
+      <div className={styles.tier}><dt>티어</dt><dd><CardSelect label="티어" value={tier} options={ready ? tierOptions : disabledTierOptions} variant="box" onChange={(value) => {
         const next = pvpTiers.find((item) => item.id === value);
         if (next) onTierChange(next.id);
       }} /></dd></div>

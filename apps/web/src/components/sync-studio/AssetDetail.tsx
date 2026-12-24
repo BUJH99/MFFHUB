@@ -101,7 +101,7 @@ export function AssetDetail({ asset, client, library, sheetSource, locked, dialo
         suggestedSource={asset.sheet ? undefined : promotion ? promotion.replacesSource : asset.sourceKey} onApplied={(key) => onApplied(asset, key)} /> : null}
       <form id={formId} className={styles.fields} onSubmit={(event) => void editor.submit(event)}>
         <label><span>이름</span><input required maxLength={STUDIO_ASSET_TITLE_MAX_LENGTH} value={editor.title} disabled={off} onChange={(event) => editor.setTitle(event.target.value)} /></label>
-        <div><span>분류</span>{client ? <CardSelect label="분류" variant="filter" value={editor.category} options={categoryOptions} portalContainer={dialogRef} onChange={(value) => { if (!off) editor.setCategory(value as UnifiedAssetCategory); }} /> : <b>{CATEGORY_LABELS[asset.category]}</b>}</div>
+        <div><span>분류</span>{client ? <CardSelect label="분류" variant="box" value={editor.category} options={categoryOptions} portalContainer={dialogRef} onChange={(value) => { if (!off) editor.setCategory(value as UnifiedAssetCategory); }} /> : <b>{CATEGORY_LABELS[asset.category]}</b>}</div>
         {client || sides ? <div><span>사진</span><span className={styles.photo}>
           {client ? <label data-off={off || undefined}><ImageUp size={16} aria-hidden="true" />바꾸기<input type="file" accept={IMAGE_ACCEPT} disabled={off} onChange={(event) => { editor.pickImage(event.target.files?.[0]); event.target.value = ''; }} /></label> : null}
           {sides && !differs ? <button type="button" aria-pressed={comparing} disabled={editor.hasFile} onClick={() => setComparing(!comparing)}>원본 비교</button> : null}
@@ -150,7 +150,7 @@ export function AssetCreate({ client, category, locked, dialogRef, onBusy, onClo
         {editor.filePreview ? <Thumb eager label={editor.title} src={editor.filePreview} /> : <><ImageUp size={26} aria-hidden="true" /><b>사진 선택 · 끌어다 놓기</b><small>PNG · JPEG · WebP · 8MB 이하</small></>}
         <input type="file" aria-label="사진 선택" accept={IMAGE_ACCEPT} disabled={off} onChange={(event) => { editor.pickImage(event.target.files?.[0]); event.target.value = ''; }} /></label>
       <label><span>이름</span><input required maxLength={STUDIO_ASSET_TITLE_MAX_LENGTH} value={editor.title} disabled={off} onChange={(event) => editor.setTitle(event.target.value)} /></label>
-      <div><span>분류</span><CardSelect label="분류" variant="filter" value={editor.category} options={categoryOptions} portalContainer={dialogRef} onChange={(value) => { if (!off) editor.setCategory(value as UnifiedAssetCategory); }} /></div>
+      <div><span>분류</span><CardSelect label="분류" variant="box" value={editor.category} options={categoryOptions} portalContainer={dialogRef} onChange={(value) => { if (!off) editor.setCategory(value as UnifiedAssetCategory); }} /></div>
     </form></div>
     <Footer editor={editor} formId={formId} onCancel={onClose} submit="추가" />
   </>;

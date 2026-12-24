@@ -170,7 +170,7 @@ export default function AssetsTab({ client, library, busy, sheetSource, state, o
           <span className={styles.sources}><Segment label="출처" value={source} options={sourceOptions} onChange={setSource} /></span>
           <button type="button" className={styles.toggle} aria-pressed={highRes} onClick={() => setHighRes(!highRes)}>256px 이상</button>
           {client ? <button type="button" className={styles.toggle} aria-pressed={picking} disabled={working} onClick={() => { setPicking(!picking); setPicked(new Set()); setErrors([]); }}><CheckSquare size={15} aria-hidden="true" />선택</button> : null}
-          <span className={styles.sort}><CardSelect label="정렬" variant="filter" value={sort} options={sortOptions} onChange={(value) => setSort(value as AssetSortKey)} /></span>
+          <span className={styles.sort}><CardSelect label="정렬" variant="box" value={sort} options={sortOptions} onChange={(value) => setSort(value as AssetSortKey)} /></span>
           <Segment label="보기" value={view} onChange={setView} options={[['grid', <LayoutGrid key="grid" size={16} aria-hidden="true" />, '격자'], ['list', <List key="list" size={17} aria-hidden="true" />, '목록']]} />
         </div>
         {subcategories?.length ? <div className={styles.subcategories} role="group" aria-label="세부 분류">
@@ -190,7 +190,7 @@ export default function AssetsTab({ client, library, busy, sheetSource, state, o
           {duplicate ? <p role="alert">같은 앱 이미지를 교체하는 항목 중복 · 대상마다 하나만 선택</p> : null}
           {errors.length ? <ul role="alert">{errors.map((line, index) => <li key={index}>{line}</li>)}</ul> : null}
           <b>{number(picked.size)}개</b>
-          <CardSelect label="옮길 분류" variant="filter" value="" options={[{ value: '', label: '분류 옮기기' }, ...categoryOptions]} onChange={(to) => { if (to) void move([...picked], to as UnifiedAssetCategory); }} />
+          <CardSelect label="옮길 분류" variant="box" value="" options={[{ value: '', label: '분류 옮기기' }, ...categoryOptions]} onChange={(to) => { if (to) void move([...picked], to as UnifiedAssetCategory); }} />
           <button type="button" className={styles.primary} disabled={locked || !ready.length || duplicate} onClick={() => void applyPicked()}>{working ? '처리 중' : `앱에 적용${ready.length && ready.length !== picked.size ? ` ${number(ready.length)}` : ''}`}</button>
           <button type="button" className={styles.clear} aria-label="선택 해제" title="선택 해제" disabled={working} onClick={() => { setPicked(new Set()); setErrors([]); }}><X size={18} aria-hidden="true" /></button>
         </div> : null}

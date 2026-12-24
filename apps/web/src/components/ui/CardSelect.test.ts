@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { filterCardSelectOptions, findCardSelectTypeahead, getCardMenuPosition, nextCardSelectIndex, type CardSelectOption } from '../../lib/cardSelectMenu';
@@ -93,7 +93,7 @@ describe('CardSelect integration contract', () => {
   });
 
   it('keeps full option labels visible and uses configured accent tokens', () => {
-    const triggerLabel = css.slice(css.indexOf('.triggerLabel {'), css.indexOf('.triggerChevron {'));
+    const triggerLabel = css.slice(css.indexOf('\n.triggerLabel {'), css.indexOf('\n.triggerChevron {'));
     expect(triggerLabel).toContain('white-space: normal');
     expect(triggerLabel).toContain('word-break: keep-all');
     expect(triggerLabel).not.toContain('ellipsis');
@@ -120,5 +120,16 @@ describe('CardSelect integration contract', () => {
     expect(source).toContain("event.key === 'Tab'");
     expect(source).toContain("event.key === 'Escape'");
     expect(source).toContain('if (option.disabled) return');
+  });
+
+  it('opens inside the surrounding modal dialog when no container is given', () => {
+    expect(source).toContain("portalContainer?.current ?? triggerRef.current?.closest('dialog') ?? document.body");
+  });
+
+  it('is the only dropdown: no component falls back to a native select', () => {
+    const root = fileURLToPath(new URL('../../', import.meta.url));
+    const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.tsx') && !file.includes('.test.'));
+    expect(files.length).toBeGreaterThan(50);
+    expect(files.filter((file) => /<select[\s>]/.test(readFileSync(`${root}/${file}`, 'utf8')))).toEqual([]);
   });
 });

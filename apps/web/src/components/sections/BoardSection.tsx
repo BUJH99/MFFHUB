@@ -3,6 +3,7 @@
 import { getAccountScope, hasScopedAccountValue, isCurrentAccountScope, subscribeAccountData } from '@/lib/accountStorage';
 import { getScopedAccessToken } from '@/lib/personalDataScope';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { CardSelect } from '@/components/ui/CardSelect';
 import { ArrowLeft, ChevronLeft, ChevronRight, Inbox, PenLine, Pin, Search, Trash2, UserRound, X } from 'lucide-react';
 import { readAppProfile, type AppProfile } from '@/lib/auth';
 import { hasSupabaseConfig, supabase } from '@/lib/supabase';
@@ -41,7 +42,7 @@ function Composer({ category, title, body, busy, status, onCategory, onTitle, on
     <div className={styles.dialogHeading}><h2 id="board-compose-heading">글쓰기</h2><button type="button" aria-label="글쓰기 닫기" disabled={busy} onClick={onClose}><X size={20} aria-hidden="true" /></button></div>
     {!hasSupabaseConfig ? <p className={styles.localNote}>이 브라우저에만 저장</p> : null}
     <form onSubmit={(event) => { event.preventDefault(); onSubmit(); }}>
-      <label>분류<select value={category} onChange={(event) => onCategory(normalizeCategory(event.currentTarget.value))} disabled={busy}>{categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+      <div className={styles.composerField}><span>분류</span><CardSelect variant="box" label="분류" value={category} disabled={busy} options={categories.map((item) => ({ value: item.value, label: item.label }))} onChange={(value) => onCategory(normalizeCategory(value))} /></div>
       <label>제목<input id="board-post-title" value={title} maxLength={120} onChange={(event) => onTitle(event.currentTarget.value)} disabled={busy} required /></label>
       <label>내용<textarea value={body} maxLength={10000} onChange={(event) => onBody(event.currentTarget.value)} disabled={busy} required /></label>
       {status ? <p role="status" className={styles.formStatus}>{status}</p> : null}

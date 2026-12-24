@@ -22,7 +22,7 @@ export function ContentAdminOverview() {
       <div className="flex max-w-full items-center gap-2.5">
         <span aria-hidden="true" className="shrink-0 whitespace-nowrap text-sm font-medium text-slate-600">관리할 자료</span>
         <div className="w-[10.25rem] min-w-0 [&>button]:min-h-10 [&>button]:rounded-lg [&>button]:px-2.5 [&>button]:text-sm [&>button]:font-semibold">
-          <CardSelect label="관리할 자료" variant="filter" value={documentId} options={workspace.saving ? disabledDocumentOptions : documentOptions}
+          <CardSelect label="관리할 자료" variant="box" value={documentId} options={workspace.saving ? disabledDocumentOptions : documentOptions}
             menuClassName="[&_[role=option]]:gap-1.5 [&_[role=option]]:whitespace-nowrap [&_[role=option]]:px-2"
             onChange={(value) => setDocumentId(value as ContentDocumentId)} />
         </div>

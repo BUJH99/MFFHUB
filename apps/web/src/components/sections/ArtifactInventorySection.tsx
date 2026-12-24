@@ -141,7 +141,7 @@ export function ArtifactInventorySection() {
     <InventoryGallery label="아티팩트" open={open} onClose={() => setOpen(false)} empty={!shown.length} detailTitleId="artifact-detail-title"
       tools={<><SearchBox value={query} label="캐릭터·아티팩트 검색" placeholder="캐릭터 · 아티팩트 검색" onChange={filterBy(setQuery)} />
         <Segment label="보유" value={ownership} options={ownershipOptions} onChange={filterBy(setOwnership)} />
-        <span className={styles.content}><CardSelect variant="quality" label="컨텐츠 주자 필터" value={runner} options={runnerOptions} menuMinWidth={170} onChange={filterBy(setRunner)} /></span>
+        <span className={styles.content}><CardSelect variant="box" label="컨텐츠 주자 필터" value={runner} options={runnerOptions} menuMinWidth={210} onChange={filterBy(setRunner)} /></span>
         <span className={styles.kinds} role="group" aria-label="분류">{artifactCategories.map(({ value, label }) => <button key={value} type="button" aria-pressed={category === value} onClick={() => filterBy(setCategory)(category === value ? null : value)}><Kind category={value} />{label}</button>)}</span></>}
       detail={<><InventoryHero src={selected.artifact.imageUrl} owned={status === 'owned'} className={styles.hero} data-category={selected.category}><span className={styles.heroKind}><Kind category={selected.category} size={16} />{kindLabels.get(selected.category)}</span></InventoryHero>
         <InventoryTitle id="artifact-detail-title" name={selected.character.name}>{selected.artifact.name}</InventoryTitle>

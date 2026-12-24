@@ -153,7 +153,7 @@ export function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor
                 }} />
               <div className={styles.detailTierControls}>
                 <div className={styles.toolbarFilter}>
-                  <CardSelect label="캐릭터 티어" value={entry.tier} options={tierOptions} variant="quality" portalContainer={dialogRef}
+                  <CardSelect label="캐릭터 티어" value={entry.tier} options={tierOptions} variant="box" portalContainer={dialogRef}
                     onChange={(value) => onTier(entry.key, value)} renderOptionIcon={tierFilterIcon} />
                 </div>
                 <button type="button" className={styles.detailReset} disabled={!onReset} onClick={onReset}

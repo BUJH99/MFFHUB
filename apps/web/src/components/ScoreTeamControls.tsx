@@ -1,5 +1,6 @@
 'use client';
 
+import { CardSelect } from '@/components/ui/CardSelect';
 import Image from '@/components/ui/MffImage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { koreanCharacterNames } from '@mff-data-hub/data';
@@ -132,7 +133,8 @@ export function ScoreTeamControls({ date, content, snapshot, characterIds = [], 
       {([{ id: 'soloDeal', label: '솔딜' }, { id: 'tagPlay', label: '태그' }, { id: 'custom', label: '커스텀' }] as const).map((item) => <button key={item.id} type="button" disabled={disabled || busy} aria-pressed={kind === item.id} onClick={() => { setKind(item.id); if (item.id === 'custom') setEditing(true); }}>{item.label}</button>)}
     </div>
     <div className={styles.actions}>
-      <select aria-label={`${content} 추천 조합 출처`} value={source} onChange={(event) => setSource(event.target.value as typeof source)} disabled={disabled || busy || kind === 'custom'}><option value="published">공용 추천</option><option value="personal">나의 조합</option></select>
+      <span className={styles.sourceSelect}><CardSelect variant="box" label={`${content} 추천 조합 출처`} value={source} disabled={disabled || busy || kind === 'custom'} menuMinWidth={150}
+        options={[{ value: 'published', label: '공용 추천' }, { value: 'personal', label: '나의 조합' }]} onChange={(value) => setSource(value as typeof source)} /></span>
       <button type="button" disabled={disabled || busy} onClick={() => void load()}>{kind === 'custom' ? <SlidersHorizontal size={14} /> : <RefreshCw size={14} />}{busy ? '불러오는 중…' : kind === 'custom' ? '조합 직접 편집' : '추천 조합 불러오기'}</button>
     </div>
     <ScoreTeamPreview snapshot={displaySnapshot} compact={compact} onEdit={!disabled && !busy ? () => setEditing(true) : undefined} />

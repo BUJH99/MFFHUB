@@ -3,8 +3,8 @@
 .kind button { min-height: 33px; font-size: 12px; font-weight: 650; border-radius: 4px; color: #66758a; }
 .kind button[aria-pressed=true] { background: var(--mff-accent,#08694c); color: white; }
 .actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 10px; }
-.actions select { min-width: 0; max-width: 110px; height: 32px; padding: 0 5px; color: #69768a; border: 1px solid #e4e9ed; border-radius: 4px; background: white; font-size: 11px; }
-.actions button { display: flex; gap: 4px; align-items: center; min-height: 32px; font-size: 12px; font-weight: 600; color: var(--mff-accent,#08694c); }
+.sourceSelect { width: 118px; min-width: 0; }
+.actions > button { display: flex; gap: 4px; align-items: center; min-height: 32px; font-size: 12px; font-weight: 600; color: var(--mff-accent,#08694c); }
 .team { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
 .member { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .portrait { display: grid; place-items: center; width: 100%; aspect-ratio: 1; max-width: 86px; background: #f3f6f8; border-radius: 7px; overflow: hidden; border: 1px solid #e7ebee; }
@@ -22,11 +22,11 @@
 .conditions > span { display: inline-flex; align-items: center; gap: 3px; }.conditions img { height: 18px; width: 18px; object-fit: contain; background: transparent; }
 .conditions .cancels { padding-left: 6px; border-left: 1px solid #dfe5e9; gap: 2px; }.unavailable { color: #8a94a4; font-size: 11px; }
 .error { color: #b43d45; font-size: 12px; line-height: 1.5; margin-top: 7px; }
-.controls button:disabled, .controls select:disabled { opacity: .45; cursor: not-allowed; }
-.controls button:focus-visible, .controls select:focus-visible { outline: 2px solid #168468; outline-offset: 2px; }
+.controls button:disabled { opacity: .45; cursor: not-allowed; }
+.controls button:focus-visible { outline: 2px solid #168468; outline-offset: 2px; }
 .team[data-compact=true] .portrait { max-width: 52px; }.team[data-compact=true] .role { display: none; }.team[data-compact=true] .member strong { font-size: 10px; }
 .controls[data-compact=true] .kind button { min-height: 28px; font-size: 11px; }.controls[data-compact=true] .actions { margin-block: 5px; }.controls[data-compact=true] .emptyTeam { padding-block: 12px; }
-@media(max-width:600px) { .kind button,.actions button { min-height: 40px; }.actions select { height: 38px; }.controls[data-compact=true] .kind button { min-height: 36px; }.conditions { font-size: 12px; } }
+@media(max-width:600px) { .kind button,.actions > button { min-height: 40px; }.controls[data-compact=true] .kind button { min-height: 36px; }.conditions { font-size: 12px; } }
 
 /* compact record slots (my-record mockup) */
 .slots { --accent: var(--mff-accent, #08694c); position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -39,10 +39,11 @@
 .loadButton { display: inline-flex; align-items: center; justify-content: center; gap: 5px; width: 36px; height: 36px; padding: 0; border: 1px solid #e0e5e9; border-radius: 10px; background: #fff; color: var(--accent); font-size: 13px; font-weight: 800; cursor: pointer; }
 .loadButton:hover:not(:disabled), .loadButton[aria-expanded='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, #fff); }
 .loadText { display: none; }
-.loadMenu { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; display: grid; min-width: 150px; padding: 5px; border: 1px solid #e0e5e9; border-radius: 10px; background: #fff; box-shadow: 0 12px 32px rgb(20 25 31 / 14%); }
-.loadMenu button { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border-radius: 7px; color: #14191f; font-size: 13px; font-weight: 700; text-align: left; white-space: nowrap; cursor: pointer; }
-.loadMenu button:hover { background: #f2f5f7; color: var(--accent); }
-.loadMenu button:last-child { margin-top: 3px; border-top: 1px solid #eef1f4; border-radius: 0 0 7px 7px; color: #5f6b78; }
+.loadMenu { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; display: grid; gap: 2px; min-width: 150px; padding: 6px; border: 1px solid var(--mff-menu-line); border-radius: var(--mff-menu-radius); background: #fff; box-shadow: var(--mff-menu-shadow); }
+.loadMenu button { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: var(--mff-menu-item-radius); color: #2b3540; font-size: 13px; font-weight: 650; text-align: left; white-space: nowrap; cursor: pointer; }
+.loadMenu button:hover { background: #f2f5f7; }
+.loadMenu button:last-child { position: relative; margin-top: 7px; color: #5f6b78; }
+.loadMenu button:last-child::before { position: absolute; inset: -5px 4px auto; height: 1px; background: #eef1f4; content: ''; }
 .slotError { flex-basis: 100%; margin: 2px 0 0; color: #be123c; font-size: 12px; font-weight: 650; }
 .spin { animation: slotSpin 1s linear infinite; }
 @keyframes slotSpin { to { transform: rotate(360deg); } }

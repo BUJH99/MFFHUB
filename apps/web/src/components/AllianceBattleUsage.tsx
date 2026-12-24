@@ -209,7 +209,7 @@ export function AllianceBattleUsage({ content, today, entities, mode, stored, te
         <h2>사용 순위</h2>
         {onTeamKindChange ? <div className={styles.segment} role="group" aria-label="조합 방식">{(['tagPlay', 'soloDeal'] as const).map((kind) => <button type="button" key={kind} data-testid={`alliance-usage-team-${kind}`} aria-pressed={teamKind === kind} onClick={() => onTeamKindChange(kind)}>{usageTeamLabels[kind]}</button>)}</div> : null}
         <div className={styles.segment} role="group" aria-label="집계 범위">{(['all', 'ABX', 'ABL'] as const).map((value) => <button type="button" key={value} aria-pressed={effectiveScope === value} disabled={value !== content && !companion} title={value !== content && !companion ? `${companionContent} 불러오는 중` : undefined} onClick={() => setScope(value)}>{value === 'all' ? '전체' : value}</button>)}</div>
-        <div className={styles.filterControl}><CardSelect label="타입 필터" value={type} options={typeOptions} onChange={(value) => setType(value as typeof type)} variant="quality" /></div>
+        <div className={styles.filterControl}><CardSelect label="타입 필터" value={type} options={typeOptions} onChange={(value) => setType(value as typeof type)} variant="box" /></div>
         <button type="button" role="switch" aria-checked={showPartners} className={styles.switch} title="같은 팀에 쓰인 캐릭터와 횟수" onClick={() => setShowPartners((value) => !value)}><span aria-hidden="true" />조합</button>
         <div className={styles.searchActions}>
           {query || type !== 'all' || equipment !== 'all' ? <button type="button" className={styles.reset} onClick={reset}>초기화</button> : null}

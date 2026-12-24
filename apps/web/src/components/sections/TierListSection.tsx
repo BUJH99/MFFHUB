@@ -43,7 +43,7 @@ import { CollaborationManager } from '@/components/CollaborationManager';
 import { diffContentEntities, readContent, releaseEntities } from '@/lib/collaboration';
 import { appliedTierRequests, tierReleaseChanges } from '@/lib/tierReleaseChanges';
 import { isMyCharacterOwned, readStoredMyBuilds } from '@/lib/myCharacterBuild';
-import { type CardSelectOption } from '@/components/ui/CardSelect';
+import { CardSelect, type CardSelectOption } from '@/components/ui/CardSelect';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { applyTierEditorState, createTierEntry, createTierSeed, hideLegacySupportTier, resetTierEntry, tierEntitiesToRows, tierEntityChanges, tierStateFromEntities, validateTierEntities, withSupportTierGroups } from '@/lib/collabTier';
 import type { ContentEntity, ContentMode } from '@/lib/collaborationTypes';
@@ -90,6 +90,7 @@ type BoardSegment = { column: TierBoardColumn; entries: EditableTierEntry[] };
 type BoardCell = { tier: string; context?: 'PVE' | 'PVP' | 'shared'; segments: BoardSegment[] };
 type BoardRow = { id: string; title: string; cells: BoardCell[] };
 
+const newCharacterOptions = catalogCharacters.map((character) => ({ value: character.id, label: character.name }));
 const tierModeOptions = [{ value: 'pve', label: 'PVE' }, { value: 'pvp', label: 'PVP' }, { value: 'support', label: 'Support' }] as const;
 const tierViewOptions = [{ value: 'all', label: '통합' }, { value: 'type', label: '타입별' }] as const;
 const columnEntries = (row: FilteredTierRow, column: TierBoardColumn) => column === 'all' ? row.entries : row.entriesByType[column];
@@ -695,9 +696,10 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
           <button type="button" onClick={addTier} disabled={!newTierTitle.trim() || rows.some((row) => (row.title ?? row.tier) === newTierTitle.trim())} className="min-h-10 rounded border border-emerald-700 px-3 text-emerald-800 disabled:opacity-40">티어 추가</button>
         </div> : null}
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <select aria-label="추가할 캐릭터" value={newCharacterId} onChange={(event) => { setNewCharacterId(event.target.value); setNewAppearanceId(''); }} className="min-h-10 max-w-full rounded border border-slate-300 px-2"><option value="">캐릭터 선택</option>{catalogCharacters.map((character) => <option key={character.id} value={character.id}>{character.name}</option>)}</select>
-          <select aria-label="추가할 유니폼" value={newAppearanceId} onChange={(event) => setNewAppearanceId(event.target.value)} disabled={!newCharacter} className="min-h-10 max-w-full rounded border border-slate-300 px-2"><option value="">유니폼 선택</option>{newCharacter?.uniforms.filter((uniform) => uniform.portraitId).map((uniform) => <option key={uniform.portraitId} value={uniform.portraitId}>{uniform.name}</option>)}</select>
-          <select aria-label="추가할 티어" value={resolvedNewEntryTier} onChange={(event) => setNewEntryTier(event.target.value)} className="min-h-10 rounded border border-slate-300 px-2">{rows.map((row) => <option key={row.tier} value={row.tier}>{row.title ?? row.tier}</option>)}</select>
+          <span className={styles.newEntrySelect}><CardSelect variant="box" searchable label="추가할 캐릭터" placeholder="캐릭터 선택" value={newCharacterId} options={newCharacterOptions} onChange={(value) => { setNewCharacterId(value); setNewAppearanceId(''); }} /></span>
+          <span className={styles.newEntrySelect}><CardSelect variant="box" label="추가할 유니폼" placeholder="유니폼 선택" value={newAppearanceId} onChange={setNewAppearanceId}
+            options={newCharacter?.uniforms.flatMap((uniform) => uniform.portraitId ? [{ value: uniform.portraitId, label: uniform.name }] : []) ?? []} /></span>
+          <span className={styles.newEntrySelect} data-short><CardSelect variant="box" label="추가할 티어" value={resolvedNewEntryTier} options={rows.map((row) => ({ value: row.tier, label: row.title ?? row.tier }))} onChange={setNewEntryTier} /></span>
           <button type="button" onClick={addEntry} disabled={!newCharacterId || !newAppearanceId || !rows.length} className="min-h-10 rounded bg-emerald-800 px-3 text-white disabled:opacity-40">캐릭터 추가</button>
         </div>
       </details> : null}

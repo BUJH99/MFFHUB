@@ -188,7 +188,7 @@ function EditorPopover({ boardRef, ...props }: EditorCardProps & { boardRef: Ref
 
   useEffect(() => {
     const pressOutside = (event: PointerEvent) => {
-      if (event.target instanceof Element && !boxRef.current?.contains(event.target) && !event.target.closest('[data-cell], [data-ledger-status]')) onClose();
+      if (event.target instanceof Element && !boxRef.current?.contains(event.target) && !event.target.closest('[data-cell], [data-ledger-status], [data-card-select-menu]')) onClose();
     };
     const pressEscape = (event: KeyboardEvent) => { if (event.key === 'Escape' && !document.querySelector('dialog[open]')) onClose(true); };
     document.addEventListener('pointerdown', pressOutside);

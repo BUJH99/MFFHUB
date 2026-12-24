@@ -146,8 +146,8 @@
 .dialogHeading > button:hover { background: var(--soft); }
 .localNote { margin-bottom: 12px; }
 .composer form { display: grid; gap: 12px; }
-.composer label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 670; }
-.composer :is(input, textarea, select) { width: 100%; padding: 8px 10px; border: 1px solid var(--line); color: #172436; font: inherit; font-weight: 500; }
+.composer :is(label, .composerField) { display: grid; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 670; }
+.composer :is(input, textarea) { width: 100%; padding: 8px 11px; border: 1px solid var(--line); border-radius: 9px; color: #172436; font: inherit; font-weight: 500; }
 .composer textarea { min-height: 138px; height: 155px; resize: vertical; line-height: 1.65; }
 .dialogActions { display: flex; justify-content: flex-end; gap: 7px; }
 .formStatus { color: #8e3342; font-size: 13px; }

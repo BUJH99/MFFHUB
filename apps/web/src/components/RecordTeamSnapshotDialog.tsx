@@ -2,7 +2,8 @@
 
 import { useId, useState, type ReactNode } from 'react';
 import { catalogCharacters, type CatalogUniform } from '@mff-data-hub/data';
-import { ArrowLeftRight, Bookmark, Check, ChevronDown, ChevronRight, Crosshair, Download, Gem, Shield, Shirt, UserPlus, X } from 'lucide-react';
+import { ArrowLeftRight, Bookmark, Check, ChevronRight, Crosshair, Download, Gem, Shield, Shirt, UserPlus, X } from 'lucide-react';
+import { CardSelect } from '@/components/ui/CardSelect';
 import Image from '@/components/ui/MffImage';
 import { getAccountScope, isCurrentAccountScope } from '@/lib/accountStorage';
 import type { SheetMember } from '@/lib/allianceBattleSheet';
@@ -122,20 +123,10 @@ function RecordMemberCard({ member, index, busy, onOpen, onChange }: {
           </button>
         </div>
         <div className={styles.properties}>
-          <label className={styles.property} data-disabled={!member.ctpId}>
-            <Gem size={16} aria-hidden="true" /><ChevronDown size={14} aria-hidden="true" />
-            <select aria-label={`${index + 1}번 기록 장비 등급`} title="장비 등급" value={member.ctpGrade ?? 'normal'} disabled={!member.ctpId}
-              onChange={(event) => onChange({ ...member, ctpGrade: event.target.value as ScoreTeamMemberSnapshot['ctpGrade'] })}>
-              {Object.entries(ctpGradeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
-          </label>
-          <label className={styles.property}>
-            <RoleIcon size={16} aria-hidden="true" /><ChevronDown size={14} aria-hidden="true" />
-            <select aria-label={`${index + 1}번 기록 역할`} title="역할" value={member.role ?? ''}
-              onChange={(event) => onChange({ ...member, role: event.target.value === 'dealer' || event.target.value === 'buffer' ? event.target.value : undefined })}>
-              <option value="">미기록</option><option value="dealer">딜러</option><option value="buffer">버퍼</option>
-            </select>
-          </label>
+          <CardSelect variant="box" label={`${index + 1}번 기록 장비 등급`} leadingIcon={<Gem size={16} aria-hidden="true" />} value={member.ctpGrade ?? 'normal'} disabled={!member.ctpId} menuMinWidth={150}
+            options={Object.entries(ctpGradeLabels).map(([value, label]) => ({ value, label }))} onChange={(value) => onChange({ ...member, ctpGrade: value as ScoreTeamMemberSnapshot['ctpGrade'] })} />
+          <CardSelect variant="box" label={`${index + 1}번 기록 역할`} leadingIcon={<RoleIcon size={16} aria-hidden="true" />} value={member.role ?? ''} menuMinWidth={150}
+            options={[{ value: '', label: '미기록' }, { value: 'dealer', label: '딜러' }, { value: 'buffer', label: '버퍼' }]} onChange={(value) => onChange({ ...member, role: value === 'dealer' || value === 'buffer' ? value : undefined })} />
         </div>
       </> : null}
     </fieldset>
