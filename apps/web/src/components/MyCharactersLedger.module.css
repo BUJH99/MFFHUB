@@ -111,9 +111,8 @@
 .uniformIcon img { width: 30px; height: 30px; border: 1.5px solid #fff; border-radius: 8px; object-fit: cover; background: #eef2f6; }
 .uniformIcon[data-owned='false'] img { filter: grayscale(1); opacity: .38; }
 .uniformIcon:hover img { filter: none; opacity: 1; }
-.uniformIcon[data-base] { margin-right: 8px; }
-.uniformIcon[data-base]:not(:last-child) { position: relative; }
-.uniformIcon[data-base]:not(:last-child)::before { position: absolute; top: 6px; right: -7px; width: 1px; height: 18px; background: #d5dbe1; content: ''; }
+.uniformIcon[data-last-owned] { position: relative; margin-right: 8px; }
+.uniformIcon[data-last-owned]::before { position: absolute; top: 6px; right: -7px; width: 1px; height: 18px; background: #d5dbe1; content: ''; }
 .uniformIcon[data-main] { position: relative; }
 .uniformIcon[data-main]::after { position: absolute; bottom: -6px; left: 50%; width: 14px; height: 3px; border-radius: 2px; background: var(--accent); content: ''; translate: -50%; }
 .moreUniforms { height: 30px; padding: 0 5px; color: var(--muted); font-size: 12px; font-weight: 750; }

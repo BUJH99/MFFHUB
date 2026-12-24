@@ -10,6 +10,7 @@ import { allianceNoCtpId } from '@/lib/collabAlliance';
 import { allianceUsageEquipmentIcon, allianceUsageEquipmentLabel } from '@/lib/allianceUsage';
 import { ctpDefinitions, parseCtpName } from '@/lib/ctpInventory';
 import { alliancePickerSlot, chooseAlliancePickerCharacter, createAllianceCharacterDraft, equipmentChangeLabel, filterAlliancePickerCharacters, getAlliancePickerMember, getAlliancePickerUniform, hasAlliancePickerChange, pickerCharacterKey, pickerUniformKey, type CharacterPickerUniforms } from '@/lib/allianceBattlePicker';
+import { newestUniformsFirst } from '@/lib/uniformRelease';
 import { isDialogBackdropClick, useModalDialog } from '@/lib/useModalDialog';
 import styles from './AllianceBattlePicker.module.css';
 
@@ -126,8 +127,8 @@ function CharacterPickerContent({ picker, options, onSelect, onSelectCharacterOn
               <div className={styles.uniformScroll} data-testid="alliance-battle-uniform-scroll">
                 <fieldset className={styles.uniformList}>
                   <legend className={styles.srOnly}>적용할 유니폼</legend>
-                  {uniforms.map((option, index) => {
-                    const uniformKey = pickerUniformKey(option, index);
+                  {newestUniformsFirst(uniforms).map((option) => {
+                    const uniformKey = pickerUniformKey(option, uniforms.indexOf(option));
                     const checked = draft.uniformKey === uniformKey;
                     return <label key={uniformKey} className={styles.uniformOption} data-selected={checked}>
                       <input className={styles.choiceInput} type="radio" name={`${groupId}-uniform`} value={uniformKey} checked={checked} aria-label={`${option.name} 유니폼 선택`} onChange={() => setDraft((previous) => ({ ...previous, uniformKey }))} />

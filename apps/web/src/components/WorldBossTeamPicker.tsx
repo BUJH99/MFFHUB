@@ -9,6 +9,7 @@ import { avatarTones, initialsAvatarUrl, portraitFallback } from '@/lib/imageFal
 import { getMffAttributeIcon } from '@/lib/mffAttributeIcons';
 import { getCharacterTraits } from '@/lib/myCharacterLedger';
 import { useModalDialog } from '@/lib/useModalDialog';
+import { newestUniformsFirst } from '@/lib/uniformRelease';
 import { teamEffectGroups, type TeamEffectGroup } from '@/lib/worldBossTeamEffects';
 import { WORLD_BOSS_TEAM_SIZE, type WorldBossStagePick } from '@/lib/worldBossTeams';
 import { getWorldBossName } from '@/lib/worldBossView';
@@ -106,7 +107,7 @@ function MemberDetail({ option, member, onUniform }: { option?: WorldBossPickerC
         <AbilityTraits icons={traits.abilities} className={styles.abilities} />
       </> : null}
     </div>
-    {option ? <div className={styles.uniforms} role="group" aria-label="유니폼">{option.uniforms.map((item, index) => <button key={`${index}:${item.name}`} type="button" aria-pressed={item === uniform} aria-label={item.name} title={item.name} onClick={() => onUniform(item)}>
+    {option ? <div className={styles.uniforms} role="group" aria-label="유니폼">{newestUniformsFirst(option.uniforms).map((item, index) => <button key={`${index}:${item.name}`} type="button" aria-pressed={item === uniform} aria-label={item.name} title={item.name} onClick={() => onUniform(item)}>
       <Image src={item.imageUrl ?? option.character.imageUrl} data-fallback={option.character.imageUrl} alt="" width={46} height={46} unoptimized onError={portraitFallback} />
     </button>)}</div> : null}
     <p className={styles.uniformName}>{member.uniformName}</p>

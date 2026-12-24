@@ -22,7 +22,7 @@ describe('personal character ledger', () => {
     const nameCells = [...html.matchAll(/data-cell="all".*?<\/button>/g)].map((match) => match[0]);
     expect(nameCells).toHaveLength(catalogCharacters.length);
     expect(nameCells.some((cell) => /천성 · |능력 · /.test(cell))).toBe(false);
-    // Every strip starts with the base uniform.
+    // Every strip shows the base uniform.
     expect(html.match(/data-base="true"/g)).toHaveLength(catalogCharacters.length);
   });
 

@@ -9,6 +9,7 @@ import { EffectIconReference } from '@/components/ui/EffectIconReference';
 import { catalogCharacters, getLatestUniform, uniformReleaseScore, type CatalogCharacter } from '@mff-data-hub/data';
 import { PageHero } from '@/components/ui/PageHero';
 import { filterIconGroups, normalizeAttributeKey, type FilterIconGroup, type MffAttributeIcon } from '@/lib/mffAttributeIcons';
+import { newestUniformsFirst } from '@/lib/uniformRelease';
 import { getCharacterTraits } from '@/lib/myCharacterLedger';
 import {
   catalogArtifactSkillLine, catalogEntryMatches, catalogPageNumbers,
@@ -287,7 +288,7 @@ export function CharacterCatalogRegister({ selectedId, onSelect, onSelectCatalog
             <InstinctTrait icon={instinct} className={styles.dbInstinct} />
             <span data-testid={`catalog-leader-${character.id}`}><RowEffects skills={uniformSkills(uniform).leader} target max={3} /></span>
             <span className={styles.dbUniforms} role="group" aria-label={`${character.name} 유니폼 ${character.uniforms.length}개`} data-testid={`catalog-uniforms-${character.id}`}>
-              {character.uniforms.map((entry, index) => <button key={`${index}:${entry.name}`} type="button" aria-pressed={index === uniformIndex} title={entry.baseCharacter ? `${entry.name} · 기본` : entry.name}
+              {newestUniformsFirst(character.uniforms.map((entry, index) => ({ ...entry, index }))).map(({ index, ...entry }) => <button key={`${index}:${entry.name}`} type="button" aria-pressed={index === uniformIndex} title={entry.baseCharacter ? `${entry.name} · 기본` : entry.name}
                 aria-label={`${character.name} ${entry.name}${entry.baseCharacter ? ' 기본 외형' : ''} 선택`} data-testid={`catalog-uniform-select-${character.id}-${index}`}
                 onClick={(event) => { event.stopPropagation(); selectUniform(character.id, index); }}>
                 <CatalogImage src={entry.imageUrl} fallbackSrc={character.imageUrl} alt="" size={26} />

@@ -47,7 +47,7 @@ const characterById = new Map(catalogCharacters.map((character) => [character.id
 const uniformTotal = catalogCharacters.reduce((sum, character) => sum + character.uniforms.filter((uniform) => !uniform.baseCharacter).length, 0);
 const noFilters = (): LedgerFilters => ({ scope: 'all', query: '', tier: 'all', type: 'all', gap: '', ctp: '', iso: '', traits: createEmptyFilters() });
 const undoVisibleMs = 8000;
-/** Uniform strip: 30px icons on a 34px step after the count and the base uniform's divider. */
+/** Uniform strip: 30px icons on a 34px step after the count and the divider behind the last owned one. */
 const uniformStep = 34;
 const uniformCountWidth = 58;
 const none = <em className={styles.none}>–</em>;
@@ -78,10 +78,11 @@ const LedgerRow = memo(function LedgerRow({ character, build, owned, openColumn,
   const ctpGrade = ctpGradeForValue(build.ctp);
   const uru = equippedUruCount(build);
   const iso = iso8SetOptionFor(build.iso8Set);
-  const uniforms = ledgerUniforms(character);
+  const uniforms = ledgerUniforms(character, build, owned);
   const uniformCount = uniforms.filter((item) => !item.baseCharacter).length;
   const uniformsOwned = owned ? ownedUniformCount(character, build) : 0;
   const shown = fitUniforms(uniforms, uniformFit, (item) => item.baseCharacter ? 3 : !owned ? 0 : item.index === mainIndex ? 2 : build.ownedUniforms[item.key] ? 1 : 0);
+  const isOwned = (item: (typeof uniforms)[number]) => owned && Boolean(item.baseCharacter || build.ownedUniforms[item.key]);
   const tierIcon = tierIconOptions.find((option) => option.value === build.tier)?.iconSrc;
   const cell = (column: LedgerColumn, value: string, children: ReactNode, wide = false) =>
     <button type="button" className={`${styles.cell} ${wide ? styles.wide : ''}`} data-cell={column} data-open={openColumn === column || undefined} aria-haspopup="dialog"
@@ -114,10 +115,11 @@ const LedgerRow = memo(function LedgerRow({ character, build, owned, openColumn,
     <div className={`${styles.uniformCell} ${styles.wide}`} data-open={openColumn === 'uniform' || undefined}>
       <button type="button" className={styles.uniformCount} data-cell="uniform" aria-haspopup="dialog" aria-label={`${character.name} 유니폼 편집 · ${uniformsOwned}/${uniformCount} 보유`} onClick={() => onOpen(character.id, 'uniform')}>{uniformCount ? <><b data-max={uniformsOwned === uniformCount || undefined}>{uniformsOwned}</b><small>/{uniformCount}</small></> : none}</button>
       {/* The icons are pointer shortcuts; the count button opens the same editor from the keyboard. */}
-      {shown.map((item) => {
-        const has = owned && Boolean(item.baseCharacter || build.ownedUniforms[item.key]);
+      {shown.map((item, position) => {
+        const has = isOwned(item);
+        const next = shown[position + 1];
         const rank = has && !item.baseCharacter ? highestUniformRank(build.uniformRanks[item.key]) : undefined;
-        return <button key={item.key} type="button" tabIndex={-1} aria-hidden="true" className={styles.uniformIcon} data-owned={has} data-main={(owned && item.index === mainIndex) || undefined} data-base={item.baseCharacter || undefined} style={rank ? { '--rank': rank.color } as CSSProperties : undefined} title={`${item.name}${item.baseCharacter ? ' · 기본' : ''} · ${has ? rank?.label ?? '보유' : '미보유'}`} onClick={() => onOpen(character.id, 'uniform', item.key)}><Image src={item.imageUrl ?? character.imageUrl} data-fallback={character.imageUrl} alt="" width={30} height={30} unoptimized onError={portraitFallback} /></button>;
+        return <button key={item.key} type="button" tabIndex={-1} aria-hidden="true" className={styles.uniformIcon} data-owned={has} data-main={(owned && item.index === mainIndex) || undefined} data-base={item.baseCharacter || undefined} data-last-owned={(has && next && !isOwned(next)) || undefined} style={rank ? { '--rank': rank.color } as CSSProperties : undefined} title={`${item.name}${item.baseCharacter ? ' · 기본' : ''} · ${has ? rank?.label ?? '보유' : '미보유'}`} onClick={() => onOpen(character.id, 'uniform', item.key)}><Image src={item.imageUrl ?? character.imageUrl} data-fallback={character.imageUrl} alt="" width={30} height={30} unoptimized onError={portraitFallback} /></button>;
       })}
       {uniforms.length > shown.length ? <button type="button" tabIndex={-1} aria-hidden="true" className={styles.moreUniforms} onClick={() => onOpen(character.id, 'uniform')}>+{uniforms.length - shown.length}</button> : null}
     </div>

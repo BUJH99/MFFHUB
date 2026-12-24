@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { catalogCharacters, getLatestUniform, thanosvibsAttributeIconUrl, type TierListCombatType, type TierListMode } from '@mff-data-hub/data';
 import { CardSelect, type CardSelectOption } from '@/components/ui/CardSelect';
 import { avatarTones, initialsAvatarFallback } from '@/lib/imageFallback';
+import { newestUniformsFirst } from '@/lib/uniformRelease';
 import { openOverlayFocus } from '@/lib/useModalDialog';
 import { ctpOptions, defaultGearForEntry, getGearOption, typeLabels, type EditableTierEntry, type EditableTierRow, type TierGearId } from '@/lib/tierListEditor';
 import styles from './TierListSection.module.css';
@@ -48,7 +49,7 @@ export function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor
   readOnly: boolean;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const uniforms = entry.character?.uniforms.filter((uniform) => uniform.portraitId) ?? [];
+  const uniforms = newestUniformsFirst(entry.character?.uniforms.filter((uniform) => uniform.portraitId) ?? []);
   const gear = getGearOption(gearId);
   const tierOptions = useMemo(() => tiers.map((tier) => ({ value: tier.tier, label: tier.title ?? tier.tier })), [tiers]);
   const characterOptions = useMemo<TierCharacterChoice[]>(() => {

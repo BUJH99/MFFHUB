@@ -25,6 +25,21 @@ export function uniformPrice(uniform?: Pick<CatalogUniform, 'acquisition' | 'bas
   return { price, season: season ? `${seasons[season]} 한정` : '' };
 }
 
-/** Newest uniform first, base appearance last. Catalog order is kept between equal dates. */
-export const newestUniformsFirst = <T extends Pick<CatalogUniform, 'release' | 'baseCharacter'>>(uniforms: readonly T[]) =>
-  [...uniforms].sort((a, b) => Number(Boolean(a.baseCharacter)) - Number(Boolean(b.baseCharacter)) || uniformRelease(b).time - uniformRelease(a).time);
+/** Pairs the game lists against the catalog dates or numbers: the key comes right before its value. */
+const inGameBefore: Record<string, string> = { thor5: 'thor6', yelenabelova2: 'yelenabelova1' };
+const portraitNumber = (portraitId?: string) => Number(/\d*$/.exec(portraitId ?? '')![0]);
+
+/**
+ * The in-game uniform order: newest first, the higher portrait number first on the same day, base appearance last.
+ * Display only. Saved builds are keyed by catalog index, so never reorder the catalog itself.
+ */
+export function newestUniformsFirst<T extends Pick<CatalogUniform, 'release' | 'baseCharacter' | 'portraitId'>>(uniforms: readonly T[]) {
+  const sorted = [...uniforms].sort((a, b) => Number(Boolean(a.baseCharacter)) - Number(Boolean(b.baseCharacter))
+    || uniformRelease(b).time - uniformRelease(a).time || portraitNumber(b.portraitId) - portraitNumber(a.portraitId));
+  for (const [first, second] of Object.entries(inGameBefore)) {
+    const from = sorted.findIndex((uniform) => uniform.portraitId === first);
+    const to = sorted.findIndex((uniform) => uniform.portraitId === second);
+    if (to >= 0 && from > to) sorted.splice(to, 0, ...sorted.splice(from, 1));
+  }
+  return sorted;
+}

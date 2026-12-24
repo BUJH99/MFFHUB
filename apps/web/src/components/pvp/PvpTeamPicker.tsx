@@ -17,6 +17,7 @@ import { findPvpMemberOption, getPvpUniformIndex, getPvpUniforms, isPvpMemberRes
 import { getPvpTeamEffects } from '@/lib/pvpTeamEffects';
 import { createPvpTeamDraft, findPvpTeamDraftSlot, getPvpTeamDraftChanges, placePvpTeamDraftMember, swapPvpTeamDraft, type PvpTeamDraft } from '@/lib/pvpTeamDraft';
 import type { PvpScoreContent } from '@/lib/scoreDisplay';
+import { newestUniformsFirst } from '@/lib/uniformRelease';
 import { useModalDialog } from '@/lib/useModalDialog';
 import { useSlotIds } from '@/lib/useSlotIds';
 import type { TeamEffectGroup } from '@/lib/worldBossTeamEffects';
@@ -247,7 +248,7 @@ export function PvpTeamPicker({ mode, scopes, initialScope, initialTeam, initial
                 <AbilityTraits icons={traits.abilities} className={shared.abilities} />
               </> : null}
             </div>
-            <div className={shared.uniforms} role="group" aria-label="유니폼">{uniforms.map((uniform, index) => <button key={`${index}:${uniform.name}`} type="button" aria-pressed={uniform === shownUniform} aria-label={uniform.name} title={uniform.name}
+            <div className={shared.uniforms} role="group" aria-label="유니폼">{newestUniformsFirst(uniforms).map((uniform, index) => <button key={`${index}:${uniform.name}`} type="button" aria-pressed={uniform === shownUniform} aria-label={uniform.name} title={uniform.name}
               onClick={() => setDraft({ ...draft, [shownKey]: deckMemberFromSelection(shownOption, uniform) })}>
               <Image src={uniform.imageUrl ?? shownOption.imageUrl ?? shown.portraitUrl} data-fallback={shownOption.imageUrl ?? shown.portraitUrl} alt="" width={46} height={46} unoptimized onError={portraitFallback} />
             </button>)}</div>

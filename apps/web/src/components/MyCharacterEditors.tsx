@@ -23,10 +23,12 @@ export type EditorProps = { character: CatalogCharacter; build: MyCharacterBuild
 const minLedgerLevel = 60;
 const typeToneStyle = (type: string) => ({ '--type-tone': typeEnhancementTone(type) }) as CSSProperties;
 
-/** The base uniform, then newest first; each keeps its catalog index, which the saved ownership keys depend on. */
-export function ledgerUniforms(character: CatalogCharacter) {
+/** The in-game order: the representative, then owned with the base last, then the rest. Each keeps its catalog index, which the saved ownership keys depend on. */
+export function ledgerUniforms(character: CatalogCharacter, build: MyCharacterBuild, owned: boolean) {
+  const mainIndex = selectedBuildUniformIndex(character, build.selectedUniformKey);
   const uniforms = newestUniformsFirst(character.uniforms.map((uniform, index) => ({ ...uniform, index, key: uniformOwnershipKey(uniform, index) })));
-  return [...uniforms.filter((uniform) => uniform.baseCharacter), ...uniforms.filter((uniform) => !uniform.baseCharacter)];
+  const group = (uniform: (typeof uniforms)[number]) => !owned ? 0 : !uniform.baseCharacter && !build.ownedUniforms[uniform.key] ? 2 : uniform.index === mainIndex ? 0 : 1;
+  return uniforms.sort((a, b) => group(a) - group(b));
 }
 
 /** Slider, number input and 최대; dragging previews the value and saves it once on release. */
@@ -122,7 +124,8 @@ function UruEditor({ character, build, onChange }: EditorProps) {
 
 /** The base uniform's check is the character's ownership; without it no uniform counts as owned. */
 function UniformEditor({ character, build, owned: baseOwned, onChange, focusKey }: EditorProps & { focusKey?: string }) {
-  const uniforms = ledgerUniforms(character);
+  // The order is fixed while the editor is open, so a tile never moves under the pointer.
+  const [uniforms] = useState(() => ledgerUniforms(character, build, baseOwned));
   const mainIndex = selectedBuildUniformIndex(character, build.selectedUniformKey);
   const [activeKey, setActiveKey] = useState(() => focusKey ?? uniforms.find((uniform) => uniform.index === mainIndex)?.key);
   const active = uniforms.find((uniform) => uniform.key === activeKey) ?? uniforms[0];

@@ -29,4 +29,11 @@ describe('uniform release and price text', () => {
     expect(newestUniformsFirst(source).map((uniform) => uniform.id)).toEqual(['new', 'old', 'undated', 'base']);
     expect(source[0].id).toBe('base');
   });
+
+  it('matches the in-game order on shared dates and the two known exceptions', () => {
+    const order = (id: string) => newestUniformsFirst(catalogCharacters.find((character) => character.id === id)!.uniforms).map((uniform) => uniform.portraitId);
+    expect(order('hulk')).toEqual(['hulk9', 'hulk8', 'hulk7', 'hulk6', 'hulk5', 'hulk4', 'hulk3', 'hulk2', 'hulk1', 'hulk']);
+    expect(order('yelenabelova')).toEqual(['yelenabelova3', 'yelenabelova2', 'yelenabelova1', 'yelenabelova']);
+    expect(order('thor').indexOf('thor5')).toBe(order('thor').indexOf('thor6') - 1);
+  });
 });

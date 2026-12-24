@@ -7,6 +7,7 @@ import { getRestrictionIcons, restrictionIconSrc, restrictionLabels, type Allian
 import { applyUniformToMember, getSlotRole, makeSlotKey, usageTeamLabels, type RoleOverrides, type ScheduleContent, type SheetMember, type TeamKind, type UsageRoleGroup } from '@/lib/allianceBattleSheet';
 import { allianceNoCtpId, type AllianceMemberIssue } from '@/lib/collabAlliance';
 import { pickerCharacterKey } from '@/lib/allianceBattlePicker';
+import { newestUniformsFirst } from '@/lib/uniformRelease';
 import { allianceUsageEquipmentLabel } from '@/lib/allianceUsage';
 import { allianceConditionValues, allianceCtpId, allianceMemberAttributes, allianceRestrictionGroups, allianceUniformFix, workshopCandidates, workshopCtpChoices, type WorkshopCandidate } from '@/lib/allianceWorkshop';
 import { CtpIcon, RoleIcon } from './AllianceBattleBoard';
@@ -171,7 +172,7 @@ function InlinePicker({ slotKey, index, current, team, role: currentRole, condit
       </ul>
       {selected && selected.uniforms.length > 1 ? <div className={styles.uniforms} role="group" aria-label={`${selected.member.name} 유니폼`}>
         <span>유니폼</span>
-        {selected.uniforms.map((option) => <button key={option.portraitId} type="button" aria-pressed={option.portraitId === uniform?.portraitId} title={option.name} aria-label={`${option.name} 유니폼`} onClick={() => setUniformId(option.portraitId ?? null)}>
+        {newestUniformsFirst(selected.uniforms).map((option) => <button key={option.portraitId} type="button" aria-pressed={option.portraitId === uniform?.portraitId} title={option.name} aria-label={`${option.name} 유니폼`} onClick={() => setUniformId(option.portraitId ?? null)}>
           <Image src={option.imageUrl ?? selected.member.portraitUrl} alt="" width={40} height={40} draggable={false} unoptimized />
         </button>)}
       </div> : null}
