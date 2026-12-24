@@ -1,6 +1,7 @@
 import { catalogCharacters } from '@mff-data-hub/data';
 import type { CatalogCharacterPickerOption } from './catalogCharacterPicker';
 import { ctpDefinitions, type CtpRole } from './ctpInventory';
+import { withCtpGear } from './ctpRolls';
 import { getRosterForCharacter, type StoredMyCharacterBuild } from './myCharacterBuild';
 import type { PvpDeckMember } from './pvpDeckState';
 import { findPvpMemberOption } from './pvpSelection';
@@ -31,7 +32,9 @@ export function ctpForCharacter(builds: Readonly<Record<string, StoredMyCharacte
 }
 
 export function withCharacterCtp(builds: Readonly<Record<string, StoredMyCharacterBuild>>, characterId: string, ctp: string): Record<string, StoredMyCharacterBuild> {
-  return { ...builds, [characterId]: { ...builds[characterId], ctp } };
+  const { ctpRolls, ...build } = builds[characterId] ?? {};
+  const gear = withCtpGear({ ctp: ctpForCharacter(builds, characterId), ctpRolls }, ctp);
+  return { ...builds, [characterId]: { ...build, ctp, ...(gear.ctpRolls ? { ctpRolls: gear.ctpRolls } : {}) } };
 }
 
 /** Picker rows: PvP roles first, the rest in the game's usual order. */

@@ -19,6 +19,7 @@ import {
   type AnalysisRow,
   type AnalysisTier,
   type UniformRank,
+  type GearState,
 } from './characterAnalysis';
 import {
   ctpDefinitions,
@@ -114,6 +115,7 @@ export const uniformGradeMeta: Record<UniformRank, { label: string; color: strin
 };
 
 const ctpById = new Map(ctpDefinitions.map((item) => [item.id, item]));
+const equippedGearIcon = (gear?: GearState) => gear?.kind === 'ctp' ? getCtpIconSrc(gear.ctpId) : gear?.kind === 'obelisk' ? gear.iconSrc : undefined;
 const catalogById = new Map(catalogCharacters.map((item) => [item.id, item]));
 
 function pct(part: number, total: number) {
@@ -545,9 +547,9 @@ function evaluateTierCharacter(
   const equippedCtpLabel = gear.kind === 'ctp'
     ? `${ctpGradeLabels[gear.grade]} ${gear.label}`
     : gear.kind === 'obelisk'
-      ? '오벨리스크'
+      ? gear.label
       : '미장착';
-  const equippedCtpIconSrc = gear.kind === 'ctp' ? getCtpIconSrc(gear.ctpId) : undefined;
+  const equippedCtpIconSrc = equippedGearIcon(gear);
   const equippedCtpGrade = gear.kind === 'ctp' ? gear.grade : undefined;
 
   if (recommendedCtpId === 'ultimate-obelisk') {
@@ -948,11 +950,11 @@ export function buildAllianceContentAnalysis(
     const equippedCtpLabel = gear?.kind === 'ctp'
       ? `${ctpGradeLabels[gear.grade]} ${gear.label}`
       : gear?.kind === 'obelisk'
-        ? '오벨리스크'
+        ? gear.label
         : myRow
           ? '미장착'
           : '미보유';
-    const equippedCtpIconSrc = gear?.kind === 'ctp' ? getCtpIconSrc(gear.ctpId) : undefined;
+    const equippedCtpIconSrc = equippedGearIcon(gear);
 
     let ctpMatch: AllianceUsageRow['ctpMatch'] = 'missing';
     if (assignedCtpId === allianceNoCtpId) {
@@ -1207,7 +1209,7 @@ export function buildWorldBossAnalysis(
       const equippedCtpLabel = myRow?.gear.kind === 'ctp'
         ? `${ctpGradeLabels[myRow.gear.grade]} ${myRow.gear.label}`
         : myRow?.gear.kind === 'obelisk'
-          ? '오벨리스크'
+          ? myRow.gear.label
           : myRow
             ? '미장착'
             : '미보유';
@@ -1222,7 +1224,7 @@ export function buildWorldBossAnalysis(
         owned: Boolean(myRow),
         currentTier: myRow?.build.tier ?? null,
         equippedCtpLabel,
-        equippedCtpIconSrc: myRow?.gear.kind === 'ctp' ? getCtpIconSrc(myRow.gear.ctpId) : undefined,
+        equippedCtpIconSrc: equippedGearIcon(myRow?.gear),
         status: !myRow ? 'unowned' : gaps.length ? 'needs_work' : 'ready',
         gaps,
       };
@@ -1454,7 +1456,7 @@ function evaluatePvpCharacter(
   const equippedCtpLabel = gear.kind === 'ctp'
     ? `${ctpGradeLabels[gear.grade]} ${gear.label}`
     : gear.kind === 'obelisk'
-      ? '오벨리스크'
+      ? gear.label
       : '미장착';
 
   if (isReforgedPvpCtp) {
@@ -1500,7 +1502,7 @@ function evaluatePvpCharacter(
     currentTier: myRow.build.tier,
     level: myRow.build.level,
     equippedCtpLabel,
-    equippedCtpIconSrc: gear.kind === 'ctp' ? getCtpIconSrc(gear.ctpId) : undefined,
+    equippedCtpIconSrc: equippedGearIcon(gear),
     equippedCtpGrade: gear.kind === 'ctp' ? gear.grade : undefined,
     isPvpCtp,
     isReforgedPvpCtp,

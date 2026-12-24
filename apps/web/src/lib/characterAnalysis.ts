@@ -1,7 +1,7 @@
 import { accountStorage } from '@/lib/accountStorage';
 import { analysisCsv } from './analysisCsv';
 import type { CatalogCharacter, CatalogUniform } from '@mff-data-hub/data';
-import { ctpDefinitions, parseCtpName, type CtpGrade, type CtpRole } from './ctpInventory';
+import { ctpDefinitions, obeliskOptionFor, obeliskOptions, parseCtpName, type CtpGrade, type CtpRole } from './ctpInventory';
 import { getMyCharacterLevelCap, iso8SetOptions, maxEliteGearLevel, myCharacterStorageKey, normalUruOptions, odinBlessingOptions, uniformOwnershipKey, uniformRankOptions } from './myCharacterBuild';
 import { isRecord } from './valueGuards';
 
@@ -16,7 +16,8 @@ export const uniformRankLabels = Object.fromEntries(uniformRankOptions.map(item 
 
 export type GearState =
   | { kind: 'ctp'; label: string; raw: string; ctpId: string; grade: CtpGrade; role: CtpRole }
-  | { kind: 'obelisk' | 'empty' | 'missing' | 'unrecognized'; label: string; raw: string };
+  | { kind: 'obelisk'; label: string; raw: string; iconSrc: string }
+  | { kind: 'empty' | 'missing' | 'unrecognized'; label: string; raw: string };
 
 export type UniformEntry = {
   key: string;
@@ -115,7 +116,8 @@ export function parseAnalysisGear(value: unknown): GearState {
   const raw = typeof value === 'string' ? value.trim() : '';
   if (!raw) return { kind: 'missing', label: '미입력', raw };
   if (['none', '미장착', '없음'].includes(raw.toLowerCase())) return { kind: 'empty', label: '미장착', raw };
-  if (['ultimate obelisk', '궁극의 오벨리스크', '오벨리스크'].includes(raw.toLowerCase())) return { kind: 'obelisk', label: '오벨리스크', raw };
+  const obelisk = obeliskOptionFor(raw);
+  if (obelisk) return { kind: 'obelisk', label: obelisk === obeliskOptions[0] ? '오벨리스크' : obelisk.label, raw, iconSrc: obelisk.iconSrc };
   let parsed = parseCtpName(raw);
   if (!parsed) {
     const grade: CtpGrade = raw.startsWith('찬란 ') ? 'brilliant' : raw.startsWith('강력 ') ? 'mighty' : 'normal';

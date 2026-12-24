@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CatalogCharacter } from '@mff-data-hub/data';
 import { createMemoryStorage } from '../test/memoryStorage';
@@ -18,6 +19,7 @@ import {
   readStoredMyBuilds,
   uniformOwnershipKey,
 } from './myCharacterBuild';
+import { obeliskOptions, parseCtpName } from './ctpInventory';
 import { countEquippedUru } from './myCharacterLedger';
 import { parseAnalysisGear } from './characterAnalysis';
 
@@ -69,6 +71,19 @@ describe('personal character build boundary', () => {
     expect(composeCtpValue('Rage', 'mighty')).toBe('Mighty Rage');
     expect(composeCtpValue('Ultimate Obelisk', 'brilliant')).toBe('Ultimate Obelisk');
     expect(composeCtpValue('미장착', 'mighty')).toBe('미장착');
+  });
+
+  it('offers each Obelisk option once and keeps it through storage, the editor and analysis', () => {
+    expect(ctpBaseOptions.slice(1, 5).map((option) => option.label))
+      .toEqual(['궁극의 오벨리스크', '오벨리스크 · 무적', '오벨리스크 · 1회 데미지 증가', '오벨리스크 · 데미지 증가']);
+    for (const option of obeliskOptions) {
+      expect(ctpBaseValueFor(option.value)).toBe(option.value);
+      expect(composeCtpValue(option.value, 'brilliant')).toBe(option.value);
+      expect(ctpOptionForValue(option.value)).toMatchObject({ label: option.label, iconSrc: option.iconSrc });
+      expect(parseCtpName(option.value)).toBeUndefined();
+      expect(existsSync(new URL(`../../public${option.iconSrc}`, import.meta.url))).toBe(true);
+    }
+    expect(ctpOptionForValue('Future Unknown CTP').value).toBe('미장착');
   });
 
   it.each(['normal', 'mighty', 'brilliant'] as const)('preserves %s Ascent through the editor, storage and analysis', (grade) => {

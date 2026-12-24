@@ -2,15 +2,18 @@
 
 import { AbilityTraits, CharacterNameTraits, InstinctTrait } from '@/components/ui/CharacterTraits';
 import Image from '@/components/ui/MffImage';
+import { CtpIcon } from '@/components/ui/CtpIcon';
 import { ArrowDown, Check, ChevronDown, ChevronUp, CircleAlert, RotateCcw, Search, SlidersHorizontal, UsersRound, X } from 'lucide-react';
 import { Fragment, memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { catalogCharacters, type CatalogCharacter } from '@mff-data-hub/data';
 import { PageHero } from '@/components/ui/PageHero';
+import { obeliskOptionFor, obeliskOptions } from '@/lib/ctpInventory';
+import { summarizeCtpRolls } from '@/lib/ctpRolls';
 import { portraitFallback } from '@/lib/imageFallback';
 import { filterIconGroups, getMffAttributeIcon, normalizeAttributeKey, type AttributeFilterKey } from '@/lib/mffAttributeIcons';
 import {
   createEmptyFilters, ctpBaseOptions, ctpBaseValueFor, ctpGradeForValue, ctpOptionForValue, getMyCharacterLevelCap, highestUniformRank, iso8SetColor, iso8SetOptionFor, iso8SetOptions,
-  maxEliteGearLevel, tierIconOptions, typeEnhancementTone, ultimateObeliskOption, uruOptionFor, type MyCharacterBuild,
+  maxEliteGearLevel, tierIconOptions, typeEnhancementTone, uruOptionFor, type MyCharacterBuild,
 } from '@/lib/myCharacterBuild';
 import {
   buildType, buildUniform, equippedUruCount, getCharacterTraits, ledgerGaps, listLedgerCharacters, ownedUniformCount, selectedBuildUniformIndex, unequippedCtp,
@@ -76,6 +79,8 @@ const LedgerRow = memo(function LedgerRow({ character, build, owned, openColumn,
   const ctpBase = ctpBaseValueFor(build.ctp);
   const ctp = ctpOptionForValue(ctpBase);
   const ctpGrade = ctpGradeForValue(build.ctp);
+  const obelisk = obeliskOptionFor(build.ctp);
+  const rolls = summarizeCtpRolls(build);
   const uru = equippedUruCount(build);
   const iso = iso8SetOptionFor(build.iso8Set);
   const uniforms = ledgerUniforms(character, build, owned);
@@ -85,7 +90,7 @@ const LedgerRow = memo(function LedgerRow({ character, build, owned, openColumn,
   const isOwned = (item: (typeof uniforms)[number]) => owned && Boolean(item.baseCharacter || build.ownedUniforms[item.key]);
   const tierIcon = tierIconOptions.find((option) => option.value === build.tier)?.iconSrc;
   const cell = (column: LedgerColumn, value: string, children: ReactNode, wide = false) =>
-    <button type="button" className={`${styles.cell} ${wide ? styles.wide : ''}`} data-cell={column} data-open={openColumn === column || undefined} aria-haspopup="dialog"
+    <button type="button" className={`${styles.cell} ${wide ? styles.wide : ''}`} data-cell={column} data-open={openColumn === column || undefined} aria-haspopup="dialog" title={column === 'ctp' && owned ? [ctpOptionForValue(build.ctp).label, rolls.title].filter(Boolean).join('\n') : undefined}
       aria-label={`${character.name} ${editorTitles[column]} 편집 · ${value}`} onClick={() => onOpen(character.id, column)}>{children}</button>;
 
   return <li className={styles.row} data-character-id={character.id} data-owned={owned} data-active={openColumn ? true : undefined} style={{ '--type-tone': typeEnhancementTone(buildType(character, build)) } as CSSProperties}>
@@ -103,9 +108,12 @@ const LedgerRow = memo(function LedgerRow({ character, build, owned, openColumn,
     {cell('artifact', build.artifactStars ? `${build.artifactStars}성` : build.artifactOwned ? '보유 · 등급 미입력' : '없음', build.artifactStars || build.artifactOwned ? <>
       {character.artifact?.imageUrl ? <Image src={character.artifact.imageUrl} alt="" width={26} height={26} unoptimized /> : null}<b data-max={build.artifactStars === 6 || undefined}>{build.artifactStars ? `${build.artifactStars}★` : '보유'}</b>
     </> : none)}
-    {cell('ctp', owned ? ctpOptionForValue(build.ctp).label : '미보유', owned && ctpBase !== unequippedCtp ? <>
-      <Image src={ctp.iconSrc} alt="" width={28} height={28} unoptimized />
-      <span className={styles.ctpName} data-grade={ctpGrade}>{ctpGrade === 'normal' ? null : <small>{ctpGrade === 'mighty' ? '강력' : '찬란'}</small>}{ctpBase === ultimateObeliskOption.value ? '오벨' : ctp.label}</span>
+    {cell('ctp', owned ? [ctpOptionForValue(build.ctp).label, ...rolls.title.split('\n').filter(Boolean)].join(' · ') : '미보유', owned && ctpBase !== unequippedCtp ? <>
+      <CtpIcon src={ctp.iconSrc} grade={ctpGrade} size={28} />
+      <span className={styles.ctpName}>
+        <span>{obelisk && obelisk !== obeliskOptions[0] ? <span>{obelisk.shortLabel}</span> : null}{rolls.basis ? <small>{rolls.basis}</small> : null}{rolls.main ? <b>{rolls.main}</b> : null}</span>
+        {rolls.sub ? <small data-key={!obelisk || undefined}>{rolls.sub}</small> : null}
+      </span>
     </> : none)}
     {cell('iso', owned ? iso.label : '미보유', owned ? <span className={styles.isoTag} title={iso.label}><i style={{ background: iso8SetColor(build.iso8Set) }} />{iso.shortLabel}</span> : none, true)}
     {cell('uru', `${owned ? uru : 0}/${build.uruSlots.length}칸`, owned && uru ? <>

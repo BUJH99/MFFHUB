@@ -3,9 +3,9 @@
 import { X } from 'lucide-react';
 import { useState } from 'react';
 import Image from '@/components/ui/MffImage';
-import { getCtpIconSrc } from '@/lib/ctpInventory';
+import { getCtpIconSrc, obeliskOptionFor, obeliskOptions } from '@/lib/ctpInventory';
 import { portraitFallback } from '@/lib/imageFallback';
-import { composeCtpValue, ctpBaseValueFor, ctpGradeForValue, ctpGradeOptions, ctpOptionForValue, ultimateObeliskOption } from '@/lib/myCharacterBuild';
+import { composeCtpValue, ctpBaseValueFor, ctpGradeForValue, ctpGradeOptions, ctpOptionForValue } from '@/lib/myCharacterBuild';
 import { pvpCtpRoleGroups } from '@/lib/pvpCtp';
 import type { PvpDeckMember } from '@/lib/pvpDeckState';
 import styles from './PvpCtpPicker.module.css';
@@ -13,7 +13,7 @@ import styles from './PvpCtpPicker.module.css';
 export const noCtp = '미장착';
 export const ctpLabel = (value: string) => value === noCtp ? 'CTP 미장착' : ctpOptionForValue(value).label;
 
-/** Grade, 미장착/오벨리스크 and every CTP by role; a choice saves to My Characters at once. */
+/** Grade, 미장착/오벨리스크 options and every CTP by role; a choice saves to My Characters at once. */
 export function PvpCtpPicker({ id, member, fallbackUrl, value, ready, onChange, onClose }: {
   id?: string;
   member: PvpDeckMember;
@@ -26,7 +26,7 @@ export function PvpCtpPicker({ id, member, fallbackUrl, value, ready, onChange, 
   const [failed, setFailed] = useState(false);
   const base = ctpBaseValueFor(value);
   const grade = ctpGradeForValue(value);
-  const reforgeable = base !== noCtp && base !== ultimateObeliskOption.value;
+  const reforgeable = base !== noCtp && !obeliskOptionFor(base);
   const choose = (next: string) => setFailed(!onChange(next));
   const face = member.uniformImageUrl ?? member.portraitUrl;
 
@@ -48,9 +48,9 @@ export function PvpCtpPicker({ id, member, fallbackUrl, value, ready, onChange, 
     </header>
     <div className={styles.basics}>
       <button type="button" aria-pressed={base === noCtp} disabled={!ready} onClick={() => choose(noCtp)}><span className={styles.noneMark} aria-hidden="true" />미장착</button>
-      <button type="button" aria-pressed={base === ultimateObeliskOption.value} disabled={!ready} onClick={() => choose(ultimateObeliskOption.value)}>
-        <Image src={ultimateObeliskOption.iconSrc} alt="" width={20} height={20} unoptimized />{ultimateObeliskOption.label}
-      </button>
+      {obeliskOptions.map((option) => <button key={option.value} type="button" aria-pressed={base === option.value} disabled={!ready} onClick={() => choose(option.value)}>
+        <Image src={option.iconSrc} alt="" width={20} height={20} unoptimized />{option.label}
+      </button>)}
     </div>
     <div className={styles.roles}>
       {pvpCtpRoleGroups.map((group) => <div key={group.role} className={styles.role} role="group" aria-label={`${group.label} CTP`}>

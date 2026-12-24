@@ -2,7 +2,8 @@ import { clampInteger, isRecord } from './valueGuards';
 import { readStoredJson } from './browserStorage';
 export { clampInteger } from './valueGuards';
 import { userRoster } from '@/lib/data';
-import { ctpDefinitions, getCtpIconSrc, parseCtpName } from '@/lib/ctpInventory';
+import { ctpDefinitions, getCtpIconSrc, obeliskOptionFor, obeliskOptions, parseCtpName } from '@/lib/ctpInventory';
+import { normalizeCtpRolls, type CtpRolls } from '@/lib/ctpRolls';
 import { filterIconGroups, type AttributeFilterKey } from '@/lib/mffAttributeIcons';
 import { translateMffEffectText } from '@/lib/mffTextKorean';
 import {
@@ -134,15 +135,9 @@ export function iso8SetColor(value?: string) {
   return iso8SetColors[value as Iso8SetValue] ?? '#64748b';
 }
 
-export const ultimateObeliskOption = {
-  value: 'Ultimate Obelisk',
-  label: '궁극의 오벨리스크',
-  iconSrc: '/mff-assets/items/ultimate-obelisk.svg',
-};
-
 const equippedCtpOptions = [
   { value: '미장착', label: '미장착', iconSrc: '/mff-assets/items/ultimate-obelisk.svg' },
-  ultimateObeliskOption,
+  ...obeliskOptions,
   ...ctpDefinitions.flatMap((definition) => [
     { value: definition.name, label: definition.koreanName, iconSrc: getCtpIconSrc(definition.id) },
     { value: `Mighty ${definition.name}`, label: `강력 ${definition.koreanName}`, iconSrc: getCtpIconSrc(definition.id) },
@@ -152,7 +147,7 @@ const equippedCtpOptions = [
 
 export const ctpBaseOptions = [
   equippedCtpOptions[0],
-  ultimateObeliskOption,
+  ...obeliskOptions,
   ...ctpDefinitions.map((definition) => ({ value: definition.name, label: definition.koreanName, iconSrc: getCtpIconSrc(definition.id) })),
 ];
 
@@ -180,6 +175,8 @@ export type MyCharacterBuild = {
   /** Free-form note kept with the artifact record (Artifact page). */
   artifactMemo?: string;
   ctp: string;
+  /** Rolled options of the equipped special gear, one entry per slot (`ctpRolls.ts`). */
+  ctpRolls?: CtpRolls;
   iso8Set: Iso8SetValue;
   uruSlots: UruSlotValue[];
   ownedUniforms: Record<string, boolean>;
@@ -407,6 +404,7 @@ export function normalizeMyBuild(character: CatalogCharacter, stored?: StoredMyC
   const fallback = createDefaultMyBuild(character);
   const tier = normalizeMyTier(stored?.tier ?? fallback.tier);
   const levelCap = getMyCharacterLevelCap(tier);
+  const ctpRolls = normalizeCtpRolls(stored?.ctp ?? fallback.ctp, stored?.ctpRolls);
 
   return {
     ...(typeof stored?.owned === 'boolean' ? { owned: stored.owned } : {}),
@@ -420,6 +418,7 @@ export function normalizeMyBuild(character: CatalogCharacter, stored?: StoredMyC
     ...(typeof stored?.artifactEquipped === 'boolean' ? { artifactEquipped: stored.artifactEquipped } : {}),
     ...(typeof stored?.artifactMemo === 'string' && stored.artifactMemo ? { artifactMemo: stored.artifactMemo } : {}),
     ctp: stored?.ctp ?? fallback.ctp,
+    ...(ctpRolls ? { ctpRolls } : {}),
     iso8Set: iso8SetOptionFor(stored?.iso8Set ?? fallback.iso8Set).value,
     uruSlots: normalizeUruSlots(stored, fallback.uruSlots),
     ownedUniforms: { ...fallback.ownedUniforms, ...(stored?.ownedUniforms ?? {}) },
@@ -438,7 +437,7 @@ export function ctpOptionForValue(value: string) {
   if (exact) return exact;
   const parsed = parseCtpName(value);
   const definition = parsed ? ctpDefinitions.find((ctp) => ctp.id === parsed.ctpId) : undefined;
-  if (!parsed || !definition) return value === ultimateObeliskOption.value ? ultimateObeliskOption : equippedCtpOptions[0];
+  if (!parsed || !definition) return equippedCtpOptions[0];
 
   return {
     value,
@@ -448,7 +447,7 @@ export function ctpOptionForValue(value: string) {
 }
 
 export function ctpBaseValueFor(value: string) {
-  if (value === '미장착' || value === ultimateObeliskOption.value) return value;
+  if (value === '미장착' || obeliskOptionFor(value)) return value;
   const parsed = parseCtpName(value);
   const definition = parsed ? ctpDefinitions.find((ctp) => ctp.id === parsed.ctpId) : undefined;
   return definition?.name ?? value;
@@ -459,7 +458,7 @@ export function ctpGradeForValue(value: string): CtpBuildGrade {
 }
 
 export function composeCtpValue(baseValue: string, grade: CtpBuildGrade) {
-  if (baseValue === '미장착' || baseValue === ultimateObeliskOption.value) return baseValue;
+  if (baseValue === '미장착' || obeliskOptionFor(baseValue)) return baseValue;
   if (grade === 'brilliant') return `Brilliant ${baseValue}`;
   if (grade === 'mighty') return `Mighty ${baseValue}`;
   return baseValue;

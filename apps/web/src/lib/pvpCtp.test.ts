@@ -45,5 +45,10 @@ describe('PvP deck CTP badges', () => {
     const empty = renderToStaticMarkup(createElement(PvpCtpPicker, { ...props, value: '미장착' }));
     expect(empty).toContain('CTP 미장착');
     expect(empty.match(/aria-pressed="false" disabled=""/g)).toHaveLength(3);
+
+    const obelisk = renderToStaticMarkup(createElement(PvpCtpPicker, { ...props, value: 'Ultimate Obelisk (One-Hit Damage)' }));
+    expect(obelisk).toMatch(/aria-pressed="true"[^>]*><img[^>]*ultimate-obelisk-damage-once[^>]*>오벨리스크 · 1회 데미지 증가/);
+    expect(obelisk.match(/aria-pressed="true"/g)).toHaveLength(1);
+    expect(obelisk.match(/aria-pressed="false" disabled=""/g)).toHaveLength(3);
   });
 });

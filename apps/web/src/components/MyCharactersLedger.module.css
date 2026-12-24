@@ -66,7 +66,7 @@
 .tools .more { flex: 1 0 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: none; gap: 8px 20px; }
 .more > div[data-wide] { grid-column: 1 / -1; }
 
-.head, .row { display: grid; grid-template-columns: minmax(176px, 216px) 100px 66px 84px 50px 78px 92px 62px 184px minmax(120px, 1fr); align-items: center; column-gap: 4px; padding: 0 10px; }
+.head, .row { display: grid; grid-template-columns: minmax(176px, 216px) 100px 66px 84px 50px 78px 172px 62px 184px minmax(120px, 1fr); align-items: center; column-gap: 4px; padding: 0 10px; }
 .head { min-height: 32px; border-block: 1px solid #e9edf1; background: #fafbfc; }
 .head > span { padding: 0 6px; color: var(--muted); font-size: 12px; font-weight: 750; }
 .head button b { margin-left: 4px; color: var(--accent); font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -94,9 +94,13 @@
 .steps { display: flex; gap: 2px; }
 .steps i { width: 5px; height: 5px; border-radius: 1.5px; background: #dfe5ea; }
 .steps i[data-on] { background: var(--type-tone); }
-.ctpName { display: grid; font-size: 13px; font-weight: 700; line-height: 1.15; }
-.ctpName small { color: #1d4ed8; font-size: 11px; font-weight: 800; }
-.ctpName[data-grade='brilliant'] small { color: #b45309; }
+.cell[data-cell='ctp'] { gap: 10px; }
+.ctpName { display: grid; gap: 3px; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.15; white-space: nowrap; }
+.ctpName > span { display: flex; align-items: baseline; gap: 4px; }
+.ctpName > span:empty { display: none; }
+.ctpName b { color: var(--accent); font-size: 13px; font-weight: 800; }
+.ctpName small { font-size: 11px; font-weight: 800; }
+.ctpName > small { overflow: hidden; color: var(--muted); font-weight: 650; font-variant-numeric: tabular-nums; text-overflow: ellipsis; }
 .isoTag { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; }
 .isoTag i, .isoShort i, .isoList i { flex: none; width: 7px; height: 7px; border-radius: 50%; }
 .count { width: 18px; text-align: right; }
@@ -158,6 +162,17 @@
 .ctpPick > button img { width: 30px; height: 30px; object-fit: contain; }
 .ctpPick > button[data-empty] img { filter: grayscale(1); opacity: .4; }
 .ctpPick strong { flex: 1; font-size: 13px; font-weight: 750; text-align: left; }
+.rolls { display: grid; gap: 4px; }
+.ctpPick > .rolls { grid-column: 1 / -1; }
+.rolls > div { display: flex; align-items: center; gap: 4px; min-width: 0; height: 32px; padding: 0 8px; border-radius: 8px; background: #f7f9fa; }
+.rolls span { flex: 1; overflow: hidden; color: #3f4b59; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.rolls select { flex: 1; min-width: 0; height: 28px; margin-left: -4px; padding: 0 4px; border: 0; line-height: 28px; background: transparent; color: #3f4b59; font-size: 12px; font-weight: 700; cursor: pointer; }
+.rolls label { display: flex; flex: none; align-items: baseline; gap: 2px; }
+.rolls label + label { min-width: 62px; justify-content: flex-end; }
+.rolls input { width: 46px; padding: 3px 0; border: 0; border-bottom: 1px solid #d5dbe1; background: transparent; font-size: 13px; font-weight: 800; text-align: right; appearance: textfield; font-variant-numeric: tabular-nums; }
+.rolls input::-webkit-inner-spin-button { appearance: none; }
+.rolls input:is(:hover, :focus) { border-color: var(--accent); }
+.rolls small { color: var(--faint); font-size: 11px; font-weight: 700; }
 .ctpDrop { position: absolute; z-index: 2; top: 42px; right: 0; left: 0; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 10px 28px rgb(20 25 31 / 16%); }
 .isoList { display: grid; gap: 2px; }
 .isoList button { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border-radius: 8px; }
@@ -211,14 +226,20 @@
 .toast button svg { color: inherit; }
 
 @media (max-width: 1500px) {
-  .head, .row { grid-template-columns: minmax(150px, 176px) 92px 62px 80px 46px 74px 86px 58px 170px minmax(118px, 1fr); column-gap: 2px; padding: 0 8px; }
+  .head, .row { grid-template-columns: minmax(150px, 176px) 92px 62px 80px 46px 74px 172px 58px 166px minmax(118px, 1fr); column-gap: 2px; padding: 0 8px; }
 }
 @media (max-width: 1180px) and (min-width: 768px) {
-  .head, .row { grid-template-columns: minmax(150px, 1fr) 62px 80px 74px 86px 58px 170px 118px; }
+  .head, .row { grid-template-columns: minmax(150px, 1fr) 62px 80px 74px 108px 58px 162px 118px; }
+  .ctpName > small:not([data-key]) { display: none; }
+  .ctpName > span { flex-wrap: wrap; gap: 1px 4px; max-width: 68px; }
   .head :is([data-head='elite'], [data-head='ability']), .row [data-cell='elite'], .row .abilities { display: none; }
   .pop[data-column='all'] { width: 720px; }
   .allGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .allGrid > .uruBox { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) and (min-width: 768px) {
+  .head, .row { grid-template-columns: minmax(140px, 1fr) 62px 80px 74px 108px 58px 34px 118px; }
+  .recipe { display: none; }
 }
 @media (max-width: 767px) {
   .board { margin-top: 14px; }
@@ -232,7 +253,7 @@
   .gaps > span { margin-right: 2px; }
   .gaps button { gap: 4px; padding: 0 7px; font-size: 12px; }
   .tools .more { grid-template-columns: minmax(0, 1fr); }
-  .head, .row { grid-template-columns: minmax(0, 1fr) 32px 62px 32px 34px 28px; column-gap: 2px; padding: 0 6px; }
+  .head, .row { grid-template-columns: minmax(0, 1fr) 32px 62px 32px 38px 28px; column-gap: 2px; padding: 0 6px; }
   .head :is([data-wide], [data-head='ability']), .row .wide, .row .abilities, .row .instinct small { display: none; }
   .row .instinct { justify-content: center; padding: 0; }
   .head button { padding: 0 3px; font-size: 11px; }
@@ -244,7 +265,10 @@
   .who { gap: 8px; }
   .steps { gap: 1px; }
   .steps i { width: 4px; height: 4px; }
-  .cell[data-cell='artifact'] img, .ctpName, .recipe { display: none; }
+  .cell[data-cell='artifact'] img, .ctpName > small, .ctpName > span > :not(b), .recipe { display: none; }
+  .cell[data-cell='ctp'] { flex-direction: column; justify-content: center; gap: 5px; padding: 0; }
+  .cell[data-cell='ctp'] img { width: 23px; height: 23px; }
+  .ctpName b { font-size: 11px; }
   .cell[data-open] { box-shadow: none; background: transparent; }
   .allGrid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .allGrid > div:last-child { grid-template-columns: minmax(0, 1fr); gap: 10px; }

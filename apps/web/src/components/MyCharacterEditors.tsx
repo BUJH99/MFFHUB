@@ -1,14 +1,17 @@
 'use client';
 
 import Image from '@/components/ui/MffImage';
+import { CtpIcon } from '@/components/ui/CtpIcon';
 import { Check, ChevronDown, Star, X } from 'lucide-react';
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { CatalogCharacter } from '@mff-data-hub/data';
 import { subscribeAccountData } from '@/lib/accountStorage';
+import { obeliskOptionFor } from '@/lib/ctpInventory';
+import { ctpRollKind, ctpRollSlots, withCtpGear, withCtpRoll, type CtpRoll, type CtpRollId } from '@/lib/ctpRolls';
 import { portraitFallback } from '@/lib/imageFallback';
 import {
   clampInteger, composeCtpValue, ctpBaseOptions, ctpBaseValueFor, ctpGradeForValue, ctpGradeOptions, ctpOptionForValue, getMyCharacterLevelCap, hasMyArtifact,
-  highestUniformRank, iso8SetColor, iso8SetOptions, maxEliteGearLevel, myArtifactStarOptions, myTierPatch, tierIconOptions, typeEnhancementTone, ultimateObeliskOption,
+  highestUniformRank, iso8SetColor, iso8SetOptions, maxEliteGearLevel, myArtifactStarOptions, myTierPatch, tierIconOptions, typeEnhancementTone,
   uniformOwnershipKey, uniformRankOptions, uruOptionFor, type MyCharacterBuild,
 } from '@/lib/myCharacterBuild';
 import { buildType, buildUniform, selectedBuildUniformIndex, unequippedCtp, type LedgerColumn } from '@/lib/myCharacterLedger';
@@ -73,19 +76,52 @@ type CtpProps = Pick<EditorProps, 'character' | 'build' | 'onChange'>;
 
 function CtpGrade({ character, build, onChange }: CtpProps) {
   const base = ctpBaseValueFor(build.ctp);
-  const fixed = base === unequippedCtp || base === ultimateObeliskOption.value;
+  const fixed = base === unequippedCtp || Boolean(obeliskOptionFor(base));
   const grade = ctpGradeForValue(build.ctp);
   return <div className={styles.segment} role="group" aria-label="CTP 등급">
-    {ctpGradeOptions.map((option) => <button key={option.value} type="button" data-testid={`my-character-ctp-grade-${character.id}-${option.value}`} disabled={fixed} aria-pressed={!fixed && grade === option.value} onClick={() => onChange({ ctp: composeCtpValue(base, option.value) })}>{option.label}</button>)}
+    {ctpGradeOptions.map((option) => <button key={option.value} type="button" data-testid={`my-character-ctp-grade-${character.id}-${option.value}`} disabled={fixed} aria-pressed={!fixed && grade === option.value} onClick={() => onChange(withCtpGear(build, composeCtpValue(base, option.value)))}>{option.label}</button>)}
   </div>;
 }
 
 function CtpGrid({ character, build, onChange, onDone }: CtpProps & { onDone?: () => void }) {
   const base = ctpBaseValueFor(build.ctp);
   return <div className={styles.ctpGrid} role="group" aria-label={`${character.name} CTP 선택`} data-testid={`my-character-ctp-picker-${character.id}`}>
-    {ctpBaseOptions.map((option) => <button key={option.value} type="button" data-testid={`my-character-ctp-button-${character.id}-${option.value}`} aria-pressed={option.value === base} onClick={() => { onChange({ ctp: composeCtpValue(option.value, ctpGradeForValue(build.ctp)) }); onDone?.(); }}>
-      {option.value === unequippedCtp ? <X size={20} aria-hidden="true" /> : <Image src={option.iconSrc} alt="" width={32} height={32} unoptimized />}<span>{option.value === ultimateObeliskOption.value ? '오벨리스크' : option.label}</span>
+    {ctpBaseOptions.map((option) => <button key={option.value} type="button" data-testid={`my-character-ctp-button-${character.id}-${option.value}`} aria-label={option.label} title={option.label} aria-pressed={option.value === base} onClick={() => { onChange(withCtpGear(build, composeCtpValue(option.value, ctpGradeForValue(build.ctp)))); onDone?.(); }}>
+      {option.value === unequippedCtp ? <X size={20} aria-hidden="true" /> : <CtpIcon src={option.iconSrc} grade={option.value === base ? ctpGradeForValue(build.ctp) : 'normal'} size={32} />}<span>{obeliskOptionFor(option.value)?.shortLabel ?? option.label}</span>
     </button>)}
+  </div>;
+}
+
+const rollGroups = [['proc', '발동'], ['stat', '능력치'], ['immune', '면역']] as const;
+
+/** The equipped gear's option numbers; a slot that can only hold one thing shows its name instead of a list. */
+function CtpRollEditor({ character, build, onChange }: CtpProps) {
+  const slots = ctpRollSlots(build.ctp);
+  if (!slots.length) return null;
+  const save = (index: number, roll: CtpRoll | null) => onChange(withCtpRoll(build, index, roll));
+  return <div className={styles.rolls} role="group" aria-label={`${character.name} CTP 옵션 수치`} data-testid={`my-character-ctp-rolls-${character.id}`}>
+    {slots.map((ids, index) => {
+      const roll = build.ctpRolls?.[index] ?? null;
+      const id = roll?.id ?? (ids.length === 1 ? ids[0] : undefined);
+      const kind = id ? ctpRollKind(id) : undefined;
+      if (ids.length === 1 && !kind?.unit) return null;
+      const name = kind?.label ?? `옵션 ${index + 1}`;
+      const choice = ids.length < 4 ? ids.map((item) => ctpRollKind(item).short).join(' / ') : `옵션 ${index + 1}`;
+      const number = (field: 'value' | 'extra', label: string, unit: string) => <label key={field}>{field === 'extra' ? <small>{kind?.extra}</small> : null}
+        <input type="number" inputMode="decimal" min={0} max={999} step="any" aria-label={`${name} ${label}`} value={roll?.[field] ?? ''} placeholder="–"
+          onChange={(event) => id && save(index, { ...roll, id, [field]: event.target.value === '' ? undefined : Number(event.target.value) })} /><small>{unit}</small></label>;
+      return <div key={index}>
+        {ids.length === 1 ? <span title={name}>{name}</span> : <select aria-label={`옵션 ${index + 1}`} value={id ?? ''} onChange={(event) => save(index, event.target.value ? { id: event.target.value as CtpRollId } : null)}>
+          <option value="">{choice} 선택</option>
+          {rollGroups.map(([group, label]) => {
+            const options = ids.filter((item) => ctpRollKind(item).group === group);
+            return options.length ? <optgroup key={group} label={label}>{options.map((item) => <option key={item} value={item}>{ctpRollKind(item).label}</option>)}</optgroup> : null;
+          })}
+        </select>}
+        {kind?.extra ? number('extra', kind.extra, '%') : null}
+        {kind?.unit ? number('value', '수치', kind.unit) : null}
+      </div>;
+    })}
   </div>;
 }
 
@@ -94,9 +130,10 @@ function CtpField(props: CtpProps) {
   const base = ctpBaseValueFor(props.build.ctp);
   const option = ctpOptionForValue(base);
   return <div className={styles.ctpPick}>
-    <button type="button" data-testid={`my-character-ctp-slot-${props.character.id}`} aria-label={`${props.character.name} CTP 변경 · ${option.label}`} aria-expanded={open} data-empty={base === unequippedCtp || undefined} onClick={() => setOpen(!open)}><Image src={option.iconSrc} alt="" width={30} height={30} unoptimized /><strong>{option.label}</strong><ChevronDown size={15} aria-hidden="true" /></button>
+    <button type="button" data-testid={`my-character-ctp-slot-${props.character.id}`} aria-label={`${props.character.name} CTP 변경 · ${option.label}`} title={option.label} aria-expanded={open} data-empty={base === unequippedCtp || undefined} onClick={() => setOpen(!open)}><CtpIcon src={option.iconSrc} grade={ctpGradeForValue(props.build.ctp)} size={30} /><strong>{obeliskOptionFor(base)?.shortLabel ?? option.label}</strong><ChevronDown size={15} aria-hidden="true" /></button>
     <CtpGrade {...props} />
     {open ? <div className={styles.ctpDrop}><CtpGrid {...props} onDone={() => setOpen(false)} /></div> : null}
+    <CtpRollEditor {...props} />
   </div>;
 }
 
@@ -167,7 +204,7 @@ export function CharacterFieldEditor({ column, uniformKey, onDone, ...props }: E
     case 'growth':
     case 'elite': return <GrowthEditor {...props} />;
     case 'artifact': return <ArtifactEditor {...props} onDone={onDone} />;
-    case 'ctp': return <div className={styles.stack}><CtpGrade {...props} /><CtpGrid {...props} onDone={onDone} /></div>;
+    case 'ctp': return <div className={styles.stack}><CtpGrade {...props} /><CtpRollEditor {...props} /><CtpGrid {...props} /></div>;
     case 'iso': return <IsoEditor {...props} onDone={onDone} />;
     case 'uru': return <UruEditor {...props} />;
     case 'uniform': return <UniformEditor key={`${character.id}:${uniformKey ?? ''}`} {...props} focusKey={uniformKey} />;

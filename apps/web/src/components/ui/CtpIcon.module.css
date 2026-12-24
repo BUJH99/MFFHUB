@@ -1,0 +1,17 @@
+/* The game's reforge look: 강력 shines white, 찬란 glows violet behind the CTP; both scatter four-point sparks. */
+.icon { position: relative; display: inline-grid; flex: none; place-items: center; isolation: isolate; }
+.icon[data-grade]::before, .icon[data-grade]::after { position: absolute; inset: -18%; content: ''; pointer-events: none; }
+.icon[data-grade]::before { z-index: -1; border-radius: 50%; }
+/* A white light needs a cool rim to show on the white table. */
+.icon[data-grade='mighty']::before { background: radial-gradient(closest-side, #fff 42%, #e3ebf7 66%, rgb(190 206 231 / 55%) 80%, transparent); }
+.icon[data-grade='brilliant']::before { background: radial-gradient(closest-side, rgb(109 40 217 / 72%) 25%, rgb(99 60 235 / 42%) 68%, transparent); }
+.icon[data-grade='mighty'] { --spark: #8fa9cf; }
+.icon[data-grade='brilliant'] { --spark: #a78bfa; }
+.icon[data-grade]::after {
+  background: var(--spark);
+  /* Three stars in one outline: top right, left, bottom right. */
+  clip-path: polygon(
+    84% 0, 87% 13%, 100% 16%, 87% 19%, 84% 32%, 81% 19%, 68% 16%, 81% 13%, 84% 0,
+    9% 26%, 11% 35%, 20% 37%, 11% 39%, 9% 48%, 7% 39%, -2% 37%, 7% 35%, 9% 26%,
+    91% 66%, 93% 74%, 101% 76%, 93% 78%, 91% 86%, 89% 78%, 81% 76%, 89% 74%, 91% 66%, 9% 26%, 84% 0);
+}

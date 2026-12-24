@@ -49,7 +49,6 @@ export const analysisIcons = {
   ctp: getCtpSelectorIconSrc('brilliant'),
   art: '/mff-assets/sheets/items/selector-6-star-artifact.png',
   uru: '/mff-assets/items/uru_balance.png',
-  obelisk: '/mff-assets/items/ultimate-obelisk.svg',
 } as const;
 
 export type GapKey = 't4' | 'ctp' | 'art';
@@ -89,8 +88,8 @@ export function boardMember(characterId: string, row: AnalysisRow | undefined, f
   const tier = row?.build.tier ?? null;
   const gear = row?.gear;
   const ctpEquipped = gear?.kind === 'ctp' || gear?.kind === 'obelisk';
-  const ctpIcon = gear?.kind === 'ctp' ? getCtpIconSrc(gear.ctpId) : gear?.kind === 'obelisk' ? analysisIcons.obelisk : undefined;
-  const ctpLabel = gear?.kind === 'ctp' ? `${ctpGradeLabels[gear.grade]} ${gear.label}` : gear?.kind === 'obelisk' ? '오벨리스크' : 'CTP 없음';
+  const ctpIcon = gear?.kind === 'ctp' ? getCtpIconSrc(gear.ctpId) : gear?.kind === 'obelisk' ? gear.iconSrc : undefined;
+  const ctpLabel = gear?.kind === 'ctp' ? `${ctpGradeLabels[gear.grade]} ${gear.label}` : gear?.kind === 'obelisk' ? gear.label : 'CTP 없음';
   const artStars = row?.build.artifactStars ?? 0;
   const gaps: GapKey[] = [];
   if (tier !== 'T4') gaps.push('t4');

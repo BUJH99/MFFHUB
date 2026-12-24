@@ -82,6 +82,9 @@ describe('saved-only character analysis', () => {
     expect(parseAnalysisGear(' Mighty Rage ')).toMatchObject({ kind: 'ctp', ctpId: 'rage', grade: 'mighty' });
     expect(parseAnalysisGear('찬란 심판')).toMatchObject({ kind: 'ctp', ctpId: 'judgement', grade: 'brilliant' });
     expect(parseAnalysisGear('Ultimate Obelisk').kind).toBe('obelisk');
+    expect(parseAnalysisGear('Ultimate Obelisk')).toMatchObject({ label: '오벨리스크', iconSrc: '/mff-assets/items/ultimate-obelisk.svg' });
+    expect(parseAnalysisGear('Ultimate Obelisk (Invincible)')).toMatchObject({ kind: 'obelisk', label: '오벨리스크 · 무적', iconSrc: '/mff-assets/items/ultimate-obelisk-invincible.webp' });
+    expect(parseAnalysisGear('오벨리스크 · 데미지 증가')).toMatchObject({ kind: 'obelisk', label: '오벨리스크 · 데미지 증가' });
     expect(parseAnalysisGear('none').kind).toBe('empty');
     expect(parseAnalysisGear('').kind).toBe('missing');
     expect(parseAnalysisGear('Future Unknown CTP').kind).toBe('unrecognized');

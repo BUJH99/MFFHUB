@@ -59,6 +59,24 @@ export const ctpDefinitions: CtpDefinition[] = [
   { id: 'patience', name: 'Patience', koreanName: '인내', role: 'WASTE', priority: 'low' },
 ];
 
+/**
+ * Special gear that has no reforge grade. The plain value is every build saved before the options
+ * existed, so it stays valid as an Obelisk with no option recorded.
+ */
+export const obeliskOptions = [
+  { value: 'Ultimate Obelisk', label: '궁극의 오벨리스크', shortLabel: '오벨', iconSrc: '/mff-assets/items/ultimate-obelisk.svg' },
+  { value: 'Ultimate Obelisk (Invincible)', label: '오벨리스크 · 무적', shortLabel: '무적', iconSrc: '/mff-assets/items/ultimate-obelisk-invincible.webp' },
+  { value: 'Ultimate Obelisk (One-Hit Damage)', label: '오벨리스크 · 1회 데미지 증가', shortLabel: '1회', iconSrc: '/mff-assets/items/ultimate-obelisk-damage-once.webp' },
+  { value: 'Ultimate Obelisk (Damage)', label: '오벨리스크 · 데미지 증가', shortLabel: '뎀증', iconSrc: '/mff-assets/items/ultimate-obelisk-damage.webp' },
+] as const;
+
+export function obeliskOptionFor(value?: string) {
+  const key = value?.trim().toLowerCase();
+  if (!key) return undefined;
+  return obeliskOptions.find((option) => option.value.toLowerCase() === key || option.label === key)
+    ?? (key === '오벨리스크' ? obeliskOptions[0] : undefined);
+}
+
 const ctpAliases: Record<string, string> = {
   judgment: 'judgement',
   judgement: 'judgement',
