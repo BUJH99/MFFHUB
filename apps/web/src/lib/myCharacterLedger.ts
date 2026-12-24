@@ -87,7 +87,7 @@ export type LedgerFilters = {
   traits: Record<AttributeFilterKey, string[]>;
 };
 
-const tierRank: Record<string, number> = { T1: 1, T2: 2, T3: 3, T4: 4 };
+const tierRank: Record<string, number> = { T1: 1, T2: 2, Awakened: 3, T3: 4, T4: 5 };
 const ctpGradeRank = { normal: 1, mighty: 2, brilliant: 3 } as const;
 const instinctOrder = ['Justice', 'Order', 'Ruthless', 'Destruction'];
 const columnScore: Record<Exclude<LedgerColumn, 'all'>, (build: MyCharacterBuild, character: CatalogCharacter) => number> = {

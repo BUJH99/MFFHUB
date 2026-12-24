@@ -40,6 +40,9 @@ describe('personal character build boundary', () => {
     expect(normalizeMyBuild(character, { eliteGearUnlocked: true, eliteGearLevel: 150 }).eliteGearLevel).toBe(150);
     expect(normalizeMyBuild(character, { eliteGearUnlocked: true, eliteGearLevel: 999 }).eliteGearLevel).toBe(200);
     expect(myTierPatch('T3')).toEqual({ tier: 'T3', level: 70 });
+    expect(myTierPatch('Awakened', 60)).toEqual({ tier: 'Awakened', level: 70 });
+    expect(normalizeMyBuild(character, { tier: 'Awakened', level: 71 })).toMatchObject({ tier: 'Awakened', level: 71 });
+    expect(normalizeMyBuild(character, { tier: 'Native T3' }).tier).toBe('T3');
     expect(myTierPatch('T4')).toEqual({ tier: 'T4', level: 80 });
     expect(myTierPatch('T4', 90)).toEqual({ tier: 'T4', level: 90 });
     expect(saved.level).toBe(900);

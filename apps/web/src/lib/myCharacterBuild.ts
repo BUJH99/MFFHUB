@@ -49,11 +49,13 @@ const uruSlotCount = 20;
 
 export const uruSlotIndexes = Array.from({ length: uruSlotCount }, (_, index) => index);
 
+/** `Awakened` is 초월, which some characters reach instead of T3. */
 export const tierIconOptions = [
-  { value: 'T1', iconSrc: '/mff-assets/tier/tier-1.webp' },
-  { value: 'T2', iconSrc: '/mff-assets/tier/ingame-tier-2.png' },
-  { value: 'T3', iconSrc: '/mff-assets/tier/ingame-tier-3.png' },
-  { value: 'T4', iconSrc: '/mff-assets/tier/ingame-tier-4.png' },
+  { value: 'T1', label: 'T1', iconSrc: '/mff-assets/tier/tier-1.webp' },
+  { value: 'T2', label: 'T2', iconSrc: '/mff-assets/tier/ingame-tier-2.png' },
+  { value: 'Awakened', label: '초월', iconSrc: '/mff-assets/tier/ingame-transcended.png' },
+  { value: 'T3', label: 'T3', iconSrc: '/mff-assets/tier/ingame-tier-3.png' },
+  { value: 'T4', label: 'T4', iconSrc: '/mff-assets/tier/ingame-tier-4.png' },
 ] as const;
 
 export const normalUruOptions = [
@@ -237,7 +239,8 @@ export function isMyCharacterOwned(character: CatalogCharacter, stored?: StoredM
 
 export function normalizeMyTier(value?: string) {
   if (value === 'T4' || value === 'Native T4' || value === '4') return 'T4';
-  if (value === 'T3' || value === 'Awakened' || value === 'Native T3' || value === '3') return 'T3';
+  if (value === 'Awakened' || value === 'Transcended' || value === '초월') return 'Awakened';
+  if (value === 'T3' || value === 'Native T3' || value === '3') return 'T3';
   if (value === 'T2' || value === 'Native T2' || value === '2') return 'T2';
   return 'T1';
 }
@@ -248,7 +251,7 @@ export function getMyCharacterLevelCap(tier?: string | null) {
 
 export function myTierPatch(tier: string, currentLevel = 80): Partial<MyCharacterBuild> {
   if (tier === 'T4') return { tier, level: clampInteger(currentLevel, 80, 80, maxMyCharacterLevel) };
-  if (tier === 'T3') return { tier, level: 70 };
+  if (tier === 'T3' || tier === 'Awakened') return { tier, level: 70 };
   const cap = getMyCharacterLevelCap(tier);
   return currentLevel > cap ? { tier, level: cap } : { tier };
 }

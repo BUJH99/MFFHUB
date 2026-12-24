@@ -52,8 +52,8 @@ function Gauge({ label, name, value, min, max, onChange, testId }: { label: stri
 
 function GrowthEditor({ character, build, onChange }: EditorProps) {
   return <div className={styles.stack} style={typeToneStyle(buildType(character, build))}>
-    <div className={styles.field}><span>티어</span><div className={styles.segment} role="group" aria-label="티어">
-      {tierIconOptions.map((tier) => <button key={tier.value} type="button" data-testid={`my-character-tier-button-${character.id}-${tier.value}`} aria-pressed={build.tier === tier.value} onClick={() => onChange(myTierPatch(tier.value, build.level))}><Image src={tier.iconSrc} alt="" width={20} height={20} unoptimized />{tier.value}</button>)}
+    <div className={styles.field}><span>티어</span><div className={`${styles.segment} ${styles.tiers}`} role="group" aria-label="티어">
+      {tierIconOptions.map((tier) => <button key={tier.value} type="button" data-testid={`my-character-tier-button-${character.id}-${tier.value}`} aria-pressed={build.tier === tier.value} onClick={() => onChange(myTierPatch(tier.value, build.level))}><Image src={tier.iconSrc} alt="" width={18} height={18} unoptimized />{tier.label}</button>)}
     </div></div>
     <Gauge label="레벨" name={`${character.name} 레벨`} value={build.level} min={minLedgerLevel} max={getMyCharacterLevelCap(build.tier)} onChange={(level) => onChange({ level })} />
     <div className={styles.field}><span>타입 강화</span><div className={styles.enhance} role="group" aria-label={`${character.name} 타입 강화`} data-testid={`my-character-type-enhancement-input-${character.id}`}>

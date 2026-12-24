@@ -88,7 +88,7 @@ const LedgerRow = memo(function LedgerRow({ character, build, owned, openColumn,
   const uniformsOwned = owned ? ownedUniformCount(character, build) : 0;
   const shown = fitUniforms(uniforms, uniformFit, (item) => item.baseCharacter ? 3 : !owned ? 0 : item.index === mainIndex ? 2 : build.ownedUniforms[item.key] ? 1 : 0);
   const isOwned = (item: (typeof uniforms)[number]) => owned && Boolean(item.baseCharacter || build.ownedUniforms[item.key]);
-  const tierIcon = tierIconOptions.find((option) => option.value === build.tier)?.iconSrc;
+  const tier = tierIconOptions.find((option) => option.value === build.tier);
   const cell = (column: LedgerColumn, value: string, children: ReactNode, wide = false) =>
     <button type="button" className={`${styles.cell} ${wide ? styles.wide : ''}`} data-cell={column} data-open={openColumn === column || undefined} aria-haspopup="dialog" title={column === 'ctp' && owned ? [ctpOptionForValue(build.ctp).label, rolls.title].filter(Boolean).join('\n') : undefined}
       aria-label={`${character.name} ${editorTitles[column]} 편집 · ${value}`} onClick={() => onOpen(character.id, column)}>{children}</button>;
@@ -100,8 +100,8 @@ const LedgerRow = memo(function LedgerRow({ character, build, owned, openColumn,
     </button>
     <AbilityTraits icons={abilities} className={styles.abilities} />
     <InstinctTrait icon={instinct} className={styles.instinct} />
-    {cell('growth', owned ? `${build.tier} 레벨 ${build.level} 타입 강화 ${build.typeEnhancement}` : '미보유', owned ? <>
-      {tierIcon ? <Image src={tierIcon} alt="" title={build.tier} width={25} height={25} unoptimized /> : null}
+    {cell('growth', owned ? `${tier?.label} 레벨 ${build.level} 타입 강화 ${build.typeEnhancement}` : '미보유', owned ? <>
+      {tier ? <Image src={tier.iconSrc} alt="" title={tier.label} width={25} height={25} unoptimized /> : null}
       <span className={styles.level} title={`타입 강화 ${build.typeEnhancement}/6`}><b data-max={build.level >= levelCap || undefined}>{build.level}</b><span className={styles.steps}>{[1, 2, 3, 4, 5, 6].map((step) => <i key={step} data-on={step <= build.typeEnhancement || undefined} />)}</span></span>
     </> : none)}
     {cell('elite', owned && build.eliteGearUnlocked ? `엘리트 장비 ${build.eliteGearLevel}` : '엘리트 장비 없음', owned && build.eliteGearUnlocked ? <b data-max={build.eliteGearLevel >= maxEliteGearLevel || undefined}>{build.eliteGearLevel}</b> : none, true)}
@@ -334,7 +334,7 @@ export function MyCharactersLedger({ builds, owned, revision, saveState, onChang
           </div>
           <label className={styles.search}><Search size={16} aria-hidden="true" /><input value={filters.query} onChange={(event) => change({ query: event.currentTarget.value })} placeholder="캐릭터·유니폼 검색" aria-label="나의 캐릭터 검색" />{filters.query ? <button type="button" aria-label="검색어 지우기" onClick={() => change({ query: '' })}><X size={15} /></button> : null}</label>
           <div className={`${styles.segment} ${styles.icons}`} data-show={filterOpen || undefined} role="group" aria-label="티어 필터"><button type="button" aria-pressed={filters.tier === 'all'} onClick={() => change({ tier: 'all' })}>전체</button>
-            {tierIconOptions.map((option) => <button key={option.value} type="button" data-testid={`my-character-filter-tier-${option.value}`} aria-label={option.value} title={option.value} aria-pressed={filters.tier === option.value} onClick={() => change({ tier: option.value })}><Image src={option.iconSrc} alt="" width={21} height={21} unoptimized /></button>)}</div>
+            {tierIconOptions.map((option) => <button key={option.value} type="button" data-testid={`my-character-filter-tier-${option.value}`} aria-label={option.label} title={option.label} aria-pressed={filters.tier === option.value} onClick={() => change({ tier: option.value })}><Image src={option.iconSrc} alt="" width={21} height={21} unoptimized /></button>)}</div>
           <div className={`${styles.segment} ${styles.icons}`} data-show={filterOpen || undefined} role="group" aria-label="타입 필터"><button type="button" aria-pressed={filters.type === 'all'} onClick={() => change({ type: 'all' })}>전체</button>
             {typeOptions.map((option) => <button key={option.value} type="button" data-testid={`my-character-filter-type-${option.value}`} aria-label={option.label} title={option.label} aria-pressed={filters.type === option.value} onClick={() => change({ type: option.value })}>{option.iconSrc ? <Image src={option.iconSrc} alt="" width={19} height={19} unoptimized /> : option.label}</button>)}</div>
           <button type="button" className={styles.filterButton} aria-label="상세 필터" title="상세 필터" aria-expanded={filterOpen} aria-controls="my-ledger-more-filters" data-active={detailCount > 0 || undefined} onClick={() => setFilterOpen(!filterOpen)}><SlidersHorizontal size={17} aria-hidden="true" />{detailCount ? <b>{detailCount}</b> : null}</button>
