@@ -100,7 +100,7 @@ export function AllianceBoard({ board, nav, teamKind, onTeamKind }: {
     <Panel id="al-cal" title={`${board.content} 점검`} end={<>
       <Segmented label="점검 필터" small value={gapFilter} onChange={setGapFilter} items={[
         { key: 'all', label: '전체', count: board.battleRounds },
-        ...gapKeys.map((key) => ({ key, label: gapFilterLabels[key], icon: <Img src={analysisIcons[key]} size={18} />, count: board.rounds.filter((round) => hasGap(round, key)).length, title: `${allianceGapLabels[key]} 주자가 있는 회차만` })),
+        ...gapKeys.map((key) => ({ key, label: gapFilterLabels[key], icon: <Img src={analysisIcons[key]} size={18} />, count: board.rounds.filter((round) => hasGap(round, key)).length, title: `${allianceGapLabels[key]} 주자가 있는 회차만${key === 'art' ? ' · 개인 효과 버퍼 제외' : ''}` })),
       ]} />
       <GapLegend tierLabel={allianceGapLabels.t4} />
     </>}>

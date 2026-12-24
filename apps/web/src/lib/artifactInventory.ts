@@ -28,12 +28,17 @@ export type ArtifactCatalogEntry = {
   defaultGrade: number;
 };
 
+/** Whether any effect reaches teammates (전체 or attribute-limited allies) rather than only its owner. */
+export function artifactBuffsTeam(effects: readonly string[]): boolean {
+  return /\bapplies to:[^\n]*(?:\ballies\b|\bteam members\b)|적용 대상:[^\n]*(?:팀원|아군)/i.test(effects.join('\n'));
+}
+
 export function classifyArtifact(effects: readonly string[]): ArtifactCategory {
   const text = effects.join('\n');
   if (/\brevives?\s+with\b|\bresurrects?\s+with\b|부활하/i.test(text)) return 'revive';
   if (/HP does not drop to 1 or below|HP (?:will not|cannot) drop below 1|불굴|생명력이 1 이하로 떨어지지/i.test(text)) return 'undying';
   if (/\breflects?\s+(?:a portion of|\d+(?:\.\d+)?%)|받은 피해.{0,30}반사/i.test(text)) return 'reflect';
-  if (/\bapplies to:[^\n]*(?:\ballies\b|\bteam members\b)|적용 대상:[^\n]*(?:팀원|아군)/i.test(text)) return 'team';
+  if (artifactBuffsTeam(effects)) return 'team';
   return 'personal';
 }
 

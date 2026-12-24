@@ -52,6 +52,20 @@ describe('analysis board builders', () => {
     expect(board.gaps[0]).toMatchObject({ key: 't4', label: '티어 미달', n: 2 });
   });
 
+  it('checks a buffer artifact only when it buffs teammates', () => {
+    const withArtifact = (id: string, target: string): CatalogCharacter => ({
+      ...character(id, 'Blast'), artifact: { name: id, skill: id, effects: [`3★: Applies to: ${target}`, '3★: • Increases All Attacks by 5%.'] },
+    });
+    const { rows: owned } = buildAnalysisDataset([withArtifact('self', 'Self'), withArtifact('allies', 'All Allies'), withArtifact('limited', 'Super Hero Allies'), character('none', 'Blast')],
+      Object.fromEntries(['self', 'allies', 'limited', 'none'].map((id) => [id, { tier: 'T4', ctp: 'Insight', artifactStars: 0 }])));
+    const gaps = (role: 'dealer' | 'buffer') => ['self', 'allies', 'limited', 'none'].map((id) => boardMember(id, owned.find((row) => row.id === id), {}, role).gaps);
+    expect(gaps('buffer')).toEqual([[], ['art'], ['art'], []]);
+    expect(gaps('dealer')).toEqual([['art'], ['art'], ['art'], ['art']]);
+    const self = boardMember('self', owned.find((row) => row.id === 'self'), {}, 'buffer');
+    expect(self).toMatchObject({ ready: true, warn: '' });
+    expect(self.title).toContain('아티팩트 0★(개인 효과)');
+  });
+
   it('ranks rounds that share a condition as one combo with the best score', () => {
     const round = (no: number, key: string, score: number | null): RecordRound => ({
       round: no, date: '', dayName: '월', kind: 'ABX', score, last: null, team: [`team-${key}`], conditions: [], conditionKey: key,

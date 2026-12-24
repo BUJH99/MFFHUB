@@ -8,6 +8,7 @@ import {
   type AllianceBattleCondition,
   type AllianceBattleIcon,
 } from './allianceBattle';
+import { artifactBuffsTeam } from './artifactInventory';
 import { pvpMemberCharacterId } from './pvpCtp';
 import { allianceCatalogId, buildRotationSheetCalendar, getSlotRole, type ScheduleContent, type TeamKind, type UsageRoleGroup } from './allianceBattleSheet';
 import { allianceEntitiesToView, allianceTeamKey } from './collabAlliance';
@@ -101,11 +102,14 @@ export function boardMember(characterId: string, row: AnalysisRow | undefined, f
   const ctpIcon = gear?.kind === 'ctp' ? getCtpIconSrc(gear.ctpId) : gear?.kind === 'obelisk' ? gear.iconSrc : undefined;
   const ctpLabel = gear?.kind === 'ctp' ? `${ctpGradeLabels[gear.grade]} ${gear.label}` : gear?.kind === 'obelisk' ? gear.label : 'CTP 없음';
   const artStars = row?.build.artifactStars ?? 0;
+  // A buffer's artifact matters only when it buffs teammates; one that affects its owner alone (or no artifact) is no shortfall.
+  const artExempt = role === 'buffer' && Boolean(catalog) && !artifactBuffsTeam(catalog?.artifact?.effects ?? []);
+  const artOk = artStars >= 3 || artExempt;
   const gaps: GapKey[] = [];
   if (!tierOk) gaps.push('t4');
   if (!ctpEquipped) gaps.push('ctp');
-  if (artStars < 3) gaps.push('art');
-  const warn = !row ? '미보유' : [!tierOk ? tier ?? '티어 없음' : '', !ctpEquipped ? 'CTP 없음' : '', artStars < 3 ? `${artStars}★` : ''].filter(Boolean).join(' · ');
+  if (!artOk) gaps.push('art');
+  const warn = !row ? '미보유' : [!tierOk ? tier ?? '티어 없음' : '', !ctpEquipped ? 'CTP 없음' : '', !artOk ? `${artStars}★` : ''].filter(Boolean).join(' · ');
   return {
     id: characterId,
     name,
@@ -121,7 +125,7 @@ export function boardMember(characterId: string, row: AnalysisRow | undefined, f
     gaps,
     ready: gaps.length === 0,
     warn,
-    title: !row ? `${name} · 미보유` : `${name} · ${tier ?? '티어 없음'} · ${ctpLabel} · 아티팩트 ${artStars}★`,
+    title: !row ? `${name} · 미보유` : `${name} · ${tier ?? '티어 없음'} · ${ctpLabel} · 아티팩트 ${artStars}★${artExempt && catalog?.artifact ? '(개인 효과)' : ''}`,
   };
 }
 
