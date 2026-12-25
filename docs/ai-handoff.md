@@ -5,6 +5,7 @@
 | 목적 | 파일 |
 | --- | --- |
 | 기능 개발, 코드 탐색, 저장 동작 수정 | [mff-data-hub/SKILL.md](../.agents/skills/mff-data-hub/SKILL.md) · [프로젝트 지도](../.agents/skills/mff-data-hub/references/project-map.md) |
+| 게임 관련 내용을 실제 게임에서 확인 (소유자 PC 전용) | [인게임 확인](../.agents/skills/mff-data-hub/references/in-game.md) |
 | 로컬 실행, 테스트, 데이터 동기화 | [mff-data-hub-cli/SKILL.md](../.agents/skills/mff-data-hub-cli/SKILL.md) |
 | Git·Supabase·Cloudflare 운영 반영 | [배포 절차](../.agents/skills/mff-data-hub-cli/references/release.md) |
 

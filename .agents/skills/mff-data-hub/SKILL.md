@@ -1,6 +1,6 @@
 ---
 name: mff-data-hub
-description: Maintain the MFF Data Hub app, shared packages, catalog data, and Supabase-backed workflows. Use for feature work, debugging, persistence changes, and source-data sync in the MFFHUB repository.
+description: Maintain the MFF Data Hub app, shared packages, catalog data, and Supabase-backed workflows. Use for feature work, debugging, persistence changes, and source-data sync in the MFFHUB repository, and for looking anything up in the actual game (MARVEL Future Fight) through the local Waydroid_mff project.
 ---
 
 # MFF Data Hub
@@ -20,4 +20,5 @@ Work from the checkout containing `mff.bat`, `apps/web`, `packages/data`, and `s
 1. Locate the feature and its persistence boundary in the project map and CLI registry. Check the actual source when the map and the implementation differ.
 2. Reproduce the affected route. Use a separate browser origin or test profile for saves that would otherwise touch existing personal data.
 3. Run the nearest existing tests and the affected workspace typecheck. For a release, use the [release workflow](../mff-data-hub-cli/references/release.md).
-4. Update the smallest relevant map entry when you move a feature or change a storage contract. Repository copies under `.agents/skills/` are the source for installed or shared copies.
+4. For anything about the game itself (modes, rules, items, characters, screens, wording, updates), look at the real game through the local `Waydroid_mff` project as described in [in-game checks](references/in-game.md). If that is not possible, report the fact as unverified.
+5. Update the smallest relevant map entry when you move a feature or change a storage contract. Repository copies under `.agents/skills/` are the source for installed or shared copies.
