@@ -55,6 +55,30 @@ describe('Shared PVP selection', () => {
     expect(isPvpOptionRestricted(jean, new Set(['catalog-thanos']))).toBe(false);
   });
 
+  it('judges banned sides and abilities by the saved uniform', () => {
+    const turned = { ...jean, catalogCharacter: { ...jean.catalogCharacter, side: 'Hero' as const, tags: [] },
+      uniforms: [{ ...uniform('Dark Phoenix'), side: 'Villain' as const, tags: ['Mind'] }, { ...uniform('Marvel Girl'), side: 'Hero' as const, tags: ['Mind'] }] };
+    const villain = new Set(['trait:side:villain']);
+    expect(isPvpMemberRestricted({ ...member, uniformName: 'Dark Phoenix' }, villain, turned)).toBe(true);
+    expect(isPvpMemberRestricted(member, villain, turned)).toBe(false);
+    // One allowed uniform keeps the character available; a ban on every uniform does not.
+    expect(isPvpOptionRestricted(turned, villain)).toBe(false);
+    expect(isPvpOptionRestricted(turned, new Set(['trait:side:villain', 'trait:side:hero']))).toBe(true);
+    expect(isPvpOptionRestricted(turned, new Set(['trait:ability:mind']))).toBe(true);
+    expect(isPvpOptionRestricted(turned, new Set(['trait:ability:magic']))).toBe(false);
+  });
+
+  it('judges banned types, species and genders by the saved uniform too', () => {
+    const changed = { ...jean, catalogCharacter: { ...jean.catalogCharacter, type: 'Blast' as const, tags: ['Species:Mutant', 'Gender:Female'] },
+      uniforms: [{ ...uniform('Dark Phoenix'), type: 'Universal' as const, species: 'Alien' }, uniform('Marvel Girl')] };
+    const saved = (name: string, id: string) => isPvpMemberRestricted({ ...member, uniformName: name }, new Set([id]), changed);
+    expect([saved('Dark Phoenix', 'trait:type:universal'), saved('Marvel Girl', 'trait:type:universal'), saved('Marvel Girl', 'trait:type:blast')]).toEqual([true, false, true]);
+    expect([saved('Dark Phoenix', 'trait:species:alien'), saved('Marvel Girl', 'trait:species:alien'), saved('Marvel Girl', 'trait:species:mutant')]).toEqual([true, false, true]);
+    // The neutral side and the neutral gender are different bans.
+    expect(isPvpOptionRestricted(changed, new Set(['trait:gender:female']))).toBe(true);
+    expect(isPvpOptionRestricted(changed, new Set(['trait:side:neutral', 'trait:gender:neutral']))).toBe(false);
+  });
+
   it('requires a complete changed selection, including filling a deliberately empty slot', () => {
     expect(isPvpSelectionChanged(member, jean, jean.uniforms[1])).toBe(false);
     expect(isPvpSelectionChanged(member, jean, jean.uniforms[0])).toBe(true);

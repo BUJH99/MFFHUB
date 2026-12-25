@@ -7,6 +7,17 @@
 .dialog h2 svg { color: #c93631; }
 .dialog h2 b { color: #5f6b78; }
 .dialog header button { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 9px; color: #5f6b78; }
+.tabs { display: flex; flex: none; gap: 2px; margin: 0 16px 10px; padding: 3px; border-radius: 10px; background: #e7ebef; }
+.tabs button { display: flex; flex: 1; height: 34px; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; color: #5f6b78; font-size: 13px; font-weight: 750; }
+.tabs button[aria-current] { background: #fff; box-shadow: 0 1px 2px rgb(20 25 31 / 12%); color: #14191f; }
+.tabs em { min-width: 18px; padding: 0 5px; border-radius: 9px; background: #fdecec; color: #b42318; font-size: 11px; font-style: normal; line-height: 18px; text-align: center; }
+.traits { flex: 1; min-height: 0; padding: 4px 16px 16px; overflow-y: auto; }
+.traits h3 { margin: 10px 0 8px; color: #5f6b78; font-size: 12.5px; font-weight: 700; }
+.traits div > p { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.traits button { display: inline-flex; min-height: 38px; align-items: center; gap: 7px; padding: 0 12px 0 8px; border: 1px solid #e0e5e9; border-radius: 10px; color: #2f3a46; font-size: 13px; font-weight: 650; }
+.traits button:hover { border-color: #bcc6cf; background: #f7f9fa; }
+.traits button[aria-pressed='true'] { border-color: #e0443e; background: #fdecec; color: #b42318; }
+.traits img { width: 22px; height: 22px; object-fit: contain; }
 .dialog label { display: flex; height: 40px; flex: none; align-items: center; gap: 8px; margin: 0 16px 8px; padding: 0 12px; border: 1px solid #cfd7de; border-radius: 10px; color: #7a8591; }
 .dialog label:focus-within { border-color: var(--mff-accent); }
 .dialog input { flex: 1; min-width: 0; outline: none; color: #14191f; font-size: 14px; font-weight: 600; }

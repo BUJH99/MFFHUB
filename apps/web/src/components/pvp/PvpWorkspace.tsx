@@ -8,7 +8,8 @@ import type { CatalogCharacterPickerOption } from '@/lib/catalogCharacterPicker'
 import { portraitFallback } from '@/lib/imageFallback';
 import type { PvpDeckMember, PvpDeckSlot } from '@/lib/pvpDeckState';
 import type { PvpRestrictionCharacter } from '@/lib/pvpRestrictions';
-import { getPvpRestrictionPortrait, isPvpMemberRestricted } from '@/lib/pvpSelection';
+import { findPvpMemberOption, getPvpRestrictionPortrait, isPvpMemberRestricted } from '@/lib/pvpSelection';
+import { findPvpTrait } from '@/lib/pvpTraitRestrictions';
 import { pvpTierIconUrl, pvpTiers, type PvpTierId } from '@/lib/pvpTiers';
 import type { PvpScoreContent } from '@/lib/scoreDisplay';
 import styles from './PvpWorkspace.module.css';
@@ -40,6 +41,8 @@ export function PvpHeader({ mode, detail, tier, ready = true, onTierChange, scor
   fielded: readonly PvpDeckSlot[];
 } & Pick<PvpArenaProps, 'restrictions' | 'options' | 'onEditRestrictions' | 'onRemoveRestriction'>) {
   const Icon = modeIcons[mode];
+  // Team Battle seasons also ban whole traits such as a side or an ability.
+  const restrictLabel = mode === 'Team Battle Arena' ? '제한 조건' : '제한 캐릭터';
   return <header className={styles.head}>
     <h1><i aria-hidden="true"><Icon size={22} /></i><span>{mode}{detail}</span></h1>
     <dl>
@@ -48,18 +51,19 @@ export function PvpHeader({ mode, detail, tier, ready = true, onTierChange, scor
         if (next) onTierChange(next.id);
       }} /></dd></div>
       {score ? <div><dt>점수</dt><dd>{score}</dd></div> : null}
-      <div className={styles.restrict}><dt>제한 캐릭터</dt><dd>
+      <div className={styles.restrict}><dt>{restrictLabel}</dt><dd>
         {restrictions.map((restriction) => {
-          const portrait = getPvpRestrictionPortrait(restriction, options);
+          const trait = findPvpTrait(restriction.id);
+          const portrait = trait ? { imageUrl: trait.src, fallbackUrl: undefined } : getPvpRestrictionPortrait(restriction, options);
           const ids = new Set([restriction.id, ...(restriction.catalogId ? [restriction.catalogId] : [])]);
-          const used = fielded.some((slot) => isPvpMemberRestricted(slot.member, ids));
+          const used = fielded.some((slot) => isPvpMemberRestricted(slot.member, ids, trait && findPvpMemberOption(options, slot.member)));
           const title = `${restriction.name}${used ? ' · 편성 중' : ''}`;
-          return <span key={restriction.id} data-used={used || undefined} title={title}>
+          return <span key={restriction.id} data-used={used || undefined} data-trait={trait ? '' : undefined} title={title}>
             {portrait.imageUrl ? <Image src={portrait.imageUrl} data-fallback={portrait.fallbackUrl} alt={title} width={36} height={36} unoptimized onError={portraitFallback} /> : <em>{restriction.name.slice(0, 2)}</em>}
             <button type="button" aria-label={`${restriction.name} 제한 해제`} onClick={() => onRemoveRestriction(restriction.id)}><X size={10} strokeWidth={3} aria-hidden="true" /></button>
           </span>;
         })}
-        <button type="button" className={styles.addBan} aria-label="제한 캐릭터 추가" title="제한 캐릭터 추가" aria-haspopup="dialog" onClick={onEditRestrictions}><Plus size={16} aria-hidden="true" /></button>
+        <button type="button" className={styles.addBan} aria-label={`${restrictLabel} 추가`} title={`${restrictLabel} 추가`} aria-haspopup="dialog" onClick={onEditRestrictions}><Plus size={16} aria-hidden="true" /></button>
       </dd></div>
     </dl>
   </header>;

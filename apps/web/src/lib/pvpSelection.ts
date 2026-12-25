@@ -2,6 +2,7 @@ import type { CatalogUniform } from '@mff-data-hub/data';
 import { catalogFallbackUniform, normalizeCatalogPickerKey, type CatalogCharacterPickerOption } from './catalogCharacterPicker';
 import type { PvpDeckMember, PvpDeckSlot } from './pvpDeckState';
 import type { PvpRestrictionCharacter } from './pvpRestrictions';
+import { isPvpUniformRestricted } from './pvpTraitRestrictions';
 
 export function getPvpOptionId(option: CatalogCharacterPickerOption): string {
   return option.appCharacter?.id ?? `catalog-${option.catalogCharacter.id}`;
@@ -17,15 +18,19 @@ export function findPvpMemberOption(options: readonly CatalogCharacterPickerOpti
   return options.find((option) => isPvpMemberOption(member, option));
 }
 
+/** Banned by name, or left without a single uniform the banned traits allow. */
 export function isPvpOptionRestricted(option: CatalogCharacterPickerOption, restrictedIds: ReadonlySet<string>): boolean {
   return restrictedIds.has(getPvpOptionId(option))
     || restrictedIds.has(option.catalogCharacter.id)
-    || restrictedIds.has(`catalog-${option.catalogCharacter.id}`);
+    || restrictedIds.has(`catalog-${option.catalogCharacter.id}`)
+    || getPvpUniforms(option).every((uniform) => isPvpUniformRestricted(option, uniform, restrictedIds));
 }
 
-export function isPvpMemberRestricted(member: PvpDeckMember | null, restrictedIds: ReadonlySet<string>): boolean {
+/** `option` lets banned traits (Team Battle) be checked against the saved uniform. */
+export function isPvpMemberRestricted(member: PvpDeckMember | null, restrictedIds: ReadonlySet<string>, option?: CatalogCharacterPickerOption): boolean {
   return Boolean(member && (restrictedIds.has(member.id)
-    || (member.catalogId && (restrictedIds.has(member.catalogId) || restrictedIds.has(`catalog-${member.catalogId}`)))));
+    || (member.catalogId && (restrictedIds.has(member.catalogId) || restrictedIds.has(`catalog-${member.catalogId}`)))
+    || (option && isPvpUniformRestricted(option, getPvpMemberUniform(option, member), restrictedIds))));
 }
 
 export function getPvpRestrictionPortrait(restriction: PvpRestrictionCharacter, options: readonly CatalogCharacterPickerOption[]) {
@@ -57,13 +62,17 @@ export function getPvpUniformIndex(option: CatalogCharacterPickerOption, member:
   return Math.max(0, uniforms.findIndex((uniform) => normalizeCatalogPickerKey(uniform.name) === name));
 }
 
+function getPvpMemberUniform(option: CatalogCharacterPickerOption, member: PvpDeckMember | null): CatalogUniform | undefined {
+  const uniforms = getPvpUniforms(option, member);
+  return uniforms[getPvpUniformIndex(option, member, uniforms)];
+}
+
 export type PvpCombatType = 'Combat' | 'Blast' | 'Speed' | 'Universal';
 
 /** Combat type of the saved appearance, falling back to the character's catalog type. */
 export function getPvpMemberType(member: PvpDeckMember | null, option: CatalogCharacterPickerOption | undefined): PvpCombatType | undefined {
   if (!member || !option) return undefined;
-  const uniforms = getPvpUniforms(option, member);
-  const uniformType = uniforms[getPvpUniformIndex(option, member, uniforms)]?.type;
+  const uniformType = getPvpMemberUniform(option, member)?.type;
   const type = uniformType && uniformType !== 'Unknown' ? uniformType : option.catalogCharacter.type;
   return type === 'Combat' || type === 'Blast' || type === 'Speed' || type === 'Universal' ? type : undefined;
 }

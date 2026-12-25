@@ -69,6 +69,23 @@ describe('PvP restriction dialog', () => {
     expect(open({ restrictions: [] }).button('모두 해제').props.disabled).toBe(true);
   });
 
+  it('bans whole traits only where the mode allows it', () => {
+    expect(open().render().some((entry) => textContent(entry) === '속성')).toBe(false);
+    hooks.cells = [];
+    const onAddTrait = vi.fn();
+    const dialog = open({ onAddTrait, restrictions: [restriction, { id: 'trait:side:villain', name: '슈퍼빌런', kind: 'custom-banned', note: '진영' }] });
+    // A banned trait never marks a character tile, so pressing the tile cannot lift the trait.
+    expect(dialog.button('슈리').props['aria-pressed']).toBe(false);
+    dialog.press('속성1');
+    expect(dialog.render().filter((entry) => entry.props.role === 'group').map((entry) => entry.props['aria-label'])).toEqual(['타입', '종족', '성별', '진영', '능력']);
+    expect(dialog.button('슈퍼빌런').props['aria-pressed']).toBe(true);
+    dialog.press('슈퍼빌런');
+    expect(dialog.onRemove).toHaveBeenCalledExactlyOnceWith('trait:side:villain');
+    dialog.press('마법');
+    expect(onAddTrait).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ group: 'ability', key: 'Magic' }));
+    expect(dialog.onAdd).not.toHaveBeenCalled();
+  });
+
   it('reports a rejected save', () => {
     const dialog = open({ onAdd: () => { throw new Error('storage full'); } });
     dialog.press('슈리');

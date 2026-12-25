@@ -8,6 +8,7 @@ import { clearOtherworldBestOverrides, getOtherworldBestRows, resetOtherworldRow
 import { getPvpDeckRows, pvpCatalogOptions, restrictionFromSelection } from '@/lib/pvpDeck';
 import { revertPvpDeckChanges, type PvpDeckMember, type PvpDeckOverrides } from '@/lib/pvpDeckState';
 import { usePvpRestrictionOverrides } from '@/lib/pvpRestrictions';
+import { pvpTraitRestriction } from '@/lib/pvpTraitRestrictions';
 import type { PvpScoreContent } from '@/lib/scoreDisplay';
 import { getTeamBattleBestRows, getTeamBattleRows, snapshotTeamBattleBest } from '@/lib/teamBattleDeck';
 import { getTimelineBestSlots, resetTimelineDeckOverrides } from '@/lib/timelineDeck';
@@ -102,6 +103,7 @@ export function PvpModeSection({ content, onSelectCharacter, onNavigate }: Props
           return next;
         }, 'Lineup 초기화됨')} />}
     {restricting ? <PvpRestrictionDialog options={pvpCatalogOptions} restrictions={restrictions} onAdd={(option) => addRestriction(restrictionFromSelection(content, option))}
+      onAddTrait={content === 'Team Battle Arena' ? (icon) => addRestriction(pvpTraitRestriction(icon)) : undefined}
       onRemove={removeRestriction} onClear={clearRestrictions} onClose={() => setRestricting(false)} /> : null}
     {toast ? <div className={styles.toast} role="status" data-error={toast.undo ? undefined : true}>
       {toast.undo ? <Check size={15} aria-hidden="true" /> : <CircleAlert size={15} aria-hidden="true" />}<span>{toast.text}</span>

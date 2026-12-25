@@ -14,6 +14,7 @@ import { getCharacterTraits } from '@/lib/myCharacterLedger';
 import { deckMemberFromSelection } from '@/lib/pvpDeck';
 import type { PvpDeckMember, PvpDeckSlot } from '@/lib/pvpDeckState';
 import { findPvpMemberOption, getPvpUniformIndex, getPvpUniforms, isPvpMemberRestricted, isPvpOptionRestricted } from '@/lib/pvpSelection';
+import { isPvpUniformRestricted } from '@/lib/pvpTraitRestrictions';
 import { getPvpTeamEffects } from '@/lib/pvpTeamEffects';
 import { createPvpTeamDraft, findPvpTeamDraftSlot, getPvpTeamDraftChanges, placePvpTeamDraftMember, swapPvpTeamDraft, type PvpTeamDraft } from '@/lib/pvpTeamDraft';
 import type { PvpScoreContent } from '@/lib/scoreDisplay';
@@ -128,6 +129,7 @@ export function PvpTeamPicker({ mode, scopes, initialScope, initialTeam, initial
   const listRef = useRef<HTMLDivElement>(null);
 
   const scope = scopes.find((item) => item.key === scopeKey) ?? scopes[0];
+  const { restrictedIds } = scope;
   const team = scope.teams.find((item) => item.key === teamKey) ?? scope.teams[0];
   const keys = team.slots.map((slot) => slot.slotKey);
   const boardKeys = scope.unique === 'board' ? scope.teams.flatMap((item) => item.slots.map((slot) => slot.slotKey)) : keys;
@@ -153,7 +155,8 @@ export function PvpTeamPicker({ mode, scopes, initialScope, initialTeam, initial
       return;
     }
     // Taking someone from another team hands that team the member who leaves this slot.
-    const member = at ? draft[at]! : deckMemberFromSelection(option, uniformsFor(option, null)[0]);
+    const appearances = uniformsFor(option, null);
+    const member = at ? draft[at]! : deckMemberFromSelection(option, appearances.find((uniform) => !isPvpUniformRestricted(option, uniform, restrictedIds)) ?? appearances[0]);
     setDraft(placePvpTeamDraftMember(draft, targetKey, member, at));
     setShownKey(targetKey);
     setAimedKey(null);
@@ -188,7 +191,6 @@ export function PvpTeamPicker({ mode, scopes, initialScope, initialTeam, initial
   };
 
   const normalizedQuery = normalizeCatalogPickerKey(query);
-  const { restrictedIds } = scope;
   const list = useMemo(() => options.filter((option) => !isPvpOptionRestricted(option, restrictedIds) && (!type || option.catalogCharacter.type === type)
     && (!ownedOnly || owned.has(option.key)) && (!normalizedQuery || option.normalizedSearchText.includes(normalizedQuery))), [options, restrictedIds, type, ownedOnly, owned, normalizedQuery]);
 
@@ -220,7 +222,7 @@ export function PvpTeamPicker({ mode, scopes, initialScope, initialTeam, initial
         {scope.teams.length > 1 ? <nav className={styles.teams} aria-label="팀">{scope.teams.map((item) => <button key={item.key} type="button" aria-pressed={item.key === team.key} onClick={() => open(scope, item)}>
           <b>{item.label}</b>
           <span aria-hidden="true">{(item.key === team.key ? members : item.slots.map((slot) => draft[slot.slotKey] ?? null)).map((member, index) => member
-            ? <Image key={index} src={member.uniformImageUrl ?? member.portraitUrl} data-fallback={member.portraitUrl} alt="" width={28} height={28} unoptimized onError={portraitFallback} data-bad={isPvpMemberRestricted(member, restrictedIds) || undefined} />
+            ? <Image key={index} src={member.uniformImageUrl ?? member.portraitUrl} data-fallback={member.portraitUrl} alt="" width={28} height={28} unoptimized onError={portraitFallback} data-bad={isPvpMemberRestricted(member, restrictedIds, findPvpMemberOption(options, member)) || undefined} />
             : <em key={index} />)}</span>
           {isChanged(item) ? <i title="변경됨" /> : null}
         </button>)}</nav> : null}
@@ -228,8 +230,9 @@ export function PvpTeamPicker({ mode, scopes, initialScope, initialTeam, initial
         <section className={`${shared.team} ${styles.slots}`} data-n={keys.length} style={{ gridTemplateColumns: `repeat(${keys.length}, minmax(0, 1fr))` }} aria-label="팀 슬롯">
           {keys.map((key) => {
             const member = draft[key] ?? null;
-            return <SlotCard key={slotIds.idOf(key)} id={slotIds.idOf(key)} member={member} fallbackUrl={findPvpMemberOption(options, member)?.imageUrl} place={placeOf(key)} leader={leader}
-              picked={Boolean(member) && key === shownKey} target={key === targetKey && (!member || key === aimedKey)} restricted={isPvpMemberRestricted(member, restrictedIds)}
+            const option = findPvpMemberOption(options, member);
+            return <SlotCard key={slotIds.idOf(key)} id={slotIds.idOf(key)} member={member} fallbackUrl={option?.imageUrl} place={placeOf(key)} leader={leader}
+              picked={Boolean(member) && key === shownKey} target={key === targetKey && (!member || key === aimedKey)} restricted={isPvpMemberRestricted(member, restrictedIds, option)}
               onPress={() => press(key)} onRemove={() => { setDraft({ ...draft, [key]: null }); setAimedKey(key); setTab('characters'); }} />;
           })}
         </section>
@@ -248,10 +251,14 @@ export function PvpTeamPicker({ mode, scopes, initialScope, initialTeam, initial
                 <AbilityTraits icons={traits.abilities} className={shared.abilities} />
               </> : null}
             </div>
-            <div className={shared.uniforms} role="group" aria-label="유니폼">{newestUniformsFirst(uniforms).map((uniform, index) => <button key={`${index}:${uniform.name}`} type="button" aria-pressed={uniform === shownUniform} aria-label={uniform.name} title={uniform.name}
+            <div className={shared.uniforms} role="group" aria-label="유니폼">{newestUniformsFirst(uniforms).map((uniform, index) => {
+              const banned = isPvpUniformRestricted(shownOption, uniform, restrictedIds);
+              const label = `${uniform.name}${banned ? ' · 제한' : ''}`;
+              return <button key={`${index}:${uniform.name}`} type="button" aria-pressed={uniform === shownUniform} aria-label={label} title={label} disabled={banned} className={banned ? styles.bannedUniform : undefined}
               onClick={() => setDraft({ ...draft, [shownKey]: deckMemberFromSelection(shownOption, uniform) })}>
               <Image src={uniform.imageUrl ?? shownOption.imageUrl ?? shown.portraitUrl} data-fallback={shownOption.imageUrl ?? shown.portraitUrl} alt="" width={46} height={46} unoptimized onError={portraitFallback} />
-            </button>)}</div>
+              </button>;
+            })}</div>
             <p className={shared.uniformName}>{shown.uniformName ?? shownUniform?.name}</p>
             {skillKinds.some((kind) => skills[kind].length) ? <div className={shared.skills}>{skillKinds.flatMap((kind) => skills[kind].map((skill, index) => <div key={`${kind}-${index}`} className={shared.skill} title={skill.name}>
               <b data-kind={kind}>{kindLabels[kind]}</b><SkillCondition skill={skill} /><SkillEffects skill={skill} size="sm" />

@@ -2,6 +2,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CatalogCharacterPickerOption } from '@/lib/catalogCharacterPicker';
+import { pvpTraitGroups } from '@/lib/pvpTraitRestrictions';
+import type { MffAttributeIcon } from '@/lib/mffAttributeIcons';
 import type { PvpDeckMember, PvpDeckOverrides, PvpDeckRow, PvpDeckSlot } from '@/lib/pvpDeckState';
 import type { PvpScoreContent } from '@/lib/scoreDisplay';
 import { deckMemberFromSelection, pvpCatalogOptions } from '@/lib/pvpDeck';
@@ -23,7 +25,7 @@ type ArenaProps = {
 };
 
 const mocks = vi.hoisted(() => ({
-  dialog: null as { onAdd: (option: CatalogCharacterPickerOption) => void } | null,
+  dialog: null as { onAdd: (option: CatalogCharacterPickerOption) => void; onAddTrait?: (icon: MffAttributeIcon) => void } | null,
   restricting: false,
   current: null as { mode: PvpScoreContent; props: ArenaProps } | null,
   overrides: {} as PvpDeckOverrides,
@@ -177,6 +179,15 @@ describe('PVP mode routing and callbacks', () => {
     const option = pvpCatalogOptions[0];
     mocks.dialog!.onAdd(option);
     expect(mocks.addRestriction).toHaveBeenCalledWith(expect.objectContaining({ kind, catalogId: option.catalogCharacter.id }));
+  });
+
+  it('offers trait bans in Team Battle Arena only', () => {
+    mocks.restricting = true;
+    renderMode('Otherworld');
+    expect(mocks.dialog!.onAddTrait).toBeUndefined();
+    renderMode('Team Battle Arena');
+    mocks.dialog!.onAddTrait!(pvpTraitGroups.find((group) => group.key === 'side')!.options[1]);
+    expect(mocks.addRestriction).toHaveBeenCalledWith(expect.objectContaining({ id: 'trait:side:villain', name: '슈퍼빌런', kind: 'custom-banned' }));
   });
 
   it('tells the caller when a save is rejected so the editor keeps its draft', () => {

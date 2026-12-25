@@ -37,3 +37,5 @@
   .scopes button[aria-pressed='true'] img + span { display: inline; }
 }
 .error { margin: 0 auto 0 0; align-self: center; color: #b42318; font-size: 13px; font-weight: 600; }
+.bannedUniform { cursor: not-allowed; }
+.bannedUniform img { box-shadow: 0 0 0 2px #e0443e; filter: grayscale(1); opacity: .45; }

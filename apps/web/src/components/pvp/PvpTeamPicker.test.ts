@@ -100,6 +100,17 @@ describe('PvP team picker', () => {
     expect(picker.slots()[0]).toBe('고르 · 제한 캐릭터');
   });
 
+  it('places the first uniform a banned side allows and blocks the others', () => {
+    const [villain] = buildCatalogCharacterOptions({ catalogCharacters: [{ id: 'turned', name: '매그니토', imageUrl: '/m.webp', type: 'Blast', side: 'Villain', tags: [], sourceStatus: 'manual',
+      uniforms: [{ name: '빌런 유니폼', side: 'Villain' }, { name: '영웅 유니폼', side: 'Hero' }] }] });
+    const picker = openPicker({ options: [...options, villain], scopes: boardScopes(new Set(['trait:side:villain'])), initialSlotKey: 'L0:1' });
+    picker.press('매그니토');
+    expect(picker.slots()[1]).toBe('매그니토');
+    expect(picker.button('빌런 유니폼 · 제한').props.disabled).toBe(true);
+    picker.press('저장');
+    expect(picker.onSave).toHaveBeenCalledExactlyOnceWith({ 'L0:1': member(villain, 1) });
+  });
+
   it('keeps placements in a draft and saves only the changed slots once', () => {
     const picker = openPicker();
     picker.press('2번 빈 슬롯', '슈리');

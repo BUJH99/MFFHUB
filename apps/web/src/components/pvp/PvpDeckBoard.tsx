@@ -81,7 +81,7 @@ function MemberCell({ id, team, slot, place, board }: { id: string; team: PvpBoa
   const type = member ? getMffAttributeIcon(getPvpMemberType(member, option), 'type') : undefined;
   const value = ctp.valueFor(member);
   const bare = value === null || ctpBaseValueFor(value) === noCtp;
-  const restricted = isPvpMemberRestricted(member, team.restrictedIds);
+  const restricted = isPvpMemberRestricted(member, team.restrictedIds, option);
   const differs = Boolean(member && team.compareWith && !hasPvpMember(team.compareWith, member));
   const open = () => board.onOpen(team, slot);
   return <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} {...(member ? listeners : {})} className={styles.member}

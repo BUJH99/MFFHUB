@@ -31,6 +31,7 @@
 .restrict :is(img, em) { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; background: #eef2f6; filter: grayscale(1); opacity: .7; }
 .restrict em { display: grid; place-items: center; color: #3f4b59; font-size: 11px; font-style: normal; font-weight: 700; }
 .restrict span[data-used] img { box-shadow: 0 0 0 2px #e0443e; filter: none; opacity: 1; }
+.restrict span[data-trait] img { padding: 6px; background: #fdecec; object-fit: contain; filter: none; opacity: 1; }
 .restrict span button { position: absolute; top: -5px; right: -5px; display: grid; width: 17px; height: 17px; place-items: center; border-radius: 50%; background: #3f4b59; box-shadow: 0 0 0 1.5px #fff; color: #fff; opacity: 0; }
 .restrict span:is(:hover, :focus-within) button { opacity: 1; }
 @media (hover: none) { .restrict span button { opacity: 1; } }
