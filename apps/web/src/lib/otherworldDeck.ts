@@ -1,6 +1,6 @@
 import type { CatalogUniform } from '@mff-data-hub/data';
 import type { CatalogCharacterPickerOption } from './catalogCharacterPicker';
-import type { PvpDeckMember, PvpDeckRow, PvpTeamSlot } from './pvpDeckState';
+import type { PvpDeckMember, PvpDeckOverrides, PvpDeckRow, PvpTeamSlot } from './pvpDeckState';
 import { getPvpUniformIndex, getPvpUniforms, isPvpMemberOption, isPvpMemberRestricted, isPvpSelectionChanged } from './pvpSelection';
 import { pvpTiers, type PvpTierId } from './pvpTiers';
 
@@ -41,6 +41,21 @@ export function resetOtherworldRowOverrides<T>(overrides: Record<string, T>, row
     delete next[`Otherworld:${rowIndex}:${slotIndex}`];
   }
   return next;
+}
+
+/** Each league deck keeps its own BEST; it starts empty and never falls back to the Lineup. */
+export function getOtherworldBestRows(rows: readonly OtherworldDeckRow[], overrides: Readonly<PvpDeckOverrides>): OtherworldDeckRow[] {
+  return rows.slice(0, 2).map((row, rowIndex) => ({
+    ...row,
+    members: row.members.map((slot) => {
+      const slotKey = `Otherworld:best:${rowIndex}:${slot.slotIndex}`;
+      return { ...slot, slotKey, member: overrides[slotKey] ?? null };
+    }),
+  }));
+}
+
+export function clearOtherworldBestOverrides<T>(overrides: Record<string, T>, rowIndex: 0 | 1): Record<string, T> {
+  return Object.fromEntries(Object.entries(overrides).filter(([key]) => !key.startsWith(`Otherworld:best:${rowIndex}:`)));
 }
 
 export function isOtherworldSlotRestricted(slot: OtherworldDeckSlot, restrictedIds: ReadonlySet<string>) {

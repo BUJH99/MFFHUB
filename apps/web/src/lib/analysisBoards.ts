@@ -31,7 +31,7 @@ import {
 import { pvpDecks } from './data';
 import { getMffAttributeIcon } from './mffAttributeIcons';
 import { normalUruOptions, odinBlessingOptions } from './myCharacterBuild';
-import { otherworldDeckGroupLabels } from './otherworldDeck';
+import { getOtherworldBestRows, otherworldDeckGroupLabels } from './otherworldDeck';
 import { getPvpDeckRows } from './pvpDeck';
 import type { PvpDeckMember, PvpDeckOverrideStore, PvpDeckSlot } from './pvpDeckState';
 import { pvpTierIconUrl } from './pvpTiers';
@@ -442,7 +442,7 @@ function recommendedCtpMap(tierBundle: TierListAnalysisBundle, modes: TierListMo
 
 type PvpSlotGroup = { key: string; label: string; slots: readonly PvpDeckSlot[]; extra?: Partial<PvpGroup> };
 
-/** The saved deck slots of one PVP content, in board order (Timeline main + BEST, Otherworld tiers, Team Battle Lineup + BEST). */
+/** The saved deck slots of one PVP content, in board order (Timeline main + BEST, Otherworld tiers + filled BEST, Team Battle Lineup + BEST). */
 export function pvpSlotGroups(mode: PvpBoardMode, store: PvpDeckOverrideStore): PvpSlotGroup[] {
   const groups: PvpSlotGroup[] = [];
   if (mode === 'tlb') {
@@ -452,10 +452,18 @@ export function pvpSlotGroups(mode: PvpBoardMode, store: PvpDeckOverrideStore): 
     groups.push({ key: 'main', label: '편성', slots: main }, { key: 'best', label: 'BEST', slots: getTimelineBestSlots(overrides) });
   } else if (mode === 'owb') {
     const deck = pvpDecks.find((item) => item.content === 'Otherworld');
-    const deckRows = deck ? getPvpDeckRows(deck, store.Otherworld ?? {}) : [];
+    const overrides = store.Otherworld ?? {};
+    const deckRows = deck ? getPvpDeckRows(deck, overrides) : [];
+    const bestRows = getOtherworldBestRows(deckRows, overrides);
     [1, 0].forEach((index) => {
       const row = deckRows[index];
-      if (row) groups.push({ key: row.rowKey, label: otherworldDeckGroupLabels[index], slots: row.members, extra: { icon: pvpTierIconUrl(index === 0 ? 'bronze' : 'vibranium') } });
+      if (!row) return;
+      const label = otherworldDeckGroupLabels[index];
+      const icon = pvpTierIconUrl(index === 0 ? 'bronze' : 'vibranium');
+      const best = bestRows[index].members;
+      const hasBest = best.some((slot) => slot.member);
+      groups.push({ key: row.rowKey, label, slots: row.members, extra: hasBest ? { icon, scope: 'Lineup' } : { icon } });
+      if (hasBest) groups.push({ key: `best-${row.rowKey}`, label, slots: best, extra: { icon, scope: 'BEST' } });
     });
   } else {
     const deck = pvpDecks.find((item) => item.content === 'Team Battle Arena');

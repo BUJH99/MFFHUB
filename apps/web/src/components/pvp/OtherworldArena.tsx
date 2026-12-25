@@ -1,6 +1,6 @@
 'use client';
 
-import { Copy, RotateCcw } from 'lucide-react';
+import { ArchiveRestore, Copy, RotateCcw, Save, X } from 'lucide-react';
 import { useState } from 'react';
 import Image from '@/components/ui/MffImage';
 import { otherworldDeckGroupLabels, otherworldLeagues, type OtherworldDeckRow } from '@/lib/otherworldDeck';
@@ -15,13 +15,19 @@ import { PvpTeamPicker, type PvpPickerScope } from './PvpTeamPicker';
 import { PvpHeader, PvpIconButton, type PvpArenaProps } from './PvpWorkspace';
 import styles from './PvpWorkspace.module.css';
 
-type Props = PvpArenaProps & { rows: readonly OtherworldDeckRow[]; onResetRow: (rowIndex: 0 | 1) => void };
+type Props = PvpArenaProps & {
+  rows: readonly OtherworldDeckRow[];
+  /** BEST of each league deck, in the same order as `rows`. */
+  bestRows: readonly OtherworldDeckRow[];
+  onResetRow: (rowIndex: 0 | 1) => void;
+  onClearBest: (rowIndex: 0 | 1) => void;
+};
 const noRestrictions: ReadonlySet<string> = new Set();
 const leagueIcon = (rowIndex: number) => pvpTierIconUrl(rowIndex === 0 ? 'bronze' : 'vibranium');
 
-export function OtherworldArena({ rows, options, restrictions, restrictedIds, onSaveMembers, onResetRow, onEditRestrictions, onRemoveRestriction }: Props) {
+export function OtherworldArena({ rows, bestRows, options, restrictions, restrictedIds, onSaveMembers, onResetRow, onClearBest, onEditRestrictions, onRemoveRestriction }: Props) {
   const { settings, ready, storageError, updateSettings } = useOtherworldSettings();
-  const [picker, setPicker] = useState<{ rowKey: string; slotKey: string } | null>(null);
+  const [picker, setPicker] = useState<{ board: 'lineup' | 'best'; rowKey: string; slotKey: string } | null>(null);
   const ctp = usePvpCtp(options);
   const owned = useOwnedPvpOptions(options);
   const activeRow = otherworldLeagues.find((item) => item.id === settings.league)?.rowIndex ?? 1;
@@ -32,6 +38,9 @@ export function OtherworldArena({ rows, options, restrictions, restrictedIds, on
   const teams: PvpBoardTeam[] = decks.map((row, rowIndex) => {
     const name = otherworldDeckGroupLabels[rowIndex];
     const other = decks[rowIndex ? 0 : 1];
+    const best = bestRows[rowIndex]?.members ?? [];
+    const same = isSamePvpTeam(row.members, best);
+    const bestEmpty = !best.some((slot) => slot.member);
     return {
       key: row.rowKey, name, slots: row.members, restrictedIds: restrictedFor(rowIndex), current: rowIndex === activeRow,
       label: <span className={styles.league}><Image src={leagueIcon(rowIndex)} alt="" width={32} height={32} unoptimized /><span><b>{name}</b>{rowIndex === activeRow ? <small>현재 리그</small> : null}</span></span>,
@@ -40,10 +49,17 @@ export function OtherworldArena({ rows, options, restrictions, restrictedIds, on
           onClick={() => onSaveMembers(copyPvpTeam(other.members, row.members), '덱 가져옴')}><Copy size={15} aria-hidden="true" /></PvpIconButton>
         <PvpIconButton label={`${name} 덱 초기화`} onClick={() => onResetRow(rowIndex === 0 ? 0 : 1)}><RotateCcw size={15} aria-hidden="true" /></PvpIconButton>
       </>,
+      best,
+      bestSide: <>
+        <button type="button" className={styles.action} aria-label={`${name} BEST 불러오기`} disabled={same || bestEmpty} onClick={() => onSaveMembers(copyPvpTeam(best, row.members), 'BEST 불러옴')}><ArchiveRestore size={15} aria-hidden="true" />불러오기</button>
+        <button type="button" className={styles.action} aria-label={`${name} BEST로 저장`} disabled={same} onClick={() => onSaveMembers(copyPvpTeam(row.members, best), 'BEST 저장됨')}><Save size={15} aria-hidden="true" />BEST로 저장</button>
+        <PvpIconButton label={`${name} BEST 비우기`} disabled={bestEmpty} onClick={() => onClearBest(rowIndex === 0 ? 0 : 1)}><X size={16} aria-hidden="true" /></PvpIconButton>
+      </>,
     };
   });
-  const scopes: PvpPickerScope[] = decks.map((row, rowIndex) => ({
-    key: row.rowKey, label: otherworldDeckGroupLabels[rowIndex], iconUrl: leagueIcon(rowIndex), unique: 'team', restrictedIds: restrictedFor(rowIndex),
+  // One picker session edits the opened board (Lineup or BEST) and switches between its two leagues.
+  const scopes: PvpPickerScope[] = (picker?.board === 'best' ? bestRows : decks).map((row, rowIndex) => ({
+    key: row.rowKey, label: `${picker?.board === 'best' ? 'BEST ' : ''}${otherworldDeckGroupLabels[rowIndex]}`, iconUrl: leagueIcon(rowIndex), unique: 'team', restrictedIds: restrictedFor(rowIndex),
     teams: [{ key: row.rowKey, label: otherworldDeckGroupLabels[rowIndex], slots: row.members }],
   }));
 
@@ -55,7 +71,8 @@ export function OtherworldArena({ rows, options, restrictions, restrictedIds, on
     <div className={styles.board}>
       <PvpDeckBoard label="리그별 덱" teams={teams} options={options} ctp={ctp} size="large" swap="team"
         onSwap={(from, to) => onSaveMembers({ [from.slotKey]: to.member, [to.slotKey]: from.member })}
-        onOpen={(team, slot) => setPicker({ rowKey: team.key, slotKey: slot.slotKey })} />
+        onOpen={(team, slot) => setPicker({ board: 'lineup', rowKey: team.key, slotKey: slot.slotKey })}
+        onOpenBest={(team, slot) => setPicker({ board: 'best', rowKey: team.key, slotKey: slot.slotKey })} />
     </div>
     {picker ? <PvpTeamPicker key={picker.slotKey} mode="Otherworld" scopes={scopes} initialScope={picker.rowKey} initialTeam={picker.rowKey} initialSlotKey={picker.slotKey}
       options={options} owned={owned} leader={false} includeSavedUniform={false} onSave={(changes) => onSaveMembers(changes)} onClose={() => setPicker(null)} /> : null}

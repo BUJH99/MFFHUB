@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { resolveMffImageUrl } from '@mff-data-hub/data/images';
 import { pvpDecks } from '@/lib/data';
+import { getOtherworldBestRows } from '@/lib/otherworldDeck';
 import { getPvpDeckRows, pvpCatalogOptions } from '@/lib/pvpDeck';
 import { getTeamBattleBestRows } from '@/lib/teamBattleDeck';
 import { getTimelineBestSlots } from '@/lib/timelineDeck';
@@ -54,7 +55,9 @@ describe('PvP boards', () => {
   });
 
   it('shows both Otherworld league decks and marks the current league', () => {
-    const html = renderToStaticMarkup(createElement(OtherworldArena, { ...shared, rows: rowsOf('Otherworld'), onResetRow: vi.fn() }));
+    const rows = rowsOf('Otherworld');
+    const render = (overrides = {}) => renderToStaticMarkup(createElement(OtherworldArena, { ...shared, rows, bestRows: getOtherworldBestRows(rows, overrides), onResetRow: vi.fn(), onClearBest: vi.fn() }));
+    const html = render();
     const [low, high] = boardRows(html);
     expect(html.match(/data-slot-key="Otherworld:[01]:[0-4]"/g)).toHaveLength(10);
     expect(low).not.toContain('현재 리그');
@@ -62,6 +65,18 @@ describe('PvP boards', () => {
     expect(html).not.toContain('title="리더"');
     expect(html).toContain('aria-label="비브라늄–챌린저 덱 가져오기"');
     expect(html).toContain('aria-label="브론즈–플래티넘 덱 초기화"');
+
+    // Each league has its own BEST: empty at first, so there is nothing to load or clear.
+    expect(high.match(/data-slot-key="Otherworld:best:1:[0-4]"/g)).toHaveLength(5);
+    expect(button(html, '비브라늄–챌린저 BEST 불러오기')).toContain('disabled=""');
+    expect(button(html, '비브라늄–챌린저 BEST 비우기')).toContain('disabled=""');
+    expect(button(html, '비브라늄–챌린저 BEST로 저장')).not.toContain('disabled=""');
+
+    const saved = render(Object.fromEntries(rows[1].members.map((slot) => [`Otherworld:best:1:${slot.slotIndex}`, slot.member])));
+    expect(saved).toContain('aria-label="비브라늄–챌린저 BEST와 동일 · BEST 편집"');
+    expect(button(saved, '비브라늄–챌린저 BEST로 저장')).toContain('disabled=""');
+    expect(button(saved, '비브라늄–챌린저 BEST 비우기')).not.toContain('disabled=""');
+    expect(button(saved, '브론즈–플래티넘 BEST로 저장')).not.toContain('disabled=""');
   });
 
   it('puts the Timeline Lineup above BEST and offers only copies that change something', () => {

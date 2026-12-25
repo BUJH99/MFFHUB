@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isOtherworldSlotRestricted, otherworldLeagues, resetOtherworldRowOverrides, type OtherworldDeckSlot } from './otherworldDeck';
+import { clearOtherworldBestOverrides, getOtherworldBestRows, isOtherworldSlotRestricted, otherworldLeagues, resetOtherworldRowOverrides, type OtherworldDeckSlot } from './otherworldDeck';
 
 describe('Otherworld deck groups', () => {
   it('maps the six leagues to the two independent deck rows', () => {
@@ -26,6 +26,19 @@ describe('Otherworld deck groups', () => {
     expect(resetOtherworldRowOverrides({}, 0)).toEqual({});
     const first = resetOtherworldRowOverrides({ 'Otherworld:1:1': 'saved' }, 1);
     expect(resetOtherworldRowOverrides(first, 1)).toEqual(first);
+  });
+
+  it('keeps an empty-by-default BEST per league, apart from Lineup resets', () => {
+    const member = { id: 'jean-grey', name: '진 그레이', portraitUrl: '/jean.webp' };
+    const rows = [0, 1].map((teamIndex) => ({ rowKey: `row-${teamIndex}`, members: Array.from({ length: 5 }, (_, slotIndex) => ({ slotKey: `Otherworld:${teamIndex}:${slotIndex}`, teamIndex, slotIndex, member })) }));
+    expect(getOtherworldBestRows(rows, {}).flatMap((row) => row.members.map((slot) => slot.member))).toEqual(Array(10).fill(null));
+
+    const overrides = { 'Otherworld:0:0': member, 'Otherworld:best:0:0': member, 'Otherworld:best:1:4': member };
+    const best = getOtherworldBestRows(rows, overrides);
+    expect(best.map((row) => row.rowKey)).toEqual(['row-0', 'row-1']);
+    expect(best[1].members[4]).toMatchObject({ slotKey: 'Otherworld:best:1:4', member });
+    expect(resetOtherworldRowOverrides(overrides, 0)).toEqual({ 'Otherworld:best:0:0': member, 'Otherworld:best:1:4': member });
+    expect(clearOtherworldBestOverrides(overrides, 0)).toEqual({ 'Otherworld:0:0': member, 'Otherworld:best:1:4': member });
   });
 
   it('flags a restriction only in the Vibranium-Challenger deck', () => {

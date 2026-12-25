@@ -4,7 +4,7 @@ import { Check, CircleAlert, RotateCcw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { pvpDecks, pvpModeRules } from '@/lib/data';
 import type { Section } from '@/lib/navigation';
-import { resetOtherworldRowOverrides } from '@/lib/otherworldDeck';
+import { clearOtherworldBestOverrides, getOtherworldBestRows, resetOtherworldRowOverrides } from '@/lib/otherworldDeck';
 import { getPvpDeckRows, pvpCatalogOptions, restrictionFromSelection } from '@/lib/pvpDeck';
 import { revertPvpDeckChanges, type PvpDeckMember, type PvpDeckOverrides } from '@/lib/pvpDeckState';
 import { usePvpRestrictionOverrides } from '@/lib/pvpRestrictions';
@@ -89,7 +89,9 @@ export function PvpModeSection({ content, onSelectCharacter, onNavigate }: Props
   return <div className={styles.surface}>
     {onNavigate ? <nav className={styles.tabs} aria-label="PvP 모드">{modes.map((mode) => <button key={mode.content} type="button" aria-current={mode.content === content ? 'page' : undefined}
       onClick={() => onNavigate(mode.section)}>{mode.label}</button>)}</nav> : null}
-    {content === 'Otherworld' ? <OtherworldArena {...shared} rows={rows} onResetRow={(rowIndex) => commit((current) => resetOtherworldRowOverrides(current, rowIndex), '덱 초기화됨')} />
+    {content === 'Otherworld' ? <OtherworldArena {...shared} rows={rows} bestRows={getOtherworldBestRows(rows, overrides)}
+      onResetRow={(rowIndex) => commit((current) => resetOtherworldRowOverrides(current, rowIndex), '덱 초기화됨')}
+      onClearBest={(rowIndex) => commit((current) => clearOtherworldBestOverrides(current, rowIndex), 'BEST 비움')} />
       : content === 'Timeline Battle' ? <TimelineArena {...shared} slots={rows[0]?.members ?? []} bestSlots={getTimelineBestSlots(overrides)}
         onResetDeck={() => commit((current) => resetTimelineDeckOverrides(current, 'main'), 'Lineup 초기화됨')}
         onResetBestDeck={() => commit((current) => resetTimelineDeckOverrides(current, 'best'), 'BEST 비움')} />

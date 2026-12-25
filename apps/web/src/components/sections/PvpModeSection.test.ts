@@ -18,6 +18,7 @@ type ArenaProps = {
   onResetRow?: (row: 0 | 1) => void;
   onResetDeck?: () => void;
   onResetBestDeck?: () => void;
+  onClearBest?: (row: 0 | 1) => void;
   onEditRestrictions: () => void;
 };
 
@@ -122,6 +123,14 @@ describe('PVP mode routing and callbacks', () => {
     props.onResetRow!(1);
     const update = mocks.updateOverrides.mock.calls.at(-1)![0];
     expect(update({ 'Otherworld:0:0': null, 'Otherworld:1:0': null })).toEqual({ 'Otherworld:0:0': null });
+  });
+
+  it('clears only the requested Otherworld BEST and leaves both Lineups', () => {
+    const { props } = renderMode('Otherworld');
+    expect(props.bestRows?.flatMap((row) => row.members.map((slot) => slot.member))).toEqual(Array(10).fill(null));
+    props.onClearBest!(1);
+    const update = mocks.updateOverrides.mock.calls.at(-1)![0];
+    expect(update({ 'Otherworld:1:0': null, 'Otherworld:best:0:0': null, 'Otherworld:best:1:0': null })).toEqual({ 'Otherworld:1:0': null, 'Otherworld:best:0:0': null });
   });
 
   it('retains legacy characters and empty slots in BEST when Lineup changes', () => {

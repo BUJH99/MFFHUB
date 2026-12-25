@@ -69,6 +69,7 @@ import {
 import { pvpDecks } from './data';
 import { getPvpDeckRows } from './pvpDeck';
 import { parsePvpDeckOverrideStore, pvpDeckStorageKey, type PvpDeckMember, type PvpDeckOverrideStore } from './pvpDeckState';
+import { getOtherworldBestRows } from './otherworldDeck';
 import { getTimelineBestSlots } from './timelineDeck';
 import { getTeamBattleBestRows, getTeamBattleRows } from './teamBattleDeck';
 
@@ -1548,11 +1549,12 @@ export function buildPvpAnalysis(
   const tlbHasBest = tlbBestSlots.some((s) => s.member !== null);
   collect('tlb', tlbHasBest ? [...tlbMainSlots, ...tlbBestSlots] : tlbMainSlots);
 
-  // Otherworld Battle: 2 leagues × 5 slots
+  // Otherworld Battle: 2 leagues × 5 slots, plus each league's BEST once it is filled
   const owbDeck = pvpDecks.find((d) => d.content === 'Otherworld');
   const owbOverrides = overrideStore.Otherworld ?? {};
-  const owbSlots = owbDeck ? getPvpDeckRows(owbDeck, owbOverrides).flatMap((r) => r.members) : [];
-  collect('owb', owbSlots);
+  const owbRows = owbDeck ? getPvpDeckRows(owbDeck, owbOverrides) : [];
+  const owbBestSlots = getOtherworldBestRows(owbRows, owbOverrides).filter((r) => r.members.some((s) => s.member)).flatMap((r) => r.members);
+  collect('owb', [...owbRows.flatMap((r) => r.members), ...owbBestSlots]);
 
   // Team Battle Arena: 5 teams × 3 slots (lineup + best)
   const tbaDeck = pvpDecks.find((d) => d.content === 'Team Battle Arena');
@@ -1566,7 +1568,7 @@ export function buildPvpAnalysis(
   // Build unified multi-mode membership map
   const modeMeta: Array<{ key: PvpModeKey; badge: PvpModeBadge; title: string; subtitle: string }> = [
     { key: 'tlb', badge: 'TLB', title: '타임라인 배틀', subtitle: tlbHasBest ? '메인 · BEST 덱' : '핵심 3인 메인 덱' },
-    { key: 'owb', badge: 'OWB', title: '아더월드 배틀', subtitle: '브론즈–챌린저 5인 덱' },
+    { key: 'owb', badge: 'OWB', title: '아더월드 배틀', subtitle: owbBestSlots.length ? '리그별 5인 덱 · BEST 덱' : '브론즈–챌린저 5인 덱' },
     { key: 'tba', badge: 'TBA', title: '팀 배틀 아레나', subtitle: '5팀 15인 다중 편성' },
   ];
 

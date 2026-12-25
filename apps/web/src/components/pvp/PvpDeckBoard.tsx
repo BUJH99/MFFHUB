@@ -33,6 +33,8 @@ export type PvpBoardTeam = {
   /** Members missing from this team get an outline. */
   compareWith?: readonly PvpDeckSlot[];
   best?: readonly PvpDeckSlot[];
+  /** Actions of a BEST that sits on its own line under the team instead of in a column. */
+  bestSide?: ReactNode;
   strongest?: boolean;
   side?: ReactNode;
 };
@@ -126,8 +128,9 @@ function TeamRow({ team, shown, slotIds, idOf, placeOf, board }: {
   const effects = getPvpTeamEffects(options, shown.map((slot) => slot.member), leader);
   const picking = team.slots.find((slot) => slot.member && ctp.openKey === slot.slotKey);
   const value = picking ? ctp.valueFor(picking.member) : null;
+  const best = team.best && onOpenBest ? <><small>BEST</small><BestCell team={team} shown={shown} options={options} onOpen={(slot) => onOpenBest(team, slot)} /></> : null;
   return <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} className={styles.row} aria-label={team.name} data-row-key={team.key}
-    data-dragging={isDragging || undefined} data-current={team.current || undefined} data-grid={team.best ? 'best' : 'wide'}>
+    data-dragging={isDragging || undefined} data-current={team.current || undefined} data-grid={team.best && !team.bestSide ? 'best' : 'wide'}>
     <div className={styles.team}>
       {onReorder ? <button type="button" ref={setActivatorNodeRef} {...attributes} {...listeners} aria-roledescription="이동 핸들" className={styles.grip} aria-label={`${team.name} 순서 이동`} title="끌어서 순서 변경"><GripVertical size={16} aria-hidden="true" /></button> : null}
       {team.label}
@@ -143,8 +146,9 @@ function TeamRow({ team, shown, slotIds, idOf, placeOf, board }: {
       <EffectGroups groups={effects.leader} lead /><EffectGroups groups={effects.passive} />
       {!effects.leader.length && !effects.passive.length && shown.some((slot) => slot.member) ? <span className={styles.none}>팀 효과 없음</span> : null}
     </div>
-    {team.best && onOpenBest ? <div className={styles.bestCell}><small>BEST</small><BestCell team={team} shown={shown} options={options} onOpen={(slot) => onOpenBest(team, slot)} /></div> : null}
+    {best && !team.bestSide ? <div className={styles.bestCell}>{best}</div> : null}
     {team.side ? <div className={styles.side}>{team.side}</div> : null}
+    {best && team.bestSide ? <div className={styles.bestLine}>{best}<div className={styles.bestActions}>{team.bestSide}</div></div> : null}
     {picking?.member && value !== null ? <div className={styles.ctpPanel}><PvpCtpPicker member={picking.member} fallbackUrl={findPvpMemberOption(options, picking.member)?.imageUrl}
       value={value} ready={ctp.ready} onChange={(next) => ctp.set(picking.member!, next)} onClose={ctp.close} /></div> : null}
   </li>;
@@ -206,7 +210,7 @@ export function PvpDeckBoard(props: Props) {
       } else onReorder?.(String(active.id), String(over.id));
     }}>
     <SortableContext items={teams.map((team) => team.key)} strategy={verticalListSortingStrategy}>
-      {teams[0]?.best ? <div className={styles.columns} aria-hidden="true"><span /><span /><span>팀 효과</span><span>BEST</span></div> : null}
+      {teams[0]?.best && !teams[0].bestSide ? <div className={styles.columns} aria-hidden="true"><span /><span /><span>팀 효과</span><span>BEST</span></div> : null}
       <ol className={styles.rows} data-size={props.size} aria-label={label}>{teams.map((team) => <TeamRow key={team.key} team={team} board={props} slotIds={ids} idOf={slotIds.idOf} placeOf={placeOf}
         shown={team.slots.map((slot) => ({ slotKey: slot.slotKey, member: shownMember(slot) }))} />)}</ol>
     </SortableContext>
