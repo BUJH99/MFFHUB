@@ -24,14 +24,17 @@ function activeBattleTeam(entity: ContentEntity): entity is ContentEntity & { pa
   return !entity.deleted && entity.payload.type === 'battle-team' && Array.isArray(entity.payload.members);
 }
 
+/** Rounds edited as one team: the unrestricted days, or the Infinity Challenge days. */
 export function allianceSharedTeamRounds(entities: ContentEntity[], roundNo: number): number[] {
-  if (!unrestrictedRounds.includes(roundNo)) return [roundNo];
+  const infinity = infinityRounds.has(roundNo);
+  const group = infinity ? [...infinityRounds] : unrestrictedRounds;
+  if (!group.includes(roundNo)) return [roundNo];
   const conditions = entities.filter((entity): entity is ContentEntity & { payload: BattleConditionPayload } =>
-    !entity.deleted && entity.payload.type === 'battle-condition' && unrestrictedRounds.includes(Number(entity.payload.roundNo))
+    !entity.deleted && entity.payload.type === 'battle-condition' && group.includes(Number(entity.payload.roundNo))
     && isCondition(entity.payload.condition) && entity.payload.condition.restrictions.every((value) => value === 'No Restrictions'));
   const current = conditions.find(({ payload }) => payload.roundNo === roundNo)?.payload;
-  if (current?.condition.content !== 'ABX' && current?.condition.content !== 'ABL') return [roundNo];
-  return unrestrictedRounds.filter((round) => conditions.some(({ payload }) => payload.roundNo === round
+  if (!current || !(infinity ? ['Infinity Challenge'] : ['ABX', 'ABL']).includes(current.condition.content)) return [roundNo];
+  return group.filter((round) => conditions.some(({ payload }) => payload.roundNo === round
     && payload.condition.content === current.condition.content && payload.rotationId === current.rotationId));
 }
 
@@ -363,7 +366,8 @@ function updateAllianceTeamMembers(entities: ContentEntity[], roundNo: number, t
   const rotationId = String(current?.payload.rotationId ?? condition?.payload.rotationId ?? allianceRotationId);
   const teams = new Map(candidates.filter((entity) => entity === current || entity.payload.rotationId === rotationId)
     .map((entity) => [Number(entity.payload.roundNo), entity]));
-  const source = rounds.map((round) => teams.get(round)).find((entity) => entity && activeBattleTeam(entity));
+  // Unrestricted days are read from their first round; Infinity days keep older split teams until an edit copies the edited day.
+  const source = (infinityRounds.has(roundNo) ? [roundNo, ...rounds] : rounds).map((round) => teams.get(round)).find((entity) => entity && activeBattleTeam(entity));
   const sourceMembers = Array.isArray(source?.payload.members) ? source.payload.members : [];
   const members = update(Array.from({ length: 3 }, (_, memberIndex) => {
     const candidate = sourceMembers[memberIndex];

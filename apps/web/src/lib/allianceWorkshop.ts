@@ -1,8 +1,8 @@
 import type { CatalogUniform } from '@mff-data-hub/data';
 import { restrictionLabels, type AllianceBattleCalendarDay, type AllianceBattleCondition, type AllianceBattleRestriction } from './allianceBattle';
-import { appearanceMeetsAllianceCondition, getAllianceUniformOptions, getCatalogCharacterForMember, getRestrictedPickerMembers, type SheetMember } from './allianceBattleSheet';
-import { pickerCharacterKey } from './allianceBattlePicker';
-import { allianceNoCtpId, makeAllianceCondition } from './collabAlliance';
+import { appearanceMeetsAllianceCondition, getAllianceUniformOptions, getCatalogCharacterForMember, getRestrictedPickerMembers, usageTeamKinds, type ScheduleContent, type SheetMember, type TeamKind } from './allianceBattleSheet';
+import { filterAlliancePickerCharacters, pickerCharacterKey } from './allianceBattlePicker';
+import { allianceNoCtpId, allianceTeamKey, makeAllianceCondition, type AllianceTeams } from './collabAlliance';
 import { ctpDefinitions, parseCtpName } from './ctpInventory';
 
 export const allianceRestrictionGroups: Array<{ label: string; values: AllianceBattleRestriction[] }> = [
@@ -51,14 +51,24 @@ export type WorkshopCandidate = { member: SheetMember; key: string; uniforms: Ca
 export function workshopCandidates(condition: AllianceBattleCondition | undefined, current: SheetMember | null, team: Array<SheetMember | null>, query: string): WorkshopCandidate[] {
   const currentKey = current?.id ? pickerCharacterKey(current) : '';
   const teamKeys = new Set(team.filter((member): member is SheetMember => Boolean(member?.id)).map(pickerCharacterKey));
-  const search = query.trim().toLowerCase();
-  return getRestrictedPickerMembers(condition)
+  return filterAlliancePickerCharacters(getRestrictedPickerMembers(condition), query)
     .map((member) => {
       const key = pickerCharacterKey(member);
       return { member, key, uniforms: getAllianceUniformOptions(member, condition), current: key === currentKey, inTeam: key !== currentKey && teamKeys.has(key) };
     })
-    .filter((candidate) => !search || candidate.member.name.toLowerCase().includes(search))
     .sort((a, b) => Number(b.current) - Number(a.current) || Number(a.inTeam) - Number(b.inTeam));
+}
+
+export type WorkshopPlacement = { key: string; round: number; kind: TeamKind; index: number; member: SheetMember };
+
+/** Every slot of the rotation holding a character that matches the search, in round order. */
+export function findWorkshopPlacements(content: ScheduleContent, calendar: AllianceBattleCalendarDay[], teams: AllianceTeams, query: string): WorkshopPlacement[] {
+  if (!query.trim()) return [];
+  return calendar.flatMap(({ round }) => usageTeamKinds.flatMap((kind) => {
+    const teamKey = allianceTeamKey(content, round, kind);
+    return (teams[teamKey] ?? []).flatMap((member, index) => member?.id && filterAlliancePickerCharacters([member], query).length
+      ? [{ key: `${teamKey}:${index}`, round, kind, index, member }] : []);
+  }));
 }
 
 /** Monday-first offset of the first rotation day, for a 7-column calendar. */

@@ -53,6 +53,40 @@ describe('shared unrestricted alliance teams', () => {
   });
 });
 
+describe('shared Infinity Challenge teams', () => {
+  const rounds = [3, 10, 17, 24];
+  const membersOf = (entities: ContentEntity[], round: number, kind = 'tagPlay') => (entities.find(({ id }) => id === `team-${round}-${kind}`)!.payload as BattleTeamPayload).members;
+
+  it.each([[3, 'tagPlay'], [17, 'tagPlay'], [24, 'soloDeal']] as const)('saves a round %s %s edit into all four Infinity days', (round, teamKind) => {
+    const base = createAllianceSeed('ABL');
+    const next = changeAllianceSlot(base, 'ABL', `ABL:${round}:${teamKind}:0`, { ctpId: 'none' });
+    expect(allianceEntityChanges(base, next).map(({ id }) => id)).toEqual(rounds.map((value) => `team-${value}-${teamKind}`));
+    const items = allianceChangeItems(base, next);
+    expect(applyAllianceItems(next, base, linkedAllianceChangeItems(items[1], items, base))).toEqual(base);
+  });
+
+  it('keeps older split teams on read and spreads the edited day, not the first one', () => {
+    const seed = createAllianceSeed('ABL');
+    const split = seed.map((entity) => entity.id === 'team-17-tagPlay' ? { ...entity, payload: { ...entity.payload, members: membersOf(seed, 3, 'soloDeal') } } : entity);
+    const view = allianceEntitiesToView('ABL', split);
+    expect(view.teamsByKey['ABL:17:tagPlay']).not.toEqual(view.teamsByKey['ABL:3:tagPlay']);
+    const next = changeAllianceSlot(split, 'ABL', 'ABL:17:tagPlay:2', { ctpId: 'none' });
+    for (const round of rounds) expect(membersOf(next, round)).toEqual([...membersOf(split, 17).slice(0, 2), { ...membersOf(split, 17)[2], ctpId: 'none' }]);
+    expect(membersOf(next, 3, 'soloDeal')).toEqual(membersOf(seed, 3, 'soloDeal'));
+  });
+
+  it('leaves an Infinity day with its own restriction independent', () => {
+    const base = createAllianceSeed('ABL').map((entity) => {
+      if (entity.id !== 'condition-10') return entity;
+      const payload = entity.payload as BattleConditionPayload;
+      return { ...entity, payload: { ...payload, condition: { ...payload.condition, restrictions: ['Universal'] } } };
+    });
+    const edited = (round: number) => allianceEntityChanges(base, changeAllianceSlot(base, 'ABL', `ABL:${round}:tagPlay:0`, { ctpId: 'none' })).map(({ id }) => id);
+    expect(edited(3)).toEqual(['team-3-tagPlay', 'team-17-tagPlay', 'team-24-tagPlay']);
+    expect(edited(10)).toEqual(['team-10-tagPlay']);
+  });
+});
+
 describe('alliance slot review and personal updates', () => {
   const base = createAllianceSeed('ABX');
   const teamId = 'team-1-tagPlay';

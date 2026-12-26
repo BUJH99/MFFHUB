@@ -7,10 +7,11 @@ import { cancelEffectIconSrc, cancelEffectLabels, restrictionIconSrc, restrictio
 import { evaluateTeamReadiness, getSlotRole, makeSlotKey, usageTeamKinds, usageTeamLabels, type RoleOverrides, type ScheduleContent, type SheetMember, type TeamKind } from '@/lib/allianceBattleSheet';
 import { allianceChangeItems, allianceChangeLine, linkedAllianceChangeItems, type AllianceChangeItem } from '@/lib/allianceChanges';
 import { allianceTeamKey, type AllianceSlotIssues, type AllianceTeams } from '@/lib/collabAlliance';
-import { allianceUsageEquipmentIcon } from '@/lib/allianceUsage';
-import { allianceCancelEffectOrder, allianceConditionValues, allianceRestrictionGroups, workshopCalendarOffset } from '@/lib/allianceWorkshop';
+import { allianceUsageEquipmentIcon, allianceUsageEquipmentLabel } from '@/lib/allianceUsage';
+import { allianceCancelEffectOrder, allianceConditionValues, allianceRestrictionGroups, findWorkshopPlacements, workshopCalendarOffset } from '@/lib/allianceWorkshop';
 import type { ContentEntity } from '@/lib/collaborationTypes';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { SearchBox } from '@/components/ui/Controls';
 import { RoleIcon } from './AllianceBattleBoard';
 import { WorkshopTeam, type WorkshopTeamActions } from './AllianceWorkshopTeam';
 import styles from './AllianceWorkshop.module.css';
@@ -82,6 +83,7 @@ function ChangeTokens({ item }: { item: AllianceChangeItem }) {
 export function AllianceWorkshop({ content, calendar, round, onRoundChange, teamKind, onTeamKindChange, teamsByKey, roleOverrides, slotIssues, entities, baseline, disabled, hasCondition, hasTeam, hasTeamsInRound, characterCtp, ctpApplyBlocked, actions }: Props) {
   const titleId = useId();
   const [filter, setFilter] = useState<RailFilter>('all');
+  const [query, setQuery] = useState('');
   const [picker, setPicker] = useState<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [deletion, setDeletion] = useState<'team' | 'condition' | null>(null);
@@ -95,6 +97,9 @@ export function AllianceWorkshop({ content, calendar, round, onRoundChange, team
     return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', close); };
   }, [menuOpen]);
 
+  const searching = Boolean(query.trim());
+  const placements = useMemo(() => findWorkshopPlacements(content, calendar, teamsByKey, query), [content, calendar, teamsByKey, query]);
+  const placedRounds = new Set(placements.map((item) => item.round));
   const changes = useMemo(() => baseline ? allianceChangeItems(baseline.entities, entities) : [], [baseline, entities]);
   const versionLabel = baseline?.version != null ? `공용 v${baseline.version}` : '공용';
   const dayOf = (value: number) => calendar.find((day) => day.round === value);
@@ -138,12 +143,13 @@ export function AllianceWorkshop({ content, calendar, round, onRoundChange, team
             {([['all', '전체', 0], ['issue', '확인', issueRounds.size], ['changed', '바뀜', changedRounds.size]] as const).map(([value, label, count]) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}{value !== 'all' ? <span>{count}</span> : null}</button>)}
           </div>
         </div>
+        <div className={styles.finder}><SearchBox value={query} label="배치된 캐릭터 검색" placeholder="캐릭터 검색 → 배치 회차" onChange={setQuery} /></div>
         <div className={styles.weekdays} aria-hidden="true">{weekdays.map((name) => <span key={name}>{name}</span>)}</div>
         <ol className={styles.calendar} aria-label="편집할 회차">
           {cells.map((cell, index) => {
             if (!cell) return <li key={`pad-${index}`} aria-hidden="true" />;
             const rest = !cell.conditions.length && usageTeamKinds.every((kind) => !teamOf(cell.round, kind));
-            const dim = filter === 'issue' ? !issueRounds.has(cell.round) : filter === 'changed' ? !changedRounds.has(cell.round) : false;
+            const dim = searching && !placedRounds.has(cell.round) ? true : filter === 'issue' ? !issueRounds.has(cell.round) : filter === 'changed' ? !changedRounds.has(cell.round) : false;
             const states = usageTeamKinds.map((kind) => [kind, pipOf(cell.round, kind)] as const);
             return <li key={cell.round}>
               <button type="button" className={styles.cell} data-rest={rest || undefined} data-today={cell.isToday || undefined} data-dim={dim || undefined} aria-current={cell.round === round}
@@ -159,6 +165,19 @@ export function AllianceWorkshop({ content, calendar, round, onRoundChange, team
           {(['done', 'changed', 'issue', 'empty'] as const).map((state) => <li key={state}><i data-state={state} />{pipLabels[state]}</li>)}
           <li><i data-state="today" />오늘</li>
         </ul>
+        {searching ? <div className={styles.found}>
+          <p role="status">{placements.length ? <>{placedRounds.size}개 회차<span> · {placements.length}자리</span></> : '배치된 회차 없음'}</p>
+          {placements.length ? <ul aria-label="배치된 자리">
+            {placements.map((item) => <li key={item.key}>
+              <button type="button" aria-current={item.round === round && item.kind === teamKind} onClick={() => goTo(item.round, item.kind)}
+                aria-label={`${item.round}회차 ${usageTeamLabels[item.kind]} ${item.index + 1}번 ${item.member.name}로 이동`}>
+                <Token src={item.member.portraitUrl} label={item.member.uniformName} />
+                <span><strong>{item.round}회차 · {usageTeamLabels[item.kind]} {item.index + 1}번</strong><span>{item.member.name}</span></span>
+                <Token kind="ctp" src={allianceUsageEquipmentIcon(item.member.ctp)} label={allianceUsageEquipmentLabel(item.member.ctp)} />
+              </button>
+            </li>)}
+          </ul> : null}
+        </div> : null}
       </section>
 
       <section className={styles.panel} aria-labelledby={`${titleId}-issues`}>

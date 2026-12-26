@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { allianceChangeItems, revertAllianceItems } from './allianceChanges';
 import { allianceEntityChanges, allianceMemberPayload, battlePayloadMember, changeAllianceSlot, createAllianceSeed, makeAllianceCondition, swapAllianceSlots, type BattleConditionPayload, type BattleTeamPayload } from './collabAlliance';
 import { buildRotationSheetCalendar, getAllianceUniformOptions, getRestrictedPickerMembers } from './allianceBattleSheet';
-import { allianceMemberAttributes, allianceUniformFix, workshopCalendarOffset, workshopCandidates } from './allianceWorkshop';
+import { allianceMemberAttributes, allianceUniformFix, findWorkshopPlacements, workshopCalendarOffset, workshopCandidates } from './allianceWorkshop';
 
 const membersOf = (entities: ReturnType<typeof createAllianceSeed>, id: string) => (entities.find((entity) => entity.id === id)!.payload as BattleTeamPayload).members;
 
@@ -63,6 +63,21 @@ describe('alliance workshop', () => {
     expect(candidates.at(-1)).toMatchObject({ inTeam: true });
     expect(candidates.every(({ uniforms }) => uniforms.length > 0)).toBe(true);
     expect(workshopCandidates(condition, null, [], 'zzzz-없음')).toEqual([]);
+    const spaced = candidates.find(({ member }) => member.name.includes(' '))!;
+    expect(workshopCandidates(condition, null, [], spaced.member.name.replace(/\s/g, '')).map(({ key }) => key)).toContain(spaced.key);
+  });
+
+  it('finds every round, mode and slot holding the searched character', () => {
+    const calendar = buildRotationSheetCalendar('2026-10-17');
+    const members = getRestrictedPickerMembers(undefined);
+    const a = members.find(({ name }) => name.includes(' '))!;
+    const b = members.find(({ name }) => !name.includes(a.name.split(' ')[0]))!;
+    const teams = { 'ABX:2:soloDeal': [null, a, b], 'ABX:1:tagPlay': [b, null, a], 'ABL:1:tagPlay': [a, null, null] };
+    const spots = (query: string) => findWorkshopPlacements('ABX', calendar, teams, query).map(({ round, kind, index }) => [round, kind, index]);
+    expect(spots(a.name)).toEqual([[1, 'tagPlay', 2], [2, 'soloDeal', 1]]);
+    expect(spots(` ${a.name.replace(/\s/g, '')} `)).toEqual(spots(a.name));
+    expect(spots('  ')).toEqual([]);
+    expect(spots('zzzz-없음')).toEqual([]);
   });
 
   it('suggests a same-character uniform that satisfies the round', () => {
