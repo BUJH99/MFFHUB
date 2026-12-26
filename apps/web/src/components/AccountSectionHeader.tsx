@@ -1,10 +1,10 @@
 import React, { type CSSProperties, type ReactNode } from 'react';
 import Image from '@/components/ui/MffImage';
 import { getCtpSelectorIconSrc } from '@/lib/ctpInventory';
-import { Skull } from 'lucide-react';
+import { Biohazard, Skull } from 'lucide-react';
 import styles from './AccountSectionHeader.module.css';
 
-export type AccountSectionIcon = 'cards' | 'swords' | 'team' | 'ctp' | 'artifact' | 'emblem' | 'worldboss';
+export type AccountSectionIcon = 'cards' | 'swords' | 'team' | 'ctp' | 'artifact' | 'emblem' | 'worldboss' | 'zombie';
 
 export type AccountHeaderMetric = {
   label: string;
@@ -51,6 +51,7 @@ export function AccountSectionHeader({ headingId, title, icon, primary, secondar
         <span className={styles.iconTile} data-icon={icon} aria-hidden="true">
           {icon === 'worldboss'
             ? <Skull strokeWidth={2} focusable="false" />
+            : icon === 'zombie' ? <Biohazard strokeWidth={2} focusable="false" />
             : <Image src={selectorImages[icon]} alt="" width={80} height={80} loading="eager" />}
         </span>
         <Heading id={headingId}>{title}</Heading>

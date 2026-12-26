@@ -9,7 +9,7 @@ import { type AccountProfile as SidebarAccountProfile, accountProfileStorageKey 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import {
-  Award, BookOpen, Calculator, ChartColumnIncreasing, ChartNoAxesCombined, Check,
+  Award, Biohazard, BookOpen, Calculator, ChartColumnIncreasing, ChartNoAxesCombined, Check,
   ChevronDown, ClipboardList, ContactRound, Crown, Gem,
   Home, Layers3, MessageSquare, PanelTop, RefreshCw, Settings2, ShieldCheck, Shirt,
   SquareChartGantt, SquareUserRound, Star, Swords, Target, Trophy, UserRound,
@@ -33,6 +33,7 @@ const characterInfoItems: NavigationItem[] = [
 const pveItems: NavigationItem[] = [
   { label: 'World Boss', section: 'worldBoss', icon: Crown },
   { label: 'ABX & ABL', section: 'allianceBattle', icon: SquareChartGantt },
+  { label: '좀비 서바이벌', section: 'zombieSurvival', icon: Biohazard },
 ];
 const pvpItems: NavigationItem[] = [
   { label: 'Team Battle Arena', section: 'teamBattleArena', icon: Target },

@@ -1,0 +1,22 @@
+.hero { position: relative; overflow: hidden; border-radius: 12px; }
+.hero > header { min-height: 118px; padding-right: 348px; }
+.hero dl > div { justify-content: flex-start; }
+/* Cut like a comic panel instead of fading, so the art stays crisp on white. */
+.art { position: absolute; inset: 1px 1px 1px auto; width: 344px; height: calc(100% - 2px); border-radius: 0 11px 11px 0; background: none; object-fit: cover; object-position: 50% 42%; clip-path: polygon(40px 0, 100% 0, 100% 100%, 0 100%); }
+
+@container zombie (max-width: 1140px) {
+  .hero > header { padding-right: 300px; }
+  .hero dl { flex-basis: 100%; }
+  .hero dl > div:first-child { border-left: 0; padding-left: 0; }
+  .art { width: 288px; object-position: 50% 32%; }
+}
+@container zombie (max-width: 860px) { .hero > header { padding-right: 236px; } .art { width: 232px; } }
+/* Phone: the art becomes a banner on top of the card, the three numbers share a line. */
+@container zombie (max-width: 640px) {
+  .hero > header { padding: 156px 16px 16px; }
+  .hero dl { grid-template-columns: repeat(3, auto); }
+  .hero dl > div { padding-inline: 12px; }
+  .hero dl > div:nth-child(3) { padding-left: 12px; border-left: 1px solid #e0e5e9; }
+  .hero dl strong { font-size: 18px; }
+  .art { inset: 1px 1px auto; width: calc(100% - 2px); height: 142px; border-radius: 11px 11px 0 0; object-position: 50% 30%; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), 0 100%); }
+}

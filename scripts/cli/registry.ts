@@ -72,6 +72,7 @@ export const TEST_ALIASES: Record<string, string[]> = {
     "apps/web/src/lib/worldBossTeamEffects.test.ts",
   ],
   xsword: ["apps/web/src/lib/xSwordEditor.test.ts"],
+  zombie: ["apps/web/src/lib/zombieSurvival.test.ts", "apps/web/src/components/sections/ZombieSurvivalSection.test.ts"],
 };
 
 export const MAP_TOPICS: Record<string, { title: string; files: string[]; note?: string }> = {
@@ -218,6 +219,17 @@ export const MAP_TOPICS: Record<string, { title: string; files: string[]; note?:
       "supabase/imports/*.csv",
       "apps/web/public/mff-assets/*",
     ],
+  },
+  zombie: {
+    title: "Zombie Survival stages, weekly conditions, teams and cleared stage",
+    files: [
+      "apps/web/src/components/sections/ZombieSurvivalSection.tsx",
+      "apps/web/src/components/zombie/",
+      "apps/web/src/lib/zombieSurvival.ts",
+      "apps/web/src/lib/useZombieSurvival.ts",
+      "apps/web/public/brand/zombie-survival/",
+    ],
+    note: "Browser state is stored under localStorage key mff-data-hub:zombie-survival:v1.",
   },
   worldboss: {
     title: "World Boss data flow",

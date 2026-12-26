@@ -9,6 +9,7 @@ export const titles: Record<Section, string> = {
   emblemInventory: 'Emblem',
   worldBoss: 'World Boss',
   allianceBattle: 'ABX & ABL',
+  zombieSurvival: '좀비 서바이벌',
   tierList: '티어리스트',
   seasonUniforms: '시즌 유니폼',
   teamBattleArena: 'Team Battle Arena',
@@ -25,7 +26,7 @@ export const titles: Record<Section, string> = {
   guide: '캐릭터 가이드',
 };
 
-const pveSections: Section[] = ['worldBoss', 'allianceBattle'];
+const pveSections: Section[] = ['worldBoss', 'allianceBattle', 'zombieSurvival'];
 
 const pvpSections: Section[] = ['teamBattleArena', 'otherworld', 'timeline'];
 
@@ -58,6 +59,7 @@ export const searchAliases: Partial<Record<Section, string>> = {
   emblemInventory: '엠블럼 엠블렘 컬렉션 어메이징 스파이더맨 아이언맨 쉴드 인크레더블 헐크스 헐크 WBL+',
   teamBattleArena: '팀배틀 아레나',
   allianceBattle: '얼라이언스 배틀 극한 레전드 얼극 얼레',
+  zombieSurvival: '좀서 Zombie Survival',
   tierList: 'PVE 티어리스트 PVP 티어리스트 Tier List',
 };
 

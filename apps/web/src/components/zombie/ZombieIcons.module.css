@@ -1,0 +1,6 @@
+.orb { display: inline-grid; width: 36px; height: 36px; flex: none; justify-items: center; align-content: center; gap: 1px; border-radius: 50%; background: linear-gradient(#cfcddb, #8f8ba6 50%, #4d4766 50%, #6a6385); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 28%); }
+.orb svg { width: 12px; height: 11px; color: #c42b2f; }
+.orb b { color: #fff; font-size: 13px; font-weight: 800; line-height: 14px; }
+.hazard { display: inline-grid; flex: none; place-items: center; border-radius: 22%; background: #b3182a; color: #fff; object-fit: cover; }
+.portrait { display: inline-grid; width: 36px; height: 36px; flex: none; place-items: center; border-radius: 9px; background: #eef2f6; color: #3f4b59; font-size: 11px; font-weight: 700; object-fit: cover; box-shadow: 0 0 0 2px #e0443e; }
+.portrait[data-trait] { padding: 6px; background: #fff; object-fit: contain; }

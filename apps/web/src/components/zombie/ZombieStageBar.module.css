@@ -1,0 +1,21 @@
+/* One toggle box, as on ABX · ABL: grey track, the chosen stage filled. */
+.stages { display: grid; min-width: 0; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; padding: 4px; border-radius: 12px; background: #e7ebef; }
+.stages button { display: grid; min-width: 0; height: 56px; align-content: center; justify-items: center; gap: 2px; border-radius: 9px; color: #14191f; }
+.stages button > span { display: flex; min-height: 22px; align-items: center; gap: 4px; }
+.stages b { font-size: 18px; font-weight: 800; line-height: 22px; font-variant-numeric: tabular-nums; }
+.stages small { color: #4d5966; font-size: 12px; font-weight: 700; line-height: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stages button:hover { background: #fff; }
+.stages button:focus-visible { outline: 2px solid var(--mff-accent); outline-offset: 2px; }
+.check, .ban { display: grid; width: 17px; height: 17px; flex: none; place-items: center; border-radius: 50%; background: var(--mff-accent); color: #fff; }
+.ban { background: #d92d20; }
+.stages button[aria-checked='true'] { background: var(--mff-accent); box-shadow: 0 1px 3px rgb(20 25 31 / 22%); color: #fff; }
+.stages button[aria-checked='true'] small { color: #fff; }
+.stages button[aria-checked='true'] .check { background: #fff; color: var(--mff-accent); }
+
+@container zombie (max-width: 860px) { .stages { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@container zombie (max-width: 560px) {
+  .stages button > span { gap: 2px; }
+  .stages button > span > :not(b) { width: 15px !important; height: 15px !important; }
+  .stages b { font-size: 17px; }
+  .stages small { font-size: 11px; letter-spacing: -.02em; }
+}

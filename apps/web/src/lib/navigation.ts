@@ -7,6 +7,7 @@ export type Section =
   | 'emblemInventory'
   | 'worldBoss'
   | 'allianceBattle'
+  | 'zombieSurvival'
   | 'tierList'
   | 'seasonUniforms'
   | 'teamBattleArena'
