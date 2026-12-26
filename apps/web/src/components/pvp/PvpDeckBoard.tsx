@@ -48,6 +48,8 @@ type Props = {
   size: 'compact' | 'large';
   /** Slot 1 leads the team. */
   leader?: boolean;
+  /** Spoken slot names for a mode whose slots differ in role; `1번` otherwise. */
+  slotNames?: readonly string[];
   /** Members trade places across every row, or only inside their own. */
   swap: 'board' | 'team';
   onSwap: (from: PvpDeckSlot, to: PvpDeckSlot) => void;
@@ -88,7 +90,7 @@ function MemberCell({ id, team, slot, place, board }: { id: string; team: PvpBoa
     data-slot-key={slot.slotKey} data-empty={!member || undefined} data-restricted={restricted || undefined} data-fresh={differs || undefined} data-dragging={isDragging || undefined}>
     <span className={styles.face}>
       <button {...(member ? { ref: setActivatorNodeRef, ...attributes, 'aria-roledescription': '이동 핸들' } : {})} type="button" className={styles.portrait} aria-haspopup="dialog" onClick={open}
-        aria-label={`${team.name} ${slot.slotIndex + 1}번 · ${member ? `${member.name} 편집` : '빈 슬롯 편성'}${restricted ? ' · 제한 캐릭터' : ''}${differs ? ' · Lineup과 다름' : ''}`}
+        aria-label={`${team.name} ${board.slotNames?.[slot.slotIndex] ?? `${slot.slotIndex + 1}번`} · ${member ? `${member.name} 편집` : '빈 슬롯 편성'}${restricted ? ' · 제한 캐릭터' : ''}${differs ? ' · Lineup과 다름' : ''}`}
         title={member ? [member.name, member.uniformName, restricted ? '제한' : ''].filter(Boolean).join(' · ') : '캐릭터 선택'}>
         {member ? <Image key={member.uniformImageUrl ?? member.portraitUrl} src={member.uniformImageUrl ?? member.portraitUrl} data-fallback={option?.imageUrl ?? member.portraitUrl} alt="" width={96} height={96} unoptimized draggable={false} onError={portraitFallback} /> : <Plus size={20} aria-hidden="true" />}
       </button>

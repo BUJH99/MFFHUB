@@ -102,7 +102,7 @@ export function TeamBattleArena({ rows, bestRows, options, restrictions, restric
         onOpen={(team, slot) => setPicker({ board: 'lineup', teamKey: team.key, slotKey: slot.slotKey })}
         onOpenBest={(team, slot) => setPicker({ board: 'best', teamKey: team.key, slotKey: slot.slotKey })} />
     </div>
-    {picker ? <PvpTeamPicker key={picker.slotKey} mode="Team Battle Arena" scopes={scopes} initialScope={picker.board} initialTeam={picker.teamKey} initialSlotKey={picker.slotKey}
+    {picker ? <PvpTeamPicker key={picker.slotKey} title="Team Battle Arena" scopes={scopes} initialScope={picker.board} initialTeam={picker.teamKey} initialSlotKey={picker.slotKey}
       options={options} owned={owned} leader onSave={(changes) => onSaveMembers(changes)} onClose={() => setPicker(null)} /> : null}
   </section>;
 }

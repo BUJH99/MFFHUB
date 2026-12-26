@@ -74,7 +74,7 @@ export function OtherworldArena({ rows, bestRows, options, restrictions, restric
         onOpen={(team, slot) => setPicker({ board: 'lineup', rowKey: team.key, slotKey: slot.slotKey })}
         onOpenBest={(team, slot) => setPicker({ board: 'best', rowKey: team.key, slotKey: slot.slotKey })} />
     </div>
-    {picker ? <PvpTeamPicker key={picker.slotKey} mode="Otherworld" scopes={scopes} initialScope={picker.rowKey} initialTeam={picker.rowKey} initialSlotKey={picker.slotKey}
+    {picker ? <PvpTeamPicker key={picker.slotKey} title="Otherworld" scopes={scopes} initialScope={picker.rowKey} initialTeam={picker.rowKey} initialSlotKey={picker.slotKey}
       options={options} owned={owned} leader={false} includeSavedUniform={false} onSave={(changes) => onSaveMembers(changes)} onClose={() => setPicker(null)} /> : null}
   </section>;
 }

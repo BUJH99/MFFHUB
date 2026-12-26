@@ -17,7 +17,6 @@ import { findPvpMemberOption, getPvpUniformIndex, getPvpUniforms, isPvpMemberRes
 import { isPvpUniformRestricted } from '@/lib/pvpTraitRestrictions';
 import { getPvpTeamEffects } from '@/lib/pvpTeamEffects';
 import { createPvpTeamDraft, findPvpTeamDraftSlot, getPvpTeamDraftChanges, placePvpTeamDraftMember, swapPvpTeamDraft, type PvpTeamDraft } from '@/lib/pvpTeamDraft';
-import type { PvpScoreContent } from '@/lib/scoreDisplay';
 import { newestUniformsFirst } from '@/lib/uniformRelease';
 import { useModalDialog } from '@/lib/useModalDialog';
 import { useSlotIds } from '@/lib/useSlotIds';
@@ -37,7 +36,9 @@ export type PvpPickerScope = {
 };
 
 type Props = {
-  mode: PvpScoreContent;
+  title: string;
+  /** Role of each slot when the places differ, e.g. `출전 1`. */
+  slotNames?: readonly string[];
   scopes: readonly PvpPickerScope[];
   initialScope: string;
   initialTeam: string;
@@ -62,18 +63,19 @@ function PlaceBadge({ place, leader }: { place: number; leader: boolean }) {
   return <i className={shared.place} data-lead={lead || undefined} aria-hidden="true">{lead ? <Crown size={12} strokeWidth={2.6} /> : place + 1}</i>;
 }
 
-function SlotCard({ id, member, fallbackUrl, place, leader, picked, target, restricted, onPress, onRemove }: {
-  id: string; member: PvpDeckMember | null; fallbackUrl?: string; place: number; leader: boolean; picked: boolean; target: boolean; restricted: boolean; onPress: () => void; onRemove: () => void;
+function SlotCard({ id, member, fallbackUrl, name, place, leader, picked, target, restricted, onPress, onRemove }: {
+  id: string; member: PvpDeckMember | null; fallbackUrl?: string; name?: string; place: number; leader: boolean; picked: boolean; target: boolean; restricted: boolean; onPress: () => void; onRemove: () => void;
 }) {
   const { nodeProps, handleProps } = useSwapItem(id, Boolean(member));
   return <div {...nodeProps} className={shared.slot} data-filled={member ? true : undefined} data-target={target || undefined} data-picked={picked || undefined} data-bad={restricted || undefined}>
     <button {...handleProps} type="button" className={shared.slotButton} aria-pressed={picked} aria-label={`${place + 1}번 ${member?.name ?? '빈 슬롯'}${restricted ? ' · 제한 캐릭터' : ''}`}
       title={member ? [member.name, member.uniformName].filter(Boolean).join(' · ') : undefined} onClick={onPress}>
+      {name ? <small className={styles.slotName}>{name}</small> : null}
       <span className={shared.face}>
         {member ? <Image key={member.uniformImageUrl ?? member.portraitUrl} src={member.uniformImageUrl ?? member.portraitUrl} data-fallback={fallbackUrl ?? member.portraitUrl} alt="" width={68} height={68} unoptimized draggable={false} onError={portraitFallback} /> : <Plus size={20} aria-hidden="true" />}
         <PlaceBadge place={place} leader={leader} />
       </span>
-      <b>{member?.name ?? (leader && place === 0 ? '리더' : `${place + 1}번`)}</b>
+      <b>{member?.name ?? (leader && place === 0 ? '리더' : name ? '비어 있음' : `${place + 1}번`)}</b>
     </button>
     {member ? <button type="button" className={shared.remove} aria-label={`${member.name} 빼기`} title="빼기" onClick={onRemove}><X size={13} strokeWidth={2.6} aria-hidden="true" /></button> : null}
   </div>;
@@ -107,7 +109,7 @@ function TeamEffectRows({ groups }: { groups: TeamEffectGroup[] }) {
  * One mounted instance is one draft across every team the mode lets you switch to; the parent keys it to the opened slot.
  * Pressing a character fills the highlighted slot, pressing it again takes it out, and a character from another team trades places.
  */
-export function PvpTeamPicker({ mode, scopes, initialScope, initialTeam, initialSlotKey, options, owned, leader, includeSavedUniform = true, onClose, onSave }: Props) {
+export function PvpTeamPicker({ title, slotNames, scopes, initialScope, initialTeam, initialSlotKey, options, owned, leader, includeSavedUniform = true, onClose, onSave }: Props) {
   const [original] = useState<PvpTeamDraft>(() => createPvpTeamDraft(scopes.flatMap((scope) => scope.teams.flatMap((team) => team.slots))));
   const [draft, setDraft] = useState<PvpTeamDraft>(original);
   const [scopeKey, setScopeKey] = useState(initialScope);
@@ -211,7 +213,7 @@ export function PvpTeamPicker({ mode, scopes, initialScope, initialTeam, initial
       const placeOf = (key: string) => order.indexOf(slotIds.idOf(key));
       return <div className={shared.layout} data-tab={tab}>
         <header className={shared.header}>
-          <h2 id="pvp-team-picker-title">{mode}<span className={shared.srOnly}> 팀 편집</span></h2>
+          <h2 id="pvp-team-picker-title">{title}<span className={shared.srOnly}> 팀 편집</span></h2>
           {scopes.length > 1 ? <span className={styles.scopes} role="group" aria-label="편성 종류">{scopes.map((item) => <button key={item.key} type="button" aria-pressed={item.key === scope.key}
             onClick={() => open(item, item.teams.find((entry) => entry.key === team.key) ?? item.teams[0])}>
             {item.iconUrl ? <Image src={item.iconUrl} alt="" width={18} height={18} unoptimized /> : null}<span>{item.label}</span>{item.teams.some(isChanged) ? <i title="변경됨" /> : null}
@@ -231,7 +233,7 @@ export function PvpTeamPicker({ mode, scopes, initialScope, initialTeam, initial
           {keys.map((key) => {
             const member = draft[key] ?? null;
             const option = findPvpMemberOption(options, member);
-            return <SlotCard key={slotIds.idOf(key)} id={slotIds.idOf(key)} member={member} fallbackUrl={option?.imageUrl} place={placeOf(key)} leader={leader}
+            return <SlotCard key={slotIds.idOf(key)} id={slotIds.idOf(key)} member={member} fallbackUrl={option?.imageUrl} name={slotNames?.[placeOf(key)]} place={placeOf(key)} leader={leader}
               picked={Boolean(member) && key === shownKey} target={key === targetKey && (!member || key === aimedKey)} restricted={isPvpMemberRestricted(member, restrictedIds, option)}
               onPress={() => press(key)} onRemove={() => { setDraft({ ...draft, [key]: null }); setAimedKey(key); setTab('characters'); }} />;
           })}

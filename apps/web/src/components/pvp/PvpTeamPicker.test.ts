@@ -65,7 +65,7 @@ function openPicker(props: Partial<Parameters<typeof PvpTeamPicker>[0]> = {}) {
   let tree: Element[] = [];
   const render = () => {
     hooks.index = 0;
-    tree = renderedTree(PvpTeamPicker({ mode: 'Team Battle Arena', scopes: boardScopes(), initialScope: 'lineup', initialTeam: 't1', initialSlotKey: 'L0:0', options, owned: new Set([shuri.key]), leader: true, onSave, onClose, ...props }));
+    tree = renderedTree(PvpTeamPicker({ title: 'Team Battle Arena', scopes: boardScopes(), initialScope: 'lineup', initialTeam: 't1', initialSlotKey: 'L0:0', options, owned: new Set([shuri.key]), leader: true, onSave, onClose, ...props }));
   };
   const fire = (element: Element, handler = 'onClick', event?: unknown) => { (element.props[handler] as (event?: unknown) => void)(event); render(); };
   const button = (name: string) => {

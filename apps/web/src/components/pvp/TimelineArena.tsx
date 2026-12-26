@@ -77,7 +77,7 @@ export function TimelineArena({ slots, bestSlots, options, restrictions, restric
         onSwap={(from, to) => onSaveMembers({ [from.slotKey]: to.member, [to.slotKey]: from.member })}
         onOpen={(team, slot) => setPicker({ team: team.key, slotKey: slot.slotKey })} />
     </div>
-    {picker ? <PvpTeamPicker key={picker.slotKey} mode="Timeline Battle" scopes={scopes} initialScope={picker.team} initialTeam={picker.team} initialSlotKey={picker.slotKey}
+    {picker ? <PvpTeamPicker key={picker.slotKey} title="Timeline Battle" scopes={scopes} initialScope={picker.team} initialTeam={picker.team} initialSlotKey={picker.slotKey}
       options={options} owned={owned} leader onSave={(changes) => onSaveMembers(changes)} onClose={() => setPicker(null)} /> : null}
   </section>;
 }
