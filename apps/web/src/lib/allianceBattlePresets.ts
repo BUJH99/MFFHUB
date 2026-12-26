@@ -18,7 +18,7 @@ const infinityChallenge = combo(
 );
 const universalVillain = combo(
   [['mephisto', 'Competition'], ['hadespluto', 'Competition'], ['hela', 'Liberation']],
-  [['mephisto', 'Competition'], ['hadespluto', 'Competition', 'buffer'], ['morganlefay', 'Insight']],
+  [['mephisto', 'Competition'], ['hadespluto', 'Competition'], ['morganlefay', 'Insight']],
 );
 const universalHeroMale = combo(
   [['loki', 'Rage'], ['odin', 'Competition'], ['thor', 'Rage']],

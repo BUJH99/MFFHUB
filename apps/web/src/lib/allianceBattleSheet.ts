@@ -427,6 +427,19 @@ function isSoloDealBufferSetReady(bufferCtps: string[]) {
     && normalized.every((id) => supportCtpIds.has(id));
 }
 
+type TagSkillDealer = { characterId: string; appearanceId: string };
+
+/** Dealer pairs with a shared tag skill, in the uniforms that have it: in solo deal they may take two slots beside one buffer. */
+const soloTagSkillPairs: ReadonlyArray<readonly [TagSkillDealer, TagSkillDealer]> = [
+  [{ characterId: 'mephisto', appearanceId: 'mephisto1' }, { characterId: 'hadespluto', appearanceId: 'hades' }],
+];
+
+function isSoloTagSkillPair(dealers: SheetMember[]) {
+  return dealers.length === 2 && soloTagSkillPairs.some((pair) => pair.every(({ characterId, appearanceId }) => (
+    dealers.some((dealer) => (toCatalogCharacterId(dealer.id) ?? dealer.id) === characterId && dealer.appearanceId === appearanceId)
+  )));
+}
+
 export function emptySheetCustomizations(): SheetCustomizations {
   return { memberOverrides: {}, ctpOverrides: {}, roleOverrides: {} };
 }
@@ -509,19 +522,25 @@ export function evaluateTeamReadiness(
   const buffers = occupiedSlots.filter((slot) => slot.role === 'buffer');
   const reasons: string[] = [];
 
-  if (!dealers.length || (teamKind === 'soloDeal' && dealers.length !== 1)) {
+  const soloTagSkill = teamKind === 'soloDeal' && isSoloTagSkillPair(dealers.map((slot) => slot.member));
+
+  if (!dealers.length || (teamKind === 'soloDeal' && dealers.length !== 1 && !soloTagSkill)) {
     reasons.push(teamKind === 'soloDeal' ? '딜러 1명 지정 필요' : '딜러 1명 이상 지정 필요');
   } else if (dealers.some(({ member }) => !isDealerReadyMember(member)
     && !(teamKind === 'tagPlay' && normalizeCtpKeyForReadiness(member.ctp) === 'energy'))) {
     reasons.push(teamKind === 'soloDeal' ? '딜러 CTP 분노/경쟁 필요' : '딜러 CTP 분노/경쟁/격동 필요');
   }
 
-  if (teamKind === 'soloDeal') {
+  if (soloTagSkill) {
+    if (buffers.length !== 1 || !isBufferReadyCtp(buffers[0].member.ctp)) reasons.push('태그 스킬 솔딜은 지원 CTP 버퍼 1명 필요');
+  } else if (teamKind === 'soloDeal') {
     if (!isSoloDealBufferSetReady(buffers.map((slot) => slot.member.ctp))) {
       reasons.push('솔딜 버퍼는 서로 다른 지원 CTP 2개 필요');
     }
   } else if ((buffers.length === 0 && dealers.length !== 3) || !buffers.every((slot) => isBufferReadyCtp(slot.member.ctp))) {
     reasons.push(`태그플 버퍼 CTP ${supportCtpDefinitions.map((definition) => definition.koreanName).join('·')} 중 선택 필요`);
+  } else if (new Set(buffers.map((slot) => normalizeCtpKeyForReadiness(slot.member.ctp))).size !== buffers.length) {
+    reasons.push('태그플 버퍼는 서로 다른 지원 CTP 필요');
   }
 
   return {

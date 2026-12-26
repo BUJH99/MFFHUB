@@ -199,7 +199,7 @@ describe('canonical collaborative alliance documents', () => {
       ['lunasnow5', 'competition'], ['mistyknight', 'ascent'], ['whitefox3', 'liberation'],
     ]);
     expect(team(4, 'soloDeal')[1]).toMatchObject({ characterId: 'deathbird', appearanceId: 'deathbird', ctpId: 'rage', role: 'dealer' });
-    expect(team(6, 'soloDeal')[1]).toMatchObject({ characterId: 'hadespluto', ctpId: 'competition', role: 'buffer' });
+    expect(team(6, 'soloDeal')[1]).toMatchObject({ characterId: 'hadespluto', ctpId: 'competition', role: 'dealer' });
     expect(team(14, 'tagPlay')[0]).toMatchObject({ characterId: 'jeangrey', appearanceId: 'jeangrey3' });
   });
 
