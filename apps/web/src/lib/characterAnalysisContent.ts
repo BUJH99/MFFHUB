@@ -354,7 +354,7 @@ export function buildOverviewUniformSummary(
  * 2. TIER LIST INTEGRATION (PVE / PVP / Support)
  * ========================================================================== */
 
-export type TierBadgeTone = 'meta' | 'niche' | 's' | 'a' | 'b' | 'c' | 'poop';
+export type TierBadgeTone = 'meta' | 'niche' | 's' | 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'poop';
 
 export type BuildGap = {
   code: string;
@@ -438,6 +438,10 @@ export type TierListSourceBundle = Record<TierListMode, TierSourceModeData>;
 
 function classifyTierRank(title: string): { short: string; tone: TierBadgeTone; priority: number; isTop: boolean; isMeta: boolean } {
   const upper = title.toUpperCase();
+  // PVP ranks by letter: SS is its top tier, and D–F sit between C and Poop.
+  if (/^SS(-TIER)?$/.test(upper)) return { short: 'SS', tone: 'meta', priority: 0, isTop: true, isMeta: true };
+  const low = /^([DEF])(-TIER)?$/.exec(upper)?.[1];
+  if (low) return { short: low, tone: low.toLowerCase() as TierBadgeTone, priority: { D: 5.25, E: 5.5, F: 5.75 }[low] ?? 5.75, isTop: false, isMeta: false };
   if (upper.includes('META')) return { short: upper.includes('PVE') ? 'PVE META' : upper.includes('PVP') ? 'PVP META' : 'META', tone: 'meta', priority: 0, isTop: true, isMeta: true };
   if (upper.includes('NICHE')) return { short: 'NICHE', tone: 'niche', priority: 1, isTop: true, isMeta: false };
   if (upper.startsWith('S') || upper.includes('S-TIER')) return { short: 'S', tone: 's', priority: 2, isTop: true, isMeta: false };

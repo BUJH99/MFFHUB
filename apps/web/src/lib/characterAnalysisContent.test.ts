@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { catalogCharacters, type CatalogCharacter } from '@mff-data-hub/data';
+import { buildTierBoard } from './analysisBoards';
 import { buildAnalysisDataset } from './characterAnalysis';
 import {
   buildAllianceContentAnalysis,
@@ -7,6 +8,7 @@ import {
   buildOverviewUniformSummary,
   buildPvpAnalysis,
   buildTierListAnalysisBundle,
+  buildTierModeAnalysis,
   buildWorldBossAnalysis,
   readLiveAnalysisContext,
 } from './characterAnalysisContent';
@@ -55,6 +57,15 @@ const mockCatalog: CatalogCharacter[] = [
 ];
 
 describe('gameplay-connected analysis engine', () => {
+  it('ranks the PVP letter tiers from SS to F above Poop', () => {
+    const titles = ['SS-Tier', 'S-Tier', 'A-Tier', 'B-Tier', 'C-Tier', 'D-Tier', 'E-Tier', 'F-Tier', 'Poop Tier'];
+    const { ranks } = buildTierModeAnalysis('pvp', { rows: titles.map((title) => ({ tier: title, title, entries: [] })), ctpByKey: {} }, []);
+    expect(ranks.map((rank) => [rank.shortLabel, rank.tone])).toEqual([
+      ['SS', 'meta'], ['S', 's'], ['A', 'a'], ['B', 'b'], ['C', 'c'], ['D', 'd'], ['E', 'e'], ['F', 'f'], ['POOP', 'poop'],
+    ]);
+    expect(buildTierBoard('pvp', { pvp: { mode: 'pvp', ranks, entries: [], upgradeQueue: [] } } as never, []).topLabel).toBe('SS');
+  });
+
   it('computes character ownership and uniform grade distributions', () => {
     const dataset = buildAnalysisDataset(mockCatalog, {
       doctorstrange: {

@@ -424,6 +424,7 @@ export type PvpBoard = {
   groups: PvpGroup[];
   ctp: CtpStatusRow[];
   bench: PvpBench[];
+  topLabel: string;
 };
 
 function pvpMemberId(member: PvpDeckMember) {
@@ -521,6 +522,7 @@ export function buildPvpBoard(mode: PvpBoardMode, rows: readonly AnalysisRow[], 
     groups,
     ctp: ctpStatus(needs),
     bench,
+    topLabel: topTierLabel(tierBundle.pvp.ranks),
   };
 }
 
@@ -535,6 +537,8 @@ export const coreChecks: Array<{ key: CoreCheckKey; label: string; icon?: string
   { key: 'mythic', label: '신화 유니폼' },
 ];
 
+const topTierLabel = (ranks: TierListAnalysisBundle[TierListMode]['ranks']) => ranks.find((rank) => rank.tone === 'meta')?.shortLabel === 'SS' ? 'SS' : 'META';
+
 export type CoreCard = {
   id: string;
   name: string;
@@ -548,6 +552,8 @@ export type CoreCard = {
 
 export type TierBoard = {
   mode: TierListMode;
+  /** Name of the top tier: SS in PVP, META elsewhere. Cards keep the META key. */
+  topLabel: string;
   ranks: Array<{ key: string; label: string; title: string; tone: string; counts: number[]; total: number }>;
   meta: { done: number; total: number };
   s: { done: number; total: number };
@@ -591,6 +597,7 @@ export function buildTierBoard(mode: TierListMode, tierBundle: TierListAnalysisB
   const tally = (rank: CoreCard['rank']) => ({ done: cards.filter((card) => card.rank === rank && card.done).length, total: cards.filter((card) => card.rank === rank).length });
   return {
     mode,
+    topLabel: topTierLabel(analysis.ranks),
     ranks: analysis.ranks.filter((rank) => rank.total > 0).map((rank) => ({
       key: rank.rankKey,
       label: rank.title.length <= 10 ? rank.title : rank.shortLabel,

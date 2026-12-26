@@ -233,6 +233,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
     return () => { current = false; };
   }, [mode, otherRanks, selectedEntryKey]);
 
+  const topRow = rows.find((row) => tierTone(row.title) === 'meta');
   const resolvedRows = useMemo(() => dragPreviewRows ? applyEditorRows(rows, dragPreviewRows) : rows, [rows, dragPreviewRows]);
   const tierLookup = useMemo(() => buildTierLookup(resolvedRows), [resolvedRows]);
   const normalizedQuery = normalizeTierSearch(query);
@@ -642,7 +643,7 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
           <div><dt>v{nextVersion} 초안에 담김</dt><dd><strong>{requestSummary.accepted}</strong></dd></div>
         </dl> : <dl className={styles.metrics}>
           <div><dt>캐릭터</dt><dd><strong>{rows.reduce((sum, row) => sum + row.entries.length, 0)}</strong></dd></div>
-          {support ? null : <div><dt>Meta</dt><dd><strong data-tone="meta">{rows.find((row) => row.title?.toUpperCase() === 'META')?.entries.length ?? 0}</strong></dd></div>}
+          {support ? null : <div><dt>{topRow ? tierShort(topRow.title) : 'META'}</dt><dd><strong data-tone="meta">{topRow?.entries.length ?? 0}</strong></dd></div>}
           <div><dt>최신 버전</dt><dd><strong>{workspace.release ? `v${workspace.release.version}` : '—'}</strong></dd></div>
           {drafting ? <div><dt>대기 요청</dt><dd><strong>{pendingRequests}</strong></dd></div>
             : <div><dt>{currentRelease ? `v${currentRelease.version} 변경` : '버전 변경'}</dt><dd><TierChangeCounts changes={releaseChanges} symbol /></dd></div>}

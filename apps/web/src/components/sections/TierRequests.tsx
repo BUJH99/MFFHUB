@@ -21,7 +21,8 @@ import styles from './TierRequests.module.css';
 
 const toneColors: Record<string, [string, string]> = {
   meta: ['#be123c', '#fff3f5'], niche: ['#c2410c', '#fff6ef'], s: ['#b45309', '#fff9ec'], a: ['#15803d', '#f1faf4'],
-  b: ['#0f766e', '#effaf8'], c: ['#1d4ed8', '#f1f5ff'], poop: ['#64748b', '#f5f7f9'], other: ['#475569', '#f5f7f9'],
+  b: ['#0f766e', '#effaf8'], c: ['#1d4ed8', '#f1f5ff'], d: ['#4338ca', '#f3f3ff'], e: ['#7e22ce', '#faf5ff'], f: ['#78350f', '#fbf7f2'],
+  poop: ['#64748b', '#f5f7f9'], other: ['#475569', '#f5f7f9'],
 };
 const toneOf = (title?: string) => toneColors[tierTone(title)] ?? toneColors.other;
 const toneStyle = (title?: string) => ({ '--tone': toneOf(title)[0], '--tint': toneOf(title)[1] }) as CSSProperties;

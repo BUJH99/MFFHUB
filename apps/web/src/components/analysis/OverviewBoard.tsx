@@ -61,14 +61,14 @@ export function OverviewBoard({ tier, tierMode, onTierMode, onOpenTier, cards, g
     </ul>}>
       <div className={s.readyGrid}>
         <div className={s.tierCard}>
-          <button type="button" className={s.tierLink} onClick={onOpenTier}>캐릭터 완성도<ChevronRight size={16} aria-hidden="true" /><span>META·S</span></button>
+          <button type="button" className={s.tierLink} onClick={onOpenTier}>캐릭터 완성도<ChevronRight size={16} aria-hidden="true" /><span>{tier.topLabel}·S</span></button>
           <Segmented label="완성도 기준" items={tierModes} value={tierMode} onChange={onTierMode} small className={s.tierSeg} />
-          <Ring size={128} stroke={14} pct={pct(done, total)} title={`META·S ${total}명 중 완성 ${done}명`}>
+          <Ring size={128} stroke={14} pct={pct(done, total)} title={`${tier.topLabel}·S ${total}명 중 완성 ${done}명`}>
             <strong className={s.ringPct}>{pct(done, total)}%</strong>
             <span className={s.ringSub}>{done} / {total}명</span>
           </Ring>
           <span className={s.rankRows}>
-            {([['META', '#c81e3a', tier.meta], ['S', '#b45309', tier.s]] as const).map(([label, fill, value]) => <span key={label} className={s.rankRow}
+            {([[tier.topLabel, '#c81e3a', tier.meta], ['S', '#b45309', tier.s]] as const).map(([label, fill, value]) => <span key={label} className={s.rankRow}
               title={`${label} ${value.total}명 중 완성 ${value.done}명`}>
               <span className={s.rankChip} style={vars({ '--fill': fill })}>{label}</span>
               <span className={b.track} style={vars({ '--fill': fill })}><span style={vars({ '--w': width(value.done, value.total) })} /></span>

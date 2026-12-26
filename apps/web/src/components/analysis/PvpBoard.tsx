@@ -79,12 +79,12 @@ export function PvpBoard({ board, nav }: { board: PvpBoardData; nav: ReactNode }
 
     <div className={s.bottom}>
       <CtpStatusPanel id="pvp-ctp" rows={board.ctp} columns={1} />
-      <Panel id="pvp-bench" title="교체 후보" end={<span className={s.benchTags}><span data-rank="META">META</span><span data-rank="S">S</span>미편성</span>}>
+      <Panel id="pvp-bench" title="교체 후보" end={<span className={s.benchTags}><span data-rank="META">{board.topLabel}</span><span data-rank="S">S</span>미편성</span>}>
         {board.bench.length ? <ol className={s.bench}>
           {board.bench.map((member) => <li key={member.id}>
             <span className={s.benchFace}>
               <MemberPortrait member={member} size={52} />
-              <span className={s.benchRank} data-rank={member.rank}>{member.rank}</span>
+              <span className={s.benchRank} data-rank={member.rank}>{member.rank === 'META' ? board.topLabel : member.rank}</span>
             </span>
             {member.ready ? <span className={b.memberName}>{member.name}</span> : <span className={b.warnChip} title={member.title}>{member.warn}</span>}
           </li>)}

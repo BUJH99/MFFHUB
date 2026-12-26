@@ -183,6 +183,9 @@
 .tierRow[data-tone='a'] { --tone-ink: #15803d; --tone-tint: #f1faf4; }
 .tierRow[data-tone='b'] { --tone-ink: #0f766e; --tone-tint: #effaf8; }
 .tierRow[data-tone='c'] { --tone-ink: #1d4ed8; --tone-tint: #f1f5ff; }
+.tierRow[data-tone='d'] { --tone-ink: #4338ca; --tone-tint: #f3f3ff; }
+.tierRow[data-tone='e'] { --tone-ink: #7e22ce; --tone-tint: #faf5ff; }
+.tierRow[data-tone='f'] { --tone-ink: #78350f; --tone-tint: #fbf7f2; }
 .tierRow[data-tone='poop'] { --tone-ink: #64748b; --tone-tint: #f5f7f9; }
 .tierRow[data-tone='other'] { --tone-ink: #475569; --tone-tint: #f5f7f9; }
 .tierHeader { padding: 12px 8px; }
@@ -298,6 +301,9 @@
 .rankPill[data-tone='a'] { --tone-ink: #15803d; }
 .rankPill[data-tone='b'] { --tone-ink: #0f766e; }
 .rankPill[data-tone='c'] { --tone-ink: #1d4ed8; }
+.rankPill[data-tone='d'] { --tone-ink: #4338ca; }
+.rankPill[data-tone='e'] { --tone-ink: #7e22ce; }
+.rankPill[data-tone='f'] { --tone-ink: #78350f; }
 .rankPill[data-tone='poop'] { --tone-ink: #64748b; }
 .rankEmpty { color: #8a94a1; font-size: 12px; font-weight: 700; }
 .detailSection { display: grid; gap: 8px; min-width: 0; }

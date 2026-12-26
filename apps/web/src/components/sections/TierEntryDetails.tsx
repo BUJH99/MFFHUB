@@ -15,14 +15,14 @@ import styles from './TierListSection.module.css';
 export const detailWidth = 340;
 
 const tierKey = (title?: string) => (title ?? '').trim().toUpperCase().replace(/[\s-]*TIER$/, '').trim();
-export const tierTone = (title?: string) => ({ META: 'meta', 'NICHE META': 'niche', NICHE: 'niche', S: 's', A: 'a', B: 'b', C: 'c', POOP: 'poop' } as Record<string, string>)[tierKey(title)] ?? 'other';
-/** Badge text from the mockup: META · NICHE · S · A · B · C · POOP. */
+export const tierTone = (title?: string) => ({ META: 'meta', SS: 'meta', 'NICHE META': 'niche', NICHE: 'niche', S: 's', A: 'a', B: 'b', C: 'c', D: 'd', E: 'e', F: 'f', POOP: 'poop' } as Record<string, string>)[tierKey(title)] ?? 'other';
+/** Badge text: META (SS in PVP) · NICHE · S · A–F · POOP. */
 export const tierShort = (title?: string) => { const key = tierKey(title); return key === 'NICHE META' ? 'NICHE' : key || (title ?? ''); };
 const detailGearOptions: CardSelectOption[] = ctpOptions.map((gear) => ({ value: gear.id, label: gear.label, iconSrc: gear.iconSrc }));
 
 export function tierFilterIcon({ value, label }: CardSelectOption) {
   if (value === 'ALL') return <Layers3 size={17} className={styles.filterIcon} aria-hidden="true" />;
-  const rank = /^([SABC])(?:-Tier)?$/i.exec(label.trim())?.[1];
+  const rank = /^(SS|[SABCDEF])(?:-Tier)?$/i.exec(label.trim())?.[1];
   if (rank) return <span className={styles.filterRank} aria-hidden="true">{rank.toUpperCase()}</span>;
   const Icon = label.trim().toLowerCase() === 'meta' ? Crown : Medal;
   return <Icon size={17} className={styles.filterIcon} aria-hidden="true" />;

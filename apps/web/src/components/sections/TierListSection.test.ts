@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { tierShort, tierTone } from './TierEntryDetails';
 import { TierListSection } from './TierListSection';
 
 describe('tier board presentation', () => {
@@ -28,6 +29,14 @@ describe('tier board presentation', () => {
     expect(html.indexOf('작업실</button>')).toBeLessThan(html.indexOf('aria-label="티어리스트 새로고침"'));
     expect(html.includes('티어·캐릭터 추가 및 구성 관리')).toBe(false);
     expect(html.includes('자료 보기 방식')).toBe(true);
+  });
+
+  it('gives every PVP letter tier its own color', () => {
+    const titles = ['SS-Tier', 'S-Tier', 'A-Tier', 'B-Tier', 'C-Tier', 'D-Tier', 'E-Tier', 'F-Tier', 'Poop Tier'];
+    expect(titles.map(tierShort)).toEqual(['SS', 'S', 'A', 'B', 'C', 'D', 'E', 'F', 'POOP']);
+    expect(titles.map(tierTone)).toEqual(['meta', 's', 'a', 'b', 'c', 'd', 'e', 'f', 'poop']);
+    const css = readFileSync(new URL('./TierListSection.module.css', import.meta.url), 'utf8');
+    for (const tone of titles.map(tierTone)) expect(css).toContain(`.tierRow[data-tone='${tone}']`);
   });
 
   it('keeps the comparison columns and stacks narrow boards with sticky tier headings', () => {

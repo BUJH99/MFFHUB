@@ -7,7 +7,7 @@ import { coreChecks, pct, type CoreCard, type TierBoard as TierBoardData } from 
 import { growthRamp, Img, Panel, Segmented, StackBar, vars, width, boardStyles as b } from './BoardParts';
 import s from './TierBoard.module.css';
 
-const rankFills: Record<string, string> = { meta: '#c81e3a', niche: '#7c3aed', s: '#b45309', a: '#15803d', b: '#0f766e', c: '#1d4ed8', poop: '#64748b' };
+const rankFills: Record<string, string> = { meta: '#c81e3a', niche: '#7c3aed', s: '#b45309', a: '#15803d', b: '#0f766e', c: '#1d4ed8', d: '#4338ca', e: '#7e22ce', f: '#78350f', poop: '#64748b' };
 const funnelFills = [['#84b9f3', '#14191f'], ['#519ced', '#0b1f3a'], ['#338ced', '#0b1f3a'], ['#2370cd', '#ffffff'], ['#1757ac', '#ffffff'], ['#0e3d7e', '#ffffff']];
 const tierChip: Record<string, [string, string]> = { T4: ['#1757ac', '#ffffff'], T3: ['#338ced', '#0b1f3a'], 초월: ['#338ced', '#0b1f3a'], T2: ['#84b9f3', '#14191f'], T1: ['#84b9f3', '#14191f'] };
 const pageSize = 11;
@@ -56,7 +56,7 @@ export function TierBoard({ board, mode, onMode, onOpenCharacter }: {
       </Panel>
 
       <Panel id="an-tier-funnel" title="캐릭터 완성도" end={<span className={s.coreTally}>
-        <span className={s.tally} style={vars({ '--fill': rankFills.meta, '--wash': '#fdecee', '--ink': '#8f1529' })}><span>META</span><span>{board.meta.done}/{board.meta.total}</span></span>
+        <span className={s.tally} style={vars({ '--fill': rankFills.meta, '--wash': '#fdecee', '--ink': '#8f1529' })}><span>{board.topLabel}</span><span>{board.meta.done}/{board.meta.total}</span></span>
         <span className={s.tally} style={vars({ '--fill': rankFills.s, '--wash': '#fdf1e3', '--ink': '#7c3a05' })}><span>S</span><span>{board.s.done}/{board.s.total}</span></span>
         <span className={s.coreCount}>{coreTotal}명</span>
       </span>}>
@@ -77,14 +77,14 @@ export function TierBoard({ board, mode, onMode, onOpenCharacter }: {
             </li>;
           })}
         </ol>
-        {ownTotal === 0 && coreTotal > 0 ? <p className={b.empty}>META·S 보유 없음</p> : null}
+        {ownTotal === 0 && coreTotal > 0 ? <p className={b.empty}>{board.topLabel}·S 보유 없음</p> : null}
       </Panel>
     </div>
 
     <Panel id="an-tier-gaps" title="보완 대상" className={s.gapPanel} end={<>
       <Segmented label="등급" value={rank} onChange={(next) => { setRank(next); setExpanded(false); }} items={[
         { key: 'all', label: '전체', count: board.cards.length },
-        { key: 'META', label: 'META', count: board.meta.total },
+        { key: 'META', label: board.topLabel, count: board.meta.total },
         { key: 'S', label: 'S', count: board.s.total },
       ]} />
       <Segmented label="상태" value={status} onChange={(next) => { setStatus(next); setExpanded(false); }} items={[
@@ -103,7 +103,7 @@ export function TierBoard({ board, mode, onMode, onOpenCharacter }: {
           return <button key={card.id} type="button" className={s.card} onClick={() => onOpenCharacter?.(card.id)} disabled={!onOpenCharacter}>
             <Img src={card.imageUrl} size={48} alt={card.name} className={s.cardFace} />
             <span className={s.cardHead}>
-              <span className={s.cardRank} style={vars({ '--fill': card.rank === 'META' ? rankFills.meta : rankFills.s })}>{card.rank}</span>
+              <span className={s.cardRank} style={vars({ '--fill': card.rank === 'META' ? rankFills.meta : rankFills.s })}>{card.rank === 'META' ? board.topLabel : card.rank}</span>
               <strong>{card.name}</strong>
               <span className={s.cardTier} style={vars({ '--fill': fill, '--ink': ink })}>{card.tier}</span>
             </span>
