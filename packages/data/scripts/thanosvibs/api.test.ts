@@ -447,6 +447,26 @@ describe('THANO$VIB$ JSON API adapter', () => {
       .toMatchObject({ rawDescription: 'Increases all Basic Defenses by <b>24%</b>.' });
   });
 
+  it('fills a confirmed cooldown only while the source publishes none', () => {
+    const cooldownOf = (id: number, cooldown: number) => parseApiCharacterSkills([{ portrait: 'testhero', skills: { Passive: {
+      id, type: 'Passive', name: 'Test', cooldown, stages: [{ id, abils: [{ id: 1, abilityId: 11, description: '45% increase of HP.' }] }],
+    } } }], [baseCharacter]).appearanceAbilities[0].cooldown;
+    expect(cooldownOf(180019001, 0)).toBe(10);
+    expect(cooldownOf(180019001, 12)).toBe(12);
+    expect(cooldownOf(1, 0)).toBe(0);
+  });
+
+  it('names the faction only for effects confirmed in the game', () => {
+    const skill = (id: number) => ({
+      id: 102552501, type: 'Tier-2 Passive', name: "Hanuman's blessing",
+      stages: [{ id: 102552501, target: 'All Allies', abils: [{ id, abilityId: 299, description: 'Increases basic damage dealt to $HEROSUBTYPE1 faction by <b>50%</b>.' }] }],
+    });
+    const describeEffect = (id: number) => parseApiCharacterSkills([{ portrait: 'testhero', skills: { 'Tier-2 Passive': skill(id) } }], [baseCharacter])
+      .appearanceAbilityEffects[0].description;
+    expect(describeEffect(1025525011)).toBe('Increases basic damage dealt to SUPER VILLAIN faction by 50%.');
+    expect(describeEffect(1)).toBe('Increases basic damage dealt to $HEROSUBTYPE1 faction by 50%.');
+  });
+
   it('applies the published Black Swan Tier-2 passive type correction', () => {
     const blackSwan: ApiCharacter = {
       ...baseCharacter,

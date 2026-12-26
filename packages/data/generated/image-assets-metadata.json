@@ -4116,6 +4116,18 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/characters/captainamerica16.webp",
+    "url": "/mff-assets/cache/34aa46557b13a1b8d46f2d1d.webp",
+    "width": 120,
+    "height": 120,
+    "sourceBytes": 5470,
+    "bytes": 5470,
+    "sourceSha256": "34aa46557b13a1b8d46f2d1db0e4a5c4b6c030cfb8176ea2a5b626c8754989ca",
+    "sha256": "34aa46557b13a1b8d46f2d1db0e4a5c4b6c030cfb8176ea2a5b626c8754989ca",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/characters/captainmarvel7.webp",
     "url": "/mff-assets/cache/d42c3a2f3296922a53aa2c9e.webp",
     "width": 128,
@@ -4376,6 +4388,18 @@
     "bytes": 4366,
     "sourceSha256": "b5737315a77eaa4f2cec84b7038836cf4d362023a7d0ac6e3383c650937f5b3e",
     "sha256": "b5737315a77eaa4f2cec84b7038836cf4d362023a7d0ac6e3383c650937f5b3e",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/characters/doctordoom3.webp",
+    "url": "/mff-assets/cache/4ab3d0957e8b8d6a6eb26881.webp",
+    "width": 120,
+    "height": 120,
+    "sourceBytes": 4826,
+    "bytes": 4826,
+    "sourceSha256": "4ab3d0957e8b8d6a6eb268819141c425f2890d9593ecbe237fc42cc3adc31645",
+    "sha256": "4ab3d0957e8b8d6a6eb268819141c425f2890d9593ecbe237fc42cc3adc31645",
     "encoding": "original",
     "pixelsEqual": true
   },
@@ -5652,6 +5676,18 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/characters/mbaku2.webp",
+    "url": "/mff-assets/cache/c1a4f20fdfe7726cb93ae0b9.webp",
+    "width": 120,
+    "height": 120,
+    "sourceBytes": 4488,
+    "bytes": 4488,
+    "sourceSha256": "c1a4f20fdfe7726cb93ae0b9dab87d9c4ee5ebef797a3abf07b9a0d48594f086",
+    "sha256": "c1a4f20fdfe7726cb93ae0b9dab87d9c4ee5ebef797a3abf07b9a0d48594f086",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/characters/medusa3.webp",
     "url": "/mff-assets/cache/10f2ae224249d10e1a76ad8c.webp",
     "width": 128,
@@ -6420,6 +6456,18 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/characters/shangchi3.webp",
+    "url": "/mff-assets/cache/60c7e976b1c818e74b34b858.webp",
+    "width": 120,
+    "height": 120,
+    "sourceBytes": 5004,
+    "bytes": 5004,
+    "sourceSha256": "60c7e976b1c818e74b34b858b018977c828379e555cf2eaae7c6a249670e01cd",
+    "sha256": "60c7e976b1c818e74b34b858b018977c828379e555cf2eaae7c6a249670e01cd",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/characters/sharoncarter1.webp",
     "url": "/mff-assets/cache/fc4932cd81ea31142641f84b.webp",
     "width": 128,
@@ -6900,6 +6948,18 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/characters/thor11.webp",
+    "url": "/mff-assets/cache/13a0aa2c45d65272ab60c170.webp",
+    "width": 120,
+    "height": 120,
+    "sourceBytes": 5070,
+    "bytes": 5070,
+    "sourceSha256": "13a0aa2c45d65272ab60c170292d432377c953aedeaa33d1c5c808ec8821f288",
+    "sha256": "13a0aa2c45d65272ab60c170292d432377c953aedeaa33d1c5c808ec8821f288",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/characters/titania1.webp",
     "url": "/mff-assets/cache/98683eb0920cac129826ffdb.webp",
     "width": 128,
@@ -6968,6 +7028,18 @@
     "bytes": 4666,
     "sourceSha256": "3feb1ee0978314b81a5670008d7c14a206b085ab0d552f90381481da005da7fd",
     "sha256": "3feb1ee0978314b81a5670008d7c14a206b085ab0d552f90381481da005da7fd",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/characters/usagent1.webp",
+    "url": "/mff-assets/cache/9ede643fe94718b1bf8fcc78.webp",
+    "width": 120,
+    "height": 120,
+    "sourceBytes": 5074,
+    "bytes": 5074,
+    "sourceSha256": "9ede643fe94718b1bf8fcc78e6809a30d4ebe7d6a64f9cc0d100429084a67da8",
+    "sha256": "9ede643fe94718b1bf8fcc78e6809a30d4ebe7d6a64f9cc0d100429084a67da8",
     "encoding": "original",
     "pixelsEqual": true
   },
@@ -10734,6 +10806,18 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/uniforms/captainamerica16.webp",
+    "url": "/mff-assets/cache/34aa46557b13a1b8d46f2d1d.webp",
+    "width": 120,
+    "height": 120,
+    "sourceBytes": 5470,
+    "bytes": 5470,
+    "sourceSha256": "34aa46557b13a1b8d46f2d1db0e4a5c4b6c030cfb8176ea2a5b626c8754989ca",
+    "sha256": "34aa46557b13a1b8d46f2d1db0e4a5c4b6c030cfb8176ea2a5b626c8754989ca",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/uniforms/captainamerica2.webp",
     "url": "/mff-assets/cache/da80059abf5acc8f6ccc484d.webp",
     "width": 128,
@@ -11666,6 +11750,18 @@
     "bytes": 4366,
     "sourceSha256": "b5737315a77eaa4f2cec84b7038836cf4d362023a7d0ac6e3383c650937f5b3e",
     "sha256": "b5737315a77eaa4f2cec84b7038836cf4d362023a7d0ac6e3383c650937f5b3e",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/uniforms/doctordoom3.webp",
+    "url": "/mff-assets/cache/4ab3d0957e8b8d6a6eb26881.webp",
+    "width": 120,
+    "height": 120,
+    "sourceBytes": 4826,
+    "bytes": 4826,
+    "sourceSha256": "4ab3d0957e8b8d6a6eb268819141c425f2890d9593ecbe237fc42cc3adc31645",
+    "sha256": "4ab3d0957e8b8d6a6eb268819141c425f2890d9593ecbe237fc42cc3adc31645",
     "encoding": "original",
     "pixelsEqual": true
   },
@@ -15126,6 +15222,18 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/uniforms/mbaku2.webp",
+    "url": "/mff-assets/cache/c1a4f20fdfe7726cb93ae0b9.webp",
+    "width": 120,
+    "height": 120,
+    "sourceBytes": 4488,
+    "bytes": 4488,
+    "sourceSha256": "c1a4f20fdfe7726cb93ae0b9dab87d9c4ee5ebef797a3abf07b9a0d48594f086",
+    "sha256": "c1a4f20fdfe7726cb93ae0b9dab87d9c4ee5ebef797a3abf07b9a0d48594f086",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/uniforms/medusa.webp",
     "url": "/mff-assets/cache/d0a040f48ad466d1d2fbee46.webp",
     "width": 128,
@@ -17298,6 +17406,18 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/uniforms/shangchi3.webp",
+    "url": "/mff-assets/cache/60c7e976b1c818e74b34b858.webp",
+    "width": 120,
+    "height": 120,
+    "sourceBytes": 5004,
+    "bytes": 5004,
+    "sourceSha256": "60c7e976b1c818e74b34b858b018977c828379e555cf2eaae7c6a249670e01cd",
+    "sha256": "60c7e976b1c818e74b34b858b018977c828379e555cf2eaae7c6a249670e01cd",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/uniforms/sharoncarter.webp",
     "url": "/mff-assets/cache/abb18de20ede33a6491add75.webp",
     "width": 128,
@@ -18654,6 +18774,18 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/uniforms/thor11.webp",
+    "url": "/mff-assets/cache/13a0aa2c45d65272ab60c170.webp",
+    "width": 120,
+    "height": 120,
+    "sourceBytes": 5070,
+    "bytes": 5070,
+    "sourceSha256": "13a0aa2c45d65272ab60c170292d432377c953aedeaa33d1c5c808ec8821f288",
+    "sha256": "13a0aa2c45d65272ab60c170292d432377c953aedeaa33d1c5c808ec8821f288",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/uniforms/thor2.webp",
     "url": "/mff-assets/cache/407ba5496bfc48aa44f6599a.webp",
     "width": 128,
@@ -18890,6 +19022,18 @@
     "bytes": 4666,
     "sourceSha256": "3feb1ee0978314b81a5670008d7c14a206b085ab0d552f90381481da005da7fd",
     "sha256": "3feb1ee0978314b81a5670008d7c14a206b085ab0d552f90381481da005da7fd",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
+    "source": "/mff-assets/uniforms/usagent1.webp",
+    "url": "/mff-assets/cache/9ede643fe94718b1bf8fcc78.webp",
+    "width": 120,
+    "height": 120,
+    "sourceBytes": 5074,
+    "bytes": 5074,
+    "sourceSha256": "9ede643fe94718b1bf8fcc78e6809a30d4ebe7d6a64f9cc0d100429084a67da8",
+    "sha256": "9ede643fe94718b1bf8fcc78e6809a30d4ebe7d6a64f9cc0d100429084a67da8",
     "encoding": "original",
     "pixelsEqual": true
   },

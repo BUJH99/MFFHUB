@@ -230,7 +230,7 @@ const rules: [RegExp, (match: RegExpExecArray) => EffectMatch[]][] = [
   [/Shock: Deals additional ([\d.]+)%/i, (m) => [['shock', m[1]]]],
   [/Decreases Chain Hit damage by ([\d.]+)% when attacked/i, (m) => [['dmgRed', m[1], { sub: 'chain' }]]],
   [/ignores enemy's basic damage decrease by ([\d.]+)%/i, (m) => [['ignRed', m[1]]]],
-  [/Increases damage dealt to targets with .* effect by ([\d.]+)%/i, (m) => [['vsDebuff', m[1]]]],
+  [/Increases (?:Skill )?damage dealt to targets with .* effect by ([\d.]+)%/i, (m) => [['vsDebuff', m[1]]]],
   [/Increases basic damage dealt to enemies with .* by ([\d.]+)%/i, (m) => [['faction', m[1]]]],
   [/([\d.]+) ?s increase to the duration/i, (m) => [['durUp', m[1], { unit: 's' }]]],
   [/Increases basic damage by ([\d.]+)% for/i, (m) => [['bonus', m[1]]]],

@@ -31,6 +31,8 @@ type SkillKind = keyof typeof kindLabels;
 const kinds = Object.keys(kindLabels) as SkillKind[];
 const stars = [...catalogArtifactStars].sort((a, b) => b - a);
 const effectId = (effect: ParsedEffect) => `${effect.key}${effect.sub ? `:${effect.sub}` : ''}`;
+/** In totals, a value that only counts against one faction stays apart from the general one. */
+const totalId = (effect: ParsedEffect) => `${effectId(effect)}|${effect.vs ?? ''}`;
 const effectCategory = (key: string) => effectCategories.find((category) => category.effects.includes(key))?.key ?? 'ele';
 const isPhone = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
 
@@ -40,9 +42,10 @@ function effectTotals(uniform?: CatalogUniform) {
   for (const skill of Object.values(uniformSkills(uniform)).flat()) for (const effect of skill.effects) {
     if (effect.chance || effect.key === 'etc') continue;
     const add = (effect.v ?? 0) * (effect.times ?? 1);
-    const previous = totals.get(effectId(effect));
+    const id = totalId(effect);
+    const previous = totals.get(id);
     if (previous) previous.v = (previous.v ?? 0) + add;
-    else totals.set(effectId(effect), { ...effect, v: effect.v == null ? null : add, times: 1, timed: false });
+    else totals.set(id, { ...effect, v: effect.v == null ? null : add, times: 1, timed: false });
   }
   return ['atk', 'crit', 'spd', 'def', 'hp', 'imm', 'deb', 'ele'].map((category) => ({ category, effects: [...totals.values()].filter((effect) => effectCategory(effect.key) === category) })).filter((lane) => lane.effects.length);
 }
@@ -221,7 +224,7 @@ export function CharacterGuideSection({ onNavigate }: { onNavigate?: (section: '
           </section>
           <div className={styles.rail}>
             {totals.length ? <section className={styles.panel} aria-label="효과 합계"><header className={styles.panelHead}><h4>효과 합계</h4><small>상시 기준</small></header>
-              <dl className={styles.lanes}>{totals.map((lane) => <div key={lane.category}><dt>{effectCategories.find((category) => category.key === lane.category)?.label}</dt><dd>{lane.effects.map((effect) => <EffectChip key={effectId(effect)} effect={effect} />)}</dd></div>)}</dl>
+              <dl className={styles.lanes}>{totals.map((lane) => <div key={lane.category}><dt>{effectCategories.find((category) => category.key === lane.category)?.label}</dt><dd>{lane.effects.map((effect) => <EffectChip key={totalId(effect)} effect={effect} />)}</dd></div>)}</dl>
             </section> : null}
             {artifact ? <section className={styles.panel} aria-label="전용 아티팩트"><header className={styles.panelHead}><h4>전용 아티팩트</h4>{bestArtifact ? <small data-star="">{bestArtifact.star}★</small> : null}</header>
               <button className={styles.artifactCard} type="button" aria-label={`${artifact.name} 효과 보기`} onClick={() => setTab('artifact')}>

@@ -169,6 +169,22 @@ describe('artifact effects', () => {
 });
 
 describe('team effects from synced stages', () => {
+  it('names the villain faction on the Avengers: Doomsday M\'Baku team passive', () => {
+    const uniform = catalogCharacters.flatMap((character) => character.uniforms).find((entry) => entry.portraitId === 'mbaku2')!;
+    expect(uniform.skills!.filter((skill) => skill.name === "Hanuman's blessing").flatMap((skill) => parseCatalogSkill(skill).effects)).toEqual(expect.arrayContaining([
+      expect.objectContaining({ key: 'faction', v: 50, vs: 'villain' }),
+      expect.objectContaining({ key: 'dmgRed', v: 40, vs: 'villain' }),
+      expect.objectContaining({ key: 'hp', v: 30 }),
+    ]));
+  });
+
+  it('reads both published wordings of damage against debuffed targets', () => {
+    for (const wording of ['damage', 'Skill damage']) {
+      expect(parseSkill(`Test | Cooldown 0s | Increases ${wording} dealt to targets with 206 effect by 30%`).effects)
+        .toEqual([expect.objectContaining({ key: 'vsDebuff', v: 30 })]);
+    }
+  });
+
   it('lists only what teammates receive (마일즈 모랄레스 Ancient Curse)', () => {
     const uniform = catalogCharacters.flatMap((character) => character.uniforms).find((entry) => entry.portraitId === 'milesmorales5')!;
     const leader = catalogTeamEffects(uniform).find((group) => group.key === 'leader');

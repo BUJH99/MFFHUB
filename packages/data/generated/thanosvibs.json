@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-12T17:32:11.029Z",
+  "syncedAt": "2026-12-26T17:53:39.755Z",
   "source": "https://thanosvibs.money",
   "pages": {
     "characters": "https://thanosvibs.money/api/characters",
@@ -912,7 +912,7 @@
     {
       "id": "captainamerica",
       "name": "Captain America",
-      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/captainamerica15.png",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/captainamerica16.png",
       "combatType": "Combat",
       "side": "Hero",
       "gender": "Male",
@@ -920,17 +920,18 @@
       "tags": [
         "Leadership",
         "Command",
-        "Physical",
         "Instinct:Justice",
-        "Source:Collab",
+        "Alias:Steve Rogers",
+        "Source:Mcu",
         "Tier-4",
         "Tier-3",
+        "Physical",
         "Source:Original",
-        "Source:Mcu",
         "Source:Comic",
         "Phoenix Force",
         "Fire",
         "Energy",
+        "Source:Collab",
         "Cosmic Cube",
         "Zombie",
         "lead-support-data",
@@ -939,8 +940,8 @@
       ],
       "source": "thanosvibs",
       "sourceUrl": "https://thanosvibs.money",
-      "localPortraitUrl": "/mff-assets/characters/captainamerica15.webp",
-      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\captainamerica15.webp"
+      "localPortraitUrl": "/mff-assets/characters/captainamerica16.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\captainamerica16.webp"
     },
     {
       "id": "captainamericasharonrogers",
@@ -1485,7 +1486,7 @@
     {
       "id": "doctordoom",
       "name": "Doctor Doom",
-      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/doctordoom2.png",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/doctordoom3.png",
       "combatType": "Universal",
       "side": "Villain",
       "gender": "Male",
@@ -1493,12 +1494,13 @@
       "tags": [
         "Pure Evil",
         "Magic",
-        "Energy",
         "Instinct:Cruelty",
-        "Source:Comic",
+        "Source:Mcu",
         "Tier-4",
         "Tier-3",
+        "Energy",
         "Source:Original",
+        "Source:Comic",
         "Fire",
         "lead-support-data",
         "artifact-data",
@@ -1506,8 +1508,8 @@
       ],
       "source": "thanosvibs",
       "sourceUrl": "https://thanosvibs.money",
-      "localPortraitUrl": "/mff-assets/characters/doctordoom2.webp",
-      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\doctordoom2.webp"
+      "localPortraitUrl": "/mff-assets/characters/doctordoom3.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\doctordoom3.webp"
     },
     {
       "id": "doctoroctopus",
@@ -3824,7 +3826,7 @@
     {
       "id": "mbaku",
       "name": "M'Baku",
-      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/mbaku1.png",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/mbaku2.png",
       "combatType": "Combat",
       "side": "Hero",
       "gender": "Male",
@@ -3832,17 +3834,19 @@
       "tags": [
         "Leadership",
         "Strong",
-        "Physical",
         "Instinct:Justice",
         "Source:Mcu",
+        "Tier-4",
         "Transcended",
+        "Physical",
         "lead-support-data",
-        "artifact-data"
+        "artifact-data",
+        "uniform-data"
       ],
       "source": "thanosvibs",
       "sourceUrl": "https://thanosvibs.money",
-      "localPortraitUrl": "/mff-assets/characters/mbaku1.webp",
-      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\mbaku1.webp"
+      "localPortraitUrl": "/mff-assets/characters/mbaku2.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\mbaku2.webp"
     },
     {
       "id": "madelynepryor",
@@ -5607,7 +5611,7 @@
     {
       "id": "shangchi",
       "name": "Shang-Chi",
-      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/shangchi2.png",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/shangchi3.png",
       "combatType": "Combat",
       "side": "Hero",
       "gender": "Male",
@@ -5615,12 +5619,12 @@
       "tags": [
         "Agility",
         "Leadership",
-        "Physical",
         "Instinct:Justice",
-        "Source:Animation",
+        "Source:Mcu",
         "Tier-4",
         "Tier-3",
-        "Source:Mcu",
+        "Physical",
+        "Source:Animation",
         "Source:Comic",
         "lead-support-data",
         "artifact-data",
@@ -5628,8 +5632,8 @@
       ],
       "source": "thanosvibs",
       "sourceUrl": "https://thanosvibs.money",
-      "localPortraitUrl": "/mff-assets/characters/shangchi2.webp",
-      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\shangchi2.webp"
+      "localPortraitUrl": "/mff-assets/characters/shangchi3.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\shangchi3.webp"
     },
     {
       "id": "shehulk",
@@ -6550,7 +6554,7 @@
     {
       "id": "thor",
       "name": "Thor",
-      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/thor10.png",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/thor11.png",
       "combatType": "Universal",
       "side": "Hero",
       "gender": "Male",
@@ -6558,22 +6562,22 @@
       "tags": [
         "Shock",
         "Leadership",
-        "Energy",
-        "Lightning",
         "Instinct:Order",
-        "Source:Comic",
+        "Source:Mcu",
         "Tier-4",
         "Tier-3",
+        "Energy",
+        "Lightning",
+        "Source:Comic",
         "Physical",
-        "Source:Mcu",
         "Power Cosmic",
         "artifact-data",
         "uniform-data"
       ],
       "source": "thanosvibs",
       "sourceUrl": "https://thanosvibs.money",
-      "localPortraitUrl": "/mff-assets/characters/thor10.webp",
-      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\thor10.webp"
+      "localPortraitUrl": "/mff-assets/characters/thor11.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\thor11.webp"
     },
     {
       "id": "thorjanefoster",
@@ -6652,7 +6656,7 @@
     {
       "id": "usagent",
       "name": "U.S. Agent",
-      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/usagent.png",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/usagent1.png",
       "combatType": "Combat",
       "side": "Hero",
       "gender": "Male",
@@ -6661,17 +6665,19 @@
         "Leadership",
         "Command",
         "Thunderbolts",
-        "Physical",
         "Instinct:Justice",
+        "Alias:John Walker",
         "Source:Mcu",
         "Tier-3",
+        "Physical",
         "lead-support-data",
-        "artifact-data"
+        "artifact-data",
+        "uniform-data"
       ],
       "source": "thanosvibs",
       "sourceUrl": "https://thanosvibs.money",
-      "localPortraitUrl": "/mff-assets/characters/usagent.webp",
-      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\usagent.webp"
+      "localPortraitUrl": "/mff-assets/characters/usagent1.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\characters\\usagent1.webp"
     },
     {
       "id": "ulik",
@@ -8284,7 +8290,6 @@
       "releaseDate": "December 9, 2026",
       "portraitId": "blackbolt5",
       "sourceUniformId": "10500038",
-      "namePending": true,
       "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/blackbolt5.png",
       "imageUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/blackbolt5.png",
       "sourceUrl": "https://thanosvibs.money/uniforms",
@@ -9060,6 +9065,22 @@
       "sourceUrl": "https://thanosvibs.money/uniforms",
       "localImageUrl": "/mff-assets/uniforms/captainamerica14.webp",
       "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\captainamerica14.webp"
+    },
+    {
+      "character": "Captain America",
+      "characterId": "captainamerica",
+      "name": "Marvel Studios' Avengers: Doomsday",
+      "acquisition": "1750 Crystals",
+      "cost": "1750 Crystals",
+      "releaseUpdate": "Update 12.5.5a",
+      "releaseDate": "January 6, 2027",
+      "portraitId": "captainamerica16",
+      "sourceUniformId": "11500001",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/captainamerica16.png",
+      "imageUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/captainamerica16.png",
+      "sourceUrl": "https://thanosvibs.money/uniforms",
+      "localImageUrl": "/mff-assets/uniforms/captainamerica16.webp",
+      "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\captainamerica16.webp"
     },
     {
       "character": "Captain America (Sharon Rogers)",
@@ -9961,6 +9982,22 @@
       "sourceUrl": "https://thanosvibs.money/uniforms",
       "localImageUrl": "/mff-assets/uniforms/doctordoom2.webp",
       "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\doctordoom2.webp"
+    },
+    {
+      "character": "Doctor Doom",
+      "characterId": "doctordoom",
+      "name": "Marvel Studios' Avengers: Doomsday",
+      "acquisition": "2500 Crystals",
+      "cost": "2500 Crystals",
+      "releaseUpdate": "Update 12.5",
+      "releaseDate": "December 22, 2026",
+      "portraitId": "doctordoom3",
+      "sourceUniformId": "10300183",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/doctordoom3.png",
+      "imageUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/doctordoom3.png",
+      "sourceUrl": "https://thanosvibs.money/uniforms",
+      "localImageUrl": "/mff-assets/uniforms/doctordoom3.webp",
+      "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\doctordoom3.webp"
     },
     {
       "character": "Doctor Octopus",
@@ -12318,7 +12355,6 @@
       "releaseDate": "December 9, 2026",
       "portraitId": "karnak2",
       "sourceUniformId": "10200111",
-      "namePending": true,
       "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/karnak2.png",
       "imageUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/karnak2.png",
       "sourceUrl": "https://thanosvibs.money/uniforms",
@@ -12806,6 +12842,22 @@
       "sourceUrl": "https://thanosvibs.money/uniforms",
       "localImageUrl": "/mff-assets/uniforms/modok1.webp",
       "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\modok1.webp"
+    },
+    {
+      "character": "M'Baku",
+      "characterId": "mbaku",
+      "name": "Marvel Studios' Avengers: Doomsday",
+      "acquisition": "1750 Crystals",
+      "cost": "1750 Crystals",
+      "releaseUpdate": "Update 12.5",
+      "releaseDate": "December 22, 2026",
+      "portraitId": "mbaku2",
+      "sourceUniformId": "10100255",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/mbaku2.png",
+      "imageUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/mbaku2.png",
+      "sourceUrl": "https://thanosvibs.money/uniforms",
+      "localImageUrl": "/mff-assets/uniforms/mbaku2.webp",
+      "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\mbaku2.webp"
     },
     {
       "character": "Madelyne Pryor",
@@ -14838,6 +14890,22 @@
       "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\shangchi1.webp"
     },
     {
+      "character": "Shang-Chi",
+      "characterId": "shangchi",
+      "name": "Marvel Studios' Avengers: Doomsday",
+      "acquisition": "1750 Crystals",
+      "cost": "1750 Crystals",
+      "releaseUpdate": "Update 12.5",
+      "releaseDate": "December 22, 2026",
+      "portraitId": "shangchi3",
+      "sourceUniformId": "10300089",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/shangchi3.png",
+      "imageUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/shangchi3.png",
+      "sourceUrl": "https://thanosvibs.money/uniforms",
+      "localImageUrl": "/mff-assets/uniforms/shangchi3.webp",
+      "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\shangchi3.webp"
+    },
+    {
       "character": "She-Hulk",
       "characterId": "shehulk",
       "name": "All-New",
@@ -16158,6 +16226,22 @@
       "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\thor2.webp"
     },
     {
+      "character": "Thor",
+      "characterId": "thor",
+      "name": "Marvel Studios' Avengers: Doomsday",
+      "acquisition": "1750 Crystals",
+      "cost": "1750 Crystals",
+      "releaseUpdate": "Update 12.5",
+      "releaseDate": "December 22, 2026",
+      "portraitId": "thor11",
+      "sourceUniformId": "11000008",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/thor11.png",
+      "imageUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/thor11.png",
+      "sourceUrl": "https://thanosvibs.money/uniforms",
+      "localImageUrl": "/mff-assets/uniforms/thor11.webp",
+      "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\thor11.webp"
+    },
+    {
       "character": "Thor (Jane Foster)",
       "characterId": "thorjanefoster",
       "name": "Marvel Studios' Thor: Love and Thunder",
@@ -16188,6 +16272,22 @@
       "sourceUrl": "https://thanosvibs.money/uniforms",
       "localImageUrl": "/mff-assets/uniforms/titania1.webp",
       "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\titania1.webp"
+    },
+    {
+      "character": "U.S. Agent",
+      "characterId": "usagent",
+      "name": "Marvel Studios' Avengers: Doomsday",
+      "acquisition": "1750 Crystals",
+      "cost": "1750 Crystals",
+      "releaseUpdate": "Update 12.5.5a",
+      "releaseDate": "January 6, 2027",
+      "portraitId": "usagent1",
+      "sourceUniformId": "10100278",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/usagent1.png",
+      "imageUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/usagent1.png",
+      "sourceUrl": "https://thanosvibs.money/uniforms",
+      "localImageUrl": "/mff-assets/uniforms/usagent1.webp",
+      "localImagePath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\usagent1.webp"
     },
     {
       "character": "Ultron",
@@ -35733,7 +35833,7 @@
       ],
       "passive": [
         "Mad Titan | Activation: when hit | Cooldown 0s | Increases basic damage dealt to $HEROSUBTYPE1 faction by 30%. | Acquires the following effect for $TIME sec. | Recovers 20% of HP.",
-        "Space Throne | Cooldown 0s | Increases Skill damage by 16%, increases Bonus Damage by 40%. | Increases damage dealt to targets with 206 effect by 80% | Increases damage dealt to targets with 407 effect by 80%"
+        "Space Throne | Cooldown 0s | Increases Skill damage by 16%, increases Bonus Damage by 40%. | Increases Skill damage dealt to targets with 206 effect by 80% | Increases Skill damage dealt to targets with 407 effect by 80%"
       ],
       "uniformEffect": [
         "Obsidian King | Cooldown 0s | Decreases basic damage received by 50%. | Increases Additional Pierce Damage by 5% | Acquires the following effect for $TIME sec."
@@ -35751,7 +35851,7 @@
       ],
       "passive": [
         "True Peace | Activation: when hit | Cooldown 0s | Increases basic damage dealt to $HEROSUBTYPE1 faction by 30%. | Increases basic damage dealt to $HEROSUBTYPE1 faction by 20%. | Acquires the following effect for $TIME sec. | Recovers 20% of HP.",
-        "Space Throne | Cooldown 0s | Increases Skill damage by 32%, increases Bonus Damage by 40%. | Increases damage dealt to targets with 206 effect by 80% | Increases damage dealt to targets with 407 effect by 80%"
+        "Space Throne | Cooldown 0s | Increases Skill damage by 32%, increases Bonus Damage by 40%. | Increases Skill damage dealt to targets with 206 effect by 80% | Increases Skill damage dealt to targets with 407 effect by 80%"
       ],
       "uniformEffect": [
         "Wise Harvester | Cooldown 0s | Decreases basic damage received by 50%. | Increases Additional Pierce Damage by 5% | Acquires the following effect for $TIME sec."
@@ -35769,7 +35869,7 @@
       ],
       "passive": [
         "Hero Slayer | Activation: when hit | Cooldown 0s | Increases basic damage dealt to $HEROSUBTYPE1 faction by 30%. | Super Armor, increases all Basic Defenses by 50%. | Acquires the following effect for $TIME sec. | Recovers 20% of HP.",
-        "Space Throne | Cooldown 0s | Increases Skill damage by 32%, increases Bonus Damage by 40%. | Increases damage dealt to targets with 206 effect by 80% | Increases damage dealt to targets with 407 effect by 80%"
+        "Space Throne | Cooldown 0s | Increases Skill damage by 32%, increases Bonus Damage by 40%. | Increases Skill damage dealt to targets with 206 effect by 80% | Increases Skill damage dealt to targets with 407 effect by 80%"
       ],
       "uniformEffect": [
         "Thanos Wins | Cooldown 0s | Decreases basic damage received by 55%. | Increases Additional Pierce Damage by 5% | Acquires the following effect for $TIME sec."
@@ -38838,7 +38938,7 @@
         "Anti-Matter Energy Absorption | Cooldown 0s | Super Armor, increases all Basic Defenses by 5%. | Increases Skill damage by 30%, increases Bonus Damage by 25%. | 70% chance to penetrate with All Damage Immune, Barrier effect."
       ],
       "uniformEffect": [
-        "Classic | Target: All Allies | Cooldown 0s | Increases All Resistances by 30%. | Increases damage dealt to targets with 206 effect by 30% | Increases damage dealt to targets with 401 effect by 30%"
+        "Classic | Target: All Allies | Cooldown 0s | Increases All Resistances by 30%. | Increases Skill damage dealt to targets with 206 effect by 30% | Increases Skill damage dealt to targets with 401 effect by 30%"
       ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/bluemarvel1/skills"
@@ -39537,7 +39637,7 @@
       ],
       "passive": [
         "Innate Warrior | Activation: when attacking | Cooldown 0s | Decreases all Basic Defenses by 10%. (Stacks up to 50%, ignores immunity) | Decreases all resists by 10%. (Stacks up to 40%, ignores immunity) | Decreases all Basic Attacks by 10%. (Stacks up to 30% )",
-        "Unstoppable Might | Cooldown 0s | Increases damage dealt to targets with 401 effect by 70% | Ignores target's Dodge Rate by 30%. | Decreases damage received from reflected effects by 60%.Effect: Physical Reflect"
+        "Unstoppable Might | Cooldown 0s | Increases Skill damage dealt to targets with 401 effect by 70% | Ignores target's Dodge Rate by 30%. | Decreases damage received from reflected effects by 60%.Effect: Physical Reflect"
       ],
       "uniformEffect": [
         "Classic | Cooldown 0s | Increases Skill damage by 40%, increases Bonus Damage by 30%. | Decreases basic damage received from $HEROSUBTYPE1 faction by 60%."
@@ -39680,7 +39780,7 @@
         "High Voltage | Cooldown 0s | Increases Skill damage by 30%, increases Bonus Damage by 30%. | Increases Guaranteed Dodge Rate by 20%"
       ],
       "uniformEffect": [
-        "Spider-Man: No Way Home | Cooldown 0s | Excluding bosses, ignores enemy's basic damage decrease by 30%. | Increases damage dealt to targets with 108 effect by 90% | Decreases basic damage received by 25%."
+        "Spider-Man: No Way Home | Cooldown 0s | Excluding bosses, ignores enemy's basic damage decrease by 30%. | Increases Skill damage dealt to targets with 108 effect by 90% | Decreases basic damage received by 25%."
       ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/electro1/skills"
@@ -46649,7 +46749,7 @@
       ],
       "passive": [
         "Tesseract Power | Cooldown 0s | 55% increase of Energy Attack. | Super Armor, increases all Basic Defenses by 40%. | Dodge Rate increases by 30%.",
-        "Hero's Decree | Target: Super Hero Allies | Cooldown 0s | Increases damage dealt to targets with 206 effect by 50% | Increases damage dealt to targets with 407 effect by 50%"
+        "Hero's Decree | Target: Super Hero Allies | Cooldown 0s | Increases Skill damage dealt to targets with 206 effect by 50% | Increases Skill damage dealt to targets with 407 effect by 50%"
       ],
       "uniformEffect": [],
       "artifactExclusiveSkill": [],
@@ -47218,7 +47318,7 @@
       ],
       "passive": [
         "Unquenchable Vengeance | Activation: when HP is below {0}% | Cooldown 0s | Super Armor, increases all Basic Defenses by 30%. | Acquires the following effect for $TIME sec. | HP does not drop below 1 for $TIME secImmediately dies when the effect ends",
-        "Unstoppable Might | Cooldown 0s | Increases damage dealt to targets with 401 effect by 70% | Ignores target's Dodge Rate by 30%. | Decreases damage received from reflected effects by 60%.Effect: Physical Reflect"
+        "Unstoppable Might | Cooldown 0s | Increases Skill damage dealt to targets with 401 effect by 70% | Ignores target's Dodge Rate by 30%. | Decreases damage received from reflected effects by 60%.Effect: Physical Reflect"
       ],
       "uniformEffect": [
         "Annihilation | Cooldown 0s | Increases Skill damage by 45%, increases Bonus Damage by 40%. | Decreases basic damage received from $HEROSUBTYPE1 faction by 60%."
@@ -47236,7 +47336,7 @@
       ],
       "passive": [
         "Hero Slayer | Activation: when hit | Cooldown 0s | Increases basic damage dealt to $HEROSUBTYPE1 faction by 30%. | Super Armor, increases all Basic Defenses by 50%. | Acquires the following effect for $TIME sec. | Recovers 20% of HP.",
-        "Space Throne | Cooldown 0s | Increases Skill damage by 40%, increases Bonus Damage by 40%. | Increases damage dealt to targets with 206 effect by 80% | Increases damage dealt to targets with 407 effect by 80%"
+        "Space Throne | Cooldown 0s | Increases Skill damage by 40%, increases Bonus Damage by 40%. | Increases Skill damage dealt to targets with 206 effect by 80% | Increases Skill damage dealt to targets with 407 effect by 80%"
       ],
       "uniformEffect": [
         "Annihilation | Cooldown 0s | Decreases basic damage received by 55%. | Increases Additional Pierce Damage by 5% | Acquires the following effect for $TIME sec."
@@ -47440,13 +47540,15 @@
       "portraitId": "blackbolt5",
       "uniform": "War of Kings",
       "leadership": [
-        "Kingly Might | Target: All Allies | Cooldown 0s | 30% increase of Energy Attack."
+        "Kingly Might | Target: Inhuman Allies | Cooldown 0s | Increases all Basic Attacks by 65%"
       ],
       "passive": [
-        "Cosmic Awareness | Activation: when debuffed | Cooldown 30s | Removes all Debuffs.",
-        "Silent King | Activation: when skill Quasi-Sonic Scream is used | Cooldown 3s | Increases Skill damage by 35%, increases Bonus Damage by 30%. | 100% chance to grant All Damage Immunity | Ignores target's Dodge Rate by 50%."
+        "Cosmic Awareness | Activation: when debuffed | Cooldown 20s | Removes all Debuffs. | Targets enemies with the Ignore Targeting effect",
+        "Silent King | Cooldown 0s | Increases Skill damage by 50%, increases Bonus Damage by 45%. | Increases Chain Hit damage by 30% when attacking."
       ],
-      "uniformEffect": [],
+      "uniformEffect": [
+        "War of Kings | Cooldown 0s | Decreases basic damage received by 25%. | Increases Guaranteed Critical Rate by 25%"
+      ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/blackbolt5/skills"
     },
@@ -47463,10 +47565,118 @@
         "Deadly Strike | Cooldown 0s | Increases Guaranteed Critical Rate by 25% | 70% chance to penetrate with Shield, Barrier, Super Armor effect. | Ignores target's Dodge Rate by 25%."
       ],
       "uniformEffect": [
-        "??? | Activation: when debuffed | Cooldown 15s | Removes all Debuffs."
+        "Deadly Hands | Activation: when debuffed | Cooldown 15s | Removes all Debuffs."
       ],
       "artifactExclusiveSkill": [],
       "sourceUrl": "https://thanosvibs.money/api/characters/karnak2/skills"
+    },
+    {
+      "character": "Captain America",
+      "characterId": "captainamerica",
+      "portraitId": "captainamerica16",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "leadership": [
+        "Master Combatant | Target: All Allies | Cooldown 0s | 45% increase of HP."
+      ],
+      "passive": [
+        "Heroism | Activation: when debuffed | Cooldown 10s | Removes all Debuffs.",
+        "Unbeatable Spirit | Cooldown 0s | Decreases basic damage received by 45%. | Increases Skill damage by 45%, increases Bonus Damage by 45%. | Super Armor, increases all Basic Defenses by 50%."
+      ],
+      "uniformEffect": [
+        "Marvel Studios' Avengers: Doomsday | Activation: when HP is below 70 % | Cooldown 10s | Increases all Basic Attacks by 45% | Decreases Chain Hit damage by 30% when attacked. | Acquires the following effect for $TIME sec. | 100% chance to grant All Damage Immunity | Recovers 10% of HP."
+      ],
+      "artifactExclusiveSkill": [],
+      "sourceUrl": "https://thanosvibs.money/api/characters/captainamerica16/skills"
+    },
+    {
+      "character": "Thor",
+      "characterId": "thor",
+      "portraitId": "thor11",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "leadership": [
+        "God of Thunder | Target: All Allies | Cooldown 0s | Increases Lightning Resist by 50%."
+      ],
+      "passive": [
+        "The Power of Asgard | Cooldown 0s | Increases Lightning Damage by 25%. | Ignores target's Dodge Rate by 35%.",
+        "Protector of Asgard | Activation: by default and reactivates 8 sec. after removed | Cooldown 8s | Increases Lightning Damage by 65%. | 70% chance to penetrate with All Damage Immune, Barrier effect."
+      ],
+      "uniformEffect": [
+        "Marvel Studios' Avengers: Doomsday | Activation: by default and reactivates 1 sec. after removed | Cooldown 1s | Decreases basic damage received by 30%. | Increases Chain Hit damage by 20% when attacking. | Increases Skill damage by 35%, increases Bonus Damage by 35%."
+      ],
+      "artifactExclusiveSkill": [],
+      "sourceUrl": "https://thanosvibs.money/api/characters/thor11/skills"
+    },
+    {
+      "character": "Doctor Doom",
+      "characterId": "doctordoom",
+      "portraitId": "doctordoom3",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "leadership": [
+        "Waste of Time | Target: All Allies | Activation: when debuffed | Cooldown 20s | Removes all Debuffs."
+      ],
+      "passive": [
+        "Death cannot Threaten Doom | Activation: when dead | Cooldown 0s | Excluding bosses, ignores enemy's basic damage decrease by 30%. | Decreases Chain Hit damage by 50% when attacked. | Acquires the following effect for $TIME sec. | After Doombot is destroyed, an avatar appears with 100% of Max HP.",
+        "Born Ruler | Cooldown 0s | Super Armor, increases all Basic Defenses by 50%. | 70% chance to penetrate with Invincible, All Damage Immune, Shield, Barrier, Super Armor effect. | Increases Skill damage by 45%, increases Bonus Damage by 45%."
+      ],
+      "uniformEffect": [
+        "Marvel Studios' Avengers: Doomsday | Cooldown 0s | Decreases damage received from reflected effects by 70%.Effect: Reflect All Attacks | Decreases basic damage received by 45%. | Increases Chain Hit damage by 20% when attacking."
+      ],
+      "artifactExclusiveSkill": [],
+      "sourceUrl": "https://thanosvibs.money/api/characters/doctordoom3/skills"
+    },
+    {
+      "character": "M'Baku",
+      "characterId": "mbaku",
+      "portraitId": "mbaku2",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "leadership": [
+        "Lord of the Mountains | Target: All Allies | Cooldown 0s | 30% increase of Physical Attack."
+      ],
+      "passive": [
+        "Strength of Hanuman | Cooldown 0s | Super Armor, increases all Basic Defenses by 30%. | Increases Skill damage by 35%, increases Bonus Damage by 35%.",
+        "Hanuman's blessing | Target: All Allies | Cooldown 0s | Increases basic damage dealt to SUPER VILLAIN faction by 50%. | Decreases basic damage received from SUPER VILLAIN faction by 40%. | 30% increase of HP."
+      ],
+      "uniformEffect": [
+        "Marvel Studios' Avengers: Doomsday | Cooldown 0s | Decreases basic damage received by 25%. | Increases Chain Hit damage by 10% when attacking."
+      ],
+      "artifactExclusiveSkill": [],
+      "sourceUrl": "https://thanosvibs.money/api/characters/mbaku2/skills"
+    },
+    {
+      "character": "Shang-Chi",
+      "characterId": "shangchi",
+      "portraitId": "shangchi3",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "leadership": [
+        "Master of Kung-Fu | Target: All Allies | Cooldown 0s | Increases all Basic Attacks by 24%"
+      ],
+      "passive": [
+        "Flowing Strikes | Activation: when skill Ten Rings Convergence is used | Cooldown 1s | Resets Cooldown for skill, 100899200.",
+        "Rising Spirit | Activation: 50 % chance when attacking | Cooldown 20s | 0.9% Increase of All Basic Attacks, Critical Rate each 1% of pure damage accumulated | Accumulates 10% of pure damage when attacking (Max 100%)"
+      ],
+      "uniformEffect": [
+        "Marvel Studios' Avengers: Doomsday | Cooldown 0s | Increases Skill damage by 45%, increases Bonus Damage by 40%. | Decreases basic damage received by 40%. | Super Armor, increases all Basic Defenses by 40%."
+      ],
+      "artifactExclusiveSkill": [],
+      "sourceUrl": "https://thanosvibs.money/api/characters/shangchi3/skills"
+    },
+    {
+      "character": "U.S. Agent",
+      "characterId": "usagent",
+      "portraitId": "usagent1",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "leadership": [
+        "Thunderbolts* Enforcer | Target: Thunderbolts Allies Only | Cooldown 0s | Increases all Basic Attacks by 30% | 40% increase of HP."
+      ],
+      "passive": [
+        "Agent's Shield | Activation: when HP is below 30 % | Cooldown 0s | Decreases basic damage received by 30%. | Super Armor, increases all Basic Defenses by 30%. | Acquires the following effect for $TIME sec. | Recovers 50% of HP.",
+        "Captain of Fury | Cooldown 0s | Increases Skill damage by 40%, increases Bonus Damage by 35%. | Ignores target's Dodge Rate by 25%. | Decreases additional Pierce damage taken by 50%"
+      ],
+      "uniformEffect": [
+        "Marvel Studios' Avengers: Doomsday | Cooldown 0s | Increases Guaranteed Dodge Rate by 25%"
+      ],
+      "artifactExclusiveSkill": [],
+      "sourceUrl": "https://thanosvibs.money/api/characters/usagent1/skills"
     }
   ],
   "characterEffects": [
@@ -118429,11 +118639,11 @@
       "baseCharacter": false,
       "kind": "leader",
       "sourceSkillType": "Leader Skill",
-      "skillId": "100382006",
+      "skillId": "100382106",
       "skillName": "Kingly Might",
       "cooldown": 0,
-      "target": "All Allies",
-      "icon": "icon_blackbolt_skill20",
+      "target": "Inhuman Allies",
+      "icon": "icon_blackbolt_skill12",
       "sortOrder": 0,
       "sourceUrl": "https://thanosvibs.money/api/characters/blackbolt5/skills"
     },
@@ -118446,11 +118656,11 @@
       "baseCharacter": false,
       "kind": "passive",
       "sourceSkillType": "Passive",
-      "skillId": "100380401",
+      "skillId": "100386501",
       "skillName": "Cosmic Awareness",
-      "cooldown": 30,
+      "cooldown": 20,
       "activation": "when debuffed",
-      "icon": "icon_blackbolt_skill04",
+      "icon": "icon_blackbolt_skill13",
       "sortOrder": 1,
       "sourceUrl": "https://thanosvibs.money/api/characters/blackbolt5/skills"
     },
@@ -118463,12 +118673,27 @@
       "baseCharacter": false,
       "kind": "passive",
       "sourceSkillType": "Tier-2 Passive",
-      "skillId": "100387001",
+      "skillId": "100386601",
       "skillName": "Silent King",
-      "cooldown": 3,
-      "activation": "when skill Quasi-Sonic Scream is used",
-      "icon": "icon_blackbolt_skill70",
+      "cooldown": 0,
+      "icon": "icon_blackbolt_skill14",
       "sortOrder": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/blackbolt5/skills"
+    },
+    {
+      "id": "appearance-ability:blackbolt5:uniform-passive",
+      "portraitId": "blackbolt5",
+      "characterId": "blackbolt",
+      "character": "Black Bolt",
+      "uniform": "War of Kings",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "sourceSkillType": "Uniform Passive",
+      "skillId": "100389301",
+      "skillName": "War of Kings",
+      "cooldown": 0,
+      "icon": "blackbolt5",
+      "sortOrder": 3,
       "sourceUrl": "https://thanosvibs.money/api/characters/blackbolt5/skills"
     },
     {
@@ -118531,12 +118756,412 @@
       "kind": "uniform_effect",
       "sourceSkillType": "Uniform Passive",
       "skillId": "101112201",
-      "skillName": "???",
+      "skillName": "Deadly Hands",
       "cooldown": 15,
       "activation": "when debuffed",
       "icon": "karnak2",
       "sortOrder": 3,
       "sourceUrl": "https://thanosvibs.money/api/characters/karnak2/skills"
+    },
+    {
+      "id": "appearance-ability:captainamerica16:leader-skill",
+      "portraitId": "captainamerica16",
+      "characterId": "captainamerica",
+      "character": "Captain America",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "leader",
+      "sourceSkillType": "Leader Skill",
+      "skillId": "180018906",
+      "skillName": "Master Combatant",
+      "cooldown": 0,
+      "target": "All Allies",
+      "icon": "icon_captainamerica_skill93",
+      "sortOrder": 0,
+      "sourceUrl": "https://thanosvibs.money/api/characters/captainamerica16/skills"
+    },
+    {
+      "id": "appearance-ability:captainamerica16:passive",
+      "portraitId": "captainamerica16",
+      "characterId": "captainamerica",
+      "character": "Captain America",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Passive",
+      "skillId": "180018501",
+      "skillName": "Heroism",
+      "cooldown": 10,
+      "activation": "when debuffed",
+      "icon": "icon_captainamerica_skill94",
+      "sortOrder": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/captainamerica16/skills"
+    },
+    {
+      "id": "appearance-ability:captainamerica16:tier-2-passive",
+      "portraitId": "captainamerica16",
+      "characterId": "captainamerica",
+      "character": "Captain America",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Tier-2 Passive",
+      "skillId": "180019201",
+      "skillName": "Unbeatable Spirit",
+      "cooldown": 0,
+      "icon": "icon_captainamerica_skill96",
+      "sortOrder": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/captainamerica16/skills"
+    },
+    {
+      "id": "appearance-ability:captainamerica16:uniform-passive",
+      "portraitId": "captainamerica16",
+      "characterId": "captainamerica",
+      "character": "Captain America",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "sourceSkillType": "Uniform Passive",
+      "skillId": "180019001",
+      "skillName": "Marvel Studios' Avengers: Doomsday",
+      "cooldown": 10,
+      "activation": "when HP is below 70 %",
+      "icon": "captainamerica16",
+      "sortOrder": 3,
+      "sourceUrl": "https://thanosvibs.money/api/characters/captainamerica16/skills"
+    },
+    {
+      "id": "appearance-ability:thor11:leader-skill",
+      "portraitId": "thor11",
+      "characterId": "thor",
+      "character": "Thor",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "leader",
+      "sourceSkillType": "Leader Skill",
+      "skillId": "100082006",
+      "skillName": "God of Thunder",
+      "cooldown": 0,
+      "target": "All Allies",
+      "icon": "icon_thor_skill06",
+      "sortOrder": 0,
+      "sourceUrl": "https://thanosvibs.money/api/characters/thor11/skills"
+    },
+    {
+      "id": "appearance-ability:thor11:passive",
+      "portraitId": "thor11",
+      "characterId": "thor",
+      "character": "Thor",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Passive",
+      "skillId": "120081001",
+      "skillName": "The Power of Asgard",
+      "cooldown": 0,
+      "icon": "icon_thor_skill31",
+      "sortOrder": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/thor11/skills"
+    },
+    {
+      "id": "appearance-ability:thor11:tier-2-passive",
+      "portraitId": "thor11",
+      "characterId": "thor",
+      "character": "Thor",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Tier-2 Passive",
+      "skillId": "100087101",
+      "skillName": "Protector of Asgard",
+      "cooldown": 8,
+      "activation": "by default and reactivates 8 sec. after removed",
+      "icon": "icon_thor_skill70",
+      "sortOrder": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/thor11/skills"
+    },
+    {
+      "id": "appearance-ability:thor11:uniform-passive",
+      "portraitId": "thor11",
+      "characterId": "thor",
+      "character": "Thor",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "sourceSkillType": "Uniform Passive",
+      "skillId": "120085401",
+      "skillName": "Marvel Studios' Avengers: Doomsday",
+      "cooldown": 1,
+      "activation": "by default and reactivates 1 sec. after removed",
+      "icon": "thor11",
+      "sortOrder": 3,
+      "sourceUrl": "https://thanosvibs.money/api/characters/thor11/skills"
+    },
+    {
+      "id": "appearance-ability:doctordoom3:leader-skill",
+      "portraitId": "doctordoom3",
+      "characterId": "doctordoom",
+      "character": "Doctor Doom",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "leader",
+      "sourceSkillType": "Leader Skill",
+      "skillId": "101832006",
+      "skillName": "Waste of Time",
+      "cooldown": 20,
+      "target": "All Allies",
+      "activation": "when debuffed",
+      "icon": "icon_doctordoom_skill20",
+      "sortOrder": 0,
+      "sourceUrl": "https://thanosvibs.money/api/characters/doctordoom3/skills"
+    },
+    {
+      "id": "appearance-ability:doctordoom3:passive",
+      "portraitId": "doctordoom3",
+      "characterId": "doctordoom",
+      "character": "Doctor Doom",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Passive",
+      "skillId": "121830901",
+      "skillName": "Death cannot Threaten Doom",
+      "cooldown": 0,
+      "activation": "when dead",
+      "icon": "icon_doctordoom_skill24",
+      "sortOrder": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/doctordoom3/skills"
+    },
+    {
+      "id": "appearance-ability:doctordoom3:tier-2-passive",
+      "portraitId": "doctordoom3",
+      "characterId": "doctordoom",
+      "character": "Doctor Doom",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Tier-2 Passive",
+      "skillId": "121831101",
+      "skillName": "Born Ruler",
+      "cooldown": 0,
+      "icon": "icon_doctordoom_skill25",
+      "sortOrder": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/doctordoom3/skills"
+    },
+    {
+      "id": "appearance-ability:doctordoom3:uniform-passive",
+      "portraitId": "doctordoom3",
+      "characterId": "doctordoom",
+      "character": "Doctor Doom",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "sourceSkillType": "Uniform Passive",
+      "skillId": "121831201",
+      "skillName": "Marvel Studios' Avengers: Doomsday",
+      "cooldown": 0,
+      "icon": "doctordoom3",
+      "sortOrder": 3,
+      "sourceUrl": "https://thanosvibs.money/api/characters/doctordoom3/skills"
+    },
+    {
+      "id": "appearance-ability:mbaku2:leader-skill",
+      "portraitId": "mbaku2",
+      "characterId": "mbaku",
+      "character": "M'Baku",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "leader",
+      "sourceSkillType": "Leader Skill",
+      "skillId": "102552006",
+      "skillName": "Lord of the Mountains",
+      "cooldown": 0,
+      "target": "All Allies",
+      "icon": "icon_mbaku_skill20",
+      "sortOrder": 0,
+      "sourceUrl": "https://thanosvibs.money/api/characters/mbaku2/skills"
+    },
+    {
+      "id": "appearance-ability:mbaku2:passive",
+      "portraitId": "mbaku2",
+      "characterId": "mbaku",
+      "character": "M'Baku",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Passive",
+      "skillId": "102552401",
+      "skillName": "Strength of Hanuman",
+      "cooldown": 0,
+      "icon": "icon_mbaku_skill04",
+      "sortOrder": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/mbaku2/skills"
+    },
+    {
+      "id": "appearance-ability:mbaku2:tier-2-passive",
+      "portraitId": "mbaku2",
+      "characterId": "mbaku",
+      "character": "M'Baku",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Tier-2 Passive",
+      "skillId": "102552501",
+      "skillName": "Hanuman's blessing",
+      "cooldown": 0,
+      "target": "All Allies",
+      "icon": "icon_mbaku_skill70",
+      "sortOrder": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/mbaku2/skills"
+    },
+    {
+      "id": "appearance-ability:mbaku2:uniform-passive",
+      "portraitId": "mbaku2",
+      "characterId": "mbaku",
+      "character": "M'Baku",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "sourceSkillType": "Uniform Passive",
+      "skillId": "102552701",
+      "skillName": "Marvel Studios' Avengers: Doomsday",
+      "cooldown": 0,
+      "icon": "mbaku2",
+      "sortOrder": 3,
+      "sourceUrl": "https://thanosvibs.money/api/characters/mbaku2/skills"
+    },
+    {
+      "id": "appearance-ability:shangchi3:leader-skill",
+      "portraitId": "shangchi3",
+      "characterId": "shangchi",
+      "character": "Shang-Chi",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "leader",
+      "sourceSkillType": "Leader Skill",
+      "skillId": "100892006",
+      "skillName": "Master of Kung-Fu",
+      "cooldown": 0,
+      "target": "All Allies",
+      "icon": "icon_shangchi_skill20",
+      "sortOrder": 0,
+      "sourceUrl": "https://thanosvibs.money/api/characters/shangchi3/skills"
+    },
+    {
+      "id": "appearance-ability:shangchi3:passive",
+      "portraitId": "shangchi3",
+      "characterId": "shangchi",
+      "character": "Shang-Chi",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Passive",
+      "skillId": "100896901",
+      "skillName": "Flowing Strikes",
+      "cooldown": 1,
+      "activation": "when skill Ten Rings Convergence is used",
+      "icon": "icon_shangchi_skill11",
+      "sortOrder": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/shangchi3/skills"
+    },
+    {
+      "id": "appearance-ability:shangchi3:tier-2-passive",
+      "portraitId": "shangchi3",
+      "characterId": "shangchi",
+      "character": "Shang-Chi",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Tier-2 Passive",
+      "skillId": "100894101",
+      "skillName": "Rising Spirit",
+      "cooldown": 20,
+      "activation": "50 % chance when attacking",
+      "icon": "icon_shangchi_skill12",
+      "sortOrder": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/shangchi3/skills"
+    },
+    {
+      "id": "appearance-ability:shangchi3:uniform-passive",
+      "portraitId": "shangchi3",
+      "characterId": "shangchi",
+      "character": "Shang-Chi",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "sourceSkillType": "Uniform Passive",
+      "skillId": "100897201",
+      "skillName": "Marvel Studios' Avengers: Doomsday",
+      "cooldown": 0,
+      "icon": "shangchi3",
+      "sortOrder": 3,
+      "sourceUrl": "https://thanosvibs.money/api/characters/shangchi3/skills"
+    },
+    {
+      "id": "appearance-ability:usagent1:leader-skill",
+      "portraitId": "usagent1",
+      "characterId": "usagent",
+      "character": "U.S. Agent",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "leader",
+      "sourceSkillType": "Leader Skill",
+      "skillId": "102782006",
+      "skillName": "Thunderbolts* Enforcer",
+      "cooldown": 0,
+      "target": "Thunderbolts Allies Only",
+      "icon": "icon_usagent_skill20",
+      "sortOrder": 0,
+      "sourceUrl": "https://thanosvibs.money/api/characters/usagent1/skills"
+    },
+    {
+      "id": "appearance-ability:usagent1:passive",
+      "portraitId": "usagent1",
+      "characterId": "usagent",
+      "character": "U.S. Agent",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Passive",
+      "skillId": "102780401",
+      "skillName": "Agent's Shield",
+      "cooldown": 0,
+      "activation": "when HP is below 30 %",
+      "icon": "icon_usagent_skill04",
+      "sortOrder": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/usagent1/skills"
+    },
+    {
+      "id": "appearance-ability:usagent1:tier-2-passive",
+      "portraitId": "usagent1",
+      "characterId": "usagent",
+      "character": "U.S. Agent",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "passive",
+      "sourceSkillType": "Tier-2 Passive",
+      "skillId": "102787001",
+      "skillName": "Captain of Fury",
+      "cooldown": 0,
+      "icon": "icon_usagent_skill70",
+      "sortOrder": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/usagent1/skills"
+    },
+    {
+      "id": "appearance-ability:usagent1:uniform-passive",
+      "portraitId": "usagent1",
+      "characterId": "usagent",
+      "character": "U.S. Agent",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "sourceSkillType": "Uniform Passive",
+      "skillId": "102784801",
+      "skillName": "Marvel Studios' Avengers: Doomsday",
+      "cooldown": 0,
+      "icon": "usagent1",
+      "sortOrder": 3,
+      "sourceUrl": "https://thanosvibs.money/api/characters/usagent1/skills"
     }
   ],
   "appearanceAbilityEffects": [
@@ -130957,7 +131582,7 @@
       "effectName": "ENERGY ATK DAMAGE",
       "description": "Energy Fire Damage: 15% of Energy Attack Additional 0 Energy Fire Damage.",
       "valueMetadata": {
-        "rawDescription": "Energy Fire Damage: <b>15%</b> of Energy Attack <br>Additional <b>0</b> Energy Fire Damage."
+        "rawDescription": "Energy Fire Damage : <b>15%</b> of Energy Attack <br>Additional <b>0</b> Energy Fire Damage."
       }
     },
     {
@@ -131042,7 +131667,7 @@
       "effectName": "ENERGY ATK DAMAGE",
       "description": "Energy Fire Damage: 15% of Energy Attack Additional 0 Energy Fire Damage.",
       "valueMetadata": {
-        "rawDescription": "Energy Fire Damage: <b>15%</b> of Energy Attack <br>Additional <b>0</b> Energy Fire Damage."
+        "rawDescription": "Energy Fire Damage : <b>15%</b> of Energy Attack <br>Additional <b>0</b> Energy Fire Damage."
       }
     },
     {
@@ -131533,7 +132158,7 @@
       "effectName": "PHYSICAL ATK DAMAGE",
       "description": "Physical Poison Damage: 42% of Physical Attack. Additional 0 Physical Poison Damage.",
       "valueMetadata": {
-        "rawDescription": "Physical Poison Damage: <b>42%</b> of Physical Attack.<br>Additional <b>0</b> Physical Poison Damage."
+        "rawDescription": "Physical Poison Damage : <b>42%</b> of Physical Attack.<br>Additional <b>0</b> Physical Poison Damage."
       },
       "activation": "20 % chance when attacking"
     },
@@ -132662,7 +133287,7 @@
       "effectName": "ENERGY ATK DAMAGE",
       "description": "Physical Damage: 66% of Energy Attack Additional 0 Physical Damage.",
       "valueMetadata": {
-        "rawDescription": "Physical Damage: <b>66%</b> of Energy Attack <br>Additional <b>0</b> Physical Damage."
+        "rawDescription": "Physical Damage : <b>66%</b> of Energy Attack <br>Additional <b>0</b> Physical Damage."
       },
       "activation": "25 % rate when hit"
     },
@@ -135158,7 +135783,7 @@
       "effectName": "ENERGY ATK DAMAGE",
       "description": "Energy Cold Damage: 80% of Energy Attack Additional 37 Energy Cold Damage.",
       "valueMetadata": {
-        "rawDescription": "Energy Cold Damage: <b>80%</b> of Energy Attack <br>Additional <b>37</b> Energy Cold Damage."
+        "rawDescription": "Energy Cold Damage : <b>80%</b> of Energy Attack <br>Additional <b>37</b> Energy Cold Damage."
       }
     },
     {
@@ -135304,7 +135929,7 @@
       "effectName": "ENERGY ATK DAMAGE",
       "description": "Energy Cold Damage: 80% of Energy Attack Additional 37 Energy Cold Damage.",
       "valueMetadata": {
-        "rawDescription": "Energy Cold Damage: <b>80%</b> of Energy Attack <br>Additional <b>37</b> Energy Cold Damage."
+        "rawDescription": "Energy Cold Damage : <b>80%</b> of Energy Attack <br>Additional <b>37</b> Energy Cold Damage."
       }
     },
     {
@@ -135844,7 +136469,7 @@
       "effectName": "ENERGY ATK DAMAGE",
       "description": "Energy Lightning Damage: 62% of Energy Attack Additional 142 Energy Lightning Damage.",
       "valueMetadata": {
-        "rawDescription": "Energy Lightning Damage: <b>62%</b> of Energy Attack <br>Additional <b>142</b> Energy Lightning Damage."
+        "rawDescription": "Energy Lightning Damage : <b>62%</b> of Energy Attack <br>Additional <b>142</b> Energy Lightning Damage."
       },
       "activation": "when enemies are within 4 m range"
     },
@@ -135916,7 +136541,7 @@
       "effectName": "ENERGY ATK DAMAGE",
       "description": "Energy Lightning Damage: 62% of Energy Attack Additional 142 Energy Lightning Damage.",
       "valueMetadata": {
-        "rawDescription": "Energy Lightning Damage: <b>62%</b> of Energy Attack <br>Additional <b>142</b> Energy Lightning Damage."
+        "rawDescription": "Energy Lightning Damage : <b>62%</b> of Energy Attack <br>Additional <b>142</b> Energy Lightning Damage."
       },
       "activation": "when enemies are within 4 m range"
     },
@@ -136018,7 +136643,7 @@
       "effectName": "ENERGY ATK DAMAGE",
       "description": "Energy Lightning Damage: 62% of Energy Attack Additional 142 Energy Lightning Damage.",
       "valueMetadata": {
-        "rawDescription": "Energy Lightning Damage: <b>62%</b> of Energy Attack <br>Additional <b>142</b> Energy Lightning Damage."
+        "rawDescription": "Energy Lightning Damage : <b>62%</b> of Energy Attack <br>Additional <b>142</b> Energy Lightning Damage."
       },
       "activation": "when enemies are within 4 m range"
     },
@@ -143467,9 +144092,9 @@
       "effectOrder": 1,
       "abilityCode": 402,
       "effectName": "Natural Enemy",
-      "description": "Increases damage dealt to targets with 206 effect by 80%",
+      "description": "Increases Skill damage dealt to targets with 206 effect by 80%",
       "valueMetadata": {
-        "rawDescription": "Increases damage dealt to targets with <b>206</b> effect by <b>80%</b>"
+        "rawDescription": "Increases Skill damage dealt to targets with <b>206</b> effect by <b>80%</b>"
       }
     },
     {
@@ -143481,9 +144106,9 @@
       "effectOrder": 2,
       "abilityCode": 402,
       "effectName": "Natural Enemy",
-      "description": "Increases damage dealt to targets with 407 effect by 80%",
+      "description": "Increases Skill damage dealt to targets with 407 effect by 80%",
       "valueMetadata": {
-        "rawDescription": "Increases damage dealt to targets with <b>407</b> effect by <b>80%</b>"
+        "rawDescription": "Increases Skill damage dealt to targets with <b>407</b> effect by <b>80%</b>"
       }
     },
     {
@@ -143655,9 +144280,9 @@
       "effectOrder": 1,
       "abilityCode": 402,
       "effectName": "Natural Enemy",
-      "description": "Increases damage dealt to targets with 206 effect by 80%",
+      "description": "Increases Skill damage dealt to targets with 206 effect by 80%",
       "valueMetadata": {
-        "rawDescription": "Increases damage dealt to targets with <b>206</b> effect by <b>80%</b>"
+        "rawDescription": "Increases Skill damage dealt to targets with <b>206</b> effect by <b>80%</b>"
       }
     },
     {
@@ -143669,9 +144294,9 @@
       "effectOrder": 2,
       "abilityCode": 402,
       "effectName": "Natural Enemy",
-      "description": "Increases damage dealt to targets with 407 effect by 80%",
+      "description": "Increases Skill damage dealt to targets with 407 effect by 80%",
       "valueMetadata": {
-        "rawDescription": "Increases damage dealt to targets with <b>407</b> effect by <b>80%</b>"
+        "rawDescription": "Increases Skill damage dealt to targets with <b>407</b> effect by <b>80%</b>"
       }
     },
     {
@@ -143843,9 +144468,9 @@
       "effectOrder": 1,
       "abilityCode": 402,
       "effectName": "Natural Enemy",
-      "description": "Increases damage dealt to targets with 206 effect by 80%",
+      "description": "Increases Skill damage dealt to targets with 206 effect by 80%",
       "valueMetadata": {
-        "rawDescription": "Increases damage dealt to targets with <b>206</b> effect by <b>80%</b>"
+        "rawDescription": "Increases Skill damage dealt to targets with <b>206</b> effect by <b>80%</b>"
       }
     },
     {
@@ -143857,9 +144482,9 @@
       "effectOrder": 2,
       "abilityCode": 402,
       "effectName": "Natural Enemy",
-      "description": "Increases damage dealt to targets with 407 effect by 80%",
+      "description": "Increases Skill damage dealt to targets with 407 effect by 80%",
       "valueMetadata": {
-        "rawDescription": "Increases damage dealt to targets with <b>407</b> effect by <b>80%</b>"
+        "rawDescription": "Increases Skill damage dealt to targets with <b>407</b> effect by <b>80%</b>"
       }
     },
     {
@@ -144037,7 +144662,7 @@
       "effectName": "ENERGY ATK DAMAGE",
       "description": "Energy Lightning Damage: 80% of Energy Attack Additional 0 Energy Lightning Damage.",
       "valueMetadata": {
-        "rawDescription": "Energy Lightning Damage: <b>80%</b> of Energy Attack <br>Additional <b>0</b> Energy Lightning Damage."
+        "rawDescription": "Energy Lightning Damage : <b>80%</b> of Energy Attack <br>Additional <b>0</b> Energy Lightning Damage."
       },
       "activation": "25 % rate when hit"
     },
@@ -160367,9 +160992,9 @@
       "effectOrder": 1,
       "abilityCode": 402,
       "effectName": "Natural Enemy",
-      "description": "Increases damage dealt to targets with 206 effect by 30%",
+      "description": "Increases Skill damage dealt to targets with 206 effect by 30%",
       "valueMetadata": {
-        "rawDescription": "Increases damage dealt to targets with <b>206</b> effect by <b>30%</b>"
+        "rawDescription": "Increases Skill damage dealt to targets with <b>206</b> effect by <b>30%</b>"
       },
       "target": "All Allies"
     },
@@ -160382,9 +161007,9 @@
       "effectOrder": 2,
       "abilityCode": 402,
       "effectName": "Natural Enemy",
-      "description": "Increases damage dealt to targets with 401 effect by 30%",
+      "description": "Increases Skill damage dealt to targets with 401 effect by 30%",
       "valueMetadata": {
-        "rawDescription": "Increases damage dealt to targets with <b>401</b> effect by <b>30%</b>"
+        "rawDescription": "Increases Skill damage dealt to targets with <b>401</b> effect by <b>30%</b>"
       },
       "target": "All Allies"
     },
@@ -161804,7 +162429,7 @@
       "effectName": "ENERGY ATK DAMAGE",
       "description": "Energy Damage: 98% of Energy Attack Additional 135 Energy Damage.",
       "valueMetadata": {
-        "rawDescription": "Energy Damage: <b>98%</b> of Energy Attack <br>Additional <b>135</b> Energy Damage."
+        "rawDescription": "Energy Damage : <b>98%</b> of Energy Attack <br>Additional <b>135</b> Energy Damage."
       },
       "activation": "when STUN status is in effect"
     },
@@ -161886,7 +162511,7 @@
       "effectName": "ENERGY ATK DAMAGE",
       "description": "Energy Damage: 98% of Energy Attack Additional 135 Energy Damage.",
       "valueMetadata": {
-        "rawDescription": "Energy Damage: <b>98%</b> of Energy Attack <br>Additional <b>135</b> Energy Damage."
+        "rawDescription": "Energy Damage : <b>98%</b> of Energy Attack <br>Additional <b>135</b> Energy Damage."
       },
       "activation": "when STUN status is in effect"
     },
@@ -161982,7 +162607,7 @@
       "effectName": "ENERGY ATK DAMAGE",
       "description": "Energy Damage: 98% of Energy Attack Additional 135 Energy Damage.",
       "valueMetadata": {
-        "rawDescription": "Energy Damage: <b>98%</b> of Energy Attack <br>Additional <b>135</b> Energy Damage."
+        "rawDescription": "Energy Damage : <b>98%</b> of Energy Attack <br>Additional <b>135</b> Energy Damage."
       },
       "activation": "when STUN status is in effect"
     },
@@ -162679,7 +163304,7 @@
       "effectName": "PHYSICAL ATK DAMAGE",
       "description": "Physical Damage: 30% of Physical Attack. Additional 0 Physical Damage.",
       "valueMetadata": {
-        "rawDescription": "Physical Damage: <b>30%</b> of Physical Attack.<br>Additional <b>0</b> Physical Damage."
+        "rawDescription": "Physical Damage : <b>30%</b> of Physical Attack.<br>Additional <b>0</b> Physical Damage."
       },
       "activation": "10 % chance when attacking"
     },
@@ -164154,9 +164779,9 @@
       "effectOrder": 0,
       "abilityCode": 402,
       "effectName": "Natural Enemy",
-      "description": "Increases damage dealt to targets with 401 effect by 70%",
+      "description": "Increases Skill damage dealt to targets with 401 effect by 70%",
       "valueMetadata": {
-        "rawDescription": "Increases damage dealt to targets with <b>401</b> effect by <b>70%</b>"
+        "rawDescription": "Increases Skill damage dealt to targets with <b>401</b> effect by <b>70%</b>"
       }
     },
     {
@@ -164842,9 +165467,9 @@
       "effectOrder": 1,
       "abilityCode": 402,
       "effectName": "Natural Enemy",
-      "description": "Increases damage dealt to targets with 108 effect by 90%",
+      "description": "Increases Skill damage dealt to targets with 108 effect by 90%",
       "valueMetadata": {
-        "rawDescription": "Increases damage dealt to targets with <b>108</b> effect by <b>90%</b>"
+        "rawDescription": "Increases Skill damage dealt to targets with <b>108</b> effect by <b>90%</b>"
       }
     },
     {
@@ -166191,7 +166816,7 @@
       "effectName": "PHYSICAL ATK DAMAGE",
       "description": "Physical Damage: 58% of Physical Attack. Additional 0 Physical Damage.",
       "valueMetadata": {
-        "rawDescription": "Physical Damage: <b>58%</b> of Physical Attack.<br>Additional <b>0</b> Physical Damage."
+        "rawDescription": "Physical Damage : <b>58%</b> of Physical Attack.<br>Additional <b>0</b> Physical Damage."
       },
       "activation": "25 % chance when attacking"
     },
@@ -166251,7 +166876,7 @@
       "effectName": "PHYSICAL ATK DAMAGE",
       "description": "Physical Damage: 58% of Physical Attack. Additional 0 Physical Damage.",
       "valueMetadata": {
-        "rawDescription": "Physical Damage: <b>58%</b> of Physical Attack.<br>Additional <b>0</b> Physical Damage."
+        "rawDescription": "Physical Damage : <b>58%</b> of Physical Attack.<br>Additional <b>0</b> Physical Damage."
       },
       "activation": "25 % chance when attacking"
     },
@@ -166311,7 +166936,7 @@
       "effectName": "PHYSICAL ATK DAMAGE",
       "description": "Physical Damage: 58% of Physical Attack. Additional 0 Physical Damage.",
       "valueMetadata": {
-        "rawDescription": "Physical Damage: <b>58%</b> of Physical Attack.<br>Additional <b>0</b> Physical Damage."
+        "rawDescription": "Physical Damage : <b>58%</b> of Physical Attack.<br>Additional <b>0</b> Physical Damage."
       },
       "activation": "40 % chance when attacking"
     },
@@ -177497,7 +178122,7 @@
       "effectName": "ENERGY ATK DAMAGE",
       "description": "Energy Damage: 54% of Energy Attack Additional 0 Energy Damage.",
       "valueMetadata": {
-        "rawDescription": "Energy Damage: <b>54%</b> of Energy Attack <br>Additional <b>0</b> Energy Damage."
+        "rawDescription": "Energy Damage : <b>54%</b> of Energy Attack <br>Additional <b>0</b> Energy Damage."
       },
       "activation": "10 % chance when attacking"
     },
@@ -177527,7 +178152,7 @@
       "effectName": "ENERGY ATK DAMAGE",
       "description": "Energy Lightning Damage: 33% of Energy Attack Additional 135 Energy Lightning Damage.",
       "valueMetadata": {
-        "rawDescription": "Energy Lightning Damage: <b>33%</b> of Energy Attack <br>Additional <b>135</b> Energy Lightning Damage."
+        "rawDescription": "Energy Lightning Damage : <b>33%</b> of Energy Attack <br>Additional <b>135</b> Energy Lightning Damage."
       },
       "activation": "when enemies are within 4 m range"
     },
@@ -178687,7 +179312,7 @@
       "effectName": "ENERGY ATK DAMAGE",
       "description": "Physical Damage: 53% of Energy Attack Additional 73 Physical Damage.",
       "valueMetadata": {
-        "rawDescription": "Physical Damage: <b>53%</b> of Energy Attack <br>Additional <b>73</b> Physical Damage."
+        "rawDescription": "Physical Damage : <b>53%</b> of Energy Attack <br>Additional <b>73</b> Physical Damage."
       }
     },
     {
@@ -190891,7 +191516,7 @@
       "effectName": "PHYSICAL ATK DAMAGE",
       "description": "Physical Damage: 111% of Physical Attack. Additional 142 Physical Damage.",
       "valueMetadata": {
-        "rawDescription": "Physical Damage: <b>111%</b> of Physical Attack.<br>Additional <b>142</b> Physical Damage."
+        "rawDescription": "Physical Damage : <b>111%</b> of Physical Attack.<br>Additional <b>142</b> Physical Damage."
       },
       "activation": "when hit"
     },
@@ -190981,7 +191606,7 @@
       "effectName": "PHYSICAL ATK DAMAGE",
       "description": "Physical Damage: 111% of Physical Attack. Additional 142 Physical Damage.",
       "valueMetadata": {
-        "rawDescription": "Physical Damage: <b>111%</b> of Physical Attack.<br>Additional <b>142</b> Physical Damage."
+        "rawDescription": "Physical Damage : <b>111%</b> of Physical Attack.<br>Additional <b>142</b> Physical Damage."
       },
       "activation": "when hit"
     },
@@ -191085,7 +191710,7 @@
       "effectName": "PHYSICAL ATK DAMAGE",
       "description": "Physical Damage: 111% of Physical Attack. Additional 142 Physical Damage.",
       "valueMetadata": {
-        "rawDescription": "Physical Damage: <b>111%</b> of Physical Attack.<br>Additional <b>142</b> Physical Damage."
+        "rawDescription": "Physical Damage : <b>111%</b> of Physical Attack.<br>Additional <b>142</b> Physical Damage."
       },
       "activation": "when hit"
     },
@@ -193300,7 +193925,7 @@
       "effectName": "ENERGY ATK DAMAGE",
       "description": "Energy Lightning Damage: 17% of Energy Attack Additional 142 Energy Lightning Damage.",
       "valueMetadata": {
-        "rawDescription": "Energy Lightning Damage: <b>17%</b> of Energy Attack <br>Additional <b>142</b> Energy Lightning Damage."
+        "rawDescription": "Energy Lightning Damage : <b>17%</b> of Energy Attack <br>Additional <b>142</b> Energy Lightning Damage."
       },
       "activation": "25 % chance when attacking"
     },
@@ -195927,7 +196552,7 @@
       "effectName": "PHYSICAL ATK DAMAGE",
       "description": "Physical Damage: 60% of Physical Attack. Additional 0 Physical Damage.",
       "valueMetadata": {
-        "rawDescription": "Physical Damage: <b>60%</b> of Physical Attack.<br>Additional <b>0</b> Physical Damage."
+        "rawDescription": "Physical Damage : <b>60%</b> of Physical Attack.<br>Additional <b>0</b> Physical Damage."
       },
       "activation": "60 % rate when hit"
     },
@@ -199142,7 +199767,7 @@
       "effectName": "PHYSICAL ATK DAMAGE",
       "description": "Energy Damage: 63% of Physical Attack. Additional 24 Energy Damage.",
       "valueMetadata": {
-        "rawDescription": "Energy Damage: <b>63%</b> of Physical Attack.<br>Additional <b>24</b> Energy Damage."
+        "rawDescription": "Energy Damage : <b>63%</b> of Physical Attack.<br>Additional <b>24</b> Energy Damage."
       },
       "activation": "10 % chance when attacking"
     },
@@ -199186,7 +199811,7 @@
       "effectName": "PHYSICAL ATK DAMAGE",
       "description": "Energy Damage: 63% of Physical Attack. Additional 24 Energy Damage.",
       "valueMetadata": {
-        "rawDescription": "Energy Damage: <b>63%</b> of Physical Attack.<br>Additional <b>24</b> Energy Damage."
+        "rawDescription": "Energy Damage : <b>63%</b> of Physical Attack.<br>Additional <b>24</b> Energy Damage."
       },
       "activation": "10 % chance when attacking"
     },
@@ -199246,7 +199871,7 @@
       "effectName": "PHYSICAL ATK DAMAGE",
       "description": "Energy Damage: 63% of Physical Attack. Additional 24 Energy Damage.",
       "valueMetadata": {
-        "rawDescription": "Energy Damage: <b>63%</b> of Physical Attack.<br>Additional <b>24</b> Energy Damage."
+        "rawDescription": "Energy Damage : <b>63%</b> of Physical Attack.<br>Additional <b>24</b> Energy Damage."
       },
       "activation": "10 % chance when attacking"
     },
@@ -202906,9 +203531,9 @@
       "effectOrder": 0,
       "abilityCode": 402,
       "effectName": "Natural Enemy",
-      "description": "Increases damage dealt to targets with 206 effect by 50%",
+      "description": "Increases Skill damage dealt to targets with 206 effect by 50%",
       "valueMetadata": {
-        "rawDescription": "Increases damage dealt to targets with <b>206</b> effect by <b>50%</b>"
+        "rawDescription": "Increases Skill damage dealt to targets with <b>206</b> effect by <b>50%</b>"
       },
       "target": "Super Hero Allies"
     },
@@ -202921,9 +203546,9 @@
       "effectOrder": 1,
       "abilityCode": 402,
       "effectName": "Natural Enemy",
-      "description": "Increases damage dealt to targets with 407 effect by 50%",
+      "description": "Increases Skill damage dealt to targets with 407 effect by 50%",
       "valueMetadata": {
-        "rawDescription": "Increases damage dealt to targets with <b>407</b> effect by <b>50%</b>"
+        "rawDescription": "Increases Skill damage dealt to targets with <b>407</b> effect by <b>50%</b>"
       },
       "target": "Super Hero Allies"
     },
@@ -205943,9 +206568,9 @@
       "effectOrder": 0,
       "abilityCode": 402,
       "effectName": "Natural Enemy",
-      "description": "Increases damage dealt to targets with 401 effect by 70%",
+      "description": "Increases Skill damage dealt to targets with 401 effect by 70%",
       "valueMetadata": {
-        "rawDescription": "Increases damage dealt to targets with <b>401</b> effect by <b>70%</b>"
+        "rawDescription": "Increases Skill damage dealt to targets with <b>401</b> effect by <b>70%</b>"
       }
     },
     {
@@ -206145,9 +206770,9 @@
       "effectOrder": 1,
       "abilityCode": 402,
       "effectName": "Natural Enemy",
-      "description": "Increases damage dealt to targets with 206 effect by 80%",
+      "description": "Increases Skill damage dealt to targets with 206 effect by 80%",
       "valueMetadata": {
-        "rawDescription": "Increases damage dealt to targets with <b>206</b> effect by <b>80%</b>"
+        "rawDescription": "Increases Skill damage dealt to targets with <b>206</b> effect by <b>80%</b>"
       }
     },
     {
@@ -206159,9 +206784,9 @@
       "effectOrder": 2,
       "abilityCode": 402,
       "effectName": "Natural Enemy",
-      "description": "Increases damage dealt to targets with 407 effect by 80%",
+      "description": "Increases Skill damage dealt to targets with 407 effect by 80%",
       "valueMetadata": {
-        "rawDescription": "Increases damage dealt to targets with <b>407</b> effect by <b>80%</b>"
+        "rawDescription": "Increases Skill damage dealt to targets with <b>407</b> effect by <b>80%</b>"
       }
     },
     {
@@ -207210,83 +207835,107 @@
       }
     },
     {
-      "id": "appearance-ability:blackbolt5:leader-skill:stage:100382006:0:effect:1003820061:0",
+      "id": "appearance-ability:blackbolt5:leader-skill:stage:100382106:0:effect:1003821061:0",
       "appearanceAbilityId": "appearance-ability:blackbolt5:leader-skill",
-      "stageId": "100382006",
+      "stageId": "100382106",
       "stageOrder": 0,
-      "effectId": "1003820061",
+      "effectId": "1003821061",
       "effectOrder": 0,
-      "abilityCode": 26,
-      "effectName": "ENERGY ATTACK ↑",
-      "description": "30% increase of Energy Attack.",
+      "abilityCode": 9,
+      "effectName": "ALL BASIC ATTACKS INCREASE",
+      "description": "Increases all Basic Attacks by 65%",
       "valueMetadata": {
-        "rawDescription": "<b>30%</b> increase of Energy Attack."
+        "rawDescription": "Increases all Basic Attacks by <b>65%</b>"
       },
-      "target": "All Allies"
+      "target": "Inhuman Allies"
     },
     {
-      "id": "appearance-ability:blackbolt5:passive:stage:100380401:0:effect:1003804011:0",
+      "id": "appearance-ability:blackbolt5:passive:stage:100386501:0:effect:1003865011:0",
       "appearanceAbilityId": "appearance-ability:blackbolt5:passive",
-      "stageId": "100380401",
+      "stageId": "100386501",
       "stageOrder": 0,
-      "effectId": "1003804011",
+      "effectId": "1003865011",
       "effectOrder": 0,
       "abilityCode": 206,
       "effectName": "Removes all Debuffs.",
       "description": "Removes all Debuffs.",
-      "duration": 5,
+      "duration": 12,
       "valueMetadata": {
         "rawDescription": "Removes all Debuffs."
       },
       "activation": "when debuffed"
     },
     {
-      "id": "appearance-ability:blackbolt5:tier-2-passive:stage:100387001:0:effect:1003870011:0",
-      "appearanceAbilityId": "appearance-ability:blackbolt5:tier-2-passive",
-      "stageId": "100387001",
+      "id": "appearance-ability:blackbolt5:passive:stage:100386501:0:effect:1003865012:1",
+      "appearanceAbilityId": "appearance-ability:blackbolt5:passive",
+      "stageId": "100386501",
       "stageOrder": 0,
-      "effectId": "1003870011",
+      "effectId": "1003865012",
+      "effectOrder": 1,
+      "abilityCode": 319,
+      "effectName": "Guaranteed Targeting",
+      "description": "Targets enemies with the Ignore Targeting effect",
+      "duration": 5,
+      "valueMetadata": {
+        "rawDescription": "Targets enemies with the Ignore Targeting effect"
+      },
+      "activation": "when debuffed"
+    },
+    {
+      "id": "appearance-ability:blackbolt5:tier-2-passive:stage:100386601:0:effect:1003866011:0",
+      "appearanceAbilityId": "appearance-ability:blackbolt5:tier-2-passive",
+      "stageId": "100386601",
+      "stageOrder": 0,
+      "effectId": "1003866011",
       "effectOrder": 0,
       "abilityCode": 304,
       "effectName": "SKILL AND BONUS DAMAGE ↑",
-      "description": "Increases Skill damage by 35%, increases Bonus Damage by 30%.",
-      "duration": 10,
+      "description": "Increases Skill damage by 50%, increases Bonus Damage by 45%.",
       "valueMetadata": {
-        "rawDescription": "Increases Skill damage by <b>35%</b>, increases Bonus Damage by <b>30%</b>."
-      },
-      "activation": "when skill Quasi-Sonic Scream is used"
+        "rawDescription": "Increases Skill damage by <b>50%</b>, increases Bonus Damage by <b>45%</b>."
+      }
     },
     {
-      "id": "appearance-ability:blackbolt5:tier-2-passive:stage:100387001:0:effect:1003870012:1",
+      "id": "appearance-ability:blackbolt5:tier-2-passive:stage:100386601:0:effect:1003866012:1",
       "appearanceAbilityId": "appearance-ability:blackbolt5:tier-2-passive",
-      "stageId": "100387001",
+      "stageId": "100386601",
       "stageOrder": 0,
-      "effectId": "1003870012",
+      "effectId": "1003866012",
       "effectOrder": 1,
-      "abilityCode": 258,
-      "effectName": "ALL DAMAGE IMMUNE",
-      "description": "100% chance to grant All Damage Immunity",
-      "duration": 5,
+      "abilityCode": 41,
+      "effectName": "CHAIN HIT DMG DEALT ↑",
+      "description": "Increases Chain Hit damage by 30% when attacking.",
       "valueMetadata": {
-        "rawDescription": "<b>100%</b> chance to grant All Damage Immunity"
-      },
-      "activation": "when skill Quasi-Sonic Scream is used"
+        "rawDescription": "Increases Chain Hit damage by <b>30%</b> when attacking."
+      }
     },
     {
-      "id": "appearance-ability:blackbolt5:tier-2-passive:stage:100387001:0:effect:1003870013:2",
-      "appearanceAbilityId": "appearance-ability:blackbolt5:tier-2-passive",
-      "stageId": "100387001",
+      "id": "appearance-ability:blackbolt5:uniform-passive:stage:100389301:0:effect:1003893011:0",
+      "appearanceAbilityId": "appearance-ability:blackbolt5:uniform-passive",
+      "stageId": "100389301",
       "stageOrder": 0,
-      "effectId": "1003870013",
-      "effectOrder": 2,
-      "abilityCode": 112,
-      "effectName": "IGNORE DODGE",
-      "description": "Ignores target's Dodge Rate by 50%.",
-      "duration": 10,
+      "effectId": "1003893011",
+      "effectOrder": 0,
+      "abilityCode": 314,
+      "effectName": "Decreases all basic damage",
+      "description": "Decreases basic damage received by 25%.",
       "valueMetadata": {
-        "rawDescription": "Ignores target's Dodge Rate by <b>50%</b>."
-      },
-      "activation": "when skill Quasi-Sonic Scream is used"
+        "rawDescription": "Decreases basic damage received by <b>25%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:blackbolt5:uniform-passive:stage:100389301:0:effect:1003893012:1",
+      "appearanceAbilityId": "appearance-ability:blackbolt5:uniform-passive",
+      "stageId": "100389301",
+      "stageOrder": 0,
+      "effectId": "1003893012",
+      "effectOrder": 1,
+      "abilityCode": 44,
+      "effectName": "GUARANTEED CRITICAL RATE ↑",
+      "description": "Increases Guaranteed Critical Rate by 25%",
+      "valueMetadata": {
+        "rawDescription": "Increases Guaranteed Critical Rate by <b>25%</b>"
+      }
     },
     {
       "id": "appearance-ability:karnak2:leader-skill:stage:101112006:0:effect:1011120061:0",
@@ -207390,6 +208039,795 @@
         "rawDescription": "Removes all Debuffs."
       },
       "activation": "when debuffed"
+    },
+    {
+      "id": "appearance-ability:captainamerica16:leader-skill:stage:180018906:0:effect:1800189061:0",
+      "appearanceAbilityId": "appearance-ability:captainamerica16:leader-skill",
+      "stageId": "180018906",
+      "stageOrder": 0,
+      "effectId": "1800189061",
+      "effectOrder": 0,
+      "abilityCode": 11,
+      "effectName": "MAX HP ↑",
+      "description": "45% increase of HP.",
+      "valueMetadata": {
+        "rawDescription": "<b>45%</b> increase of HP."
+      },
+      "target": "All Allies"
+    },
+    {
+      "id": "appearance-ability:captainamerica16:passive:stage:180018501:0:effect:1800185011:0",
+      "appearanceAbilityId": "appearance-ability:captainamerica16:passive",
+      "stageId": "180018501",
+      "stageOrder": 0,
+      "effectId": "1800185011",
+      "effectOrder": 0,
+      "abilityCode": 206,
+      "effectName": "Removes all Debuffs.",
+      "description": "Removes all Debuffs.",
+      "duration": 6,
+      "valueMetadata": {
+        "rawDescription": "Removes all Debuffs."
+      },
+      "activation": "when debuffed"
+    },
+    {
+      "id": "appearance-ability:captainamerica16:tier-2-passive:stage:180019201:0:effect:1800192011:0",
+      "appearanceAbilityId": "appearance-ability:captainamerica16:tier-2-passive",
+      "stageId": "180019201",
+      "stageOrder": 0,
+      "effectId": "1800192011",
+      "effectOrder": 0,
+      "abilityCode": 314,
+      "effectName": "Decreases all basic damage",
+      "description": "Decreases basic damage received by 45%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases basic damage received by <b>45%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:captainamerica16:tier-2-passive:stage:180019201:0:effect:1800192012:1",
+      "appearanceAbilityId": "appearance-ability:captainamerica16:tier-2-passive",
+      "stageId": "180019201",
+      "stageOrder": 0,
+      "effectId": "1800192012",
+      "effectOrder": 1,
+      "abilityCode": 304,
+      "effectName": "SKILL AND BONUS DAMAGE ↑",
+      "description": "Increases Skill damage by 45%, increases Bonus Damage by 45%.",
+      "valueMetadata": {
+        "rawDescription": "Increases Skill damage by <b>45%</b>, increases Bonus Damage by <b>45%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:captainamerica16:tier-2-passive:stage:180019201:0:effect:1800192013:2",
+      "appearanceAbilityId": "appearance-ability:captainamerica16:tier-2-passive",
+      "stageId": "180019201",
+      "stageOrder": 0,
+      "effectId": "1800192013",
+      "effectOrder": 2,
+      "abilityCode": 208,
+      "effectName": "SUPER ARMOR",
+      "description": "Super Armor, increases all Basic Defenses by 50%.",
+      "valueMetadata": {
+        "rawDescription": "Super Armor, increases all Basic Defenses by <b>50%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:captainamerica16:uniform-passive:stage:180019001:0:effect:1800190011:0",
+      "appearanceAbilityId": "appearance-ability:captainamerica16:uniform-passive",
+      "stageId": "180019001",
+      "stageOrder": 0,
+      "effectId": "1800190011",
+      "effectOrder": 0,
+      "abilityCode": 9,
+      "effectName": "ALL BASIC ATTACKS INCREASE",
+      "description": "Increases all Basic Attacks by 45%",
+      "valueMetadata": {
+        "rawDescription": "Increases all Basic Attacks by <b>45%</b>"
+      }
+    },
+    {
+      "id": "appearance-ability:captainamerica16:uniform-passive:stage:180019001:0:effect:1800190012:1",
+      "appearanceAbilityId": "appearance-ability:captainamerica16:uniform-passive",
+      "stageId": "180019001",
+      "stageOrder": 0,
+      "effectId": "1800190012",
+      "effectOrder": 1,
+      "abilityCode": 40,
+      "effectName": "CHAIN HIT DMG RECEIVED ↓",
+      "description": "Decreases Chain Hit damage by 30% when attacked.",
+      "valueMetadata": {
+        "rawDescription": "Decreases Chain Hit damage by <b>30%</b> when attacked."
+      }
+    },
+    {
+      "id": "appearance-ability:captainamerica16:uniform-passive:stage:180019001:0:effect:1800190013:2",
+      "appearanceAbilityId": "appearance-ability:captainamerica16:uniform-passive",
+      "stageId": "180019001",
+      "stageOrder": 0,
+      "effectId": "1800190013",
+      "effectOrder": 2,
+      "abilityCode": 325,
+      "effectName": "Give Power",
+      "description": "Acquires the following effect for $TIME sec.",
+      "valueMetadata": {
+        "rawDescription": "Acquires the following effect for $TIME sec."
+      }
+    },
+    {
+      "id": "appearance-ability:captainamerica16:uniform-passive:stage:180019101:1:effect:1800191011:0",
+      "appearanceAbilityId": "appearance-ability:captainamerica16:uniform-passive",
+      "stageId": "180019101",
+      "stageOrder": 1,
+      "effectId": "1800191011",
+      "effectOrder": 0,
+      "abilityCode": 258,
+      "effectName": "ALL DAMAGE IMMUNE",
+      "description": "100% chance to grant All Damage Immunity",
+      "duration": 5,
+      "valueMetadata": {
+        "rawDescription": "<b>100%</b> chance to grant All Damage Immunity"
+      },
+      "activation": "when HP is below 70 %"
+    },
+    {
+      "id": "appearance-ability:captainamerica16:uniform-passive:stage:180019101:1:effect:1800191012:1",
+      "appearanceAbilityId": "appearance-ability:captainamerica16:uniform-passive",
+      "stageId": "180019101",
+      "stageOrder": 1,
+      "effectId": "1800191012",
+      "effectOrder": 1,
+      "abilityCode": 18,
+      "effectName": "HP RECOVERY",
+      "description": "Recovers 10% of HP.",
+      "duration": 1,
+      "tick": 1,
+      "valueMetadata": {
+        "rawDescription": "Recovers <b>10%</b> of HP."
+      },
+      "activation": "when HP is below 70 %"
+    },
+    {
+      "id": "appearance-ability:thor11:leader-skill:stage:100082006:0:effect:1000820061:0",
+      "appearanceAbilityId": "appearance-ability:thor11:leader-skill",
+      "stageId": "100082006",
+      "stageOrder": 0,
+      "effectId": "1000820061",
+      "effectOrder": 0,
+      "abilityCode": 34,
+      "effectName": "LIGHTNING RESIST ↑",
+      "description": "Increases Lightning Resist by 50%.",
+      "valueMetadata": {
+        "rawDescription": "Increases Lightning Resist by <b>50%</b>."
+      },
+      "target": "All Allies"
+    },
+    {
+      "id": "appearance-ability:thor11:passive:stage:120081001:0:effect:1200810011:0",
+      "appearanceAbilityId": "appearance-ability:thor11:passive",
+      "stageId": "120081001",
+      "stageOrder": 0,
+      "effectId": "1200810011",
+      "effectOrder": 0,
+      "abilityCode": 267,
+      "effectName": "LIGHTNING DAMAGE ↑",
+      "description": "Increases Lightning Damage by 25%.",
+      "valueMetadata": {
+        "rawDescription": "Increases Lightning Damage by <b>25%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:thor11:passive:stage:120081001:0:effect:1200810012:1",
+      "appearanceAbilityId": "appearance-ability:thor11:passive",
+      "stageId": "120081001",
+      "stageOrder": 0,
+      "effectId": "1200810012",
+      "effectOrder": 1,
+      "abilityCode": 112,
+      "effectName": "IGNORE DODGE",
+      "description": "Ignores target's Dodge Rate by 35%.",
+      "valueMetadata": {
+        "rawDescription": "Ignores target's Dodge Rate by <b>35%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:thor11:tier-2-passive:stage:100087101:0:effect:1000871011:0",
+      "appearanceAbilityId": "appearance-ability:thor11:tier-2-passive",
+      "stageId": "100087101",
+      "stageOrder": 0,
+      "effectId": "1000871011",
+      "effectOrder": 0,
+      "abilityCode": 267,
+      "effectName": "LIGHTNING DAMAGE ↑",
+      "description": "Increases Lightning Damage by 65%.",
+      "valueMetadata": {
+        "rawDescription": "Increases Lightning Damage by <b>65%</b>."
+      },
+      "activation": "by default and reactivates 8 sec. after removed"
+    },
+    {
+      "id": "appearance-ability:thor11:tier-2-passive:stage:100087101:0:effect:1000871012:1",
+      "appearanceAbilityId": "appearance-ability:thor11:tier-2-passive",
+      "stageId": "100087101",
+      "stageOrder": 0,
+      "effectId": "1000871012",
+      "effectOrder": 1,
+      "abilityCode": 120,
+      "effectName": "PIERCE",
+      "description": "70% chance to penetrate with All Damage Immune, Barrier effect.",
+      "valueMetadata": {
+        "rawDescription": "<b>70%</b> chance to penetrate with <b>All Damage Immune, Barrier</b> effect."
+      },
+      "activation": "by default and reactivates 8 sec. after removed"
+    },
+    {
+      "id": "appearance-ability:thor11:uniform-passive:stage:120085401:0:effect:1200854011:0",
+      "appearanceAbilityId": "appearance-ability:thor11:uniform-passive",
+      "stageId": "120085401",
+      "stageOrder": 0,
+      "effectId": "1200854011",
+      "effectOrder": 0,
+      "abilityCode": 314,
+      "effectName": "Decreases all basic damage",
+      "description": "Decreases basic damage received by 30%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases basic damage received by <b>30%</b>."
+      },
+      "activation": "by default and reactivates 1 sec. after removed"
+    },
+    {
+      "id": "appearance-ability:thor11:uniform-passive:stage:120085401:0:effect:1200854012:1",
+      "appearanceAbilityId": "appearance-ability:thor11:uniform-passive",
+      "stageId": "120085401",
+      "stageOrder": 0,
+      "effectId": "1200854012",
+      "effectOrder": 1,
+      "abilityCode": 41,
+      "effectName": "CHAIN HIT DMG DEALT ↑",
+      "description": "Increases Chain Hit damage by 20% when attacking.",
+      "valueMetadata": {
+        "rawDescription": "Increases Chain Hit damage by <b>20%</b> when attacking."
+      },
+      "activation": "by default and reactivates 1 sec. after removed"
+    },
+    {
+      "id": "appearance-ability:thor11:uniform-passive:stage:120085401:0:effect:1200854013:2",
+      "appearanceAbilityId": "appearance-ability:thor11:uniform-passive",
+      "stageId": "120085401",
+      "stageOrder": 0,
+      "effectId": "1200854013",
+      "effectOrder": 2,
+      "abilityCode": 304,
+      "effectName": "SKILL AND BONUS DAMAGE ↑",
+      "description": "Increases Skill damage by 35%, increases Bonus Damage by 35%.",
+      "valueMetadata": {
+        "rawDescription": "Increases Skill damage by <b>35%</b>, increases Bonus Damage by <b>35%</b>."
+      },
+      "activation": "by default and reactivates 1 sec. after removed"
+    },
+    {
+      "id": "appearance-ability:doctordoom3:leader-skill:stage:101832006:0:effect:1018320061:0",
+      "appearanceAbilityId": "appearance-ability:doctordoom3:leader-skill",
+      "stageId": "101832006",
+      "stageOrder": 0,
+      "effectId": "1018320061",
+      "effectOrder": 0,
+      "abilityCode": 206,
+      "effectName": "Removes all Debuffs.",
+      "description": "Removes all Debuffs.",
+      "duration": 12,
+      "valueMetadata": {
+        "rawDescription": "Removes all Debuffs."
+      },
+      "target": "All Allies",
+      "activation": "when debuffed"
+    },
+    {
+      "id": "appearance-ability:doctordoom3:passive:stage:121830901:0:effect:1218309011:0",
+      "appearanceAbilityId": "appearance-ability:doctordoom3:passive",
+      "stageId": "121830901",
+      "stageOrder": 0,
+      "effectId": "1218309011",
+      "effectOrder": 0,
+      "abilityCode": 433,
+      "effectName": "Excluding bosses, ignores enemy's basic damage decrease",
+      "description": "Excluding bosses, ignores enemy's basic damage decrease by 30%.",
+      "valueMetadata": {
+        "rawDescription": "Excluding bosses, ignores enemy's basic damage decrease by <b>30%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:doctordoom3:passive:stage:121830901:0:effect:1218309012:1",
+      "appearanceAbilityId": "appearance-ability:doctordoom3:passive",
+      "stageId": "121830901",
+      "stageOrder": 0,
+      "effectId": "1218309012",
+      "effectOrder": 1,
+      "abilityCode": 40,
+      "effectName": "CHAIN HIT DMG RECEIVED ↓",
+      "description": "Decreases Chain Hit damage by 50% when attacked.",
+      "valueMetadata": {
+        "rawDescription": "Decreases Chain Hit damage by <b>50%</b> when attacked."
+      }
+    },
+    {
+      "id": "appearance-ability:doctordoom3:passive:stage:121830901:0:effect:1218309013:2",
+      "appearanceAbilityId": "appearance-ability:doctordoom3:passive",
+      "stageId": "121830901",
+      "stageOrder": 0,
+      "effectId": "1218309013",
+      "effectOrder": 2,
+      "abilityCode": 325,
+      "effectName": "Give Power",
+      "description": "Acquires the following effect for $TIME sec.",
+      "valueMetadata": {
+        "rawDescription": "Acquires the following effect for $TIME sec."
+      }
+    },
+    {
+      "id": "appearance-ability:doctordoom3:passive:stage:121831001:1:effect:1218310011:0",
+      "appearanceAbilityId": "appearance-ability:doctordoom3:passive",
+      "stageId": "121831001",
+      "stageOrder": 1,
+      "effectId": "1218310011",
+      "effectOrder": 0,
+      "abilityCode": 339,
+      "effectName": "Appearance",
+      "description": "After Doombot is destroyed, an avatar appears with 100% of Max HP.",
+      "valueMetadata": {
+        "rawDescription": "After Doombot is destroyed, an avatar appears with <b>100%</b> of Max HP."
+      },
+      "activation": "when dead"
+    },
+    {
+      "id": "appearance-ability:doctordoom3:tier-2-passive:stage:121831101:0:effect:1218311011:0",
+      "appearanceAbilityId": "appearance-ability:doctordoom3:tier-2-passive",
+      "stageId": "121831101",
+      "stageOrder": 0,
+      "effectId": "1218311011",
+      "effectOrder": 0,
+      "abilityCode": 208,
+      "effectName": "SUPER ARMOR",
+      "description": "Super Armor, increases all Basic Defenses by 50%.",
+      "valueMetadata": {
+        "rawDescription": "Super Armor, increases all Basic Defenses by <b>50%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:doctordoom3:tier-2-passive:stage:121831101:0:effect:1218311012:1",
+      "appearanceAbilityId": "appearance-ability:doctordoom3:tier-2-passive",
+      "stageId": "121831101",
+      "stageOrder": 0,
+      "effectId": "1218311012",
+      "effectOrder": 1,
+      "abilityCode": 120,
+      "effectName": "PIERCE",
+      "description": "70% chance to penetrate with Invincible, All Damage Immune, Shield, Barrier, Super Armor effect.",
+      "valueMetadata": {
+        "rawDescription": "<b>70%</b> chance to penetrate with <b>Invincible, All Damage Immune, Shield, Barrier, Super Armor</b> effect."
+      }
+    },
+    {
+      "id": "appearance-ability:doctordoom3:tier-2-passive:stage:121831101:0:effect:1218311013:2",
+      "appearanceAbilityId": "appearance-ability:doctordoom3:tier-2-passive",
+      "stageId": "121831101",
+      "stageOrder": 0,
+      "effectId": "1218311013",
+      "effectOrder": 2,
+      "abilityCode": 304,
+      "effectName": "SKILL AND BONUS DAMAGE ↑",
+      "description": "Increases Skill damage by 45%, increases Bonus Damage by 45%.",
+      "valueMetadata": {
+        "rawDescription": "Increases Skill damage by <b>45%</b>, increases Bonus Damage by <b>45%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:doctordoom3:uniform-passive:stage:121831201:0:effect:1218312011:0",
+      "appearanceAbilityId": "appearance-ability:doctordoom3:uniform-passive",
+      "stageId": "121831201",
+      "stageOrder": 0,
+      "effectId": "1218312011",
+      "effectOrder": 0,
+      "abilityCode": 47,
+      "effectName": "Counter Reflect",
+      "description": "Decreases damage received from reflected effects by 70%.Effect: Reflect All Attacks",
+      "valueMetadata": {
+        "rawDescription": "Decreases damage received from reflected effects by <b>70%</b>.Effect: <b>Reflect All Attacks</b>"
+      }
+    },
+    {
+      "id": "appearance-ability:doctordoom3:uniform-passive:stage:121831201:0:effect:1218312012:1",
+      "appearanceAbilityId": "appearance-ability:doctordoom3:uniform-passive",
+      "stageId": "121831201",
+      "stageOrder": 0,
+      "effectId": "1218312012",
+      "effectOrder": 1,
+      "abilityCode": 314,
+      "effectName": "Decreases all basic damage",
+      "description": "Decreases basic damage received by 45%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases basic damage received by <b>45%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:doctordoom3:uniform-passive:stage:121831201:0:effect:1218312013:2",
+      "appearanceAbilityId": "appearance-ability:doctordoom3:uniform-passive",
+      "stageId": "121831201",
+      "stageOrder": 0,
+      "effectId": "1218312013",
+      "effectOrder": 2,
+      "abilityCode": 41,
+      "effectName": "CHAIN HIT DMG DEALT ↑",
+      "description": "Increases Chain Hit damage by 20% when attacking.",
+      "valueMetadata": {
+        "rawDescription": "Increases Chain Hit damage by <b>20%</b> when attacking."
+      }
+    },
+    {
+      "id": "appearance-ability:mbaku2:leader-skill:stage:102552006:0:effect:1025520061:0",
+      "appearanceAbilityId": "appearance-ability:mbaku2:leader-skill",
+      "stageId": "102552006",
+      "stageOrder": 0,
+      "effectId": "1025520061",
+      "effectOrder": 0,
+      "abilityCode": 25,
+      "effectName": "PHYSICAL ATTACK ↑",
+      "description": "30% increase of Physical Attack.",
+      "valueMetadata": {
+        "rawDescription": "<b>30%</b> increase of Physical Attack."
+      },
+      "target": "All Allies"
+    },
+    {
+      "id": "appearance-ability:mbaku2:passive:stage:102552401:0:effect:1025524011:0",
+      "appearanceAbilityId": "appearance-ability:mbaku2:passive",
+      "stageId": "102552401",
+      "stageOrder": 0,
+      "effectId": "1025524011",
+      "effectOrder": 0,
+      "abilityCode": 208,
+      "effectName": "SUPER ARMOR",
+      "description": "Super Armor, increases all Basic Defenses by 30%.",
+      "valueMetadata": {
+        "rawDescription": "Super Armor, increases all Basic Defenses by <b>30%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:mbaku2:passive:stage:102552401:0:effect:1025524012:1",
+      "appearanceAbilityId": "appearance-ability:mbaku2:passive",
+      "stageId": "102552401",
+      "stageOrder": 0,
+      "effectId": "1025524012",
+      "effectOrder": 1,
+      "abilityCode": 304,
+      "effectName": "SKILL AND BONUS DAMAGE ↑",
+      "description": "Increases Skill damage by 35%, increases Bonus Damage by 35%.",
+      "valueMetadata": {
+        "rawDescription": "Increases Skill damage by <b>35%</b>, increases Bonus Damage by <b>35%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:mbaku2:tier-2-passive:stage:102552501:0:effect:1025525011:0",
+      "appearanceAbilityId": "appearance-ability:mbaku2:tier-2-passive",
+      "stageId": "102552501",
+      "stageOrder": 0,
+      "effectId": "1025525011",
+      "effectOrder": 0,
+      "abilityCode": 299,
+      "effectName": "Increases basic damage based on character's faction",
+      "description": "Increases basic damage dealt to SUPER VILLAIN faction by 50%.",
+      "valueMetadata": {
+        "rawDescription": "Increases basic damage dealt to $HEROSUBTYPE1 faction by <b>50%</b>."
+      },
+      "target": "All Allies"
+    },
+    {
+      "id": "appearance-ability:mbaku2:tier-2-passive:stage:102552501:0:effect:1025525012:1",
+      "appearanceAbilityId": "appearance-ability:mbaku2:tier-2-passive",
+      "stageId": "102552501",
+      "stageOrder": 0,
+      "effectId": "1025525012",
+      "effectOrder": 1,
+      "abilityCode": 300,
+      "effectName": "Decreases basic damage based on character's faction",
+      "description": "Decreases basic damage received from SUPER VILLAIN faction by 40%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases basic damage received from $HEROSUBTYPE1 faction by <b>40%</b>."
+      },
+      "target": "All Allies"
+    },
+    {
+      "id": "appearance-ability:mbaku2:tier-2-passive:stage:102552501:0:effect:1025525013:2",
+      "appearanceAbilityId": "appearance-ability:mbaku2:tier-2-passive",
+      "stageId": "102552501",
+      "stageOrder": 0,
+      "effectId": "1025525013",
+      "effectOrder": 2,
+      "abilityCode": 11,
+      "effectName": "MAX HP ↑",
+      "description": "30% increase of HP.",
+      "valueMetadata": {
+        "rawDescription": "<b>30%</b> increase of HP."
+      },
+      "target": "All Allies"
+    },
+    {
+      "id": "appearance-ability:mbaku2:uniform-passive:stage:102552701:0:effect:1025527011:0",
+      "appearanceAbilityId": "appearance-ability:mbaku2:uniform-passive",
+      "stageId": "102552701",
+      "stageOrder": 0,
+      "effectId": "1025527011",
+      "effectOrder": 0,
+      "abilityCode": 314,
+      "effectName": "Decreases all basic damage",
+      "description": "Decreases basic damage received by 25%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases basic damage received by <b>25%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:mbaku2:uniform-passive:stage:102552701:0:effect:1025527012:1",
+      "appearanceAbilityId": "appearance-ability:mbaku2:uniform-passive",
+      "stageId": "102552701",
+      "stageOrder": 0,
+      "effectId": "1025527012",
+      "effectOrder": 1,
+      "abilityCode": 41,
+      "effectName": "CHAIN HIT DMG DEALT ↑",
+      "description": "Increases Chain Hit damage by 10% when attacking.",
+      "valueMetadata": {
+        "rawDescription": "Increases Chain Hit damage by <b>10%</b> when attacking."
+      }
+    },
+    {
+      "id": "appearance-ability:shangchi3:leader-skill:stage:100892006:0:effect:1008920061:0",
+      "appearanceAbilityId": "appearance-ability:shangchi3:leader-skill",
+      "stageId": "100892006",
+      "stageOrder": 0,
+      "effectId": "1008920061",
+      "effectOrder": 0,
+      "abilityCode": 9,
+      "effectName": "ALL BASIC ATTACKS INCREASE",
+      "description": "Increases all Basic Attacks by 24%",
+      "valueMetadata": {
+        "rawDescription": "Increases all Basic Attacks by <b>24%</b>"
+      },
+      "target": "All Allies"
+    },
+    {
+      "id": "appearance-ability:shangchi3:passive:stage:100896901:0:effect:1008969011:0",
+      "appearanceAbilityId": "appearance-ability:shangchi3:passive",
+      "stageId": "100896901",
+      "stageOrder": 0,
+      "effectId": "1008969011",
+      "effectOrder": 0,
+      "abilityCode": 254,
+      "effectName": "COOLDOWN RESET",
+      "description": "Resets Cooldown for skill, 100899200.",
+      "valueMetadata": {
+        "rawDescription": "Resets Cooldown for skill, <b>100899200</b>."
+      },
+      "activation": "when skill Ten Rings Convergence is used"
+    },
+    {
+      "id": "appearance-ability:shangchi3:tier-2-passive:stage:100894101:0:effect:1008941011:0",
+      "appearanceAbilityId": "appearance-ability:shangchi3:tier-2-passive",
+      "stageId": "100894101",
+      "stageOrder": 0,
+      "effectId": "1008941011",
+      "effectOrder": 0,
+      "abilityCode": 310,
+      "effectName": "STAT ↑ PROPORTIONAL TO TOTAL DMG",
+      "description": "0.9% Increase of All Basic Attacks, Critical Rate each 1% of pure damage accumulated",
+      "duration": 10,
+      "valueMetadata": {
+        "rawDescription": "<b>0.9%</b> Increase of <b>All Basic Attacks, Critical Rate</b> each 1% of pure damage accumulated"
+      },
+      "activation": "50 % chance when attacking"
+    },
+    {
+      "id": "appearance-ability:shangchi3:tier-2-passive:stage:100894101:0:effect:1008941012:1",
+      "appearanceAbilityId": "appearance-ability:shangchi3:tier-2-passive",
+      "stageId": "100894101",
+      "stageOrder": 0,
+      "effectId": "1008941012",
+      "effectOrder": 1,
+      "abilityCode": 309,
+      "effectName": "ACCUMULATE PURE DMG DEALT",
+      "description": "Accumulates 10% of pure damage when attacking (Max 100%)",
+      "duration": 10,
+      "valueMetadata": {
+        "rawDescription": "Accumulates <b>10%</b> of pure damage when attacking (Max 100%)"
+      },
+      "activation": "50 % chance when attacking"
+    },
+    {
+      "id": "appearance-ability:shangchi3:uniform-passive:stage:100897201:0:effect:1008972011:0",
+      "appearanceAbilityId": "appearance-ability:shangchi3:uniform-passive",
+      "stageId": "100897201",
+      "stageOrder": 0,
+      "effectId": "1008972011",
+      "effectOrder": 0,
+      "abilityCode": 304,
+      "effectName": "SKILL AND BONUS DAMAGE ↑",
+      "description": "Increases Skill damage by 45%, increases Bonus Damage by 40%.",
+      "valueMetadata": {
+        "rawDescription": "Increases Skill damage by <b>45%</b>, increases Bonus Damage by <b>40%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:shangchi3:uniform-passive:stage:100897201:0:effect:1008972012:1",
+      "appearanceAbilityId": "appearance-ability:shangchi3:uniform-passive",
+      "stageId": "100897201",
+      "stageOrder": 0,
+      "effectId": "1008972012",
+      "effectOrder": 1,
+      "abilityCode": 314,
+      "effectName": "Decreases all basic damage",
+      "description": "Decreases basic damage received by 40%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases basic damage received by <b>40%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:shangchi3:uniform-passive:stage:100897201:0:effect:1008972013:2",
+      "appearanceAbilityId": "appearance-ability:shangchi3:uniform-passive",
+      "stageId": "100897201",
+      "stageOrder": 0,
+      "effectId": "1008972013",
+      "effectOrder": 2,
+      "abilityCode": 208,
+      "effectName": "SUPER ARMOR",
+      "description": "Super Armor, increases all Basic Defenses by 40%.",
+      "valueMetadata": {
+        "rawDescription": "Super Armor, increases all Basic Defenses by <b>40%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:usagent1:leader-skill:stage:102782006:0:effect:1027820061:0",
+      "appearanceAbilityId": "appearance-ability:usagent1:leader-skill",
+      "stageId": "102782006",
+      "stageOrder": 0,
+      "effectId": "1027820061",
+      "effectOrder": 0,
+      "abilityCode": 9,
+      "effectName": "ALL BASIC ATTACKS INCREASE",
+      "description": "Increases all Basic Attacks by 30%",
+      "valueMetadata": {
+        "rawDescription": "Increases all Basic Attacks by <b>30%</b>"
+      },
+      "target": "Thunderbolts Allies Only"
+    },
+    {
+      "id": "appearance-ability:usagent1:leader-skill:stage:102782006:0:effect:1027820062:1",
+      "appearanceAbilityId": "appearance-ability:usagent1:leader-skill",
+      "stageId": "102782006",
+      "stageOrder": 0,
+      "effectId": "1027820062",
+      "effectOrder": 1,
+      "abilityCode": 11,
+      "effectName": "MAX HP ↑",
+      "description": "40% increase of HP.",
+      "valueMetadata": {
+        "rawDescription": "<b>40%</b> increase of HP."
+      },
+      "target": "Thunderbolts Allies Only"
+    },
+    {
+      "id": "appearance-ability:usagent1:passive:stage:102780401:0:effect:1027804011:0",
+      "appearanceAbilityId": "appearance-ability:usagent1:passive",
+      "stageId": "102780401",
+      "stageOrder": 0,
+      "effectId": "1027804011",
+      "effectOrder": 0,
+      "abilityCode": 314,
+      "effectName": "Decreases all basic damage",
+      "description": "Decreases basic damage received by 30%.",
+      "valueMetadata": {
+        "rawDescription": "Decreases basic damage received by <b>30%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:usagent1:passive:stage:102780401:0:effect:1027804012:1",
+      "appearanceAbilityId": "appearance-ability:usagent1:passive",
+      "stageId": "102780401",
+      "stageOrder": 0,
+      "effectId": "1027804012",
+      "effectOrder": 1,
+      "abilityCode": 208,
+      "effectName": "SUPER ARMOR",
+      "description": "Super Armor, increases all Basic Defenses by 30%.",
+      "valueMetadata": {
+        "rawDescription": "Super Armor, increases all Basic Defenses by <b>30%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:usagent1:passive:stage:102780401:0:effect:1027804013:2",
+      "appearanceAbilityId": "appearance-ability:usagent1:passive",
+      "stageId": "102780401",
+      "stageOrder": 0,
+      "effectId": "1027804013",
+      "effectOrder": 2,
+      "abilityCode": 325,
+      "effectName": "Give Power",
+      "description": "Acquires the following effect for $TIME sec.",
+      "valueMetadata": {
+        "rawDescription": "Acquires the following effect for $TIME sec."
+      }
+    },
+    {
+      "id": "appearance-ability:usagent1:passive:stage:102780601:1:effect:1027806011:0",
+      "appearanceAbilityId": "appearance-ability:usagent1:passive",
+      "stageId": "102780601",
+      "stageOrder": 1,
+      "effectId": "1027806011",
+      "effectOrder": 0,
+      "abilityCode": 18,
+      "effectName": "HP RECOVERY",
+      "description": "Recovers 50% of HP.",
+      "duration": 1,
+      "tick": 1,
+      "valueMetadata": {
+        "rawDescription": "Recovers <b>50%</b> of HP."
+      },
+      "activation": "when HP is below 30 %"
+    },
+    {
+      "id": "appearance-ability:usagent1:tier-2-passive:stage:102787001:0:effect:1027870011:0",
+      "appearanceAbilityId": "appearance-ability:usagent1:tier-2-passive",
+      "stageId": "102787001",
+      "stageOrder": 0,
+      "effectId": "1027870011",
+      "effectOrder": 0,
+      "abilityCode": 304,
+      "effectName": "SKILL AND BONUS DAMAGE ↑",
+      "description": "Increases Skill damage by 40%, increases Bonus Damage by 35%.",
+      "valueMetadata": {
+        "rawDescription": "Increases Skill damage by <b>40%</b>, increases Bonus Damage by <b>35%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:usagent1:tier-2-passive:stage:102787001:0:effect:1027870012:1",
+      "appearanceAbilityId": "appearance-ability:usagent1:tier-2-passive",
+      "stageId": "102787001",
+      "stageOrder": 0,
+      "effectId": "1027870012",
+      "effectOrder": 1,
+      "abilityCode": 112,
+      "effectName": "IGNORE DODGE",
+      "description": "Ignores target's Dodge Rate by 25%.",
+      "valueMetadata": {
+        "rawDescription": "Ignores target's Dodge Rate by <b>25%</b>."
+      }
+    },
+    {
+      "id": "appearance-ability:usagent1:tier-2-passive:stage:102787001:0:effect:1027870013:2",
+      "appearanceAbilityId": "appearance-ability:usagent1:tier-2-passive",
+      "stageId": "102787001",
+      "stageOrder": 0,
+      "effectId": "1027870013",
+      "effectOrder": 2,
+      "abilityCode": 464,
+      "effectName": "Additional Pierce Damage Decrease",
+      "description": "Decreases additional Pierce damage taken by 50%",
+      "valueMetadata": {
+        "rawDescription": "Decreases additional Pierce damage taken by <b>50%</b>"
+      }
+    },
+    {
+      "id": "appearance-ability:usagent1:uniform-passive:stage:102784801:0:effect:1027848011:0",
+      "appearanceAbilityId": "appearance-ability:usagent1:uniform-passive",
+      "stageId": "102784801",
+      "stageOrder": 0,
+      "effectId": "1027848011",
+      "effectOrder": 0,
+      "abilityCode": 43,
+      "effectName": "GUARANTEED DODGE RATE ↑",
+      "description": "Increases Guaranteed Dodge Rate by 25%",
+      "valueMetadata": {
+        "rawDescription": "Increases Guaranteed Dodge Rate by <b>25%</b>"
+      }
     }
   ],
   "appearanceAbilityCoverage": [
@@ -242665,10 +244103,9 @@
       "uniform": "War of Kings",
       "baseCharacter": false,
       "kind": "uniform_effect",
-      "status": "missing",
-      "abilityCount": 0,
-      "effectCount": 0,
-      "reason": "No uniform_effect skill was published for this appearance.",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 2,
       "sourceUrl": "https://thanosvibs.money/api/characters/blackbolt5/skills"
     },
     {
@@ -242709,6 +244146,240 @@
       "abilityCount": 1,
       "effectCount": 1,
       "sourceUrl": "https://thanosvibs.money/api/characters/karnak2/skills"
+    },
+    {
+      "id": "appearance-coverage:captainamerica16:leader",
+      "portraitId": "captainamerica16",
+      "characterId": "captainamerica",
+      "character": "Captain America",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "leader",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/captainamerica16/skills"
+    },
+    {
+      "id": "appearance-coverage:captainamerica16:passive",
+      "portraitId": "captainamerica16",
+      "characterId": "captainamerica",
+      "character": "Captain America",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "passive",
+      "status": "complete",
+      "abilityCount": 2,
+      "effectCount": 4,
+      "sourceUrl": "https://thanosvibs.money/api/characters/captainamerica16/skills"
+    },
+    {
+      "id": "appearance-coverage:captainamerica16:uniform_effect",
+      "portraitId": "captainamerica16",
+      "characterId": "captainamerica",
+      "character": "Captain America",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 5,
+      "sourceUrl": "https://thanosvibs.money/api/characters/captainamerica16/skills"
+    },
+    {
+      "id": "appearance-coverage:thor11:leader",
+      "portraitId": "thor11",
+      "characterId": "thor",
+      "character": "Thor",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "leader",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/thor11/skills"
+    },
+    {
+      "id": "appearance-coverage:thor11:passive",
+      "portraitId": "thor11",
+      "characterId": "thor",
+      "character": "Thor",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "passive",
+      "status": "complete",
+      "abilityCount": 2,
+      "effectCount": 4,
+      "sourceUrl": "https://thanosvibs.money/api/characters/thor11/skills"
+    },
+    {
+      "id": "appearance-coverage:thor11:uniform_effect",
+      "portraitId": "thor11",
+      "characterId": "thor",
+      "character": "Thor",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 3,
+      "sourceUrl": "https://thanosvibs.money/api/characters/thor11/skills"
+    },
+    {
+      "id": "appearance-coverage:doctordoom3:leader",
+      "portraitId": "doctordoom3",
+      "characterId": "doctordoom",
+      "character": "Doctor Doom",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "leader",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/doctordoom3/skills"
+    },
+    {
+      "id": "appearance-coverage:doctordoom3:passive",
+      "portraitId": "doctordoom3",
+      "characterId": "doctordoom",
+      "character": "Doctor Doom",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "passive",
+      "status": "complete",
+      "abilityCount": 2,
+      "effectCount": 7,
+      "sourceUrl": "https://thanosvibs.money/api/characters/doctordoom3/skills"
+    },
+    {
+      "id": "appearance-coverage:doctordoom3:uniform_effect",
+      "portraitId": "doctordoom3",
+      "characterId": "doctordoom",
+      "character": "Doctor Doom",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 3,
+      "sourceUrl": "https://thanosvibs.money/api/characters/doctordoom3/skills"
+    },
+    {
+      "id": "appearance-coverage:mbaku2:leader",
+      "portraitId": "mbaku2",
+      "characterId": "mbaku",
+      "character": "M'Baku",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "leader",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/mbaku2/skills"
+    },
+    {
+      "id": "appearance-coverage:mbaku2:passive",
+      "portraitId": "mbaku2",
+      "characterId": "mbaku",
+      "character": "M'Baku",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "passive",
+      "status": "complete",
+      "abilityCount": 2,
+      "effectCount": 5,
+      "sourceUrl": "https://thanosvibs.money/api/characters/mbaku2/skills"
+    },
+    {
+      "id": "appearance-coverage:mbaku2:uniform_effect",
+      "portraitId": "mbaku2",
+      "characterId": "mbaku",
+      "character": "M'Baku",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/mbaku2/skills"
+    },
+    {
+      "id": "appearance-coverage:shangchi3:leader",
+      "portraitId": "shangchi3",
+      "characterId": "shangchi",
+      "character": "Shang-Chi",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "leader",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/shangchi3/skills"
+    },
+    {
+      "id": "appearance-coverage:shangchi3:passive",
+      "portraitId": "shangchi3",
+      "characterId": "shangchi",
+      "character": "Shang-Chi",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "passive",
+      "status": "complete",
+      "abilityCount": 2,
+      "effectCount": 3,
+      "sourceUrl": "https://thanosvibs.money/api/characters/shangchi3/skills"
+    },
+    {
+      "id": "appearance-coverage:shangchi3:uniform_effect",
+      "portraitId": "shangchi3",
+      "characterId": "shangchi",
+      "character": "Shang-Chi",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 3,
+      "sourceUrl": "https://thanosvibs.money/api/characters/shangchi3/skills"
+    },
+    {
+      "id": "appearance-coverage:usagent1:leader",
+      "portraitId": "usagent1",
+      "characterId": "usagent",
+      "character": "U.S. Agent",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "leader",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 2,
+      "sourceUrl": "https://thanosvibs.money/api/characters/usagent1/skills"
+    },
+    {
+      "id": "appearance-coverage:usagent1:passive",
+      "portraitId": "usagent1",
+      "characterId": "usagent",
+      "character": "U.S. Agent",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "passive",
+      "status": "complete",
+      "abilityCount": 2,
+      "effectCount": 7,
+      "sourceUrl": "https://thanosvibs.money/api/characters/usagent1/skills"
+    },
+    {
+      "id": "appearance-coverage:usagent1:uniform_effect",
+      "portraitId": "usagent1",
+      "characterId": "usagent",
+      "character": "U.S. Agent",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "baseCharacter": false,
+      "kind": "uniform_effect",
+      "status": "complete",
+      "abilityCount": 1,
+      "effectCount": 1,
+      "sourceUrl": "https://thanosvibs.money/api/characters/usagent1/skills"
     }
   ],
   "attributes": [
@@ -244404,7 +246075,6 @@
       "characterId": "blackbolt",
       "uniform": "War of Kings",
       "portraitId": "blackbolt5",
-      "namePending": true,
       "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/blackbolt5.png",
       "combatType": "Universal",
       "side": "Hero",
@@ -245641,7 +247311,7 @@
         "Tier-4",
         "Tier-3"
       ],
-      "latestUniform": true,
+      "latestUniform": false,
       "baseCharacter": false,
       "localPortraitUrl": "/mff-assets/uniforms/captainamerica15.webp",
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\captainamerica15.webp"
@@ -245694,6 +247364,30 @@
       "baseCharacter": false,
       "localPortraitUrl": "/mff-assets/uniforms/captainamerica5.webp",
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\captainamerica5.webp"
+    },
+    {
+      "character": "Captain America",
+      "characterId": "captainamerica",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "portraitId": "captainamerica16",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/captainamerica16.png",
+      "combatType": "Combat",
+      "side": "Hero",
+      "gender": "Male",
+      "species": "Human",
+      "tags": [
+        "Leadership",
+        "Command",
+        "Instinct:Justice",
+        "Alias:Steve Rogers",
+        "Source:Mcu",
+        "Tier-4",
+        "Tier-3"
+      ],
+      "latestUniform": true,
+      "baseCharacter": false,
+      "localPortraitUrl": "/mff-assets/uniforms/captainamerica16.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\captainamerica16.webp"
     },
     {
       "character": "Captain America",
@@ -247768,10 +249462,33 @@
         "Tier-4",
         "Tier-3"
       ],
-      "latestUniform": true,
+      "latestUniform": false,
       "baseCharacter": false,
       "localPortraitUrl": "/mff-assets/uniforms/doctordoom2.webp",
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\doctordoom2.webp"
+    },
+    {
+      "character": "Doctor Doom",
+      "characterId": "doctordoom",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "portraitId": "doctordoom3",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/doctordoom3.png",
+      "combatType": "Universal",
+      "side": "Villain",
+      "gender": "Male",
+      "species": "Human",
+      "tags": [
+        "Pure Evil",
+        "Magic",
+        "Instinct:Cruelty",
+        "Source:Mcu",
+        "Tier-4",
+        "Tier-3"
+      ],
+      "latestUniform": true,
+      "baseCharacter": false,
+      "localPortraitUrl": "/mff-assets/uniforms/doctordoom3.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\doctordoom3.webp"
     },
     {
       "character": "Doctor Doom",
@@ -253082,7 +254799,6 @@
       "characterId": "karnak",
       "uniform": "Deadly Hands",
       "portraitId": "karnak2",
-      "namePending": true,
       "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/karnak2.png",
       "combatType": "Speed",
       "side": "Hero",
@@ -254325,12 +256041,36 @@
         "Physical",
         "Instinct:Justice",
         "Source:Mcu",
-        "Transcended"
+        "Transcended",
+        "Tier-4"
       ],
-      "latestUniform": true,
+      "latestUniform": false,
       "baseCharacter": true,
       "localPortraitUrl": "/mff-assets/uniforms/mbaku1.webp",
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\mbaku1.webp"
+    },
+    {
+      "character": "M'Baku",
+      "characterId": "mbaku",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "portraitId": "mbaku2",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/mbaku2.png",
+      "combatType": "Combat",
+      "side": "Hero",
+      "gender": "Male",
+      "species": "Human",
+      "tags": [
+        "Leadership",
+        "Strong",
+        "Instinct:Justice",
+        "Source:Mcu",
+        "Tier-4",
+        "Transcended"
+      ],
+      "latestUniform": true,
+      "baseCharacter": false,
+      "localPortraitUrl": "/mff-assets/uniforms/mbaku2.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\mbaku2.webp"
     },
     {
       "character": "Madelyne Pryor",
@@ -259042,10 +260782,33 @@
         "Tier-4",
         "Tier-3"
       ],
-      "latestUniform": true,
+      "latestUniform": false,
       "baseCharacter": false,
       "localPortraitUrl": "/mff-assets/uniforms/shangchi2.webp",
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\shangchi2.webp"
+    },
+    {
+      "character": "Shang-Chi",
+      "characterId": "shangchi",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "portraitId": "shangchi3",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/shangchi3.png",
+      "combatType": "Combat",
+      "side": "Hero",
+      "gender": "Male",
+      "species": "Human",
+      "tags": [
+        "Agility",
+        "Leadership",
+        "Instinct:Justice",
+        "Source:Mcu",
+        "Tier-4",
+        "Tier-3"
+      ],
+      "latestUniform": true,
+      "baseCharacter": false,
+      "localPortraitUrl": "/mff-assets/uniforms/shangchi3.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\shangchi3.webp"
     },
     {
       "character": "Shang-Chi",
@@ -261778,7 +263541,7 @@
         "Tier-4",
         "Tier-3"
       ],
-      "latestUniform": true,
+      "latestUniform": false,
       "baseCharacter": false,
       "localPortraitUrl": "/mff-assets/uniforms/thor10.webp",
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\thor10.webp"
@@ -261835,6 +263598,29 @@
       "baseCharacter": false,
       "localPortraitUrl": "/mff-assets/uniforms/thor8.webp",
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\thor8.webp"
+    },
+    {
+      "character": "Thor",
+      "characterId": "thor",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "portraitId": "thor11",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/thor11.png",
+      "combatType": "Universal",
+      "side": "Hero",
+      "gender": "Male",
+      "species": "Alien",
+      "tags": [
+        "Shock",
+        "Leadership",
+        "Instinct:Order",
+        "Source:Mcu",
+        "Tier-4",
+        "Tier-3"
+      ],
+      "latestUniform": true,
+      "baseCharacter": false,
+      "localPortraitUrl": "/mff-assets/uniforms/thor11.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\thor11.webp"
     },
     {
       "character": "Thor",
@@ -262137,6 +263923,30 @@
     {
       "character": "U.S. Agent",
       "characterId": "usagent",
+      "uniform": "Marvel Studios' Avengers: Doomsday",
+      "portraitId": "usagent1",
+      "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/usagent1.png",
+      "combatType": "Combat",
+      "side": "Hero",
+      "gender": "Male",
+      "species": "Human",
+      "tags": [
+        "Leadership",
+        "Command",
+        "Thunderbolts",
+        "Instinct:Justice",
+        "Alias:John Walker",
+        "Source:Mcu",
+        "Tier-3"
+      ],
+      "latestUniform": true,
+      "baseCharacter": false,
+      "localPortraitUrl": "/mff-assets/uniforms/usagent1.webp",
+      "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\usagent1.webp"
+    },
+    {
+      "character": "U.S. Agent",
+      "characterId": "usagent",
       "uniform": "Marvel Studios' Thunderbolts*",
       "portraitId": "usagent",
       "portraitUrl": "https://thanosvibs.money/images-thumbnails/portraits/md/usagent.png",
@@ -262153,7 +263963,7 @@
         "Source:Mcu",
         "Tier-3"
       ],
-      "latestUniform": true,
+      "latestUniform": false,
       "baseCharacter": true,
       "localPortraitUrl": "/mff-assets/uniforms/usagent.webp",
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\usagent.webp"
@@ -264573,14 +266383,11 @@
       "localPortraitPath": "C:\\Users\\tbdk5\\Desktop\\MAIN\\0_Working\\MFF_DATA_HUB\\apps\\web\\public\\mff-assets\\uniforms\\zeus.webp"
     }
   ],
-  "warnings": [
-    "uniform names not published by THANO$VIB$: blackbolt5, karnak2",
-    "appearance skills not published for: blackbolt5"
-  ],
+  "warnings": [],
   "assetStats": {
-    "requested": 1566,
+    "requested": 1572,
     "downloaded": 0,
-    "skipped": 1566,
+    "skipped": 1572,
     "failed": 0
   }
 }

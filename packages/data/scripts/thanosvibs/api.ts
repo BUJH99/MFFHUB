@@ -169,6 +169,23 @@ const CONFIRMED_UNIFORM_NAMES = new Map([
   ['karnak2', 'Deadly Hands'],
 ]);
 
+// THANO$VIB$ publishes a faction skill as "$HEROSUBTYPE1" without naming the faction.
+// These effect ids were read from the in-game skill screen: M'Baku (Avengers: Doomsday), 하누만의 가호.
+const CONFIRMED_EFFECT_FACTIONS = new Map([
+  ['1025525011', 'SUPER VILLAIN'],
+  ['1025525012', 'SUPER VILLAIN'],
+]);
+
+// THANO$VIB$ lists no cooldown for these skill ids; the in-game screen does.
+// Captain America (Avengers: Doomsday) uniform effect: 재사용 대기시간 10초.
+const CONFIRMED_SKILL_COOLDOWNS = new Map([['180019001', 10]]);
+
+function effectDescription(effect: ApiCharacterSkillAbility) {
+  const faction = CONFIRMED_EFFECT_FACTIONS.get(clean(effect.id));
+  const description = clean(effect.description);
+  return faction ? description.replace(/\$HEROSUBTYPE\d/g, faction) : description;
+}
+
 function baseCharacterRowsByPortrait(rows: ApiCharacter[]) {
   return new Map(
     rows
@@ -778,7 +795,7 @@ export function parseApiCharacterSkills(
         sourceSkillType,
         skillId,
         skillName: clean(skill.name) || sourceSkillType,
-        cooldown: normalizedTextOrNumber(skill.cooldown),
+        cooldown: normalizedTextOrNumber(skill.cooldown) || CONFIRMED_SKILL_COOLDOWNS.get(skillId) || normalizedTextOrNumber(skill.cooldown),
         target: targets.join(' | ') || undefined,
         activation: activations.join(' | ') || undefined,
         icon: clean(skill.icon) || undefined,
@@ -830,7 +847,7 @@ export function parseApiCharacterSkills(
             effectOrder,
             abilityCode: normalizedTextOrNumber(effect.abilityId),
             effectName: clean(effect.ability) || `Ability ${clean(effect.abilityId) || effectOrder + 1}`,
-            description: clean(effect.description) || clean(effect.ability) || 'Unknown effect',
+            description: effectDescription(effect) || clean(effect.ability) || 'Unknown effect',
             duration: normalizedScalar(effect.duration),
             tick: normalizedScalar(effect.tick),
             persistent: normalizedScalar(effect.persistent),
