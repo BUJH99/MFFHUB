@@ -223,6 +223,23 @@ describe('WorldBossTeamPicker finding characters', () => {
     expect(picker.search().props.value).toBe('');
   });
 
+  it('shows the newest uniform that fits the stage and filters, the one a press puts on', () => {
+    const uniforms = [
+      { name: '예전 유니폼', imageUrl: '/test/old.webp', type: 'Blast' as const, release: 'Update 8.0 · January 1, 2022' },
+      { name: '중간 유니폼', imageUrl: '/test/middle.webp', type: 'Speed' as const, release: 'Update 9.0 · January 1, 2023' },
+      { name: '최신 유니폼', imageUrl: '/test/hero-0.webp', type: 'Combat' as const, release: 'Update 11.0 · January 1, 2025' },
+    ];
+    // The newest one is also the character's own portrait, but this stage does not let it in.
+    const option = { ...options[0], character: { ...options[0].character, uniforms }, uniforms: uniforms.slice(0, 2) };
+    const picker = openPicker({ options: [option, options[1]] });
+    const portrait = () => renderedTree(picker.character(0)).find((entry) => 'data-fallback' in entry.props)!.props.src;
+    expect(portrait()).toBe('/test/middle.webp');
+    picker.fire(picker.byLabel('블래스트'));
+    expect(portrait()).toBe('/test/old.webp');
+    picker.pick(0);
+    expect(picker.uniforms().find((entry) => entry.props['aria-pressed'])!.props['aria-label']).toBe('예전 유니폼');
+  });
+
   it('hides filters the stage has already decided', () => {
     const picker = openPicker({ options: options.filter((_, index) => index % 4 === 0) });
     const groups = picker.elements().filter((entry) => entry.type === 'span' && entry.props.role === 'group').map((entry) => entry.props['aria-label']);

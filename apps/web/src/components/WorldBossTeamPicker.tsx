@@ -73,13 +73,13 @@ function SlotCard({ slot, place, target, picked, onPress, onRemove }: { slot: Sl
   </div>;
 }
 
-const CharacterTile = memo(function CharacterTile({ option, place, onPick }: { option: WorldBossPickerCharacter; place?: number; onPick: (option: WorldBossPickerCharacter) => void }) {
+const CharacterTile = memo(function CharacterTile({ option, uniform, place, onPick }: { option: WorldBossPickerCharacter; /** The uniform a press puts on, so the portrait always fits the stage. */ uniform?: CatalogUniform; place?: number; onPick: (option: WorldBossPickerCharacter) => void }) {
   const { character } = option;
-  const type = getMffAttributeIcon(character.type, 'type');
+  const type = getMffAttributeIcon(uniform?.type ?? character.type, 'type');
   return <button type="button" className={styles.character} data-testid="world-boss-picker-character" data-character-id={character.id} aria-pressed={place !== undefined}
-    aria-label={`${character.name}${place !== undefined ? ` · ${place + 1}번 편성됨` : ''}`} title={character.name} onClick={() => onPick(option)}>
+    aria-label={`${character.name}${place !== undefined ? ` · ${place + 1}번 편성됨` : ''}`} title={uniform ? `${character.name} · ${uniform.name}` : character.name} onClick={() => onPick(option)}>
     <span className={styles.face}>
-      <Image src={character.imageUrl} data-fallback={initialsAvatarUrl(character.name, avatarTones.green)} alt="" width={54} height={54} unoptimized onError={portraitFallback} />
+      <Image key={uniform?.imageUrl} src={uniform?.imageUrl ?? character.imageUrl} data-fallback={initialsAvatarUrl(character.name, avatarTones.green)} alt="" width={54} height={54} unoptimized onError={portraitFallback} />
       {place !== undefined ? <PlaceBadge place={place} /> : null}
       {type ? <Image className={styles.type} src={type.src} alt="" width={18} height={18} unoptimized /> : null}
     </span>
@@ -150,6 +150,8 @@ export function WorldBossTeamPicker({ boss, stage, options, owned, restrictions,
   const shownMember = slots.find((slot) => slot.id === shownId)?.member ?? null;
 
   const matches = (option: WorldBossPickerCharacter, uniform: CatalogUniform) => (!type || (uniform.type ?? option.character.type) === type) && (!side || (uniform.side ?? option.character.side) === side);
+  /** The newest uniform allowed by the stage and the pressed filters. */
+  const uniformToWear = (option: WorldBossPickerCharacter) => getLatestUniform(option.character, option.uniforms.filter((uniform) => matches(option, uniform))) ?? option.uniforms[0];
   const normalizedQuery = normalizeCatalogPickerKey(query);
   const shown = options.filter((option) => (!ownedOnly || owned.has(option.key)) && option.uniforms.some((uniform) => matches(option, uniform))
     && (!normalizedQuery || searchKeys.get(option.key)!.includes(normalizedQuery)));
@@ -178,7 +180,7 @@ export function WorldBossTeamPicker({ boss, stage, options, owned, restrictions,
       setAimedId(null);
       return;
     }
-    const uniform = getLatestUniform(option.character, option.uniforms.filter((item) => matches(option, item))) ?? option.uniforms[0];
+    const uniform = uniformToWear(option);
     if (!targetId || !uniform) return;
     dress(targetId, option, uniform);
     setShownId(targetId);
@@ -264,7 +266,7 @@ export function WorldBossTeamPicker({ boss, stage, options, owned, restrictions,
             </div>
           </div>
           <div ref={listRef} className={styles.characters} data-testid="world-boss-character-scroll">
-            {shown.map((option) => <CharacterTile key={option.key} option={option} place={placeOf.get(option.character.id)} onPick={pickCharacter} />)}
+            {shown.map((option) => <CharacterTile key={option.key} option={option} uniform={uniformToWear(option)} place={placeOf.get(option.character.id)} onPick={pickCharacter} />)}
             {!shown.length ? <p className={styles.hint}>{normalizedQuery ? '검색 결과 없음' : '조건에 맞는 캐릭터 없음'}</p> : null}
           </div>
         </section>
