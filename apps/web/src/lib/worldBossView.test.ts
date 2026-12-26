@@ -9,7 +9,10 @@ import {
   getWorldBossRestrictionLabel,
   getWorldBossStageUnlocks,
   getWorldBossUnlockPortrait,
+  isT4WorldBoss,
+  myWorldBossUniforms,
   uniformMatchesWorldBossStage,
+  worldBossStageUniforms,
 } from './worldBossView';
 
 const stage = (range: string): WorldBossStageRule => ({ range, restrictions: [], candidateCount: 0, candidates: [] });
@@ -164,5 +167,39 @@ describe('World Boss entry conditions', () => {
     const { character } = uniforms.find((entry) => entry.character.side === 'Hero' && entry.character.tags.includes('Gender:Male'))!;
     const rule = { ...stage('1-10'), restrictions: [{ label: 'Hero', iconUrl: '' }, { label: 'Male', iconUrl: '' }] };
     expect(uniformMatchesWorldBossStage(character, { name: 'Bare' }, rule)).toBe(true);
+  });
+});
+
+describe('World Boss T4 bosses', () => {
+  const byId = (id: string) => catalogCharacters.find((character) => character.id === id)!;
+  const bossOf = (id: string) => worldBosses.find((boss) => boss.id === id)!;
+  const open = stage('1-10');
+
+  it('starts at Black Swan and runs through the Mythic boss', () => {
+    expect(worldBosses.filter(isT4WorldBoss).map((boss) => boss.id)).toEqual([
+      'black-swan', 'corvus-and-proxima', 'black-dwarf-and-ebony-maw', 'thanos-and-the-black-order', 'annihilus',
+    ]);
+  });
+
+  it('lets in only characters that have a T4, and leaves enough for a team on every stage', () => {
+    // Angela transcends instead and has no T4.
+    expect(worldBossStageUniforms(bossOf('knull'), open, byId('angela')).length).toBeGreaterThan(0);
+    expect(worldBossStageUniforms(bossOf('black-swan'), open, byId('angela'))).toEqual([]);
+    expect(worldBossStageUniforms(bossOf('annihilus'), open, byId('thanos'))).toHaveLength(byId('thanos').uniforms.length);
+    for (const boss of worldBosses.filter(isT4WorldBoss)) for (const rule of boss.stages) {
+      expect(catalogCharacters.filter((character) => worldBossStageUniforms(boss, rule, character).length).length, `${boss.id} ${rule.range}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('counts owned uniforms of owned characters, at T4 where the boss needs it', () => {
+    const thanos = byId('thanos');
+    const index = thanos.uniforms.findIndex((uniform) => !uniform.baseCharacter);
+    const mine = (bossId: string, stored: Parameters<typeof myWorldBossUniforms>[3]) => myWorldBossUniforms(bossOf(bossId), thanos, thanos.uniforms, stored);
+    const ownedUniforms = Object.fromEntries(thanos.uniforms.map((uniform, at) => [`${at}:${uniform.name}`, at === index]));
+    const expected = thanos.uniforms.filter((uniform, at) => uniform.baseCharacter || at === index);
+    expect(mine('knull', { owned: true, tier: 'T3', ownedUniforms })).toEqual(expected);
+    expect(mine('black-swan', { owned: true, tier: 'T3', ownedUniforms })).toEqual([]);
+    expect(mine('black-swan', { owned: true, tier: 'T4', ownedUniforms })).toEqual(expected);
+    expect(mine('knull', { owned: false, tier: 'T4', ownedUniforms })).toEqual([]);
   });
 });

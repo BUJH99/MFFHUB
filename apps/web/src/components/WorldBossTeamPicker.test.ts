@@ -69,7 +69,7 @@ function openPicker(props: Partial<Parameters<typeof WorldBossTeamPicker>[0]> = 
   let tree: Element[] = [];
   const render = () => {
     hooks.index = 0;
-    tree = renderedTree(WorldBossTeamPicker({ boss, stage, options, owned: new Set(['hero-3', 'hero-4']), restrictions: null, unlocks: null, teamLabel: '대표', onClose, onSave: (members) => submitted.push(members), ...props }));
+    tree = renderedTree(WorldBossTeamPicker({ boss, stage, options, mine: new Map([3, 4].map((index) => [`hero-${index}`, options[index].uniforms])), restrictions: null, unlocks: null, teamLabel: '대표', onClose, onSave: (members) => submitted.push(members), ...props }));
   };
   const byLabel = (label: string) => {
     const element = tree.find((entry) => typeof entry.type === 'string' && entry.props['aria-label'] === label);
@@ -238,6 +238,15 @@ describe('WorldBossTeamPicker finding characters', () => {
     expect(portrait()).toBe('/test/old.webp');
     picker.pick(0);
     expect(picker.uniforms().find((entry) => entry.props['aria-pressed'])!.props['aria-label']).toBe('예전 유니폼');
+  });
+
+  it('keeps to the player\'s own uniforms while 나의 캐릭터 is on', () => {
+    const base = options[0].uniforms[0];
+    const picker = openPicker({ options: options.slice(0, 3), mine: new Map([['hero-0', [base]], ['hero-1', []]]) });
+    picker.fire(picker.elements().find((entry) => entry.props.role === 'switch')!);
+    expect(picker.characters().map((entry) => entry.props['data-character-id'])).toEqual(['hero-0']);
+    picker.pick(0);
+    expect(picker.uniforms().find((entry) => entry.props['aria-pressed'])!.props['aria-label']).toBe(base.name);
   });
 
   it('hides filters the stage has already decided', () => {

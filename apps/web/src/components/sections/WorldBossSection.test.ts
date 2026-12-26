@@ -91,6 +91,15 @@ describe('World Boss stage board', () => {
     expect(rowOf(html, '10-14')).toContain('제한 없음');
   });
 
+  it('asks for T4 on every floor of Legend+ and Mythic bosses only', () => {
+    expect(renderBoard()).not.toContain('T4 전용');
+    for (const mode of ['Legend+', 'Mythic'] as const) {
+      const html = renderBoard({ boss: { ...boss, mode } });
+      expect(html.match(/alt="T4 전용"/g)).toHaveLength(4);
+      expect(html).not.toContain('제한 없음');
+    }
+  });
+
   it('opens a stage into its teams, the first one leading', () => {
     const row = rowOf(renderBoard({ openRange: '1-9' }), '1-9');
     expect(row).toContain('aria-expanded="true"');

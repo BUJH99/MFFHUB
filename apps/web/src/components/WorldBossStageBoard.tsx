@@ -4,7 +4,7 @@ import Image from '@/components/ui/MffImage';
 import { SwapList, useSwapItem } from '@/components/ui/SwapList';
 import { initialsAvatarFallback } from '@/lib/imageFallback';
 import { WORLD_BOSS_TEAM_SIZE, type WorldBossStagePick, type WorldBossStageTeam } from '@/lib/worldBossTeams';
-import { getWorldBossRestrictionLabel, getWorldBossStageUnlocks, getWorldBossUnlockPortrait } from '@/lib/worldBossView';
+import { getWorldBossRestrictionLabel, getWorldBossStageUnlocks, getWorldBossUnlockPortrait, isT4WorldBoss } from '@/lib/worldBossView';
 import { catalogCharacters, type WorldBoss, type WorldBossStageRule } from '@mff-data-hub/data';
 import { ArrowDownUp, ChevronDown, GripVertical, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -15,11 +15,16 @@ const unlockName = (name: string) => characterNames.get(name.toLowerCase().repla
 export const stageLabel = (range: string) => `${range.replace('-', '–')}층`;
 export const teamLabel = (index: number) => index === 0 ? '대표' : `Team ${index + 1}`;
 
-export function StageConditions({ stage }: { stage: WorldBossStageRule }) {
-  return <span className={styles.conditions}>{stage.restrictions.length ? stage.restrictions.map(({ label, iconUrl }) => {
-    const name = getWorldBossRestrictionLabel(label);
-    return <Image key={label} src={iconUrl} alt={name} title={name} width={20} height={20} unoptimized />;
-  }) : <em>제한 없음</em>}</span>;
+export function StageConditions({ boss, stage }: { boss: WorldBoss; stage: WorldBossStageRule }) {
+  const t4 = isT4WorldBoss(boss);
+  return <span className={styles.conditions}>
+    {t4 ? <Image src="/mff-assets/tier/ingame-tier-4.png" alt="T4 전용" title="T4 전용" width={20} height={20} unoptimized /> : null}
+    {stage.restrictions.map(({ label, iconUrl }) => {
+      const name = getWorldBossRestrictionLabel(label);
+      return <Image key={label} src={iconUrl} alt={name} title={name} width={20} height={20} unoptimized />;
+    })}
+    {!t4 && !stage.restrictions.length ? <em>제한 없음</em> : null}
+  </span>;
 }
 
 /** Characters unlocked by clearing the stage, ringed in red. */
@@ -76,7 +81,7 @@ function StageRow({ boss, stage, teams, open: wantsOpen, floor, cleared, onToggl
       <button type="button" className={styles.floor} aria-expanded={lead ? open : undefined} aria-haspopup={lead ? undefined : 'dialog'}>
         {stage.range.replace('-', '–')}{floor !== undefined ? <small>도전 {floor}층</small> : null}
       </button>
-      <StageConditions stage={stage} />
+      <StageConditions boss={boss} stage={stage} />
       {open || !lead ? add : <span className={styles.lead}>
         <span className={styles.members}>{lead.members.map((pick) => <span key={pick.id} className={styles.member} title={`${pick.characterName} · ${pick.uniformName}`}><MemberFace pick={pick} /></span>)}</span>
         {teams.length > 1 ? <span className={styles.more} title={`저장한 팀 ${teams.length}개`}>+{teams.length - 1}</span> : <span />}

@@ -12,7 +12,7 @@ import { useModalDialog } from '@/lib/useModalDialog';
 import { newestUniformsFirst } from '@/lib/uniformRelease';
 import { teamEffectGroups, type TeamEffectGroup } from '@/lib/worldBossTeamEffects';
 import { WORLD_BOSS_TEAM_SIZE, type WorldBossStagePick } from '@/lib/worldBossTeams';
-import { getWorldBossName } from '@/lib/worldBossView';
+import { getWorldBossName, isT4WorldBoss } from '@/lib/worldBossView';
 import { getLatestUniform, type CatalogCharacter, type CatalogUniform, type WorldBoss, type WorldBossStageRule } from '@mff-data-hub/data';
 import { Crown, Plus, Search, X } from 'lucide-react';
 import { memo, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -29,8 +29,8 @@ type Props = {
   boss: WorldBoss;
   stage: WorldBossStageRule;
   options: WorldBossPickerCharacter[];
-  /** Keys of `options` the player owns. */
-  owned: ReadonlySet<string>;
+  /** By option key, the uniforms the player can enter the stage with now. */
+  mine: ReadonlyMap<string, readonly CatalogUniform[]>;
   restrictions: ReactNode;
   /** Stage unlock portraits, if any. */
   unlocks: ReactNode;
@@ -121,7 +121,7 @@ function MemberDetail({ option, member, onUniform }: { option?: WorldBossPickerC
  * One mounted instance is one draft; the parent keys it to the opened boss/range/team.
  * Pressing a character fills the highlighted slot with its newest eligible uniform, pressing it again takes it out.
  */
-export function WorldBossTeamPicker({ boss, stage, options, owned, restrictions, unlocks, teamLabel, initialMembers, initialSlot, onClose, onSave }: Props) {
+export function WorldBossTeamPicker({ boss, stage, options, mine, restrictions, unlocks, teamLabel, initialMembers, initialSlot, onClose, onSave }: Props) {
   const initialCount = initialMembers?.length ?? 0;
   const [slots, setSlots] = useState<Slot[]>(() => Array.from({ length: WORLD_BOSS_TEAM_SIZE }, (_, index) => ({ id: `slot-${index}`, member: initialMembers?.[index] ?? null })));
   /** Slot whose member the detail panel shows. */
@@ -131,7 +131,7 @@ export function WorldBossTeamPicker({ boss, stage, options, owned, restrictions,
   const [query, setQuery] = useState('');
   const [type, setType] = useState('');
   const [side, setSide] = useState('');
-  const [ownedOnly, setOwnedOnly] = useState(false);
+  const [mineOnly, setMineOnly] = useState(false);
   const [tab, setTab] = useState<'characters' | 'detail'>(() => initialSlot !== undefined && initialMembers?.[initialSlot] ? 'detail' : 'characters');
   // Focusing the search on a phone would open its keyboard over the list.
   const [touch] = useState(() => typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches);
@@ -150,10 +150,11 @@ export function WorldBossTeamPicker({ boss, stage, options, owned, restrictions,
   const shownMember = slots.find((slot) => slot.id === shownId)?.member ?? null;
 
   const matches = (option: WorldBossPickerCharacter, uniform: CatalogUniform) => (!type || (uniform.type ?? option.character.type) === type) && (!side || (uniform.side ?? option.character.side) === side);
+  const wearable = (option: WorldBossPickerCharacter) => (mineOnly ? mine.get(option.key) ?? [] : option.uniforms).filter((uniform) => matches(option, uniform));
   /** The newest uniform allowed by the stage and the pressed filters. */
-  const uniformToWear = (option: WorldBossPickerCharacter) => getLatestUniform(option.character, option.uniforms.filter((uniform) => matches(option, uniform))) ?? option.uniforms[0];
+  const uniformToWear = (option: WorldBossPickerCharacter) => getLatestUniform(option.character, wearable(option));
   const normalizedQuery = normalizeCatalogPickerKey(query);
-  const shown = options.filter((option) => (!ownedOnly || owned.has(option.key)) && option.uniforms.some((uniform) => matches(option, uniform))
+  const shown = options.filter((option) => wearable(option).length > 0
     && (!normalizedQuery || searchKeys.get(option.key)!.includes(normalizedQuery)));
   // A stage limited to one type or side needs no button for it.
   const filterGroup = (field: 'type' | 'side', values: string[]) => {
@@ -262,7 +263,7 @@ export function WorldBossTeamPicker({ boss, stage, options, owned, restrictions,
             <div className={styles.filters}>
               {filterButtons('type', filterGroup('type', combatTypes), type, setType)}
               {filterButtons('side', filterGroup('side', sides), side, setSide)}
-              <button type="button" className={styles.switch} role="switch" aria-checked={ownedOnly} onClick={() => filterBy(() => setOwnedOnly(!ownedOnly))}><i aria-hidden="true" />보유만</button>
+              <button type="button" className={styles.switch} role="switch" aria-checked={mineOnly} title={isT4WorldBoss(boss) ? '보유 유니폼 · T4' : '보유 유니폼'} onClick={() => filterBy(() => setMineOnly(!mineOnly))}><i aria-hidden="true" />나의 캐릭터</button>
             </div>
           </div>
           <div ref={listRef} className={styles.characters} data-testid="world-boss-character-scroll">

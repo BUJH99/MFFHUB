@@ -1,5 +1,6 @@
-import type { CatalogCharacter, CatalogUniform, WorldBossStageRule, WorldBossUnlock } from '@mff-data-hub/data';
+import type { CatalogCharacter, CatalogUniform, WorldBoss, WorldBossStageRule, WorldBossUnlock } from '@mff-data-hub/data';
 import { getMffAttributeIcon } from './mffAttributeIcons';
+import { isMyCharacterOwned, normalizeMyBuild, uniformOwnershipKey, type StoredMyCharacterBuild } from './myCharacterBuild';
 
 function stageBounds(range: string) {
   const match = /^\s*(\d+)(?:\s*-\s*(\d+))?\s*$/.exec(range);
@@ -112,6 +113,23 @@ export function uniformMatchesWorldBossStage(character: CatalogCharacter, unifor
     const wanted = normalizeText(label);
     return !wanted || labels.has(wanted) || (wanted === 'weaponsmaster' && labels.has('weaponmaster'));
   });
+}
+
+/** Legend+ and Mythic bosses (Black Swan through Annihilus) let only T4 characters in, on every floor. */
+export const isT4WorldBoss = (boss: Pick<WorldBoss, 'mode'>) => boss.mode !== 'Legend';
+
+/** The uniforms a character may wear into a stage; none when the boss needs a T4 the character does not have. */
+export function worldBossStageUniforms(boss: Pick<WorldBoss, 'mode'>, stage: WorldBossStageRule, character: CatalogCharacter) {
+  if (isT4WorldBoss(boss) && !character.tags.includes('Tier-4')) return [];
+  return character.uniforms.filter((uniform) => uniformMatchesWorldBossStage(character, uniform, stage));
+}
+
+/** Of those uniforms, the ones the player can enter with now: character and uniform owned, and at T4 where the boss needs it. */
+export function myWorldBossUniforms(boss: Pick<WorldBoss, 'mode'>, character: CatalogCharacter, uniforms: readonly CatalogUniform[], stored?: StoredMyCharacterBuild) {
+  if (!isMyCharacterOwned(character, stored)) return [];
+  const build = normalizeMyBuild(character, stored);
+  if (isT4WorldBoss(boss) && build.tier !== 'T4') return [];
+  return uniforms.filter((uniform) => uniform.baseCharacter || build.ownedUniforms[uniformOwnershipKey(uniform, character.uniforms.indexOf(uniform))]);
 }
 
 const worldBossKoreanNames: Record<string, string> = {

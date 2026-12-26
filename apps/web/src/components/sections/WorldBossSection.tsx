@@ -5,7 +5,7 @@ import { accountStorage, getAccountScope, isCurrentAccountScope, subscribeAccoun
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { readStoredJson } from '@/lib/browserStorage';
 import { isRecord } from '@/lib/valueGuards';
-import { isMyCharacterOwned, readStoredMyBuilds } from '@/lib/myCharacterBuild';
+import { readStoredMyBuilds } from '@/lib/myCharacterBuild';
 import { RotateCcw, Trash2 } from 'lucide-react';
 import { catalogCharacters, worldBosses, type WorldBoss, type WorldBossStageRule } from '@mff-data-hub/data';
 import {
@@ -20,7 +20,7 @@ import {
   type WorldBossStageTeam,
   type WorldBossStageTeamStore,
 } from '@/lib/worldBossTeams';
-import { findWorldBossStage, getWorldBossStageUnlocks, uniformMatchesWorldBossStage } from '@/lib/worldBossView';
+import { findWorldBossStage, getWorldBossStageUnlocks, myWorldBossUniforms, worldBossStageUniforms } from '@/lib/worldBossView';
 import { getWorldBossConquestSummary } from '@/lib/worldBossAccountStats';
 import { WorldBossAccountHeader } from '../WorldBossAccountHeader';
 import { WorldBossTeamPicker, type WorldBossPickerCharacter } from '../WorldBossTeamPicker';
@@ -50,12 +50,12 @@ function makeStageKey(bossId: string, stageRange: string) {
   return `${bossId}:${stageRange}`;
 }
 
-function getCharacterOptions(stage: WorldBossStageRule): WorldBossPickerCharacter[] {
+function getCharacterOptions(boss: WorldBoss, stage: WorldBossStageRule): WorldBossPickerCharacter[] {
   return catalogCharacters
     .map((character) => ({
       key: character.id,
       character,
-      uniforms: character.uniforms.filter((uniform) => uniformMatchesWorldBossStage(character, uniform, stage)),
+      uniforms: worldBossStageUniforms(boss, stage, character),
     }))
     .filter((option) => option.uniforms.length > 0);
 }
@@ -123,13 +123,13 @@ function readStoredProgress(): BossProgressStore {
 
 function StagePicker({ picker, onClose, onSave }: { picker: NonNullable<PickerState>; onClose: () => void; onSave: (members: WorldBossStagePick[]) => void }) {
   const { boss, stage } = picker;
-  const options = useMemo(() => getCharacterOptions(stage), [stage]);
-  const owned = useMemo(() => {
+  const options = useMemo(() => getCharacterOptions(boss, stage), [boss, stage]);
+  const mine = useMemo(() => {
     const builds = readStoredMyBuilds();
-    return new Set(options.filter(({ character }) => isMyCharacterOwned(character, builds[character.id])).map(({ key }) => key));
-  }, [options]);
-  return <WorldBossTeamPicker boss={boss} stage={stage} options={options} owned={owned} teamLabel={teamLabel(picker.teamIndex)}
-    restrictions={<StageConditions stage={stage} />}
+    return new Map(options.map(({ key, character, uniforms }) => [key, myWorldBossUniforms(boss, character, uniforms, builds[character.id])]));
+  }, [boss, options]);
+  return <WorldBossTeamPicker boss={boss} stage={stage} options={options} mine={mine} teamLabel={teamLabel(picker.teamIndex)}
+    restrictions={<StageConditions boss={boss} stage={stage} />}
     unlocks={getWorldBossStageUnlocks(boss.unlocks, stage.range).length ? <StageUnlocks boss={boss} stage={stage} /> : null}
     initialMembers={picker.team?.members} initialSlot={picker.slot} onClose={onClose} onSave={onSave} />;
 }

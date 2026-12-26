@@ -27,7 +27,7 @@
 .stage[data-cleared] .floor { color: #6b7683; }
 .floor small { margin-top: 2px; padding: 0 5px; border-radius: 4px; background: var(--mff-accent, #08694c); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; }
 .conditions { display: flex; flex-wrap: wrap; gap: 2px; }
-.conditions img { width: 20px; height: 20px; object-fit: contain; }
+.conditions img { width: 20px; height: 20px; object-fit: contain; background: none; }
 .conditions em { color: #7a8591; font-size: 12px; font-style: normal; }
 .unlocks { display: flex; justify-content: center; }
 .unlock { width: 28px; height: 28px; flex: 0 0 auto; border: 2px solid #e0443e; border-radius: 8px; object-fit: cover; background: #eef2f6; }
