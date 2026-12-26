@@ -22,7 +22,6 @@
     "@mff-data-hub/data": "file:../../packages/data",
     "@mff-data-hub/types": "file:../../packages/types",
     "@supabase/supabase-js": "^2.48.1",
-    "@tanstack/react-virtual": "3.14.19",
     "html-to-image": "1.11.13",
     "lucide-react": "^0.468.0",
     "motion": "^14.2.0",

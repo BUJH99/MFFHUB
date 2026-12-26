@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { createTierEntry, tierEntitiesToRows } from '@/lib/collabTier';
+import { createTierEntry, createTierSeed, tierEntitiesToRows } from '@/lib/collabTier';
 import { TierEntryDetails, tierShort, tierTone } from './TierEntryDetails';
 import { TierListSection } from './TierListSection';
 
@@ -30,6 +30,19 @@ describe('tier board presentation', () => {
     expect(html.indexOf('작업실</button>')).toBeLessThan(html.indexOf('aria-label="티어리스트 새로고침"'));
     expect(html.includes('티어·캐릭터 추가 및 구성 관리')).toBe(false);
     expect(html.includes('자료 보기 방식')).toBe(true);
+  });
+
+  it.each(['pve', 'pvp', 'support'] as const)('mounts every %s tier in normal flow so no row can cover the next one', (mode) => {
+    const html = renderToStaticMarkup(createElement(TierListSection, { mode }));
+    const { rows } = tierEntitiesToRows(createTierSeed(mode));
+    const visible = rows.filter((row) => mode === 'support' || row.title !== 'Support Meta');
+    for (const row of visible) expect(html, row.title).toContain(`data-tier-drop-zone="${row.tier}"`);
+    expect(html).not.toMatch(/translateY|data-index=/);
+
+    const css = readFileSync(new URL('./TierListSection.module.css', import.meta.url), 'utf8');
+    const rowRules = [...css.matchAll(/([^{}]*\.tierRow(?:\[[^\]]*\])*\s*(?:,[^{}]*)?)\{([^}]*)\}/g)].map((match) => match[2]).join(';');
+    expect(rowRules).toContain('display: grid');
+    expect(rowRules).not.toMatch(/position:\s*absolute|(?:^|[;\s])(?:max-)?height:|overflow:\s*hidden/);
   });
 
   it('offers card deletion only where the shared draft can be edited', () => {

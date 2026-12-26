@@ -38,8 +38,6 @@
 .typeHeader[data-type='Speed'] { --type-accent: #2caa90; }
 .typeHeader[data-type='Universal'] { --type-accent: #a084cd; }
 .typeHeader[data-type='all'] { --type-accent: #8199b4; justify-content: flex-start; padding-inline: 12px; }
-.virtualRows { position: relative; width: 100%; }
-.virtualRow { position: absolute; top: 0; left: 0; width: 100%; }
 .tierRow { min-width: 0; border-bottom: 2px solid var(--tier-row-line); }
 .tierHeader { position: sticky; left: 0; z-index: 4; display: grid; place-items: center; padding: 8px; border-right: 1px solid var(--tier-grid-line); background: #f3f6fa; color: #17375f; text-align: center; }
 .tierHeading { position: sticky; top: calc(var(--tier-sticky-top, 0px) + 48px); display: grid; min-width: 0; gap: 6px; justify-items: center; }

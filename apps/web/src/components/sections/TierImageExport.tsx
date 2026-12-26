@@ -9,7 +9,7 @@ import styles from './TierImageExport.module.css';
 export type TierImageEntry = { key: string; name: string; imageUrl: string };
 export type TierImageRow = { id: string; title: string; tone: string; cells: TierImageEntry[][] };
 
-/** Renders every tier row (no virtualization) into an offscreen sheet and saves it as PNG. */
+/** Renders every tier row into an offscreen sheet and saves it as PNG. */
 export function TierImageExport({ title, meta, columns, rows, fileName, disabled }: {
   title: string; meta: string; columns: string[]; rows: TierImageRow[]; fileName: string; disabled?: boolean;
 }) {

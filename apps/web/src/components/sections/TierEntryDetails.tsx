@@ -96,7 +96,7 @@ export function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor
       initialFocus: 'button',
       onEscape: onClose,
       restoreFocusPreventScroll: true,
-      // A virtualized row can remount while the details are open; fall back to its fresh trigger.
+      // A card can remount in another tier while the details are open; fall back to its fresh trigger.
       fallbackFocus: () => document.querySelector<HTMLButtonElement>(`[data-tier-entry-key="${window.CSS.escape(entry.key)}"] button[aria-haspopup="dialog"]`),
     });
   }, [entry.key, inline, onClose]);
