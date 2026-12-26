@@ -2,7 +2,7 @@
 
 import Image from '@/components/ui/MffImage';
 import { createPortal } from 'react-dom';
-import { Crown, Layers3, Medal, MessageSquarePlus, RotateCcw, X } from 'lucide-react';
+import { Crown, Layers3, Medal, MessageSquarePlus, RotateCcw, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { catalogCharacters, getLatestUniform, thanosvibsAttributeIconUrl, type TierListCombatType, type TierListMode } from '@mff-data-hub/data';
 import { CardSelect, type CardSelectOption } from '@/components/ui/CardSelect';
@@ -30,7 +30,7 @@ export function tierFilterIcon({ value, label }: CardSelectOption) {
 
 export type TierCharacterChoice = CardSelectOption & { appearanceId: string; gearId: TierGearId; type: TierListCombatType };
 
-export function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor, readOnly, inline, comparison, onRequest, onClose, onGear, onUniform, onTier, onCharacter, onReset }: {
+export function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor, readOnly, inline, comparison, onRequest, onClose, onGear, onUniform, onTier, onCharacter, onReset, onDelete }: {
   entry: EditableTierEntry;
   mode: TierListMode;
   gearId: TierGearId;
@@ -46,6 +46,8 @@ export function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor
   onTier: (key: string, tier: string) => void;
   onCharacter: (key: string, choice: TierCharacterChoice) => void;
   onReset?: () => void;
+  /** Removes the card from the shared draft; the changed list can bring it back until release. */
+  onDelete?: () => void;
   readOnly: boolean;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -162,6 +164,7 @@ export function TierEntryDetails({ entry, mode, gearId, tiers, gearByKey, anchor
                 </button>
               </div>
             </div>
+            {onDelete ? <button type="button" className={styles.detailDelete} onClick={onDelete} title="발행 전 · 바뀐 캐릭터에서 되돌리기 가능"><Trash2 size={15} aria-hidden="true" />티어표에서 삭제</button> : null}
           </section>}
           {onRequest ? <button type="button" className={styles.tierRequestButton} onClick={onRequest}><MessageSquarePlus size={16} aria-hidden="true" />티어 변경 요청</button> : null}
         </div>

@@ -104,6 +104,8 @@
 .detailReset { display: grid; width: 32px; height: 32px; flex: none; place-items: center; border: 1px solid #d9e3df; border-radius: 6px; color: #51645f; }
 .detailReset:hover:not(:disabled) { border-color: #9abcb0; background: #edf6f1; color: #16634d; }
 .detailReset:disabled { color: #84928e; opacity: .74; }
+.detailDelete { display: flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; width: 100%; height: 36px; margin-top: 8px; border: 1px solid #f0c9cf; border-radius: 6px; background: #fff; color: #b4233a; font-size: 13px; font-weight: 750; cursor: pointer; }
+.detailDelete:hover { border-color: #b4233a; background: #fdf1f3; }
 .workspace button:focus-visible, .boardScroll:focus-visible, .details button:focus-visible { outline: 2px solid #194a98; outline-offset: 2px; }
 @keyframes detailIn { from { opacity: 0; } to { opacity: 1; } }
 

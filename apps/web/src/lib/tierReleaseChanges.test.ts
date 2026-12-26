@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { overlayContentChanges, stageContentChanges } from './collaboration';
+import { tierEntityChanges } from './collabTier';
 import type { ContentEntity, ContentProposal } from './collaborationTypes';
 import { appliedTierRequests, tierReleaseChanges } from './tierReleaseChanges';
 
@@ -13,6 +15,14 @@ describe('tier release changes', () => {
     expect([...tierReleaseChanges(before, after)].map(([key, change]) => [key, change.kind])).toEqual([
       ['up', 'up'], ['down', 'down'], ['removed', 'removed'], ['new', 'new'],
     ]);
+  });
+
+  it('lists a deleted card as removed and restores it with nothing left to save', () => {
+    const deletion = tierEntityChanges(before, before.map((item) => item.id === 'removed' ? { ...item, deleted: true } : item));
+    expect(deletion).toEqual([{ id: 'removed', expectedVersion: 1, payload: null }]);
+    const draft = overlayContentChanges(before, deletion);
+    expect([...tierReleaseChanges(before, draft)]).toEqual([['removed', { kind: 'removed', from: 'S', to: undefined }]]);
+    expect(stageContentChanges(before, deletion, tierEntityChanges(draft, before))).toEqual([]);
   });
 
   it('only identifies accepted requests fully reflected in the release within its review window', () => {

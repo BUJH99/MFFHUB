@@ -594,13 +594,11 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
   const hasNewPublishedVersion = personal && editorState.entities && editorState.baseReleaseId !== workspace.document?.publishedReleaseId;
   const modeLabel = mode === 'support' ? 'Support' : mode.toUpperCase();
   const nextVersion = (currentRelease?.version ?? workspace.release?.version ?? 0) + 1;
+  const removeEntry = (id: string) => commitEntities(sourceEntities.map((entity) => entity.id === id ? { ...entity, deleted: true } : entity));
   const undoDraftChange = (id: string) => {
     const previous = published.find((entity) => entity.id === id && !entity.deleted);
     const current = sourceEntities.find((entity) => entity.id === id);
-    if (!previous) {
-      commitEntities(sourceEntities.map((entity) => entity.id === id ? { ...entity, deleted: true } : entity));
-      return;
-    }
+    if (!previous) { removeEntry(id); return; }
     const groupId = String(previous.payload.tierId);
     const restored = { ...previous, version: current?.version ?? previous.version };
     const withEntry = current ? sourceEntities.map((entity) => entity.id === id ? restored : entity) : [...sourceEntities, restored];
@@ -626,7 +624,8 @@ function TierListWorkspace({ mode, onModeChange, activeModeButton, view: userVie
     comparison={selectedEntry.catalogId ? otherRanks?.get(selectedEntry.catalogId) : undefined}
     onRequest={inlineDetails && workspace.mode === 'published' && workspace.hasPublished && getAccountScope().userId && !workspace.offline ? () => setRequestEntry(selectedEntry) : undefined}
     onClose={handleCloseDetails} onGear={handleSelectGear} onUniform={handleSelectUniform} onTier={handleSelectTier} onCharacter={replaceCharacter}
-    onReset={resetDetailEntity ? () => commitEntities(sourceEntities.map((entity) => entity.id === resetDetailEntity.id ? resetDetailEntity : entity)) : undefined} />;
+    onReset={resetDetailEntity ? () => commitEntities(sourceEntities.map((entity) => entity.id === resetDetailEntity.id ? resetDetailEntity : entity)) : undefined}
+    onDelete={workspace.mode === 'draft' && !readOnly ? () => { removeEntry(selectedEntry.key); handleCloseDetails(); } : undefined} />;
 
   return (
     <section className={styles.workspace} aria-label={`${modeLabel} 티어리스트`} data-testid={`tier-workspace-${mode}`}>

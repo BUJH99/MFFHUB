@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { tierShort, tierTone } from './TierEntryDetails';
+import { createTierEntry, tierEntitiesToRows } from '@/lib/collabTier';
+import { TierEntryDetails, tierShort, tierTone } from './TierEntryDetails';
 import { TierListSection } from './TierListSection';
 
 describe('tier board presentation', () => {
@@ -29,6 +30,21 @@ describe('tier board presentation', () => {
     expect(html.indexOf('작업실</button>')).toBeLessThan(html.indexOf('aria-label="티어리스트 새로고침"'));
     expect(html.includes('티어·캐릭터 추가 및 구성 관리')).toBe(false);
     expect(html.includes('자료 보기 방식')).toBe(true);
+  });
+
+  it('offers card deletion only where the shared draft can be edited', () => {
+    const { rows } = tierEntitiesToRows([
+      { id: 's', version: 1, deleted: false, payload: { type: 'tier-group', title: 'S-Tier', position: 1024 } },
+      createTierEntry('hulk', 'hulk9', 's', 1024, 'pvp', 'hulk-entry'),
+    ]);
+    const noop = () => undefined;
+    const html = (readOnly: boolean, onDelete?: () => void) => renderToStaticMarkup(createElement(TierEntryDetails, {
+      entry: rows[0].entries[0], mode: 'pvp', gearId: 'authority', tiers: rows, gearByKey: {}, anchor: { left: 0, top: 0 }, inline: true, readOnly,
+      onClose: noop, onGear: noop, onUniform: noop, onTier: noop, onCharacter: noop, onDelete,
+    }));
+    expect(html(false, noop)).toContain('티어표에서 삭제</button>');
+    expect(html(false)).not.toContain('티어표에서 삭제');
+    expect(html(true, noop)).not.toContain('티어표에서 삭제');
   });
 
   it('gives every PVP letter tier its own color', () => {
