@@ -1,7 +1,5 @@
 .board { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-.bar p { margin: 0; color: var(--acc-muted); font-size: .8125rem; font-weight: 600; word-break: keep-all; }
-.bar p b { color: #c23a30; font-weight: 800; }
+.bar { display: flex; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 /* Borderless white tiles with large soft corners; a finished set differs only by its accent figures. */

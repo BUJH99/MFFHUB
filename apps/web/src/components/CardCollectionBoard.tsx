@@ -19,7 +19,6 @@ export function CardCollectionBoard({ summary, picked, onOwned }: { summary: Car
   return <section className={styles.board} aria-label="카드 컬렉션">
     <div className={styles.bar}>
       <Segment label="컬렉션 보기" value={filter.key} onChange={choose} options={[['all', `전체 ${total}`], ['open', `미완성 ${total - summary.completed}`], ['done', `완성 ${summary.completed}`]]} />
-      <p><b>신화 등급</b> 획득 카드만 등록 · 표지 클릭 → 보유 전환</p>
     </div>
     {rows.length ? <ul className={styles.grid}>{rows.map((row) => <li key={row.id} className={styles.set} data-complete={row.complete || undefined}
       data-dim={(picked && picked !== row.stat) || undefined} data-testid={`card-collection-${row.id}`}>

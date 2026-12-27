@@ -35,8 +35,8 @@ const feeds = (stat: string | null | undefined, picked: string | null) => Boolea
 
 type Summary = ReturnType<typeof summarizeComicCardSlots>;
 
-function StatStrip({ summary, totals, bonus, collection, picked, onPick, onApplied }: {
-  summary: Summary; totals: StatBlock; bonus: StatBlock; collection: { completed: number; total: number; applied: boolean };
+function StatStrip({ summary, totals, bonus, applied, picked, onPick, onApplied }: {
+  summary: Summary; totals: StatBlock; bonus: StatBlock; applied: boolean;
   picked: string | null; onPick: (key: string | null) => void; onApplied: (applied: boolean) => void;
 }) {
   const procs = summary.calculatedCards.flatMap(({ slot, card }) => card ? cardOptionSlots.flatMap((group) => {
@@ -54,8 +54,8 @@ function StatStrip({ summary, totals, bonus, collection, picked, onPick, onAppli
       return <li key={key}><button type="button" title={full} aria-label={full} disabled={!value} aria-pressed={picked === key} onClick={() => toggle(key)}><small>{short}</small><b>{value ? formatStatValue(key, value).replace(/^\+/, '') : '–'}</b>{extra ? <em>({formatNumber(extra)})</em> : null}</button></li>;
     })}</ul></div>)}
     {procs.length ? <div data-procs="" style={{ '--tone': '#8a5a00' } as CSSProperties}><h3>발동</h3><ul>{procs.map((proc) => <li key={proc.key}><button type="button" title={proc.card} aria-pressed={picked === proc.key} onClick={() => toggle(proc.key)}><small>{proc.label}</small><b>{proc.value}</b><small>{proc.when}</small></button></li>)}</ul></div> : null}
-    <div data-collection="" style={{ '--tone': '#5b3fb0' } as CSSProperties}><h3>컬렉션</h3><p>완성 {collection.completed}/{collection.total}<span> · 괄호 = 컬렉션 몫 (%)</span></p>
-      <button type="button" role="switch" aria-checked={collection.applied} onClick={() => onApplied(!collection.applied)}><i aria-hidden="true" />컬렉션 효과 적용</button></div>
+    <div data-collection="" style={{ '--tone': '#5b3fb0' } as CSSProperties}><h3>컬렉션</h3>
+      <button type="button" role="switch" aria-checked={applied} onClick={() => onApplied(!applied)}><i aria-hidden="true" />컬렉션 효과 적용</button></div>
   </section>;
 }
 
@@ -123,7 +123,7 @@ export function ComicCardPage({ slots, summary, swordPierce, activeSet, onSet, o
           primary: { label: '달성도', value: `${collected.percent}%`, testId: 'card-collection-percent' },
           secondary: [{ label: '완성 컬렉션', value: collected.completed, suffix: `/ ${collected.rows.length}`, testId: 'card-collection-completed' }, { label: '신화 카드', value: collected.ownedCards, suffix: `/ ${collected.cardCount}`, testId: 'card-collection-owned' }],
         })} />
-      <StatStrip summary={summary} totals={totals} bonus={bonus} collection={{ completed: collected.completed, total: collected.rows.length, applied: collection.applied }} picked={picked} onPick={setPicked} onApplied={onApplied} />
+      <StatStrip summary={summary} totals={totals} bonus={bonus} applied={collection.applied} picked={picked} onPick={setPicked} onApplied={onApplied} />
     </div>
     {view === 'collection' ? <CardCollectionBoard summary={collected} picked={picked} onOwned={onOwned} /> : <Rack label="장착 카드" picked={open} onPick={setOpen} items={summary.calculatedCards.map((row, index) => {
       const image = row.card?.localImageUrl ?? row.card?.sourceImageUrl;
