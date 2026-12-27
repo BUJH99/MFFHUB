@@ -1,6 +1,6 @@
 'use client';
 
-import { Ban, Search, X } from 'lucide-react';
+import { Ban, Search, TrendingDown, X } from 'lucide-react';
 import { useState } from 'react';
 import Image from '@/components/ui/MffImage';
 import { normalizeCatalogPickerKey, type CatalogCharacterPickerOption } from '@/lib/catalogCharacterPicker';
@@ -18,6 +18,8 @@ type Props = {
   onAdd: (option: CatalogCharacterPickerOption) => void;
   /** Given when the mode can ban whole traits (type, species, gender, side, ability); adds the 속성 tab. */
   onAddTrait?: (icon: MffAttributeIcon) => void;
+  /** Otherworld: the listed heroes fight with 5% of their stats instead of being banned. */
+  debuff?: boolean;
   onRemove: (id: string) => void;
   onClear: () => void;
   onClose: () => void;
@@ -27,7 +29,7 @@ const restrictionOf = (option: CatalogCharacterPickerOption, restrictions: reado
   restrictions.find((item) => !isPvpTraitRestrictionId(item.id) && isPvpOptionRestricted(option, new Set([item.id, ...(item.catalogId ? [item.catalogId] : [])])));
 
 /** Several restrictions in one go: press to add, press again to lift. */
-export function PvpRestrictionDialog({ options, restrictions, onAdd, onAddTrait, onRemove, onClear, onClose }: Props) {
+export function PvpRestrictionDialog({ options, restrictions, onAdd, onAddTrait, debuff = false, onRemove, onClear, onClose }: Props) {
   // Focusing the search on a phone would open its keyboard over the list.
   const [touch] = useState(() => typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches);
   const dialogRef = useModalDialog({ initialFocus: '[data-initial-focus]', restoreFocusPreventScroll: true });
@@ -54,9 +56,9 @@ export function PvpRestrictionDialog({ options, restrictions, onAdd, onAddTrait,
     else if (shown[0]) toggle(shown[0]);
   };
   const searchLabel = traits ? '속성 검색' : '캐릭터 · 유니폼 검색';
-  return <dialog ref={dialogRef} className={styles.dialog} data-testid="pvp-restriction-dialog" aria-labelledby="pvp-restriction-title"
+  return <dialog ref={dialogRef} className={styles.dialog} data-debuff={debuff || undefined} data-testid="pvp-restriction-dialog" aria-labelledby="pvp-restriction-title"
     onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <header><h2 id="pvp-restriction-title"><Ban size={18} aria-hidden="true" />{onAddTrait ? '제한 조건' : '제한 캐릭터'}</h2><button type="button" aria-label="닫기" data-initial-focus={touch ? '' : undefined} onClick={onClose}><X size={19} aria-hidden="true" /></button></header>
+    <header><h2 id="pvp-restriction-title">{debuff ? <TrendingDown size={18} aria-hidden="true" /> : <Ban size={18} aria-hidden="true" />}{debuff ? '5% 디버프 캐릭터' : onAddTrait ? '제한 조건' : '제한 캐릭터'}{debuff ? <small>비브라늄–챌린저 · 공격력·방어력·HP 5%만 적용</small> : null}</h2><button type="button" aria-label="닫기" data-initial-focus={touch ? '' : undefined} onClick={onClose}><X size={19} aria-hidden="true" /></button></header>
     {onAddTrait ? <nav className={styles.tabs} aria-label="제한 종류">
       {([['characters', '캐릭터', restrictions.length - traitCount], ['traits', '속성', traitCount]] as const).map(([value, label, count]) => <button key={value} type="button" aria-current={tab === value || undefined}
         onClick={() => { setTab(value); setQuery(''); }}>{label}{count ? <em>{count}</em> : null}</button>)}
@@ -71,7 +73,7 @@ export function PvpRestrictionDialog({ options, restrictions, onAdd, onAddTrait,
       {shown.map((option) => {
         const restricted = Boolean(restrictionOf(option, restrictions));
         return <button key={option.key} type="button" aria-pressed={restricted} aria-label={option.displayName} title={option.displayName} onClick={() => toggle(option)}>
-          <span><Image src={option.imageUrl ?? option.catalogCharacter.imageUrl} data-fallback={initialsAvatarUrl(option.displayName, avatarTones.green)} alt="" width={52} height={52} loading="lazy" unoptimized onError={portraitFallback} />{restricted ? <i aria-hidden="true"><Ban size={13} strokeWidth={2.8} /></i> : null}</span>
+          <span><Image src={option.imageUrl ?? option.catalogCharacter.imageUrl} data-fallback={initialsAvatarUrl(option.displayName, avatarTones.green)} alt="" width={52} height={52} loading="lazy" unoptimized onError={portraitFallback} />{restricted ? <i aria-hidden="true">{debuff ? '5%' : <Ban size={13} strokeWidth={2.8} />}</i> : null}</span>
           <b>{option.displayName}</b>
         </button>;
       })}

@@ -17,10 +17,14 @@ import { getPvpTeamEffects } from '@/lib/pvpTeamEffects';
 import { hasPvpMember, isSamePvpTeam } from '@/lib/pvpTeamDraft';
 import type { PvpCtpControl } from '@/lib/usePvpCtp';
 import { useSlotIds } from '@/lib/useSlotIds';
+import { sumTeamBattleCost } from '@/lib/teamBattleCost';
 import type { TeamEffectGroup } from '@/lib/worldBossTeamEffects';
+import { PvpCostField, PvpCostTotal, type PvpCostControl } from './PvpCost';
 import { ctpLabel, noCtp, PvpCtpPicker } from './PvpCtpPicker';
 import styles from './PvpDeckBoard.module.css';
 
+/** Spoken and shown wherever a 5% hero appears. */
+export const pvpDebuffTitle = '5% 디버프 · 공격력·방어력·HP 5%만 적용';
 export type PvpMemberMark = { tone: 'good' | 'bad' | 'mixed'; title: string };
 const markIcons = { good: ArrowUp, bad: ArrowDown, mixed: ArrowDownUp };
 const markLabels = { good: '전장 효과 유리', bad: '전장 효과 불리', mixed: '전장 효과 유리·불리' };
@@ -32,6 +36,8 @@ export type PvpBoardTeam = {
   label: ReactNode;
   slots: readonly PvpDeckSlot[];
   restrictedIds: ReadonlySet<string>;
+  /** Otherworld: members that fight with 5% of their stats but may still be fielded. */
+  debuffedIds?: ReadonlySet<string>;
   /** How a battlefield effect treats a member, shown on the face. */
   markFor?: (member: PvpDeckMember | null) => PvpMemberMark | null;
   /** The row the current league uses. */
@@ -50,6 +56,8 @@ type Props = {
   teams: readonly PvpBoardTeam[];
   options: readonly CatalogCharacterPickerOption[];
   ctp: PvpCtpControl;
+  /** Team Battle Arena: each member's cost and the team total against the limit. */
+  cost?: PvpCostControl;
   /** `large` gives each member a bigger face and the uniform name. */
   size: 'compact' | 'large';
   /** Slot 1 leads the team. */
@@ -81,7 +89,7 @@ function EffectGroups({ groups, lead }: { groups: TeamEffectGroup[]; lead?: bool
 
 function MemberCell({ id, team, slot, place, board }: { id: string; team: PvpBoardTeam; slot: PvpDeckSlot; /** Slot number the drag preview puts this member in. */ place: number; board: Props }) {
   const { member } = slot;
-  const { ctp, options, size, leader } = board;
+  const { ctp, options, size, leader, cost } = board;
   const { setNodeRef, listeners, attributes, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id, data: { kind: 'slot', team: team.key }, disabled: { draggable: !member, droppable: false }, animateLayoutChanges,
   });
@@ -90,28 +98,31 @@ function MemberCell({ id, team, slot, place, board }: { id: string; team: PvpBoa
   const value = ctp.valueFor(member);
   const bare = value === null || ctpBaseValueFor(value) === noCtp;
   const restricted = isPvpMemberRestricted(member, team.restrictedIds, option);
+  const debuffed = Boolean(team.debuffedIds && isPvpMemberRestricted(member, team.debuffedIds, option));
   const differs = Boolean(member && team.compareWith && !hasPvpMember(team.compareWith, member));
   const mark = team.markFor?.(member);
   const MarkIcon = mark && markIcons[mark.tone];
   const open = () => board.onOpen(team, slot);
   return <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} {...(member ? listeners : {})} className={styles.member}
-    data-slot-key={slot.slotKey} data-empty={!member || undefined} data-restricted={restricted || undefined} data-fresh={differs || undefined} data-dragging={isDragging || undefined}>
+    data-slot-key={slot.slotKey} data-empty={!member || undefined} data-restricted={restricted || undefined} data-debuffed={debuffed || undefined} data-fresh={differs || undefined} data-dragging={isDragging || undefined}>
     <span className={styles.face}>
       <button {...(member ? { ref: setActivatorNodeRef, ...attributes, 'aria-roledescription': '이동 핸들' } : {})} type="button" className={styles.portrait} aria-haspopup="dialog" onClick={open}
-        aria-label={`${team.name} ${board.slotNames?.[slot.slotIndex] ?? `${slot.slotIndex + 1}번`} · ${member ? `${member.name} 편집` : '빈 슬롯 편성'}${restricted ? ' · 제한 캐릭터' : ''}${differs ? ' · Lineup과 다름' : ''}${mark ? ` · ${markLabels[mark.tone]}` : ''}`}
-        title={member ? [member.name, member.uniformName, restricted ? '제한' : ''].filter(Boolean).join(' · ') : '캐릭터 선택'}>
+        aria-label={`${team.name} ${board.slotNames?.[slot.slotIndex] ?? `${slot.slotIndex + 1}번`} · ${member ? `${member.name} 편집` : '빈 슬롯 편성'}${restricted ? ' · 제한 캐릭터' : ''}${debuffed ? ' · 5% 디버프' : ''}${differs ? ' · Lineup과 다름' : ''}${mark ? ` · ${markLabels[mark.tone]}` : ''}`}
+        title={member ? [member.name, member.uniformName, restricted ? '제한' : '', debuffed ? '5% 디버프' : ''].filter(Boolean).join(' · ') : '캐릭터 선택'}>
         {member ? <Image key={member.uniformImageUrl ?? member.portraitUrl} src={member.uniformImageUrl ?? member.portraitUrl} data-fallback={option?.imageUrl ?? member.portraitUrl} alt="" width={96} height={96} unoptimized draggable={false} onError={portraitFallback} /> : <Plus size={20} aria-hidden="true" />}
       </button>
       {member && leader && place === 0 ? <i className={styles.crown} title="리더"><Crown size={11} strokeWidth={2.6} aria-hidden="true" /></i> : null}
       {mark && MarkIcon ? <i className={styles.fieldMark} data-tone={mark.tone} title={mark.title}><MarkIcon size={13} strokeWidth={3} aria-hidden="true" /></i> : null}
       {type ? <Image className={styles.type} src={type.src} alt={type.label} title={type.label} width={20} height={20} unoptimized draggable={false} /> : null}
       {restricted ? <i className={styles.ban} title="제한 캐릭터"><Ban size={13} strokeWidth={2.8} aria-hidden="true" /></i> : null}
+      {debuffed ? <i className={styles.debuff} title={pvpDebuffTitle}>5%</i> : null}
       {member && value !== null ? <button type="button" className={styles.ctp} data-bare={bare || undefined} aria-expanded={ctp.openKey === slot.slotKey}
         aria-label={`${member.name} CTP 변경 · ${ctpLabel(value)}`} title={ctpLabel(value)} onClick={() => ctp.toggle(slot.slotKey)}>
         {bare ? <Plus size={11} strokeWidth={3} aria-hidden="true" /> : <Image src={ctpOptionForValue(value).iconSrc} alt="" width={19} height={19} unoptimized draggable={false} />}
       </button> : null}
     </span>
-    <button type="button" className={styles.name} tabIndex={-1} aria-hidden="true" onClick={open}><b>{member?.name ?? '빈 슬롯'}</b>{size === 'large' && member?.uniformName ? <small>{member.uniformName}</small> : null}</button>
+    <span className={styles.info}><button type="button" className={styles.name} tabIndex={-1} aria-hidden="true" onClick={open}><b>{member?.name ?? '빈 슬롯'}</b>{size === 'large' && member?.uniformName ? <small>{member.uniformName}</small> : null}</button>
+      {member && cost ? <PvpCostField member={member} cost={cost} /> : null}</span>
   </li>;
 }
 
@@ -134,7 +145,7 @@ function TeamRow({ team, shown, slotIds, idOf, placeOf, board }: {
   /** Every slot of the board, so a swap across rows moves both ends. */
   slotIds: string[]; idOf: (slotKey: string) => string; placeOf: (id: string) => number; board: Props;
 }) {
-  const { ctp, options, leader = false, onReorder, onStrongest, onOpenBest } = board;
+  const { ctp, cost, options, leader = false, onReorder, onStrongest, onOpenBest } = board;
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({ id: team.key, data: { kind: 'row', team: team.key }, disabled: !onReorder, animateLayoutChanges });
   const effects = getPvpTeamEffects(options, shown.map((slot) => slot.member), leader);
   const picking = team.slots.find((slot) => slot.member && ctp.openKey === slot.slotKey);
@@ -144,7 +155,7 @@ function TeamRow({ team, shown, slotIds, idOf, placeOf, board }: {
     data-dragging={isDragging || undefined} data-current={team.current || undefined} data-grid={team.best && !team.bestSide ? 'best' : 'wide'}>
     <div className={styles.team}>
       {onReorder ? <button type="button" ref={setActivatorNodeRef} {...attributes} {...listeners} aria-roledescription="이동 핸들" className={styles.grip} aria-label={`${team.name} 순서 이동`} title="끌어서 순서 변경"><GripVertical size={16} aria-hidden="true" /></button> : null}
-      {team.label}
+      {cost ? <span className={styles.teamInfo}>{team.label}{shown.some((slot) => slot.member) ? <PvpCostTotal sum={sumTeamBattleCost(shown.map((slot) => slot.member), cost.valueFor)} /> : null}</span> : team.label}
       {onStrongest ? <button type="button" className={styles.mark} aria-pressed={team.strongest} aria-label={`${team.name} 가장 강한 팀`} title="가장 강한 팀" onClick={() => onStrongest(team.key)}><Bookmark size={15} fill={team.strongest ? 'currentColor' : 'none'} aria-hidden="true" /></button> : null}
     </div>
     <ol className={styles.members} data-n={team.slots.length} style={{ '--n': team.slots.length } as CSSProperties}>

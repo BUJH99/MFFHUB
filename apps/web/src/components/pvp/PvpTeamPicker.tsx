@@ -20,7 +20,10 @@ import { createPvpTeamDraft, findPvpTeamDraftSlot, getPvpTeamDraftChanges, place
 import { newestUniformsFirst } from '@/lib/uniformRelease';
 import { useModalDialog } from '@/lib/useModalDialog';
 import { useSlotIds } from '@/lib/useSlotIds';
+import { findTeamBattleCostOverflow, formatTeamBattleCost, sumTeamBattleCost, teamBattleCostLimit } from '@/lib/teamBattleCost';
 import type { TeamEffectGroup } from '@/lib/worldBossTeamEffects';
+import { PvpCostField, PvpCostTotal, type PvpCostControl } from './PvpCost';
+import { pvpDebuffTitle } from './PvpDeckBoard';
 import styles from './PvpTeamPicker.module.css';
 
 export type PvpPickerTeam = { key: string; /** e.g. `2팀`. */ label: string; slots: readonly PvpDeckSlot[] };
@@ -31,6 +34,8 @@ export type PvpPickerScope = {
   iconUrl?: string;
   teams: readonly PvpPickerTeam[];
   restrictedIds: ReadonlySet<string>;
+  /** Selectable, but marked: they fight with 5% of their stats. */
+  debuffedIds?: ReadonlySet<string>;
   /** `board`: a character appears once across all teams of the scope (Team Battle Arena); `team`: once per team. */
   unique: 'board' | 'team';
 };
@@ -46,6 +51,8 @@ type Props = {
   options: readonly CatalogCharacterPickerOption[];
   /** Keys of `options` the player owns. */
   owned: ReadonlySet<string>;
+  /** Team Battle Arena: a team may not go over the cost limit. */
+  cost?: PvpCostControl;
   /** Slot 1 leads the team and its leader skill applies. */
   leader: boolean;
   /** Keep a saved appearance that is missing from the catalog selectable. */
@@ -63,17 +70,20 @@ function PlaceBadge({ place, leader }: { place: number; leader: boolean }) {
   return <i className={shared.place} data-lead={lead || undefined} aria-hidden="true">{lead ? <Crown size={12} strokeWidth={2.6} /> : place + 1}</i>;
 }
 
-function SlotCard({ id, member, fallbackUrl, name, place, leader, picked, target, restricted, onPress, onRemove }: {
-  id: string; member: PvpDeckMember | null; fallbackUrl?: string; name?: string; place: number; leader: boolean; picked: boolean; target: boolean; restricted: boolean; onPress: () => void; onRemove: () => void;
+const DebuffBadge = () => <i className={styles.debuff} title={pvpDebuffTitle}>5%</i>;
+
+function SlotCard({ id, member, fallbackUrl, name, place, leader, picked, target, restricted, debuffed, cost, onPress, onRemove }: {
+  id: string; member: PvpDeckMember | null; fallbackUrl?: string; name?: string; place: number; leader: boolean; picked: boolean; target: boolean; restricted: boolean; debuffed: boolean; cost?: number; onPress: () => void; onRemove: () => void;
 }) {
   const { nodeProps, handleProps } = useSwapItem(id, Boolean(member));
   return <div {...nodeProps} className={shared.slot} data-filled={member ? true : undefined} data-target={target || undefined} data-picked={picked || undefined} data-bad={restricted || undefined}>
-    <button {...handleProps} type="button" className={shared.slotButton} aria-pressed={picked} aria-label={`${place + 1}번 ${member?.name ?? '빈 슬롯'}${restricted ? ' · 제한 캐릭터' : ''}`}
+    <button {...handleProps} type="button" className={shared.slotButton} aria-pressed={picked} aria-label={`${place + 1}번 ${member?.name ?? '빈 슬롯'}${restricted ? ' · 제한 캐릭터' : ''}${debuffed ? ' · 5% 디버프' : ''}`}
       title={member ? [member.name, member.uniformName].filter(Boolean).join(' · ') : undefined} onClick={onPress}>
       {name ? <small className={styles.slotName}>{name}</small> : null}
       <span className={shared.face}>
         {member ? <Image key={member.uniformImageUrl ?? member.portraitUrl} src={member.uniformImageUrl ?? member.portraitUrl} data-fallback={fallbackUrl ?? member.portraitUrl} alt="" width={68} height={68} unoptimized draggable={false} onError={portraitFallback} /> : <Plus size={20} aria-hidden="true" />}
         <PlaceBadge place={place} leader={leader} />
+        {debuffed ? <DebuffBadge /> : cost ? <i className={styles.cost} title="코스트">{cost}</i> : null}
       </span>
       <b>{member?.name ?? (leader && place === 0 ? '리더' : name ? '비어 있음' : `${place + 1}번`)}</b>
     </button>
@@ -81,16 +91,17 @@ function SlotCard({ id, member, fallbackUrl, name, place, leader, picked, target
   </div>;
 }
 
-const CharacterTile = memo(function CharacterTile({ option, place, leader, other, onPick }: {
-  option: CatalogCharacterPickerOption; place?: number; leader: boolean; /** Team on the same board that already has this character. */ other?: string; onPick: (option: CatalogCharacterPickerOption) => void;
+const CharacterTile = memo(function CharacterTile({ option, place, leader, other, debuffed, cost, over, onPick }: {
+  option: CatalogCharacterPickerOption; place?: number; leader: boolean; /** Team on the same board that already has this character. */ other?: string; debuffed?: boolean; cost?: number; /** Picking it would overspend the team. */ over?: boolean; onPick: (option: CatalogCharacterPickerOption) => void;
 }) {
   const icon = getMffAttributeIcon(option.catalogCharacter.type, 'type');
   const status = place !== undefined ? `${place + 1}번 편성됨` : other ? `${other}과 맞교환` : '';
-  const title = status ? `${option.displayName} · ${status}` : option.displayName;
-  return <button type="button" className={`${shared.character}${other ? ` ${styles.otherTile}` : ''}`} data-character-id={option.catalogCharacter.id} aria-pressed={place !== undefined} aria-label={title} title={title} onClick={() => onPick(option)}>
+  const title = [option.displayName, status, debuffed ? '5% 디버프' : '', cost ? `코스트 ${cost}${over ? ' · 초과' : ''}` : ''].filter(Boolean).join(' · ');
+  return <button type="button" className={`${shared.character}${other ? ` ${styles.otherTile}` : ''}${over ? ` ${styles.over}` : ''}`} data-character-id={option.catalogCharacter.id} aria-disabled={over || undefined} aria-pressed={place !== undefined} aria-label={title} title={title} onClick={() => onPick(option)}>
     <span className={shared.face}>
       <Image src={option.imageUrl ?? option.catalogCharacter.imageUrl} data-fallback={initialsAvatarUrl(option.displayName, avatarTones.green)} alt="" width={54} height={54} loading="lazy" unoptimized onError={portraitFallback} />
       {place !== undefined ? <PlaceBadge place={place} leader={leader} /> : other ? <i className={styles.other}>{other}</i> : null}
+      {debuffed ? <DebuffBadge /> : cost ? <i className={styles.cost}>{cost}</i> : null}
       {icon ? <Image className={shared.type} src={icon.src} alt="" width={18} height={18} unoptimized /> : null}
     </span>
     <b>{option.displayName}</b>
@@ -109,7 +120,7 @@ function TeamEffectRows({ groups }: { groups: TeamEffectGroup[] }) {
  * One mounted instance is one draft across every team the mode lets you switch to; the parent keys it to the opened slot.
  * Pressing a character fills the highlighted slot, pressing it again takes it out, and a character from another team trades places.
  */
-export function PvpTeamPicker({ title, slotNames, scopes, initialScope, initialTeam, initialSlotKey, options, owned, leader, includeSavedUniform = true, onClose, onSave }: Props) {
+export function PvpTeamPicker({ title, slotNames, scopes, initialScope, initialTeam, initialSlotKey, options, owned, cost, leader, includeSavedUniform = true, onClose, onSave }: Props) {
   const [original] = useState<PvpTeamDraft>(() => createPvpTeamDraft(scopes.flatMap((scope) => scope.teams.flatMap((team) => team.slots))));
   const [draft, setDraft] = useState<PvpTeamDraft>(original);
   const [scopeKey, setScopeKey] = useState(initialScope);
@@ -131,7 +142,7 @@ export function PvpTeamPicker({ title, slotNames, scopes, initialScope, initialT
   const listRef = useRef<HTMLDivElement>(null);
 
   const scope = scopes.find((item) => item.key === scopeKey) ?? scopes[0];
-  const { restrictedIds } = scope;
+  const { restrictedIds, debuffedIds } = scope;
   const team = scope.teams.find((item) => item.key === teamKey) ?? scope.teams[0];
   const keys = team.slots.map((slot) => slot.slotKey);
   const boardKeys = scope.unique === 'board' ? scope.teams.flatMap((item) => item.slots.map((slot) => slot.slotKey)) : keys;
@@ -146,6 +157,17 @@ export function PvpTeamPicker({ title, slotNames, scopes, initialScope, initialT
   const skills = uniformSkills(shownUniform);
 
   const changes = getPvpTeamDraftChanges(original, draft);
+  const costTeams = cost ? scopes.flatMap((item) => item.teams.map((entry) => ({ ...entry, label: scopes.length > 1 ? `${item.label} ${entry.label}` : entry.label }))) : [];
+  const overflowText = (before: PvpTeamDraft, next: PvpTeamDraft) => {
+    const overflow = cost && findTeamBattleCostOverflow(costTeams, before, next, cost.valueFor);
+    return overflow ? `${overflow.team.label} 코스트 초과 · ${formatTeamBattleCost(overflow.sum)}` : '';
+  };
+  // A cost typed after placing a member can still overspend the team.
+  const overLimit = overflowText(original, draft);
+  const teamCost = cost && sumTeamBattleCost(keys.map((key) => draft[key] ?? null), cost.valueFor);
+  /** What the highlighted slot may cost at most; never less than its present member. */
+  const replaced = cost?.valueFor(draft[targetKey] ?? null) ?? 0;
+  const spare = teamCost ? Math.max(replaced, teamBattleCostLimit - teamCost.total + replaced) : 0;
   const isChanged = (item: PvpPickerTeam) => item.slots.some((slot) => slot.slotKey in changes);
 
   const pick = (option: CatalogCharacterPickerOption) => {
@@ -159,7 +181,13 @@ export function PvpTeamPicker({ title, slotNames, scopes, initialScope, initialT
     // Taking someone from another team hands that team the member who leaves this slot.
     const appearances = uniformsFor(option, null);
     const member = at ? draft[at]! : deckMemberFromSelection(option, appearances.find((uniform) => !isPvpUniformRestricted(option, uniform, restrictedIds)) ?? appearances[0]);
-    setDraft(placePvpTeamDraftMember(draft, targetKey, member, at));
+    const next = placePvpTeamDraftMember(draft, targetKey, member, at);
+    const overspent = overflowText(draft, next);
+    if (overspent) {
+      setError(overspent);
+      return;
+    }
+    setDraft(next);
     setShownKey(targetKey);
     setAimedKey(null);
     if (query) {
@@ -235,8 +263,10 @@ export function PvpTeamPicker({ title, slotNames, scopes, initialScope, initialT
             const option = findPvpMemberOption(options, member);
             return <SlotCard key={slotIds.idOf(key)} id={slotIds.idOf(key)} member={member} fallbackUrl={option?.imageUrl} name={slotNames?.[placeOf(key)]} place={placeOf(key)} leader={leader}
               picked={Boolean(member) && key === shownKey} target={key === targetKey && (!member || key === aimedKey)} restricted={isPvpMemberRestricted(member, restrictedIds, option)}
+              debuffed={Boolean(debuffedIds && isPvpMemberRestricted(member, debuffedIds, option))} cost={cost?.valueFor(member)}
               onPress={() => press(key)} onRemove={() => { setDraft({ ...draft, [key]: null }); setAimedKey(key); setTab('characters'); }} />;
           })}
+          {teamCost ? <p className={styles.costLine}><PvpCostTotal sum={teamCost} label /></p> : null}
         </section>
 
         <div className={shared.tabs} role="group" aria-label="편집 화면">
@@ -248,6 +278,7 @@ export function PvpTeamPicker({ title, slotNames, scopes, initialScope, initialT
           {shown && shownOption ? <div className={shared.card}>
             <div className={shared.identity}>
               <h3>{shown.name}</h3>
+              {cost ? <span className={styles.costField}>코스트<PvpCostField member={shown} cost={cost} /></span> : null}
               {traits ? <>
                 <span className={shared.basics}>{traits.basics.flatMap((group) => group.icons).map((icon) => <Image key={icon.src} src={icon.src} alt={icon.label} title={icon.label} width={17} height={17} unoptimized />)}</span>
                 <AbilityTraits icons={traits.abilities} className={shared.abilities} />
@@ -295,7 +326,8 @@ export function PvpTeamPicker({ title, slotNames, scopes, initialScope, initialT
             {list.map((option) => {
               const at = findPvpTeamDraftSlot(draft, boardKeys, option);
               const mine = at !== undefined && keys.includes(at);
-              return <CharacterTile key={option.key} option={option} leader={leader} place={mine ? placeOf(at) : undefined}
+              const price = cost?.forCharacter(option.catalogCharacter.id);
+              return <CharacterTile key={option.key} option={option} leader={leader} debuffed={debuffedIds && isPvpOptionRestricted(option, debuffedIds)} cost={price} over={!mine && price !== undefined && price > spare} place={mine ? placeOf(at) : undefined}
                 other={at && !mine ? scope.teams.find((item) => item.slots.some((slot) => slot.slotKey === at))?.label : undefined} onPick={pickCharacter} />;
             })}
             {!list.length ? <p className={shared.hint}>{normalizedQuery ? '검색 결과 없음' : '조건에 맞는 캐릭터 없음'}</p> : null}
@@ -303,9 +335,9 @@ export function PvpTeamPicker({ title, slotNames, scopes, initialScope, initialT
         </section>
 
         <footer className={shared.footer}>
-          {error ? <p className={styles.error} role="alert">{error}</p> : null}
+          {error || overLimit ? <p className={styles.error} role="alert">{error || overLimit}</p> : null}
           <button type="button" className={shared.cancel} onClick={onClose}>취소</button>
-          <button type="button" className={shared.save} disabled={!Object.keys(changes).length} onClick={save}>저장</button>
+          <button type="button" className={shared.save} disabled={!Object.keys(changes).length || Boolean(overLimit)} onClick={save}>저장</button>
         </footer>
       </div>;
     }}</SwapList>

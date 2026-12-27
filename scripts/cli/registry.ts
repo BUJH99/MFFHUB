@@ -39,7 +39,7 @@ export const TEST_ALIASES: Record<string, string[]> = {
     "apps/web/src/lib/pvp",
     "apps/web/src/lib/otherworld",
     "apps/web/src/lib/timelineDeck.test.ts",
-    "apps/web/src/lib/teamBattleDeck.test.ts",
+    "apps/web/src/lib/teamBattle",
     "apps/web/src/lib/useModalDialog.test.ts",
     "apps/web/src/lib/imageFallback.test.ts",
   ],

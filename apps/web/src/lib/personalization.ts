@@ -22,6 +22,7 @@ export const personalDataKeys: PersonalDataKey[] = [
   { storageKey: 'mff-data-hub:pvp-deck-customizations:v1', contentKey: 'pvp.decks', label: 'PVP 덱' },
   { storageKey: 'mff-data-hub:otherworld-settings:v1', contentKey: 'pvp.otherworld_settings', label: '아더월드 점수·리그' },
   { storageKey: 'mff-data-hub:otherworld-effects:v1', contentKey: 'pvp.otherworld_effects', label: '아더월드 전장 효과' },
+  { storageKey: 'mff-data-hub:team-battle-costs:v1', contentKey: 'pvp.team_battle_costs', label: '팀 배틀 아레나 코스트' },
   { storageKey: 'mff-data-hub:pvp-restrictions:v1', contentKey: 'pvp.restrictions', label: 'PVP 제한' },
   { storageKey: 'mff-data-hub:team-battle-workspace:v1', contentKey: 'pvp.team_battle_workspace', label: '팀배아 팀 설정' },
   { storageKey: timelineTierStorageKey, contentKey: 'pvp.timeline_tier', label: '타임라인 티어' },

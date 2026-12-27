@@ -136,6 +136,7 @@ const storageLabels: Record<string, string> = {
   'mff-data-hub:timeline-tier:v1': '타임라인 티어',
   'mff-data-hub:otherworld-settings:v1': '아더월드 설정',
   'mff-data-hub:otherworld-effects:v1': '아더월드 전장 효과',
+  'mff-data-hub:team-battle-costs:v1': '팀 배틀 아레나 코스트',
   'mff-data-hub:character-rotation-drafts:v1': '로테이션 초안',
   'mff-data-hub:sidebar-account-profile:v1': '계정 프로필',
   [lastSectionStorageKey]: '마지막 화면',

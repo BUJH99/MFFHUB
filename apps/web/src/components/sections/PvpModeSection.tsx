@@ -103,7 +103,7 @@ export function PvpModeSection({ content, onSelectCharacter, onNavigate }: Props
           return next;
         }, 'Lineup 초기화됨')} />}
     {restricting ? <PvpRestrictionDialog options={pvpCatalogOptions} restrictions={restrictions} onAdd={(option) => addRestriction(restrictionFromSelection(content, option))}
-      onAddTrait={content === 'Team Battle Arena' ? (icon) => addRestriction(pvpTraitRestriction(icon)) : undefined}
+      onAddTrait={content === 'Team Battle Arena' ? (icon) => addRestriction(pvpTraitRestriction(icon)) : undefined} debuff={content === 'Otherworld'}
       onRemove={removeRestriction} onClear={clearRestrictions} onClose={() => setRestricting(false)} /> : null}
     {toast ? <div className={styles.toast} role="status" data-error={toast.undo ? undefined : true}>
       {toast.undo ? <Check size={15} aria-hidden="true" /> : <CircleAlert size={15} aria-hidden="true" />}<span>{toast.text}</span>

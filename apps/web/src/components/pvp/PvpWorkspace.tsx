@@ -12,6 +12,7 @@ import { findPvpMemberOption, getPvpRestrictionPortrait, isPvpMemberRestricted }
 import { findPvpTrait } from '@/lib/pvpTraitRestrictions';
 import { pvpTierIconUrl, pvpTiers, type PvpTierId } from '@/lib/pvpTiers';
 import type { PvpScoreContent } from '@/lib/scoreDisplay';
+import { pvpDebuffTitle } from './PvpDeckBoard';
 import styles from './PvpWorkspace.module.css';
 
 const modeIcons = { 'Team Battle Arena': Swords, Otherworld: Orbit, 'Timeline Battle': Hourglass };
@@ -42,7 +43,9 @@ export function PvpHeader({ mode, detail, tier, ready = true, onTierChange, scor
 } & Pick<PvpArenaProps, 'restrictions' | 'options' | 'onEditRestrictions' | 'onRemoveRestriction'>) {
   const Icon = modeIcons[mode];
   // Team Battle seasons also ban whole traits such as a side or an ability.
-  const restrictLabel = mode === 'Team Battle Arena' ? '제한 조건' : '제한 캐릭터';
+  // Otherworld lists no bans: its heroes stay usable but fight with 5% of their stats.
+  const debuff = mode === 'Otherworld';
+  const restrictLabel = mode === 'Team Battle Arena' ? '제한 조건' : debuff ? '5% 디버프' : '제한 캐릭터';
   return <header className={styles.head}>
     <h1><i aria-hidden="true"><Icon size={22} /></i><span>{mode}{detail}</span></h1>
     <dl>
@@ -51,7 +54,7 @@ export function PvpHeader({ mode, detail, tier, ready = true, onTierChange, scor
         if (next) onTierChange(next.id);
       }} /></dd></div>
       {score ? <div><dt>점수</dt><dd>{score}</dd></div> : null}
-      <div className={styles.restrict}><dt>{restrictLabel}</dt><dd>
+      <div className={styles.restrict} data-debuff={debuff || undefined}><dt title={debuff ? pvpDebuffTitle : undefined}>{restrictLabel}</dt><dd>
         {restrictions.map((restriction) => {
           const trait = findPvpTrait(restriction.id);
           const portrait = trait ? { imageUrl: trait.src, fallbackUrl: undefined } : getPvpRestrictionPortrait(restriction, options);
@@ -60,7 +63,7 @@ export function PvpHeader({ mode, detail, tier, ready = true, onTierChange, scor
           const title = `${restriction.name}${used ? ' · 편성 중' : ''}`;
           return <span key={restriction.id} data-used={used || undefined} data-trait={trait ? '' : undefined} title={title}>
             {portrait.imageUrl ? <Image src={portrait.imageUrl} data-fallback={portrait.fallbackUrl} alt={title} width={36} height={36} unoptimized onError={portraitFallback} /> : <em>{restriction.name.slice(0, 2)}</em>}
-            <button type="button" aria-label={`${restriction.name} 제한 해제`} onClick={() => onRemoveRestriction(restriction.id)}><X size={10} strokeWidth={3} aria-hidden="true" /></button>
+            <button type="button" aria-label={`${restriction.name} ${debuff ? '5% 디버프' : '제한'} 해제`} onClick={() => onRemoveRestriction(restriction.id)}><X size={10} strokeWidth={3} aria-hidden="true" /></button>
           </span>;
         })}
         <button type="button" className={styles.addBan} aria-label={`${restrictLabel} 추가`} title={`${restrictLabel} 추가`} aria-haspopup="dialog" onClick={onEditRestrictions}><Plus size={16} aria-hidden="true" /></button>

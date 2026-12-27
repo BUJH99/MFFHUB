@@ -86,6 +86,15 @@ describe('PvP restriction dialog', () => {
     expect(dialog.onAdd).not.toHaveBeenCalled();
   });
 
+  it('names Otherworld heroes as debuffed, not banned', () => {
+    const title = (dialog: ReturnType<typeof open>) => textContent(dialog.render().find((entry) => entry.type === 'h2'));
+    expect(title(open())).toBe('제한 캐릭터');
+    hooks.cells = [];
+    const dialog = open({ debuff: true });
+    expect(title(dialog)).toContain('5% 디버프 캐릭터');
+    expect(textContent(dialog.button('로키'))).toContain('5%');
+  });
+
   it('reports a rejected save', () => {
     const dialog = open({ onAdd: () => { throw new Error('storage full'); } });
     dialog.press('슈리');

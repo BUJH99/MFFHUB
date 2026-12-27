@@ -4,9 +4,13 @@ import { ArchiveRestore, RotateCcw, Save } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { accountStorage, subscribeAccountData } from '@/lib/accountStorage';
 import { getTeamBattleRows, moveTeamBattleRow, normalizeTeamBattlePreferences, teamBattlePreferenceKey, type TeamBattlePreferences, type TeamBattleRow } from '@/lib/teamBattleDeck';
+import { teamBattleCostStore } from '@/lib/accountEditorStores';
+import { findTeamBattleCostOverflow, formatTeamBattleCost, setTeamBattleCost, teamBattleCostKey } from '@/lib/teamBattleCost';
+import { useStoredEditor } from '@/lib/useStoredEditor';
 import { copyPvpTeam, isSamePvpTeam } from '@/lib/pvpTeamDraft';
 import { useOwnedPvpOptions } from '@/lib/useOwnedPvpOptions';
 import { usePvpCtp } from '@/lib/usePvpCtp';
+import type { PvpCostControl } from './PvpCost';
 import { PvpDeckBoard, type PvpBoardTeam } from './PvpDeckBoard';
 import { PvpScoreField } from './PvpScoreField';
 import { PvpTeamPicker, type PvpPickerScope } from './PvpTeamPicker';
@@ -42,6 +46,13 @@ export function TeamBattleArena({ rows, bestRows, options, restrictions, restric
   const [error, setError] = useState('');
   const ctp = usePvpCtp(options);
   const owned = useOwnedPvpOptions(options);
+  const [costs, updateCosts] = useStoredEditor(teamBattleCostStore);
+  const [costError, setCostError] = useState('');
+  const cost: PvpCostControl = {
+    valueFor: (member) => member ? costs[teamBattleCostKey(member, options)] : undefined,
+    forCharacter: (catalogId) => costs[catalogId],
+    set: (member, text) => { setCostError(''); updateCosts((current) => setTeamBattleCost(current, teamBattleCostKey(member, options), text)); },
+  };
 
   useEffect(() => {
     const sync = () => {
@@ -72,9 +83,16 @@ export function TeamBattleArena({ rows, bestRows, options, restrictions, restric
     const best = bestRows.find((team) => team.rowKey === key);
     return lineup && best ? [{ key, name: `${index + 1}팀`, lineup: lineup.members, best: best.members }] : [];
   });
+  /** Every write goes through the cost limit: a swap or a copied BEST can overspend a team too. */
+  const saveMembers: typeof onSaveMembers = (changes, notice) => {
+    const teamsNow = pairs.flatMap(({ name, lineup, best }) => [{ name, slots: lineup }, { name: `BEST ${name}`, slots: best }]);
+    const overflow = findTeamBattleCostOverflow(teamsNow, {}, changes, cost.valueFor);
+    setCostError(overflow ? `${overflow.team.name} 코스트 초과 · ${formatTeamBattleCost(overflow.sum)} → 변경 안 함` : '');
+    return overflow ? false : onSaveMembers(changes, notice);
+  };
   const same = pairs.every(({ lineup, best }) => isSamePvpTeam(lineup, best));
   const copyAll = (from: 'lineup' | 'best', to: 'lineup' | 'best', notice: string) =>
-    onSaveMembers(Object.assign({}, ...pairs.map((pair) => copyPvpTeam(pair[from], pair[to]))), notice);
+    saveMembers(Object.assign({}, ...pairs.map((pair) => copyPvpTeam(pair[from], pair[to]))), notice);
   const boardTeams: PvpBoardTeam[] = pairs.map(({ key, name, lineup, best }) => ({
     key, name, slots: lineup, best, restrictedIds, strongest: key === preferences.strongestTeam,
     label: <TeamName position={name} name={preferences.names[key]} onRename={(next) => rename(key, next)} />,
@@ -88,21 +106,21 @@ export function TeamBattleArena({ rows, bestRows, options, restrictions, restric
     <PvpHeader mode="Team Battle Arena" tier={preferences.tier} onTierChange={(tier) => updatePreferences({ tier })}
       score={<PvpScoreField score={preferences.score} onChange={(score) => updatePreferences({ score })} />}
       restrictions={restrictions} options={options} fielded={teams.flatMap((team) => team.members)} onEditRestrictions={onEditRestrictions} onRemoveRestriction={onRemoveRestriction} />
-    {error ? <p className={styles.error} role="alert">{error}</p> : null}
+    {error || costError ? <p className={styles.error} role="alert">{error || costError}</p> : null}
     <div className={styles.board}>
       <header><h2>Lineup</h2><span>
         <button type="button" disabled={same} onClick={() => copyAll('best', 'lineup', 'BEST 불러옴')}><ArchiveRestore size={15} aria-hidden="true" />BEST 불러오기</button>
         <button type="button" disabled={same} onClick={() => copyAll('lineup', 'best', 'BEST 저장됨')}><Save size={15} aria-hidden="true" />BEST로 저장</button>
         <PvpIconButton label="Lineup 초기화" onClick={onResetDeck}><RotateCcw size={15} aria-hidden="true" /></PvpIconButton>
       </span></header>
-      <PvpDeckBoard label="Lineup" teams={boardTeams} options={options} ctp={ctp} size="compact" leader swap="board"
-        onSwap={(from, to) => onSaveMembers({ [from.slotKey]: to.member, [to.slotKey]: from.member })}
+      <PvpDeckBoard label="Lineup" teams={boardTeams} options={options} ctp={ctp} cost={cost} size="compact" leader swap="board"
+        onSwap={(from, to) => saveMembers({ [from.slotKey]: to.member, [to.slotKey]: from.member })}
         onReorder={(source, target) => updatePreferences({ order: moveTeamBattleRow(preferencesRef.current.order, source, target) })}
         onStrongest={(strongestTeam) => updatePreferences({ strongestTeam })}
         onOpen={(team, slot) => setPicker({ board: 'lineup', teamKey: team.key, slotKey: slot.slotKey })}
         onOpenBest={(team, slot) => setPicker({ board: 'best', teamKey: team.key, slotKey: slot.slotKey })} />
     </div>
     {picker ? <PvpTeamPicker key={picker.slotKey} title="Team Battle Arena" scopes={scopes} initialScope={picker.board} initialTeam={picker.teamKey} initialSlotKey={picker.slotKey}
-      options={options} owned={owned} leader onSave={(changes) => onSaveMembers(changes)} onClose={() => setPicker(null)} /> : null}
+      options={options} owned={owned} cost={cost} leader onSave={(changes) => saveMembers(changes)} onClose={() => setPicker(null)} /> : null}
   </section>;
 }

@@ -32,6 +32,9 @@
 .restrict em { display: grid; place-items: center; color: #3f4b59; font-size: 11px; font-style: normal; font-weight: 700; }
 .restrict span[data-used] img { box-shadow: 0 0 0 2px #e0443e; filter: none; opacity: 1; }
 .restrict span[data-trait] img { padding: 6px; background: #fdecec; object-fit: contain; filter: none; opacity: 1; }
+.restrict[data-debuff] img { filter: saturate(.35) brightness(.82); opacity: 1; }
+.restrict[data-debuff] span::after { position: absolute; bottom: -4px; left: 50%; padding: 0 4px; border-radius: 5px; background: #d56a0c; box-shadow: 0 0 0 1.5px #fff; color: #fff; content: '5%'; font-size: 10px; font-weight: 800; line-height: 14px; transform: translateX(-50%); }
+.restrict[data-debuff] span[data-used] img { box-shadow: 0 0 0 2px #e07b1a; filter: none; }
 .restrict span button { position: absolute; top: -5px; right: -5px; display: grid; width: 17px; height: 17px; place-items: center; border-radius: 50%; background: #3f4b59; box-shadow: 0 0 0 1.5px #fff; color: #fff; opacity: 0; }
 .restrict span:is(:hover, :focus-within) button { opacity: 1; }
 @media (hover: none) { .restrict span button { opacity: 1; } }

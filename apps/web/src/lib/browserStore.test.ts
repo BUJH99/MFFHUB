@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createBrowserStore } from './browserStore';
-import { comicCardSecondStore, comicCardStore, otherworldEffectStore, shieldArchiveStore, teamUpStore, xSwordStore } from './accountEditorStores';
+import { comicCardSecondStore, comicCardStore, otherworldEffectStore, shieldArchiveStore, teamBattleCostStore, teamUpStore, xSwordStore } from './accountEditorStores';
 import { activeCardSetStorageKey, readActiveCardSet, writeActiveCardSet } from './cardSets';
 import { getScopedTransportKey } from './accountStorage';
 
@@ -121,6 +121,7 @@ describe('account editor browser transport', () => {
     [teamUpStore, 'team-up-editor', 'mff_team_up_editor_v1', 'teamUps', ''],
     [shieldArchiveStore, 'shield-archive', null, 'shieldArchive', ''],
     [otherworldEffectStore, 'otherworld-effects', null, 'otherworldEffects', ''],
+    [teamBattleCostStore, 'team-battle-costs', null, 'teamBattleCosts', ''],
   ] as const)('keeps the existing %s editor contracts and restores its normalized values', (editor, key, cookieKey, hashKey, suffix) => {
     expect(editor.storageKey).toBe(`mff-data-hub:${key}:v1${suffix}`);
     expect(editor.cookieKey).toBe(cookieKey);

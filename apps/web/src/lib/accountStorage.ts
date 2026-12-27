@@ -21,6 +21,7 @@ const fallbackTransports: ReadonlyArray<readonly [storageKey: string, cookieKey:
   ['mff-data-hub:ctp-inventory:v1', 'mff_ctp_inventory_v1', 'ctp'],
   ['mff-data-hub:shield-archive:v1', null, 'shieldArchive'],
   ['mff-data-hub:otherworld-effects:v1', null, 'otherworldEffects'],
+  ['mff-data-hub:team-battle-costs:v1', null, 'teamBattleCosts'],
 ];
 let scope: AccountScope = { userId: null, generation: 0 };
 const scopeListeners = new Set<() => void>();

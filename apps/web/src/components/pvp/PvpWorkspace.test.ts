@@ -36,6 +36,9 @@ describe('PvP boards', () => {
     expect(teams).toHaveLength(5);
     for (const [index, row] of teams.entries()) {
       expect(row.match(/data-slot-key="[^"]+"/g)).toEqual([0, 1, 2].map((slot) => `data-slot-key="Team Battle Arena:${index}:${slot}"`));
+      // No cost is invented: every field starts empty and the total says so.
+      expect(row.match(/aria-label="[^"]+ 코스트"[^>]*value=""/g)).toHaveLength(rows[index].members.filter((slot) => slot.member).length);
+      if (rows[index].members.some((slot) => slot.member)) expect(row).toContain('0+/100');
       expect(row).toContain(`aria-label="${index + 1}팀 순서 이동"`);
       expect(row).toContain(`aria-label="${index + 1}팀 가장 강한 팀"`);
       expect(row.match(/title="리더"/g)).toHaveLength(1);
@@ -93,6 +96,19 @@ describe('PvP boards', () => {
     expect(copied).toContain('Lineup과 동일');
     expect(button(copied, 'BEST로 저장')).toContain('disabled=""');
     expect(button(copied, 'BEST 비우기')).not.toContain('disabled=""');
+  });
+
+  it('marks Otherworld 5% heroes in the Vibranium deck only and never as banned', () => {
+    const rows = rowsOf('Otherworld');
+    const hero = rows[1].members[0].member!, id = hero.catalogId ?? hero.id;
+    const html = renderToStaticMarkup(createElement(OtherworldArena, { ...shared, rows, bestRows: getOtherworldBestRows(rows, {}), onResetRow: vi.fn(), onClearBest: vi.fn(),
+      restrictions: [{ id, catalogId: id, name: hero.name, kind: 'custom-5pct' } as never], restrictedIds: new Set([id]) }));
+    const [low, high] = boardRows(html);
+    expect(low).not.toContain('5% 디버프');
+    expect(high).toContain(`${hero.name} 편집 · 5% 디버프`);
+    expect(html).toContain('aria-label="5% 디버프 추가"');
+    expect(html).toContain(`aria-label="${hero.name} 5% 디버프 해제"`);
+    expect(html).not.toContain('제한 캐릭터');
   });
 
   it('outlines a restricted character that is fielded', () => {

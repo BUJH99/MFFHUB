@@ -111,6 +111,33 @@ describe('PvP team picker', () => {
     expect(picker.onSave).toHaveBeenCalledExactlyOnceWith({ 'L0:1': member(villain, 1) });
   });
 
+  it('keeps 5% heroes selectable and marks them', () => {
+    const picker = openPicker({ scopes: boardScopes(new Set()).map((scope) => ({ ...scope, debuffedIds: new Set([gorr.catalogCharacter.id, hela.catalogCharacter.id]) })) });
+    expect(picker.slots()[0]).toBe('고르 · 5% 디버프');
+    picker.press('2번 빈 슬롯', '헬라 · 5% 디버프', '저장');
+    expect(picker.onSave).toHaveBeenCalledExactlyOnceWith({ 'L0:1': member(hela) });
+  });
+
+  it('refuses a character that would overspend the team, and a trade that overspends the other one', () => {
+    const costs: Record<string, number> = { [gorr.catalogCharacter.id]: 45, [loki.catalogCharacter.id]: 35, [shuri.catalogCharacter.id]: 25, [thanos.catalogCharacter.id]: 20 };
+    const cost = { valueFor: (entry: ReturnType<typeof member> | null) => entry ? costs[entry.catalogId!] : undefined, forCharacter: (id: string) => costs[id], set: vi.fn() };
+    const picker = openPicker({ cost });
+    picker.press('2번 빈 슬롯');
+    expect(picker.button('슈리 · 코스트 25 · 초과').props['aria-disabled']).toBe(true);
+    picker.press('슈리 · 코스트 25 · 초과');
+    expect(textContent(picker.alert())).toBe('Lineup 1팀 코스트 초과 · 105/100');
+    expect(picker.slots()[1]).toBe('빈 슬롯');
+    // 45 + 20 + 35 is exactly the limit.
+    picker.press('타노스 · 2팀과 맞교환 · 코스트 20');
+    expect(picker.slots()).toEqual(['고르', '타노스', '로키']);
+    expect(picker.button('저장').props.disabled).toBe(false);
+    // Correcting a cost afterwards can still break the limit, so saving waits.
+    costs[thanos.catalogCharacter.id] = 30;
+    picker.press('1번 고르');
+    expect(picker.button('저장').props.disabled).toBe(true);
+    expect(textContent(picker.alert())).toBe('Lineup 1팀 코스트 초과 · 110/100');
+  });
+
   it('keeps placements in a draft and saves only the changed slots once', () => {
     const picker = openPicker();
     picker.press('2번 빈 슬롯', '슈리');

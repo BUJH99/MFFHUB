@@ -1,0 +1,12 @@
+.field { display: inline-flex; width: 58px; height: 24px; align-items: center; gap: 4px; padding: 0 7px; border: 1px solid #dbe1e6; border-radius: 7px; background: #fff; color: #16835a; cursor: text; }
+.field:hover { border-color: #b9d6cb; }
+.field:focus-within { border-color: var(--mff-accent); box-shadow: 0 0 0 1px var(--mff-accent); }
+.field svg, .total svg { flex: none; }
+.field input { width: 100%; min-width: 0; padding: 0; outline: none; background: none; color: #14191f; font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.field input::placeholder { color: #7a8591; font-weight: 600; opacity: 1; }
+.field[data-empty] { border-style: dashed; border-color: #bcc6cf; color: #a0a9b4; }
+.total { display: inline-flex; align-items: center; gap: 4px; color: #16835a; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.total > span { color: #5f6b78; font-weight: 700; }
+.total small { margin-left: 4px; color: #7a8591; font-size: 11.5px; font-weight: 600; }
+.total[data-over] { color: #c93631; }
+@media (hover: none) { .field { width: 66px; height: 30px; } .field input { font-size: 16px; } }

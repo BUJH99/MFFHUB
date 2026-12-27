@@ -37,8 +37,8 @@ export function OtherworldArena({ rows, bestRows, options, restrictions, restric
   const owned = useOwnedPvpOptions(options);
   const activeRow = otherworldLeagues.find((item) => item.id === settings.league)?.rowIndex ?? 1;
   const decks = rows.slice(0, 2);
-  // Restrictions apply only to the Vibranium–Challenger deck.
-  const restrictedFor = (rowIndex: number) => rowIndex === 1 ? restrictedIds : noRestrictions;
+  // The 5% debuff applies only from Vibranium up. Nobody is banned: a debuffed hero can still be fielded.
+  const debuffedFor = (rowIndex: number) => rowIndex === 1 ? restrictedIds : noRestrictions;
 
   const teams: PvpBoardTeam[] = decks.map((row, rowIndex) => {
     const name = otherworldDeckGroupLabels[rowIndex];
@@ -47,7 +47,7 @@ export function OtherworldArena({ rows, bestRows, options, restrictions, restric
     const same = isSamePvpTeam(row.members, best);
     const bestEmpty = !best.some((slot) => slot.member);
     return {
-      key: row.rowKey, name, slots: row.members, restrictedIds: restrictedFor(rowIndex), current: rowIndex === activeRow, markFor: (member) => getOtherworldEffectMark(effects, member, options),
+      key: row.rowKey, name, slots: row.members, restrictedIds: noRestrictions, debuffedIds: debuffedFor(rowIndex), current: rowIndex === activeRow, markFor: (member) => getOtherworldEffectMark(effects, member, options),
       label: <span className={styles.league}><Image src={leagueIcon(rowIndex)} alt="" width={32} height={32} unoptimized /><span><b>{name}</b>{rowIndex === activeRow ? <small>현재 리그</small> : null}</span></span>,
       side: <>
         <PvpIconButton label={`${otherworldDeckGroupLabels[rowIndex ? 0 : 1]} 덱 가져오기`} disabled={!other || isSamePvpTeam(row.members, other.members)}
@@ -64,7 +64,7 @@ export function OtherworldArena({ rows, bestRows, options, restrictions, restric
   });
   // One picker session edits the opened board (Lineup or BEST) and switches between its two leagues.
   const scopes: PvpPickerScope[] = (picker?.board === 'best' ? bestRows : decks).map((row, rowIndex) => ({
-    key: row.rowKey, label: `${picker?.board === 'best' ? 'BEST ' : ''}${otherworldDeckGroupLabels[rowIndex]}`, iconUrl: leagueIcon(rowIndex), unique: 'team', restrictedIds: restrictedFor(rowIndex),
+    key: row.rowKey, label: `${picker?.board === 'best' ? 'BEST ' : ''}${otherworldDeckGroupLabels[rowIndex]}`, iconUrl: leagueIcon(rowIndex), unique: 'team', restrictedIds: noRestrictions, debuffedIds: debuffedFor(rowIndex),
     teams: [{ key: row.rowKey, label: otherworldDeckGroupLabels[rowIndex], slots: row.members }],
   }));
 

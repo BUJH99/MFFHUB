@@ -40,3 +40,10 @@
 .error { margin: 0 auto 0 0; align-self: center; color: #b42318; font-size: 13px; font-weight: 600; }
 .bannedUniform { cursor: not-allowed; }
 .bannedUniform img { box-shadow: 0 0 0 2px #e0443e; filter: grayscale(1); opacity: .45; }
+.debuff, .cost { position: absolute; bottom: -5px; left: -6px; height: 18px; padding: 0 5px; border-radius: 6px; background: #d56a0c; box-shadow: 0 0 0 2px #fff; color: #fff; font-size: 11px; font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 18px; }
+.cost { background: #16835a; }
+.over { cursor: not-allowed; }
+.over img:first-child { filter: grayscale(1); opacity: .4; }
+.over .cost { background: #c93631; }
+.costLine { display: flex; grid-column: 1 / -1; justify-content: center; margin: 0; }
+.costField { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: #5f6b78; font-size: 12px; font-weight: 700; }
