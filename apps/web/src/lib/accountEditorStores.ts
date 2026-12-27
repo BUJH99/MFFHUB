@@ -1,4 +1,5 @@
 import { createBrowserStore } from './browserStore';
+import { createDefaultCardCollection, normalizeCardCollection } from './cardCollection';
 import { createDefaultCardSlots, normalizeCardSlots } from './comicCardEditor';
 import { createDefaultXSwordSlots, normalizeXSwordSlots } from './xSwordEditor';
 import { normalizeOtherworldEffects, type OtherworldEffect } from './otherworldEffects';
@@ -22,6 +23,15 @@ export const comicCardSecondStore = createBrowserStore({
   hashKey: 'cards2',
   createDefault: createDefaultCardSlots,
   normalize: normalizeCardSlots,
+});
+
+/** Card ownership at Mythic rank, shared by both card sets. */
+export const cardCollectionStore = createBrowserStore({
+  storageKey: 'mff-data-hub:card-collection:v1',
+  cookieKey: null,
+  hashKey: 'cardCollection',
+  createDefault: createDefaultCardCollection,
+  normalize: normalizeCardCollection,
 });
 
 export const xSwordStore = createBrowserStore({

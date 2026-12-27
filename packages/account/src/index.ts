@@ -18,6 +18,8 @@ export {
 
 export { xSwordElements, equippedXSwords, getXSwordElement, getElementLevels, getSwordStats } from './xSwords';
 
+export { cardCollections, type CardCollection } from './cardCollections';
+
 export { comicCardDatabase, equippedComicCards, getComicCard } from './cards';
 
 export { round1, statLabel } from './stats';

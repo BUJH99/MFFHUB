@@ -11,7 +11,8 @@ import { updateTeamUpCollectionLevel, updateTeamUpOption, updateTeamUpOptionLeve
 import { useCallback, useEffect, useState } from 'react';
 import { type AccountStatKey, type TeamUpOptionId } from '@mff-data-hub/account';
 import { readActiveCardSet, writeActiveCardSet, type CardSetIndex } from './cardSets';
-import { comicCardSecondStore, comicCardStore, teamUpStore, xSwordStore } from './accountEditorStores';
+import { setCardsOwned } from './cardCollection';
+import { cardCollectionStore, comicCardSecondStore, comicCardStore, teamUpStore, xSwordStore } from './accountEditorStores';
 import { useStoredEditor } from './useStoredEditor';
 
 export function useComicCardSlots() {
@@ -52,6 +53,13 @@ export function useComicCardSlots() {
   }, [updateSlots]);
 
   return { activeSet, selectSet, slots, assignCard, updateCardSlot, updateCardOption, updateCraft };
+}
+
+export function useCardCollection() {
+  const [collection, update] = useStoredEditor(cardCollectionStore);
+  const setOwned = useCallback((cardIds: readonly string[], owned: boolean) => update((current) => setCardsOwned(current, cardIds, owned)), [update]);
+  const setApplied = useCallback((applied: boolean) => update((current) => ({ ...current, applied })), [update]);
+  return { collection, setOwned, setApplied };
 }
 
 export function useXSwordSlots() {

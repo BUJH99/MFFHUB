@@ -76,7 +76,7 @@ async function main() {
     cardType: card.type,
     fixedStats: card.fixedStats,
     optionStats: card.optionalStats,
-    imageUrl: card.sourceImageUrl,
+    imageUrl: card.sourceImageUrl || undefined,
     localImageUrl: card.localImageUrl,
     sourceUrl: card.sourceUrl,
   }));

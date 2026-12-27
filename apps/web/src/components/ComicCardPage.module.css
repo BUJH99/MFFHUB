@@ -16,6 +16,21 @@
 .strip > [data-procs]:nth-child(n) ul { display: flex; flex-wrap: wrap; gap: 0 12px; }
 .strip [data-procs] button[aria-pressed='false'] b + small { color: #8a5a00; font-weight: 600; }
 
+/* The share of a total that comes from the card collection. */
+.strip em { margin-left: -2px; color: #4f7d12; font-size: .75rem; font-style: normal; font-weight: 750; font-variant-numeric: tabular-nums; }
+.strip button[aria-pressed='true'] em { color: #fff; }
+/* The extra figures need a full-width row per group until the page is very wide. */
+.strip[data-bonus] { grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 1560px) { .strip[data-bonus] { grid-template-columns: minmax(0, 7.4fr) minmax(0, 6fr); } }
+.strip > [data-collection] { grid-column: 1 / -1; flex-wrap: wrap; }
+.strip [data-collection] p { margin: 0 auto 0 6px; color: var(--acc-muted); font-size: .75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.strip [data-collection] button { width: auto; align-items: center; gap: 7px; color: var(--acc-text); font-size: .78125rem; font-weight: 700; }
+.strip [data-collection] button i { position: relative; width: 30px; height: 18px; flex: none; border-radius: 9px; background: #c3cbd3; transition: background .15s; }
+.strip [data-collection] button i::after { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; content: ''; transition: translate .15s; }
+.strip [data-collection] button[aria-checked='true'] i { background: var(--acc-accent); }
+.strip [data-collection] button[aria-checked='true'] i::after { translate: 12px; }
+.views { display: grid; justify-items: end; gap: 6px; }
+
 .card { display: grid; height: 100%; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; padding: 12px; border: 1px solid var(--acc-line); border-radius: 14px; background: #fff; }
 .card > div > div { grid-template-columns: minmax(0, 1fr) auto; min-height: 30px; }
 .card > div > div > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -80,5 +95,12 @@
   .card > [data-craft] { gap: 0 6px; }
   .card > div > div, .card > div > div button[aria-haspopup] { font-size: .75rem; }
   .card > [data-craft] > div { gap: 3px; padding: 0; }
+}
+/* With the collection share a phone row holds two totals; the resistances never have a share and keep their own grid. */
+@container (max-width: 760px) {
+  .strip[data-bonus] > div:nth-child(-n + 3) ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .strip > [data-collection] { align-items: center; }
+  .strip > [data-collection] h3 { margin-top: 0; }
+  .strip [data-collection] p span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .cover img, .cover span { transition: none; } .cover:hover img { scale: 1; } }

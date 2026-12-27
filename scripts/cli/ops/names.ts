@@ -122,7 +122,7 @@ export const resolveDoc = (value: string | undefined) => {
 // Kept in step with personalDataKeys in apps/web/src/lib/personalization.ts (see ops.test.ts).
 export const personalKeys: Record<string, string> = {
   'character_info.cards': '카드',
-  'character_info.cards_set_2': '카드 세트 2', 'character_info.x_swords': 'X-소드', 'character_info.team_ups': '팀업',
+  'character_info.cards_set_2': '카드 세트 2', 'character_info.card_collection': '카드 컬렉션', 'character_info.x_swords': 'X-소드', 'character_info.team_ups': '팀업',
   'character_info.ctp': 'CTP 인벤토리', 'character_info.emblems': '엠블럼', 'character_info.shield_archive': '쉴드 아카이브', 'world_boss.stage_picks': '월드보스 3인 세트',
   'world_boss.progress': '월드보스 진행', 'world_boss.account_stats': '월드보스 계정 수치', 'zombie_survival.workspace': '좀비 서바이벌', 'pvp.decks': 'PVP 덱',
   'pvp.otherworld_settings': '아더월드 점수·리그', 'pvp.otherworld_effects': '아더월드 전장 효과', 'pvp.team_battle_costs': '팀 배틀 아레나 코스트', 'pvp.restrictions': 'PVP 제한', 'pvp.team_battle_workspace': '팀배아 팀 설정',

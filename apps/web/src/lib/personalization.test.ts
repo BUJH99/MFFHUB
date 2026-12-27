@@ -11,6 +11,7 @@ describe('personal data key map', () => {
 
     expect(contentKeys).toContain('character_info.cards');
     expect(contentKeys).toContain('character_info.cards_set_2');
+    expect(contentKeys).toContain('character_info.card_collection');
     expect(personalDataKeys).toContainEqual({
       storageKey: 'mff-data-hub:world-boss-stage-teams:v3',
       contentKey: 'world_boss.stage_picks',

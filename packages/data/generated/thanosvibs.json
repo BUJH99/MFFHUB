@@ -27890,6 +27890,47 @@
       "localImageUrl": "/mff-assets/cards/mff2.png"
     },
     {
+      "id": "marvelrivalsinfinitycomic202419",
+      "name": "MARVEL RIVALS INFINITY COMIC (2024) #19",
+      "cardType": "Event",
+      "fixedStats": [
+        "Energy Attack",
+        "Dodge"
+      ],
+      "optionStats": {
+        "stat3": [
+          "All Basic Attacks",
+          "Max HP",
+          "Critical Rate",
+          "Recovery Rate",
+          "Cold Resist"
+        ],
+        "stat4": [
+          "Physical Attack",
+          "Ignore Defense",
+          "Critical Damage",
+          "Movement Speed",
+          "Attack Speed Proc (When Hit)"
+        ],
+        "stat5": [
+          "All Basic Defenses",
+          "Attack Speed",
+          "Physical Defense",
+          "Energy Defense",
+          "Debuff Duration"
+        ],
+        "stat6": [
+          "All Resistances",
+          "Mind Resist",
+          "Poison Resist",
+          "Lightning Resist",
+          "Fire Resist"
+        ]
+      },
+      "sourceUrl": "https://www.marvel.com/comics/issue/131414",
+      "localImageUrl": "/mff-assets/cards/marvelrivalsinfinitycomic202419.webp"
+    },
+    {
       "id": "marvelzombies2",
       "name": "MARVEL ZOMBIES #2",
       "cardType": "Support",

@@ -18,7 +18,7 @@ describe('account spec calculations', () => {
   it('loads both the synced and official comic-card catalog without duplicate ids', () => {
     const premiumCards = comicCardDatabase.filter((card) => card.type === 'Premium');
 
-    expect(comicCardDatabase).toHaveLength(123);
+    expect(comicCardDatabase).toHaveLength(124);
     expect(premiumCards).toHaveLength(23);
     expect(new Set(comicCardDatabase.map((card) => card.id)).size).toBe(comicCardDatabase.length);
   });

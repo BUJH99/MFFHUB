@@ -11,7 +11,8 @@ export const comicCardDatabase: ComicCardDefinition[] = runtimeComicCards.map((c
   localImageUrl: card.localImageUrl,
   sourceUrl: card.sourceUrl,
   note: card.sourceUrl.endsWith('/api/cards') ? `${card.cardType} card synced from ThanosVibs cards data.`
-    : 'Card options transcribed from the official Netmarble update table.',
+    : card.sourceUrl.includes('netmarble.com') ? 'Card options transcribed from the official Netmarble update table.'
+      : 'Card options transcribed from the in-game card screens.',
 }));
 
 const comicCardsById = new Map(comicCardDatabase.map((card) => [card.id, card]));

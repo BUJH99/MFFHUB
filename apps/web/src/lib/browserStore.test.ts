@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createBrowserStore } from './browserStore';
-import { comicCardSecondStore, comicCardStore, otherworldEffectStore, shieldArchiveStore, teamBattleCostStore, teamUpStore, xSwordStore } from './accountEditorStores';
+import { cardCollectionStore, comicCardSecondStore, comicCardStore, otherworldEffectStore, shieldArchiveStore, teamBattleCostStore, teamUpStore, xSwordStore } from './accountEditorStores';
 import { activeCardSetStorageKey, readActiveCardSet, writeActiveCardSet } from './cardSets';
 import { getScopedTransportKey } from './accountStorage';
 
@@ -117,6 +117,7 @@ describe('account editor browser transport', () => {
   it.each([
     [comicCardStore, 'comic-card-editor', 'mff_comic_card_editor_v1', 'cards', ''],
     [comicCardSecondStore, 'comic-card-editor', null, 'cards2', ':set-2'],
+    [cardCollectionStore, 'card-collection', null, 'cardCollection', ''],
     [xSwordStore, 'x-sword-editor', 'mff_x_sword_editor_v1', 'swords', ''],
     [teamUpStore, 'team-up-editor', 'mff_team_up_editor_v1', 'teamUps', ''],
     [shieldArchiveStore, 'shield-archive', null, 'shieldArchive', ''],

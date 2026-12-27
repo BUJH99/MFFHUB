@@ -83,6 +83,10 @@ describe('comic card editor', () => {
     const slot = createCardSlot('test', strange);
     expect(calculateComicCardSlot(slot).pierce).toBe(1.5);
     expect(getCardOptionStat('Additional Pierce Damage Increase', 4, 'fixed')).toEqual({ key: 'pierce', value: 1.5 });
+    const rivals = comicCardDatabase.find((card) => card.id === 'marvelrivalsinfinitycomic202419')!;
+    expect(rivals.fixedStats).toEqual(['Energy Attack', 'Dodge']);
+    expect(rivals.optionalStats.stat4).toContain('Attack Speed Proc (When Hit)');
+    expect(calculateComicCardSlot(createCardSlot('slot', rivals)).stats).toMatchObject({ energyAttack: 11, dodge: 11, allBasicAttack: 5.1, physicalAttack: 5.4, allBasicDefense: 5.7, mindResist: 6 });
     const warOfKings = comicCardDatabase.find((card) => card.id === 'warofkings20091')!;
     expect(warOfKings.optionalStats.stat4).toContain('Energy Attack Proc (When Attacking)');
     expect(getCardProcDetails('Energy Attack Proc (When Attacking)', warOfKings.id)?.effect).toBe('30% · 15초');

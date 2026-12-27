@@ -18,8 +18,27 @@ function officialCard(
   };
 }
 
+/** Read from the in-game card screens (both locked stats and every ★3–★6 option list); no public table lists this card yet. */
+const rivalsInfinityComic: ComicCardDefinition = {
+  id: 'marvelrivalsinfinitycomic202419',
+  name: 'MARVEL RIVALS INFINITY COMIC (2024) #19',
+  type: 'Event',
+  fixedStats: ['Energy Attack', 'Dodge'],
+  optionalStats: {
+    stat3: ['All Basic Attacks', 'Max HP', 'Critical Rate', 'Recovery Rate', 'Cold Resist'],
+    stat4: ['Physical Attack', 'Ignore Defense', 'Critical Damage', 'Movement Speed', 'Attack Speed Proc (When Hit)'],
+    stat5: ['All Basic Defenses', 'Attack Speed', 'Physical Defense', 'Energy Defense', 'Debuff Duration'],
+    stat6: ['All Resistances', 'Mind Resist', 'Poison Resist', 'Lightning Resist', 'Fire Resist'],
+  },
+  sourceImageUrl: '',
+  localImageUrl: '/mff-assets/cards/marvelrivalsinfinitycomic202419.webp',
+  sourceUrl: 'https://www.marvel.com/comics/issue/131414',
+  note: 'Card options transcribed from the in-game card screens.',
+};
+
 // Netmarble's published card tables cover these cards ahead of the catalog API.
 export const officialComicCards = [
+  rivalsInfinityComic,
   officialCard('deathofdoctorstrangewhitefox20211', 'DEATH OF DOCTOR STRANGE: WHITE FOX (2021) #1', tenthAnniversarySource, 'd649dfec1aa04503be814bb937304a18_1745833391829',
     ['Physical Attack', 'Dodge'], {
       stat3: ['All Basic Attacks', 'Max HP', 'Critical Rate', 'Recovery Rate', 'Cold Resist'],

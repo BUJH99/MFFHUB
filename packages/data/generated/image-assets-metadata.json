@@ -3528,6 +3528,18 @@
     "pixelsEqual": true
   },
   {
+    "source": "/mff-assets/cards/marvelrivalsinfinitycomic202419.webp",
+    "url": "/mff-assets/cache/325b143bad3f595de7fd8fe9.webp",
+    "width": 224,
+    "height": 344,
+    "sourceBytes": 22646,
+    "bytes": 22646,
+    "sourceSha256": "325b143bad3f595de7fd8fe9ee756a21d50d75bf6e6983dc1ff03d1902625780",
+    "sha256": "325b143bad3f595de7fd8fe9ee756a21d50d75bf6e6983dc1ff03d1902625780",
+    "encoding": "original",
+    "pixelsEqual": true
+  },
+  {
     "source": "/mff-assets/cards/mzrspidey.png",
     "url": "/mff-assets/cache/44b8fbdb4bd64c20bb25de9e.webp",
     "width": 337,

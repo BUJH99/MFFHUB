@@ -581,7 +581,7 @@ alliance_battle_conditions.csv: 76 rows
 artifacts.csv: 263 rows
 character_effects.csv: 847 rows
 characters.csv: 308 rows
-comic_cards.csv: 123 rows
+comic_cards.csv: 124 rows
 supports.csv: 342 rows
 uniforms.csv: 579 rows
 ```
