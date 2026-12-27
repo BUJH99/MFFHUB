@@ -7,6 +7,7 @@ export const titles: Record<Section, string> = {
   ctpInventory: 'CTP',
   artifactInventory: 'Artifact',
   emblemInventory: 'Emblem',
+  shieldArchive: '쉴드 아카이브',
   worldBoss: 'World Boss',
   allianceBattle: 'ABX & ABL',
   zombieSurvival: '좀비 서바이벌',
@@ -30,7 +31,7 @@ const pveSections: Section[] = ['worldBoss', 'allianceBattle', 'zombieSurvival']
 
 const pvpSections: Section[] = ['teamBattleArena', 'otherworld', 'timeline'];
 
-const accountSections: Section[] = ['accountCards', 'accountXSwords', 'accountTeamUps', 'ctpInventory', 'artifactInventory', 'emblemInventory'];
+const accountSections: Section[] = ['accountCards', 'accountXSwords', 'accountTeamUps', 'ctpInventory', 'artifactInventory', 'emblemInventory', 'shieldArchive'];
 
 export const topNavigation: Array<{ label: string; section: Section; sections?: Section[] }> = [
   { label: '카드', section: 'accountCards' },
@@ -39,6 +40,7 @@ export const topNavigation: Array<{ label: string; section: Section; sections?: 
   { label: 'CTP', section: 'ctpInventory' },
   { label: 'Artifact', section: 'artifactInventory' },
   { label: 'Emblem', section: 'emblemInventory' },
+  { label: '쉴드 아카이브', section: 'shieldArchive' },
   { label: 'PVE', section: 'worldBoss', sections: pveSections },
   { label: 'PVP', section: 'teamBattleArena', sections: pvpSections },
   { label: '캐릭터 DB', section: 'db' },
@@ -57,6 +59,7 @@ export const searchAliases: Partial<Record<Section, string>> = {
   ctpInventory: 'CTP 인벤토리 씨티피 인벤토리',
   artifactInventory: '아티팩트 아티팩트 인벤토리',
   emblemInventory: '엠블럼 엠블렘 컬렉션 어메이징 스파이더맨 아이언맨 쉴드 인크레더블 헐크스 헐크 WBL+',
+  shieldArchive: '실드 아카이브 Shield Archive 천성',
   teamBattleArena: '팀배틀 아레나',
   allianceBattle: '얼라이언스 배틀 극한 레전드 얼극 얼레',
   zombieSurvival: '좀서 Zombie Survival',

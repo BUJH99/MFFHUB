@@ -50,6 +50,7 @@ export const TEST_ALIASES: Record<string, string[]> = {
     "apps/web/src/lib/useCharacterRotations.test.ts",
     "apps/web/src/components/SkillRotationPanel.test.ts",
   ],
+  "shield-archive": ["apps/web/src/lib/shieldArchive.test.ts", "apps/web/src/components/sections/ShieldArchiveSection.test.ts"],
   sidebar: ["apps/web/src/components/Sidebar.test.ts"],
   studio: ["scripts/studio", "apps/web/src/components/sync-studio", "apps/web/src/lib/studioAssets.test.ts"],
   sync: ["packages/data/scripts", "scripts/assets", "scripts/sheets", "scripts/studio"],

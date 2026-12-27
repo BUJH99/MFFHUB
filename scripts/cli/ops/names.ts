@@ -123,9 +123,9 @@ export const resolveDoc = (value: string | undefined) => {
 export const personalKeys: Record<string, string> = {
   'character_info.cards': '카드',
   'character_info.cards_set_2': '카드 세트 2', 'character_info.x_swords': 'X-소드', 'character_info.team_ups': '팀업',
-  'character_info.ctp': 'CTP 인벤토리', 'character_info.emblems': '엠블럼', 'world_boss.stage_picks': '월드보스 3인 세트',
+  'character_info.ctp': 'CTP 인벤토리', 'character_info.emblems': '엠블럼', 'character_info.shield_archive': '쉴드 아카이브', 'world_boss.stage_picks': '월드보스 3인 세트',
   'world_boss.progress': '월드보스 진행', 'world_boss.account_stats': '월드보스 계정 수치', 'zombie_survival.workspace': '좀비 서바이벌', 'pvp.decks': 'PVP 덱',
-  'pvp.otherworld_settings': '아더월드 점수·리그', 'pvp.restrictions': 'PVP 제한', 'pvp.team_battle_workspace': '팀배아 팀 설정',
+  'pvp.otherworld_settings': '아더월드 점수·리그', 'pvp.otherworld_effects': '아더월드 전장 효과', 'pvp.restrictions': 'PVP 제한', 'pvp.team_battle_workspace': '팀배아 팀 설정',
   'pvp.timeline_tier': '타임라인 티어', 'my_characters.builds': '나의 캐릭터', 'my_characters.rotations': '캐릭터 로테이션', 'my_characters.uru_presets': '우루 프리셋',
   'alliance_battle.personal_sheet': 'ABX/ABL 나의 조합', 'tier_list.personal_pve': '나의 PVE 티어표',
   'tier_list.personal_pvp': '나의 PVP 티어표', 'tier_list.personal_support': '나의 Support 티어표',

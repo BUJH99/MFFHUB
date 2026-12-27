@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Sidebar } from './Sidebar';
 
 describe('Sidebar navigation and profile', () => {
-  it.each(['accountCards', 'emblemInventory', 'worldBoss', 'zombieSurvival', 'teamBattleArena', 'tierList', 'seasonUniforms', 'myCharacters', 'board'] as const)('exposes the selected %s route accessibly', section => {
+  it.each(['accountCards', 'emblemInventory', 'shieldArchive', 'worldBoss', 'zombieSurvival', 'teamBattleArena', 'tierList', 'seasonUniforms', 'myCharacters', 'board'] as const)('exposes the selected %s route accessibly', section => {
     const html = renderToStaticMarkup(createElement(Sidebar, { section, setSection: vi.fn() }));
     expect(html).toContain('MFF DATA HUB');
     expect(html).toContain('aria-label="주 메뉴"');
@@ -18,6 +18,11 @@ describe('Sidebar navigation and profile', () => {
   it('places Emblem directly after Artifact in character information', () => {
     const html = renderToStaticMarkup(createElement(Sidebar, { section: 'emblemInventory', setSection: vi.fn() }));
     expect(html).toMatch(/캐릭터 정보.*?>Artifact<\/span><\/button><button[^>]*aria-current="page"[^>]*>.*?>Emblem<\/span>/);
+  });
+
+  it('places the shield archive directly after Emblem', () => {
+    const html = renderToStaticMarkup(createElement(Sidebar, { section: 'shieldArchive', setSection: vi.fn() }));
+    expect(html).toMatch(/>Emblem<\/span><\/button><button[^>]*aria-current="page"[^>]*>.*?>쉴드 아카이브<\/span>/);
   });
 
   it('lists one tier board immediately above season uniforms', () => {

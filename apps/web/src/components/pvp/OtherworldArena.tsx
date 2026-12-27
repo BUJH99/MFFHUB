@@ -3,12 +3,16 @@
 import { ArchiveRestore, Copy, RotateCcw, Save, X } from 'lucide-react';
 import { useState } from 'react';
 import Image from '@/components/ui/MffImage';
+import { otherworldEffectStore } from '@/lib/accountEditorStores';
 import { otherworldDeckGroupLabels, otherworldLeagues, type OtherworldDeckRow } from '@/lib/otherworldDeck';
+import { getOtherworldEffectMark } from '@/lib/otherworldEffects';
 import { copyPvpTeam, isSamePvpTeam } from '@/lib/pvpTeamDraft';
 import { pvpTierIconUrl } from '@/lib/pvpTiers';
 import { useOtherworldSettings } from '@/lib/useOtherworldSettings';
 import { useOwnedPvpOptions } from '@/lib/useOwnedPvpOptions';
+import { useStoredEditor } from '@/lib/useStoredEditor';
 import { usePvpCtp } from '@/lib/usePvpCtp';
+import { OtherworldEffects } from './OtherworldEffects';
 import { PvpDeckBoard, type PvpBoardTeam } from './PvpDeckBoard';
 import { PvpScoreField } from './PvpScoreField';
 import { PvpTeamPicker, type PvpPickerScope } from './PvpTeamPicker';
@@ -27,6 +31,7 @@ const leagueIcon = (rowIndex: number) => pvpTierIconUrl(rowIndex === 0 ? 'bronze
 
 export function OtherworldArena({ rows, bestRows, options, restrictions, restrictedIds, onSaveMembers, onResetRow, onClearBest, onEditRestrictions, onRemoveRestriction }: Props) {
   const { settings, ready, storageError, updateSettings } = useOtherworldSettings();
+  const [effects, updateEffects] = useStoredEditor(otherworldEffectStore);
   const [picker, setPicker] = useState<{ board: 'lineup' | 'best'; rowKey: string; slotKey: string } | null>(null);
   const ctp = usePvpCtp(options);
   const owned = useOwnedPvpOptions(options);
@@ -42,7 +47,7 @@ export function OtherworldArena({ rows, bestRows, options, restrictions, restric
     const same = isSamePvpTeam(row.members, best);
     const bestEmpty = !best.some((slot) => slot.member);
     return {
-      key: row.rowKey, name, slots: row.members, restrictedIds: restrictedFor(rowIndex), current: rowIndex === activeRow,
+      key: row.rowKey, name, slots: row.members, restrictedIds: restrictedFor(rowIndex), current: rowIndex === activeRow, markFor: (member) => getOtherworldEffectMark(effects, member, options),
       label: <span className={styles.league}><Image src={leagueIcon(rowIndex)} alt="" width={32} height={32} unoptimized /><span><b>{name}</b>{rowIndex === activeRow ? <small>현재 리그</small> : null}</span></span>,
       side: <>
         <PvpIconButton label={`${otherworldDeckGroupLabels[rowIndex ? 0 : 1]} 덱 가져오기`} disabled={!other || isSamePvpTeam(row.members, other.members)}
@@ -68,6 +73,7 @@ export function OtherworldArena({ rows, bestRows, options, restrictions, restric
       score={<PvpScoreField score={settings.score} disabled={!ready} onChange={(score) => { updateSettings({ score }); }} />}
       restrictions={restrictions} options={options} fielded={rows[1]?.members ?? []} onEditRestrictions={onEditRestrictions} onRemoveRestriction={onRemoveRestriction} />
     {storageError ? <p className={styles.error} role="alert">{storageError}</p> : null}
+    <OtherworldEffects effects={effects} slots={decks[activeRow]?.members ?? []} options={options} onChange={updateEffects} />
     <div className={styles.board}>
       <PvpDeckBoard label="리그별 덱" teams={teams} options={options} ctp={ctp} size="large" swap="team"
         onSwap={(from, to) => onSaveMembers({ [from.slotKey]: to.member, [to.slotKey]: from.member })}

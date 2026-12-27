@@ -3,7 +3,7 @@
 import { closestCenter, DndContext, KeyboardSensor, MouseSensor, TouchSensor, useSensor, useSensors, type CollisionDetection, type Modifier } from '@dnd-kit/core';
 import { defaultAnimateLayoutChanges, rectSwappingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy, type AnimateLayoutChanges } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Ban, Bookmark, Check, Crown, GripVertical, Plus } from 'lucide-react';
+import { ArrowDown, ArrowDownUp, ArrowUp, Ban, Bookmark, Check, Crown, GripVertical, Plus } from 'lucide-react';
 import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { EffectChips, TargetTag, TriggerTag } from '@/components/ui/EffectIcons';
 import Image from '@/components/ui/MffImage';
@@ -21,6 +21,10 @@ import type { TeamEffectGroup } from '@/lib/worldBossTeamEffects';
 import { ctpLabel, noCtp, PvpCtpPicker } from './PvpCtpPicker';
 import styles from './PvpDeckBoard.module.css';
 
+export type PvpMemberMark = { tone: 'good' | 'bad' | 'mixed'; title: string };
+const markIcons = { good: ArrowUp, bad: ArrowDown, mixed: ArrowDownUp };
+const markLabels = { good: '전장 효과 유리', bad: '전장 효과 불리', mixed: '전장 효과 유리·불리' };
+
 export type PvpBoardTeam = {
   key: string;
   /** Spoken name, e.g. `1팀`. */
@@ -28,6 +32,8 @@ export type PvpBoardTeam = {
   label: ReactNode;
   slots: readonly PvpDeckSlot[];
   restrictedIds: ReadonlySet<string>;
+  /** How a battlefield effect treats a member, shown on the face. */
+  markFor?: (member: PvpDeckMember | null) => PvpMemberMark | null;
   /** The row the current league uses. */
   current?: boolean;
   /** Members missing from this team get an outline. */
@@ -85,16 +91,19 @@ function MemberCell({ id, team, slot, place, board }: { id: string; team: PvpBoa
   const bare = value === null || ctpBaseValueFor(value) === noCtp;
   const restricted = isPvpMemberRestricted(member, team.restrictedIds, option);
   const differs = Boolean(member && team.compareWith && !hasPvpMember(team.compareWith, member));
+  const mark = team.markFor?.(member);
+  const MarkIcon = mark && markIcons[mark.tone];
   const open = () => board.onOpen(team, slot);
   return <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} {...(member ? listeners : {})} className={styles.member}
     data-slot-key={slot.slotKey} data-empty={!member || undefined} data-restricted={restricted || undefined} data-fresh={differs || undefined} data-dragging={isDragging || undefined}>
     <span className={styles.face}>
       <button {...(member ? { ref: setActivatorNodeRef, ...attributes, 'aria-roledescription': '이동 핸들' } : {})} type="button" className={styles.portrait} aria-haspopup="dialog" onClick={open}
-        aria-label={`${team.name} ${board.slotNames?.[slot.slotIndex] ?? `${slot.slotIndex + 1}번`} · ${member ? `${member.name} 편집` : '빈 슬롯 편성'}${restricted ? ' · 제한 캐릭터' : ''}${differs ? ' · Lineup과 다름' : ''}`}
+        aria-label={`${team.name} ${board.slotNames?.[slot.slotIndex] ?? `${slot.slotIndex + 1}번`} · ${member ? `${member.name} 편집` : '빈 슬롯 편성'}${restricted ? ' · 제한 캐릭터' : ''}${differs ? ' · Lineup과 다름' : ''}${mark ? ` · ${markLabels[mark.tone]}` : ''}`}
         title={member ? [member.name, member.uniformName, restricted ? '제한' : ''].filter(Boolean).join(' · ') : '캐릭터 선택'}>
         {member ? <Image key={member.uniformImageUrl ?? member.portraitUrl} src={member.uniformImageUrl ?? member.portraitUrl} data-fallback={option?.imageUrl ?? member.portraitUrl} alt="" width={96} height={96} unoptimized draggable={false} onError={portraitFallback} /> : <Plus size={20} aria-hidden="true" />}
       </button>
       {member && leader && place === 0 ? <i className={styles.crown} title="리더"><Crown size={11} strokeWidth={2.6} aria-hidden="true" /></i> : null}
+      {mark && MarkIcon ? <i className={styles.fieldMark} data-tone={mark.tone} title={mark.title}><MarkIcon size={13} strokeWidth={3} aria-hidden="true" /></i> : null}
       {type ? <Image className={styles.type} src={type.src} alt={type.label} title={type.label} width={20} height={20} unoptimized draggable={false} /> : null}
       {restricted ? <i className={styles.ban} title="제한 캐릭터"><Ban size={13} strokeWidth={2.8} aria-hidden="true" /></i> : null}
       {member && value !== null ? <button type="button" className={styles.ctp} data-bare={bare || undefined} aria-expanded={ctp.openKey === slot.slotKey}

@@ -8,6 +8,7 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { getCtpSelectorIconSrc } from '../lib/ctpInventory';
 import type { AccountSectionHeaderProps } from './AccountSectionHeader';
+import { ShieldArchiveIcon } from './ui/ShieldArchiveIcon';
 
 const source = readFileSync(fileURLToPath(new URL('./AccountSectionHeader.tsx', import.meta.url)), 'utf8');
 const css = readFileSync(fileURLToPath(new URL('./AccountSectionHeader.module.css', import.meta.url)), 'utf8');
@@ -29,6 +30,7 @@ runInNewContext(ts.transpileModule(source, {
     if (request.endsWith('.module.css')) return styleNames;
     if (request === '@/components/ui/MffImage') return TestImage;
     if (request === '@/lib/ctpInventory') return { getCtpSelectorIconSrc };
+    if (request === '@/components/ui/ShieldArchiveIcon') return { ShieldArchiveIcon };
     return nodeRequire(request);
   },
 });

@@ -5,6 +5,7 @@ export type Section =
   | 'ctpInventory'
   | 'artifactInventory'
   | 'emblemInventory'
+  | 'shieldArchive'
   | 'worldBoss'
   | 'allianceBattle'
   | 'zombieSurvival'

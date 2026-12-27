@@ -6,7 +6,7 @@ import { accountStorage, subscribeAccountData } from '@/lib/accountStorage';
 import { type AccountProfile as SidebarAccountProfile, accountProfileStorageKey as sidebarAccountStorageKey, defaultAccountProfile as defaultSidebarAccountProfile, normalizeAccountProfile, readAccountProfile } from "@/lib/accountProfile"; const readStoredAccountProfile = () => toAccountDraft(readAccountProfile());
 
 
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentType, type FormEvent } from 'react';
 import Link from 'next/link';
 import {
   Award, Biohazard, BookOpen, Calculator, ChartColumnIncreasing, ChartNoAxesCombined, Check,
@@ -18,9 +18,11 @@ import {
 import { isLoopbackHost, useAdminAccess } from '@/lib/useAdminAccess';
 import type { Section } from '@/lib/navigation';
 import { openOverlayFocus } from '@/lib/useModalDialog';
+import { ShieldArchiveIcon } from '@/components/ui/ShieldArchiveIcon';
 import styles from './Sidebar.module.css';
 
-type NavigationItem = { label: string; section: Section; icon: LucideIcon };
+type NavigationIcon = ComponentType<{ className?: string; strokeWidth?: number; 'aria-hidden'?: 'true' }>;
+type NavigationItem = { label: string; section: Section; icon: NavigationIcon };
 
 const characterInfoItems: NavigationItem[] = [
   { label: '카드', section: 'accountCards', icon: Layers3 },
@@ -29,6 +31,7 @@ const characterInfoItems: NavigationItem[] = [
   { label: 'CTP', section: 'ctpInventory', icon: ShieldCheck },
   { label: 'Artifact', section: 'artifactInventory', icon: Gem },
   { label: 'Emblem', section: 'emblemInventory', icon: Award },
+  { label: '쉴드 아카이브', section: 'shieldArchive', icon: ShieldArchiveIcon },
 ];
 const pveItems: NavigationItem[] = [
   { label: 'World Boss', section: 'worldBoss', icon: Crown },
@@ -67,7 +70,7 @@ function toAccountDraft(value: SidebarAccountProfile): SidebarAccountDraft {
 }
 
 function NavItem({ icon: Icon, label, active, onClick, badge, nested }: {
-  icon: LucideIcon;
+  icon: NavigationIcon;
   label: string;
   active?: boolean;
   badge?: string;

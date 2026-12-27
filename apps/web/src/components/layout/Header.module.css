@@ -161,9 +161,9 @@
 .navItem {
   position: relative;
   flex-shrink: 0;
-  min-width: 77px;
+  min-width: 68px;
   border: 0;
-  padding: 0 27px;
+  padding: 0 22px;
   background: transparent;
   color: #18202c;
   font-size: 0.875rem;
@@ -386,10 +386,6 @@
 
   .accountProfile {
     display: none;
-  }
-
-  .navItem {
-    padding-inline: 23px;
   }
 }
 

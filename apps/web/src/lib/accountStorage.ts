@@ -19,6 +19,8 @@ const fallbackTransports: ReadonlyArray<readonly [storageKey: string, cookieKey:
   ['mff-data-hub:x-sword-editor:v1', 'mff_x_sword_editor_v1', 'swords'],
   ['mff-data-hub:team-up-editor:v1', 'mff_team_up_editor_v1', 'teamUps'],
   ['mff-data-hub:ctp-inventory:v1', 'mff_ctp_inventory_v1', 'ctp'],
+  ['mff-data-hub:shield-archive:v1', null, 'shieldArchive'],
+  ['mff-data-hub:otherworld-effects:v1', null, 'otherworldEffects'],
 ];
 let scope: AccountScope = { userId: null, generation: 0 };
 const scopeListeners = new Set<() => void>();

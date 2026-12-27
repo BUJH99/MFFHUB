@@ -1,6 +1,8 @@
 import { createBrowserStore } from './browserStore';
 import { createDefaultCardSlots, normalizeCardSlots } from './comicCardEditor';
 import { createDefaultXSwordSlots, normalizeXSwordSlots } from './xSwordEditor';
+import { normalizeOtherworldEffects, type OtherworldEffect } from './otherworldEffects';
+import { createDefaultShieldArchive, normalizeShieldArchive } from './shieldArchive';
 import { createDefaultTeamUpCollections, normalizeTeamUpCollections } from './teamUpEditor';
 
 export const comicCardStore = createBrowserStore({
@@ -35,4 +37,20 @@ export const teamUpStore = createBrowserStore({
   hashKey: 'teamUps',
   createDefault: createDefaultTeamUpCollections,
   normalize: normalizeTeamUpCollections,
+});
+
+export const shieldArchiveStore = createBrowserStore({
+  storageKey: 'mff-data-hub:shield-archive:v1',
+  cookieKey: null,
+  hashKey: 'shieldArchive',
+  createDefault: createDefaultShieldArchive,
+  normalize: normalizeShieldArchive,
+});
+
+export const otherworldEffectStore = createBrowserStore<OtherworldEffect[]>({
+  storageKey: 'mff-data-hub:otherworld-effects:v1',
+  cookieKey: null,
+  hashKey: 'otherworldEffects',
+  createDefault: () => [],
+  normalize: normalizeOtherworldEffects,
 });
