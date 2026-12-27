@@ -1,16 +1,16 @@
 'use client';
 
-import React, { type CSSProperties, type ReactNode } from 'react';
+import React, { type ReactNode } from 'react';
 import { AccountSectionHeader } from '@/components/AccountSectionHeader';
 import accountPage from '@/components/AccountPage.module.css';
 import { shieldArchiveStore } from '@/lib/accountEditorStores';
-import { parseShieldArchiveInput, shieldArchiveStats, summarizeShieldArchive, type ShieldArchiveSide, type ShieldArchiveStatId } from '@/lib/shieldArchive';
+import { parseShieldArchiveInput, shieldArchivePercent, shieldArchiveStats, summarizeShieldArchive, type ShieldArchiveSide, type ShieldArchiveStatId } from '@/lib/shieldArchive';
 import { useStoredEditor } from '@/lib/useStoredEditor';
 import styles from './ShieldArchiveSection.module.css';
 
-const sides: { id: ShieldArchiveSide; label: string; tone: string }[] = [
-  { id: 'offense', label: '공격', tone: '#ff6b6b' },
-  { id: 'defense', label: '방어', tone: '#4fe06a' },
+const sides: { id: ShieldArchiveSide; label: string }[] = [
+  { id: 'offense', label: '공격' },
+  { id: 'defense', label: '방어' },
 ];
 
 const sword = <path d="M24 4l3 5v21h5v3h-6v8h-4v-8h-6v-3h5V9z" />;
@@ -36,20 +36,19 @@ export function ShieldArchiveSection() {
     <AccountSectionHeader headingId="shield-archive-title" headingLevel={1} icon="shield" title="쉴드 아카이브"
       primary={{ label: '평균 달성률', value: `${summary.total}%`, testId: 'shield-archive-total' }}
       secondary={[{ label: '공격', value: `${summary.offense}%` }, { label: '방어', value: `${summary.defense}%` }, { label: '최대 도달', value: summary.full, suffix: `/ ${shieldArchiveStats.length}` }]} />
-    {sides.map(({ id: side, label: sideLabel, tone }) => <section key={side} className={accountPage.panel} aria-labelledby={`shield-archive-${side}`} style={{ '--tone': tone } as CSSProperties}>
-      <div className={accountPage.panelHeading}><h2 id={`shield-archive-${side}`}>{sideLabel}</h2></div>
-      <ul className={styles.stats}>{shieldArchiveStats.filter((stat) => stat.side === side).map(({ id, label, max }) => <li key={id}>
-        <h3>{label}</h3>
+    <div className={styles.sides}>{sides.map(({ id: side, label: sideLabel }) => <section key={side} className={`${accountPage.panel} ${styles.side}`} data-side={side} aria-labelledby={`shield-archive-${side}`}>
+      <h2 id={`shield-archive-${side}`}>{sideLabel}</h2>
+      <ul className={styles.stats}>{shieldArchiveStats.filter((stat) => stat.side === side).map(({ id, label, max }) => <li key={id} data-full={archive[id] >= max || undefined}>
         <svg className={styles.gauge} viewBox="0 0 100 100" aria-hidden="true">
-          <circle className={styles.disc} cx="50" cy="50" r="39" />
           <circle className={styles.track} cx="50" cy="50" r="45" />
           {archive[id] ? <circle className={styles.value} cx="50" cy="50" r="45" pathLength={100} strokeDasharray={archive[id] < max ? `${archive[id] / max * 100} 100` : undefined} transform="rotate(-90 50 50)" data-testid={`shield-archive-gauge-${id}`} /> : null}
-          <svg className={styles.glyph} x="26" y="26" width="48" height="48" viewBox="0 0 48 48">{glyphs[id]}</svg>
+          <svg className={styles.glyph} x="21" y="21" width="58" height="58" viewBox="0 0 48 48">{glyphs[id]}</svg>
         </svg>
+        {/* Every in-game name ends in 증가, so the row leaves it out. */}
+        <h3 title={label}>{label.replace(/ 증가$/, '')}<small>{shieldArchivePercent(archive[id] / max)}%</small></h3>
         <label className={styles.amount}><input aria-label={`${label} 현재값 (최대 ${max})`} inputMode="numeric" autoComplete="off" value={archive[id]} onFocus={(event) => event.target.select()}
           onChange={(event) => { const next = parseShieldArchiveInput(event.target.value, max); if (next !== null) updateArchive((current) => ({ ...current, [id]: next })); }} /><span aria-hidden="true">/ {max}</span></label>
       </li>)}</ul>
-    </section>)}
-    <p className={accountPage.notice}>보유 중인 모든 영웅에게 적용</p>
+    </section>)}</div>
   </section>;
 }

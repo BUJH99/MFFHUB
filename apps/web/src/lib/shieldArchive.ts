@@ -37,11 +37,11 @@ export function parseShieldArchiveInput(text: string, max: number): number | nul
 }
 
 /** Whole percent that reaches 100 only at the maximum. */
-const percent = (ratio: number) => ratio >= 1 ? 100 : Math.min(99, Math.round(ratio * 100));
+export const shieldArchivePercent = (ratio: number) => ratio >= 1 ? 100 : Math.min(99, Math.round(ratio * 100));
 
 export function summarizeShieldArchive(archive: ShieldArchive) {
   // Every stat has its own scale, so the averages are taken over ratios, never over points.
-  const average = (stats: readonly ShieldArchiveStat[]) => percent(stats.reduce((sum, { id, max }) => sum + archive[id] / max, 0) / stats.length);
+  const average = (stats: readonly ShieldArchiveStat[]) => shieldArchivePercent(stats.reduce((sum, { id, max }) => sum + archive[id] / max, 0) / stats.length);
   return {
     total: average(shieldArchiveStats),
     offense: average(shieldArchiveStats.filter(({ side }) => side === 'offense')),

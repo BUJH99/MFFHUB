@@ -18,7 +18,6 @@ describe('ShieldArchiveSection', () => {
     for (const part of [offense, defense]) expect(part.match(/<input/g)).toHaveLength(4);
     expect(html).toContain('aria-label="천성 치명타 피해 감소율 증가 현재값 (최대 1280)"');
     expect(html).not.toContain('shield-archive-gauge-');
-    expect(html).toContain('보유 중인 모든 영웅에게 적용');
   });
 
   it('fills each gauge by its share of the maximum', () => {
