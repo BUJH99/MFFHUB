@@ -36,11 +36,17 @@
   min-width: 0;
   padding: 24px;
 }
-.pveTabs { display: flex; gap: 4px; border-bottom: 1px solid #e0e5e9; }
+.pveTabs { position: relative; display: flex; gap: 4px; border-bottom: 1px solid #e0e5e9; }
 .pveTabs button { word-break: keep-all; min-height: 44px; padding: 0 16px; border-bottom: 3px solid transparent; color: #5f6b78; font-weight: 700; }
 .pveTabs button[aria-current='page'] { margin-bottom: -1px; border-bottom-color: #08694c; color: #08694c; }
 .pveTabs button:focus-visible { outline: 2px solid #08694c; outline-offset: -2px; }
 .content .pveTabs + section { margin-block-start: 14px; }
+@media (max-width: 639px) {
+  /* Four tabs do not fit a phone: they scroll sideways instead of wrapping. */
+  .pveTabs { overflow: auto hidden; scrollbar-width: none; }
+  .pveTabs button { flex: none; padding: 0 12px; white-space: nowrap; }
+  .pveTabs button[aria-current='page'] { margin-bottom: 0; }
+}
 .allianceShell .pveTabs button { min-height: 36px; }
 .allianceShell .content .pveTabs + section { margin-block-start: 8px; }
 

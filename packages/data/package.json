@@ -13,6 +13,7 @@
     "./mff-attributes": { "types": "./src/mffAttributes.ts", "default": "./src/mffAttributes.ts" },
     "./asset-identity": { "types": "./src/assetIdentity.ts", "default": "./src/assetIdentity.ts" },
     "./comic-card-assets": { "types": "./src/comicCardAssetKeys.ts", "default": "./src/comicCardAssetKeys.ts" },
+    "./shadowland": { "types": "./src/shadowland.ts", "default": "./src/shadowland.ts" },
     "./overrides": "./asset-overrides.json",
     "./image-assets": "./generated/image-assets.json",
     "./image-assets-metadata": "./generated/image-assets-metadata.json",

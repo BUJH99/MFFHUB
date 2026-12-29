@@ -6,7 +6,7 @@ import { Header } from './Header';
 import { titles } from '../../lib/navigationMeta';
 
 describe('Header navigation and accessibility', () => {
-  it.each(['accountCards', 'accountXSwords', 'shieldArchive', 'worldBoss', 'zombieSurvival', 'timeline', 'analysis'] as const)('renders the current %s breadcrumb and exactly one selected top-level tab', section => {
+  it.each(['accountCards', 'accountXSwords', 'shieldArchive', 'worldBoss', 'zombieSurvival', 'shadowland', 'timeline', 'analysis'] as const)('renders the current %s breadcrumb and exactly one selected top-level tab', section => {
     const html = renderToStaticMarkup(createElement(Header, { section }));
     expect(html).toContain('aria-label="현재 위치"');
     expect(html).toContain('aria-label="주요 섹션"');

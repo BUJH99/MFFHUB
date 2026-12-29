@@ -11,6 +11,7 @@ export const titles: Record<Section, string> = {
   worldBoss: 'World Boss',
   allianceBattle: 'ABX & ABL',
   zombieSurvival: '좀비 서바이벌',
+  shadowland: '섀도우랜드',
   tierList: '티어리스트',
   seasonUniforms: '시즌 유니폼',
   teamBattleArena: 'Team Battle Arena',
@@ -27,7 +28,7 @@ export const titles: Record<Section, string> = {
   guide: '캐릭터 가이드',
 };
 
-const pveSections: Section[] = ['worldBoss', 'allianceBattle', 'zombieSurvival'];
+const pveSections: Section[] = ['worldBoss', 'allianceBattle', 'zombieSurvival', 'shadowland'];
 
 const pvpSections: Section[] = ['teamBattleArena', 'otherworld', 'timeline'];
 
@@ -63,6 +64,7 @@ export const searchAliases: Partial<Record<Section, string>> = {
   teamBattleArena: '팀배틀 아레나',
   allianceBattle: '얼라이언스 배틀 극한 레전드 얼극 얼레',
   zombieSurvival: '좀서 Zombie Survival',
+  shadowland: '섀랜 쉐도우랜드 쉐랜 Shadowland',
   tierList: 'PVE 티어리스트 PVP 티어리스트 Tier List',
 };
 

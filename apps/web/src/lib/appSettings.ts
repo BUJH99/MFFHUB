@@ -87,7 +87,7 @@ export const densityOptions: Array<{ value: UiDensity; label: string }> = [
   { value: 'spacious', label: '넓게' },
 ];
 
-const startScreens: Array<Exclude<Section, 'admin'>> = ['myCharacters', 'tierList', 'record', 'worldBoss', 'allianceBattle', 'zombieSurvival', 'teamBattleArena', 'db', 'userScores'];
+const startScreens: Array<Exclude<Section, 'admin'>> = ['myCharacters', 'tierList', 'record', 'worldBoss', 'allianceBattle', 'zombieSurvival', 'shadowland', 'teamBattleArena', 'db', 'userScores'];
 
 export const startSectionOptions: Array<{ value: StartSection; label: string }> = [
   { value: 'default', label: `기본 · ${titles.accountCards}` },
@@ -127,6 +127,7 @@ const storageLabels: Record<string, string> = {
   'mff-data-hub:world-boss-progress:v1': '월드보스 진행',
   'mff-data-hub:world-boss-account-stats:v1': '월드보스 계정 수치',
   'mff-data-hub:zombie-survival:v1': '좀비 서바이벌',
+  'mff-data-hub:shadowland:v1': '섀도우랜드',
   'mff-data-hub:season-uniform-ownership:v1': '시즌 유니폼',
   'mff-data-hub:pvp-deck-customizations:v1': 'PVP 덱',
   'mff-data-hub:pvp-restrictions:v1': 'PVP 제한',

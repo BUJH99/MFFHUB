@@ -52,6 +52,7 @@ export const TEST_ALIASES: Record<string, string[]> = {
   ],
   "shield-archive": ["apps/web/src/lib/shieldArchive.test.ts", "apps/web/src/components/sections/ShieldArchiveSection.test.ts"],
   sidebar: ["apps/web/src/components/Sidebar.test.ts"],
+  shadowland: ["packages/data/src/shadowland.test.ts", "apps/web/src/lib/shadowland.test.ts", "apps/web/src/components/sections/ShadowlandSection.test.ts"],
   studio: ["scripts/studio", "apps/web/src/components/sync-studio", "apps/web/src/lib/studioAssets.test.ts"],
   sync: ["packages/data/scripts", "scripts/assets", "scripts/sheets", "scripts/studio"],
   "team-up": ["apps/web/src/lib/teamUpEditor.test.ts", "apps/web/src/components/TeamUpCollectionPanel.test.ts"],
@@ -234,6 +235,19 @@ export const MAP_TOPICS: Record<string, { title: string; files: string[]; note?:
       "apps/web/public/brand/zombie-survival/",
     ],
     note: "Browser state is stored under localStorage key mff-data-hub:zombie-survival:v1.",
+  },
+  shadowland: {
+    title: "Shadowland stage pool, first-clear rewards and the season's floor record",
+    files: [
+      "apps/web/src/components/sections/ShadowlandSection.tsx",
+      "apps/web/src/components/shadowland/",
+      "apps/web/src/lib/shadowland.ts",
+      "apps/web/src/lib/useShadowland.ts",
+      "apps/web/public/brand/shadowland/",
+      "packages/data/shadowland.json",
+      "packages/data/src/shadowland.ts",
+    ],
+    note: "Browser state is stored under localStorage key mff-data-hub:shadowland:v1. The stage data is hand-kept and imported from @mff-data-hub/data/shadowland.",
   },
   worldboss: {
     title: "World Boss data flow",

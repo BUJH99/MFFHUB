@@ -20,6 +20,7 @@ export const personalDataKeys: PersonalDataKey[] = [
   { storageKey: 'mff-data-hub:world-boss-progress:v1', contentKey: 'world_boss.progress', label: '월드보스 진행' },
   { storageKey: 'mff-data-hub:world-boss-account-stats:v1', contentKey: 'world_boss.account_stats', label: '월드보스 계정 수치' },
   { storageKey: 'mff-data-hub:zombie-survival:v1', contentKey: 'zombie_survival.workspace', label: '좀비 서바이벌' },
+  { storageKey: 'mff-data-hub:shadowland:v1', contentKey: 'shadowland.workspace', label: '섀도우랜드' },
   { storageKey: 'mff-data-hub:pvp-deck-customizations:v1', contentKey: 'pvp.decks', label: 'PVP 덱' },
   { storageKey: 'mff-data-hub:otherworld-settings:v1', contentKey: 'pvp.otherworld_settings', label: '아더월드 점수·리그' },
   { storageKey: 'mff-data-hub:otherworld-effects:v1', contentKey: 'pvp.otherworld_effects', label: '아더월드 전장 효과' },

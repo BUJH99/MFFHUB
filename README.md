@@ -381,7 +381,7 @@ npm run hub -- <command> [options]
 ```txt
 account, all, alliance, analysis, catalog, character-db, character-names, cli,
 comic-card, ctp, dashboard, db, mobile, optimizer, pvp, record, sidebar,
-sync, team-up, tier, web, worldboss, xsword
+shadowland, sync, team-up, tier, web, worldboss, xsword
 ```
 
 ### 🧲 데이터 동기화

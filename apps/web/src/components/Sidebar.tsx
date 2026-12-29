@@ -18,6 +18,7 @@ import {
 import { isLoopbackHost, useAdminAccess } from '@/lib/useAdminAccess';
 import type { Section } from '@/lib/navigation';
 import { openOverlayFocus } from '@/lib/useModalDialog';
+import { ShadowlandIcon } from '@/components/ui/ShadowlandIcon';
 import { ShieldArchiveIcon } from '@/components/ui/ShieldArchiveIcon';
 import styles from './Sidebar.module.css';
 
@@ -37,6 +38,7 @@ const pveItems: NavigationItem[] = [
   { label: 'World Boss', section: 'worldBoss', icon: Crown },
   { label: 'ABX & ABL', section: 'allianceBattle', icon: SquareChartGantt },
   { label: '좀비 서바이벌', section: 'zombieSurvival', icon: Biohazard },
+  { label: '섀도우랜드', section: 'shadowland', icon: ShadowlandIcon },
 ];
 const pvpItems: NavigationItem[] = [
   { label: 'Team Battle Arena', section: 'teamBattleArena', icon: Target },

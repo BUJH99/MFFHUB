@@ -9,6 +9,7 @@ export type Section =
   | 'worldBoss'
   | 'allianceBattle'
   | 'zombieSurvival'
+  | 'shadowland'
   | 'tierList'
   | 'seasonUniforms'
   | 'teamBattleArena'

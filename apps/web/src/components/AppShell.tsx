@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DashboardSection } from '@/components/sections/DashboardSection';
 import { Header } from '@/components/layout/Header';
 import { MobileNav } from '@/components/MobileNav';
@@ -47,6 +47,9 @@ const WorldBossSection = dynamic(() => import('@/components/sections/WorldBossSe
 const ZombieSurvivalSection = dynamic(() => import('@/components/sections/ZombieSurvivalSection').then((mod) => mod.ZombieSurvivalSection), {
   loading: () => <PanelSkeleton title="좀비 서바이벌" />,
 });
+const ShadowlandSection = dynamic(() => import('@/components/sections/ShadowlandSection').then((mod) => mod.ShadowlandSection), {
+  loading: () => <PanelSkeleton title="섀도우랜드" />,
+});
 const SeasonUniformSection = dynamic(() => import('@/components/sections/SeasonUniformSection').then((mod) => mod.SeasonUniformSection), {
   loading: () => <PanelSkeleton title="시즌 유니폼" />,
 });
@@ -85,7 +88,13 @@ export function AppShell({ initialSection }: { initialSection?: Section } = {}) 
   const isAccountSpec = section === 'accountCards' || section === 'accountXSwords' || section === 'accountTeamUps';
   const isWorkspace = ['record', 'userScores', 'board', 'guide', 'calculator', 'analysis'].includes(section);
   const isAllianceBattle = section === 'allianceBattle';
-  const isPveMatch = isAllianceBattle || section === 'worldBoss' || section === 'zombieSurvival';
+  const isPveMatch = isAllianceBattle || section === 'worldBoss' || section === 'zombieSurvival' || section === 'shadowland';
+  const pveTabsRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const tabs = pveTabsRef.current;
+    const active = tabs?.querySelector<HTMLElement>('[aria-current]');
+    if (tabs && active) tabs.scrollLeft = active.offsetLeft - (tabs.clientWidth - active.offsetWidth) / 2;
+  }, [section]);
 
   return (
     <div className={`mff-app-shell ${styles.shell} ${isAccountSpec ? styles.accountSpecShell : ''} ${isWorkspace ? styles.workspaceShell : ''} ${section === 'analysis' ? styles.analysisShell : ''} ${isAllianceBattle ? styles.allianceShell : ''}`}>
@@ -95,10 +104,11 @@ export function AppShell({ initialSection }: { initialSection?: Section } = {}) 
           <Header section={section} onSelect={setSection} onOpenMobileMenu={() => setMobileSidebarOpen(true)} />
           <div className={`mff-main-grid ${styles.content}`}>
             <div className="min-w-0 space-y-5">
-              {isPveMatch ? <nav aria-label="PVE 자료" className={styles.pveTabs}>
+              {isPveMatch ? <nav ref={pveTabsRef} aria-label="PVE 자료" className={styles.pveTabs}>
                 <button type="button" aria-current={section === 'worldBoss' ? 'page' : undefined} onClick={() => setSection('worldBoss')}>World Boss</button>
                 <button type="button" aria-current={isAllianceBattle ? 'page' : undefined} onClick={() => setSection('allianceBattle')}>ABX &amp; ABL</button>
                 <button type="button" aria-current={section === 'zombieSurvival' ? 'page' : undefined} onClick={() => setSection('zombieSurvival')}>좀비 서바이벌</button>
+                <button type="button" aria-current={section === 'shadowland' ? 'page' : undefined} onClick={() => setSection('shadowland')}>섀도우랜드</button>
               </nav> : null}
               {section === 'accountCards' ? <DashboardSection page="cards" /> : null}
               {section === 'accountXSwords' ? <DashboardSection page="xSwords" /> : null}
@@ -110,6 +120,7 @@ export function AppShell({ initialSection }: { initialSection?: Section } = {}) 
               {section === 'worldBoss' ? <WorldBossSection /> : null}
               {isAllianceBattle ? <AllianceBattleSection today={today} /> : null}
               {section === 'zombieSurvival' ? <ZombieSurvivalSection /> : null}
+              {section === 'shadowland' ? <ShadowlandSection /> : null}
               {section === 'tierList' ? <TierListSection /> : null}
               {section === 'seasonUniforms' ? <SeasonUniformSection /> : null}
               {section === 'teamBattleArena' ? <PvpModeSection content="Team Battle Arena" onSelectCharacter={setSelectedId} onNavigate={setSection} /> : null}
